@@ -113,6 +113,15 @@ void ColorScheme::setBaseColors(BaseColorScheme base) {
 }
 
 namespace {
+// HSV-value deltas applied on top of `folderview` for raised surfaces.
+// Near-black surfaces (HSV V <= 8, e.g. #000000) need a larger step than
+// Dark (#1f1f1f, V = 31) to overcome near-zero sRGB perceptual compression
+// while keeping hc2 visibly stronger.
+constexpr int kNearBlackFolderViewThreshold = 8;
+constexpr int kFolderViewRaisedDeltaDark = 12;
+constexpr int kFolderViewRaisedStrongDeltaDark = 28;
+constexpr int kFolderViewRaisedDeltaBlack = 26;
+constexpr int kFolderViewRaisedStrongDeltaBlack = 42;
 // HSV-value deltas applied on top of `widget` to compute combo_field*.
 // Larger than the regular button delta (21/42) so plain QComboBox panels
 // stay visibly distinct from OS-tinted native dialog backgrounds
@@ -126,10 +135,18 @@ constexpr int kComboFieldBorderDeltaDark = 62;
 
 void ColorScheme::createColorVariants() {
   if (widget.valueF() <= 0.45f) { // dark theme
+    const bool isNearBlack =
+        (folderview.value() <= kNearBlackFolderViewThreshold);
+    const int folderRaisedDelta =
+        isNearBlack ? kFolderViewRaisedDeltaBlack : kFolderViewRaisedDeltaDark;
+    const int folderRaisedStrongDelta =
+        isNearBlack ? kFolderViewRaisedStrongDeltaBlack
+                    : kFolderViewRaisedStrongDeltaDark;
     folderview_hc.setHsv(folderview.hue(), folderview.saturation(),
-                         qMin(folderview.value() + 12, 255));
-    folderview_hc2.setHsv(folderview.hue(), folderview.saturation(),
-                          qMin(folderview.value() + 28, 255));
+                         qMin(folderview.value() + folderRaisedDelta, 255));
+    folderview_hc2.setHsv(
+        folderview.hue(), folderview.saturation(),
+        qMin(folderview.value() + folderRaisedStrongDelta, 255));
     thumbpanel_hc = (qGray(thumbpanel.rgb()) > 128) ? QColor(0, 0, 0)
                                                     : QColor(255, 255, 255);
     thumbpanel_hc2.setHsv(thumbpanel.hue(), thumbpanel.saturation(),
