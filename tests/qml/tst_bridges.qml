@@ -31,6 +31,11 @@ Item {
             id: wheelArea
 
             anchors.fill: parent
+            acceptedButtons: Qt.MiddleButton
+            onPressed: mouse => {
+                mouse.accepted = false;
+                Actions.scheduleMousePress(mouse);
+            }
             onWheel: wheel => wheel.accepted = Actions.handleWheelEvent(wheel)
         }
     }
@@ -103,6 +108,22 @@ Item {
             mouseWheel(wheelArea, wheelArea.width / 2, wheelArea.height / 2, 0, -testCase.wheelNotch);
 
             compare(Fixture.lastWheelAngleDelta.y, -testCase.wheelNotch);
+        }
+
+        function test_scheduleMousePressValidAndInvalid() {
+            Fixture.clearInputLog();
+            ignoreWarning(/QmlInputEvents/);
+            ignoreWarning(/ActionBridge: not a QML MouseEvent/);
+            Actions.scheduleMousePress(null);
+            ignoreWarning(/QmlInputEvents/);
+            ignoreWarning(/ActionBridge: not a QML MouseEvent/);
+            Actions.scheduleMousePress(root);
+            wait(0);
+            compare(Fixture.mouseButtons, []);
+
+            mousePress(wheelArea, wheelArea.width / 2, wheelArea.height / 2, Qt.MiddleButton);
+            mouseRelease(wheelArea, wheelArea.width / 2, wheelArea.height / 2, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton]);
         }
     }
 }

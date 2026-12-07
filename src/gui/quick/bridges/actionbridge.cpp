@@ -4,6 +4,7 @@
 #include "gui/quick/bridges/qmlinputevents.h"
 
 #include <QDebug>
+#include <QMetaObject>
 
 #include <memory>
 
@@ -76,12 +77,9 @@ QString ActionBridge::mouseDoubleClickShortcutText(QObject *event) const {
 
 QString ActionBridge::mouseShortcutText(QObject *event,
                                         QEvent::Type type) const {
-  const std::unique_ptr<QMouseEvent> mouseEvent =
-      QmlInputEvents::mouseButtonFrom(event, type);
-  if (!mouseEvent) {
-    qWarning() << "ActionBridge: not a QML MouseEvent:" << event;
+  const std::unique_ptr<QMouseEvent> mouseEvent = readMouseEvent(event, type);
+  if (!mouseEvent)
     return {};
-  }
   return mDispatcher.shortcutText(*mouseEvent);
 }
 
@@ -100,6 +98,19 @@ bool ActionBridge::handleMousePress(QObject *event) {
   return handleMouseEvent(event, QEvent::MouseButtonPress);
 }
 
+void ActionBridge::scheduleMousePress(QObject *event) {
+  std::shared_ptr<QMouseEvent> mouseEvent =
+      readMouseEvent(event, QEvent::MouseButtonPress);
+  if (!mouseEvent)
+    return;
+  QMetaObject::invokeMethod(
+      this,
+      [this, mouseEvent = std::move(mouseEvent)]() {
+        mDispatcher.processEvent(*mouseEvent);
+      },
+      Qt::QueuedConnection);
+}
+
 bool ActionBridge::handleMouseRelease(QObject *event) {
   return handleMouseEvent(event, QEvent::MouseButtonRelease);
 }
@@ -108,12 +119,18 @@ bool ActionBridge::handleMouseDoubleClick(QObject *event) {
   return handleMouseEvent(event, QEvent::MouseButtonDblClick);
 }
 
-bool ActionBridge::handleMouseEvent(QObject *event, QEvent::Type type) {
-  const std::unique_ptr<QMouseEvent> mouseEvent =
+std::unique_ptr<QMouseEvent> ActionBridge::readMouseEvent(QObject *event,
+                                                          QEvent::Type type) const {
+  std::unique_ptr<QMouseEvent> mouseEvent =
       QmlInputEvents::mouseButtonFrom(event, type);
-  if (!mouseEvent) {
+  if (!mouseEvent)
     qWarning() << "ActionBridge: not a QML MouseEvent:" << event;
+  return mouseEvent;
+}
+
+bool ActionBridge::handleMouseEvent(QObject *event, QEvent::Type type) {
+  const std::unique_ptr<QMouseEvent> mouseEvent = readMouseEvent(event, type);
+  if (!mouseEvent)
     return false;
-  }
   return mDispatcher.processEvent(*mouseEvent);
 }

@@ -1,9 +1,12 @@
 #pragma once
 
 #include <QEvent>
+#include <QMouseEvent>
 #include <QObject>
 #include <QString>
 #include <QtQml/qqmlregistration.h>
+
+#include <memory>
 
 class IActionDispatcher;
 
@@ -41,6 +44,9 @@ public:
   // Forward a QML MouseEvent of a press, release or double click; return
   // true when an action handled it.
   Q_INVOKABLE bool handleMousePress(QObject *event);
+  // Copies a QML MouseEvent press and dispatches it on the next event-loop
+  // turn, so modal dialogs opened by the action cannot interrupt press delivery.
+  Q_INVOKABLE void scheduleMousePress(QObject *event);
   Q_INVOKABLE bool handleMouseRelease(QObject *event);
   Q_INVOKABLE bool handleMouseDoubleClick(QObject *event);
   // Shortcut text of a QML KeyEvent ("Ctrl+R"), as shortcuts are stored;
@@ -59,6 +65,8 @@ public:
   Q_INVOKABLE QString mouseDoubleClickShortcutText(QObject *event) const;
 
 private:
+  [[nodiscard]] std::unique_ptr<QMouseEvent> readMouseEvent(QObject *event,
+                                                            QEvent::Type type) const;
   [[nodiscard]] bool handleMouseEvent(QObject *event, QEvent::Type type);
   [[nodiscard]] QString mouseShortcutText(QObject *event, QEvent::Type type) const;
 

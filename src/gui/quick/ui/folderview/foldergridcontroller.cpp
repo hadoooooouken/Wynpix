@@ -412,6 +412,15 @@ void FolderGridController::press(int index, int button, int modifiers, QPointF p
     mRubberBandStartSelection = mModel.selection();
 }
 
+void FolderGridController::prepareShortcutPress(int index, int button) {
+    const auto mouseButton = static_cast<Qt::MouseButton>(button);
+    if (mouseButton == Qt::MiddleButton && checkRange(index) &&
+        !mModel.selection().contains(index)) {
+        mNavigationX = -1.0;
+        mModel.select(index);
+    }
+}
+
 void FolderGridController::move(QPointF position, int buttons, int modifiers) {
     mModel.move(position, buttons);
     if (mRubberBandActive && Qt::MouseButtons::fromInt(buttons) & Qt::LeftButton)

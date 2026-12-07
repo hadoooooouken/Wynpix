@@ -128,6 +128,11 @@ public:
     // for none), button a Qt::MouseButton, buttons Qt::MouseButtons,
     // modifiers Qt::KeyboardModifiers, position in view coordinates.
     Q_INVOKABLE void press(int index, int button, int modifiers, QPointF position);
+    // Updates selection before a pointer shortcut button runs (middle-click
+    // selects an unselected item under the pointer while keeping existing
+    // multi-selection and ignoring empty space; other shortcut buttons keep
+    // the selection unchanged).
+    Q_INVOKABLE void prepareShortcutPress(int index, int button);
     Q_INVOKABLE void move(QPointF position, int buttons, int modifiers);
     Q_INVOKABLE void release(int index, int button, QPointF position);
     Q_INVOKABLE void doubleClick(int index, int button);

@@ -151,8 +151,81 @@ Item {
             mouseRelease(root, point.x, point.y, Qt.BackButton);
             mousePress(root, point.x, point.y, Qt.ForwardButton);
             mouseRelease(root, point.x, point.y, Qt.ForwardButton);
-            compare(Fixture.mouseButtons, [Qt.BackButton, Qt.ForwardButton]);
+            tryCompare(Fixture, "mouseButtons", [Qt.BackButton, Qt.ForwardButton]);
             compare(Fixture.folderView.grid.model.currentIndex, 2);
+        }
+
+        // Middle-click selects an unselected item under the pointer and forwards
+        // the button to Actions, while keeping existing multi-selection or
+        // selection on empty space intact.
+        function test_middleButtonSelectsUnselectedItemAndGoesToActions() {
+            const firstImage = centreOf(3);
+            const secondImage = centreOf(4);
+            mouseClick(root, firstImage.x, firstImage.y);
+            Fixture.clearInputLog();
+
+            mousePress(root, secondImage.x, secondImage.y, Qt.MiddleButton);
+            mouseRelease(root, secondImage.x, secondImage.y, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton]);
+            compare(Fixture.folderView.grid.model.currentIndex, 4);
+            compare(Fixture.folderView.grid.selectedImageCount, 1);
+            verify(!cellOf(3).selected);
+            verify(cellOf(4).selected);
+
+            // Rapid middle-clicking must not trigger double-click activation.
+            Fixture.clearInputLog();
+            mouseDoubleClickSequence(root, secondImage.x, secondImage.y, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton, Qt.MiddleButton]);
+            compare(Fixture.lastFolderRequest, "");
+
+            // Extra buttons beyond Back/Forward reach Actions without altering selection.
+            Fixture.clearInputLog();
+            mousePress(root, firstImage.x, firstImage.y, Qt.ExtraButton3);
+            mouseRelease(root, firstImage.x, firstImage.y, Qt.ExtraButton3);
+            tryCompare(Fixture, "mouseButtons", [Qt.ExtraButton3]);
+            compare(Fixture.folderView.grid.model.currentIndex, 4);
+
+            mouseClick(root, firstImage.x, firstImage.y);
+            mouseClick(root, secondImage.x, secondImage.y, Qt.LeftButton, Qt.ControlModifier);
+            compare(Fixture.folderView.grid.selectedImageCount, 2);
+            Fixture.clearInputLog();
+
+            mousePress(root, firstImage.x, firstImage.y, Qt.MiddleButton);
+            mouseRelease(root, firstImage.x, firstImage.y, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton]);
+            compare(Fixture.folderView.grid.selectedImageCount, 2);
+            verify(cellOf(3).selected);
+            verify(cellOf(4).selected);
+
+            Fixture.populateFolder(2, 0, "C:/");
+            tryVerify(() => cellOf(0) !== null && cellOf(1) !== null, createTimeout);
+            mouseClick(root, centreOf(0).x, centreOf(0).y);
+            Fixture.clearInputLog();
+            const emptyPoint = grid().mapToItem(root, grid().width / 2, grid().height - 10);
+            mousePress(root, emptyPoint.x, emptyPoint.y, Qt.MiddleButton);
+            mouseRelease(root, emptyPoint.x, emptyPoint.y, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton]);
+            compare(Fixture.folderView.grid.selectedImageCount, 1);
+            compare(Fixture.folderView.grid.model.currentIndex, 0);
+        }
+
+        // If a modal confirmation dialog swallows the middle-button release,
+        // hovering other thumbnails must still work afterwards.
+        function test_hoverStaysActiveAfterMiddleClickWithoutRelease() {
+            const firstImage = centreOf(3);
+            const secondImage = centreOf(4);
+            Fixture.clearInputLog();
+
+            mouseMove(root, firstImage.x, firstImage.y);
+            verify(cellOf(3).hovered);
+
+            mousePress(root, firstImage.x, firstImage.y, Qt.MiddleButton);
+            tryCompare(Fixture, "mouseButtons", [Qt.MiddleButton]);
+
+            mouseMove(root, secondImage.x, secondImage.y);
+            verify(!cellOf(3).hovered);
+            verify(cellOf(4).hovered);
+            mouseRelease(root, secondImage.x, secondImage.y, Qt.MiddleButton);
         }
 
         function test_largeDirectoryKeepsTheDelegatesBounded() {

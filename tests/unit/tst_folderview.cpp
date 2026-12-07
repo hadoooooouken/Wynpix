@@ -680,6 +680,28 @@ private slots:
     QCOMPARE(menu.count(), 1);
   }
 
+  void middleClickPreparesSelectionWhileBackAndForwardKeepIt() {
+    GridFixture fixture(100);
+    // Selecting an unselected item on middle-click replaces selection.
+    fixture.grid.prepareShortcutPress(3, Qt::MiddleButton);
+    QCOMPARE(fixture.model.selection(), QList<int>{3});
+
+    // Back, forward and extra buttons keep the selection unchanged even over another item.
+    fixture.grid.prepareShortcutPress(1, Qt::BackButton);
+    QCOMPARE(fixture.model.selection(), QList<int>{3});
+    fixture.grid.prepareShortcutPress(2, Qt::ForwardButton);
+    QCOMPARE(fixture.model.selection(), QList<int>{3});
+    fixture.grid.prepareShortcutPress(0, Qt::ExtraButton3);
+    QCOMPARE(fixture.model.selection(), QList<int>{3});
+
+    // Middle-clicking inside a multi-selection or on empty space keeps it.
+    fixture.model.select({1, 3, 4});
+    fixture.grid.prepareShortcutPress(3, Qt::MiddleButton);
+    QCOMPARE(fixture.model.selection(), (QList<int>{1, 3, 4}));
+    fixture.grid.prepareShortcutPress(-1, Qt::MiddleButton);
+    QCOMPARE(fixture.model.selection(), (QList<int>{1, 3, 4}));
+  }
+
   void controlWheelZoomsAndStoresTheSize() {
     GridFixture fixture;
     QSignalSpy committed(&fixture.grid, &FolderGridController::iconSizeCommitted);

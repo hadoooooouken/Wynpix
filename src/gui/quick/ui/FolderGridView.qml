@@ -219,20 +219,29 @@ FocusScope {
     MouseArea {
         id: pointerArea
 
+        // Left and right buttons drive selection, drag and the context menu;
+        // every other button is an action shortcut.
+        function isShortcutButton(button: int): bool {
+            return button !== Qt.LeftButton && button !== Qt.RightButton;
+        }
+
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: scrollBar.left
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton | Qt.ForwardButton
+        acceptedButtons: Qt.AllButtons
 
         onWidthChanged: root.controller.setViewWidth(width)
         onContainsMouseChanged: root.updateHoveredIndex()
         onPressed: mouse => {
             root.forceActiveFocus(Qt.MouseFocusReason);
-            // The back and forward buttons are action shortcuts here.
-            if (mouse.button === Qt.BackButton || mouse.button === Qt.ForwardButton) {
-                Actions.handleMousePress(mouse);
+            if (isShortcutButton(mouse.button)) {
+                // Reject the press and defer dispatch so modal dialogs never
+                // swallow the release and leave pointerArea grabbed/pressed.
+                mouse.accepted = false;
+                root.controller.prepareShortcutPress(root.itemAt(mouse.x, mouse.y), mouse.button);
+                Actions.scheduleMousePress(mouse);
                 return;
             }
             root.controller.press(root.itemAt(mouse.x, mouse.y), mouse.button, mouse.modifiers,
@@ -242,10 +251,17 @@ FocusScope {
             root.updateHoveredIndex();
             root.controller.move(Qt.point(mouse.x, mouse.y), mouse.buttons, mouse.modifiers);
         }
-        onReleased: mouse => root.controller.release(root.itemAt(mouse.x, mouse.y), mouse.button,
-                                                     Qt.point(mouse.x, mouse.y))
-        onDoubleClicked: mouse => root.controller.doubleClick(root.itemAt(mouse.x, mouse.y),
-                                                              mouse.button)
+        onReleased: mouse => {
+            if (isShortcutButton(mouse.button))
+                return;
+            root.controller.release(root.itemAt(mouse.x, mouse.y), mouse.button,
+                                    Qt.point(mouse.x, mouse.y));
+        }
+        onDoubleClicked: mouse => {
+            if (isShortcutButton(mouse.button))
+                return;
+            root.controller.doubleClick(root.itemAt(mouse.x, mouse.y), mouse.button);
+        }
         onWheel: wheel => {
             root.controller.wheel(wheel.angleDelta, wheel.pixelDelta, wheel.modifiers);
             wheel.accepted = true;
