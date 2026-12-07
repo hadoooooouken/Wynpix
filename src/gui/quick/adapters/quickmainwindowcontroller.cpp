@@ -168,6 +168,8 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { windowState.toggleFullscreen(); });
     connect(&actions, &ActionManager::closeFullScreenOrExit, this,
             &QuickMainWindowController::closeFullscreenOrExit);
+    connect(&folderView, &FolderViewController::closeWindowRequested, this,
+            &QuickMainWindowController::onCloseRequested);
 
     updateTitle();
 }

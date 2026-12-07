@@ -1030,6 +1030,15 @@ private slots:
     QVERIFY(standbyView.isExitButtonVisible());
   }
 
+  void windowCloseIsRequested() {
+    ThumbnailListModel model;
+    FolderGridController grid(model, folderSettings());
+    FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy closeRequested(&view, &FolderViewController::closeWindowRequested);
+    view.requestWindowClose();
+    QCOMPARE(closeRequested.count(), 1);
+  }
+
   void nameFilterIsPublishedAfterTheDelay() {
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());

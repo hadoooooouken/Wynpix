@@ -442,11 +442,21 @@ FocusScope {
 
                 TopBarButton {
                     Layout.preferredWidth: root.windowButtonWidth
-                    Layout.leftMargin: root.controller.fullscreen ? 0 : root.captionSpacing
+                    Layout.leftMargin: root.captionSpacing
                     visible: root.controller.exitButtonVisible
                     glyph: FluentIcons.ArrowExit20
                     toolTip: qsTr("Quit Wynpix")
-                    onPressed: Actions.invoke("exit")
+                    onClicked: Actions.invoke("exit")
+                }
+
+                TopBarButton {
+                    Layout.preferredWidth: root.windowButtonWidth
+                    Layout.leftMargin: root.captionSpacing
+                    visible: root.controller.fullscreen
+                    glyph: FluentIcons.Dismiss16
+                    glyphSize: Theme.compactIconSize
+                    toolTip: qsTr("Close")
+                    onClicked: root.controller.requestWindowClose()
                 }
             }
         }
@@ -614,6 +624,7 @@ FocusScope {
         id: button
 
         required property int glyph
+        property int glyphSize: Theme.standardIconSize
         property string toolTip
         // Checked look, not toggled by a press.
         property bool active: false
@@ -646,6 +657,7 @@ FocusScope {
         }
         contentItem: IconGlyph {
             icon: button.glyph
+            size: button.glyphSize
         }
     }
 

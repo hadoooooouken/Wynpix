@@ -511,6 +511,10 @@ bool FolderViewController::dropFoldersOnBookmarks(const QList<QUrl> &urls) {
     return mBookmarks.addFolders(urls);
 }
 
+void FolderViewController::requestWindowClose() {
+    emit closeWindowRequested();
+}
+
 void FolderViewController::requestTransfer(const QList<QString> &paths,
                                            const QString &destination, Qt::DropAction action) {
     if (action == Qt::CopyAction)
