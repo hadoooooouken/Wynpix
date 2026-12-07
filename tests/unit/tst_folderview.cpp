@@ -990,6 +990,9 @@ private slots:
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());
     FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy exitButton(&view, &FolderViewController::exitButtonVisibleChanged);
+    QVERIFY(!view.isExitButtonVisible());
+
     UiSettingsSnapshot settings = folderSettings();
     settings.folderView.placesPanel = true;
     settings.folderView.placesPanelWidth = 333;
@@ -998,6 +1001,7 @@ private slots:
     settings.folderView.formatFilter = {u"png"_s};
     settings.folderView.bookmarks = {u"C:/x"_s, u"C:/y"_s};
     settings.folderView.iconSize = 200;
+    settings.folderView.standbyMode = true;
     view.applySettings(settings);
     QVERIFY(view.isPlacesPanelEnabled());
     QCOMPARE(view.placesPanelWidth(), 333);
@@ -1007,6 +1011,23 @@ private slots:
     QVERIFY(view.formatFilter()->checkedExtensions().contains(u"png"_s));
     QCOMPARE(view.bookmarks()->paths(), (QStringList{u"C:/x"_s, u"C:/y"_s}));
     QCOMPARE(grid.iconSize(), 200);
+    QVERIFY(view.isExitButtonVisible());
+    QCOMPARE(exitButton.count(), 1);
+
+    // Reapplying the same standby setting emits no duplicate signal.
+    view.applySettings(settings);
+    QCOMPARE(exitButton.count(), 1);
+
+    settings.folderView.standbyMode = false;
+    view.applySettings(settings);
+    QVERIFY(!view.isExitButtonVisible());
+    QCOMPARE(exitButton.count(), 2);
+
+    // Constructing the controller with standby enabled initializes the flag.
+    settings.folderView.standbyMode = true;
+    FolderGridController standbyGrid(model, settings);
+    FolderViewController standbyView(standbyGrid, settings, u"C:/home"_s);
+    QVERIFY(standbyView.isExitButtonVisible());
   }
 
   void nameFilterIsPublishedAfterTheDelay() {

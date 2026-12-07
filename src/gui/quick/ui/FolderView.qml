@@ -443,6 +443,7 @@ FocusScope {
                 TopBarButton {
                     Layout.preferredWidth: root.windowButtonWidth
                     Layout.leftMargin: root.controller.fullscreen ? 0 : root.captionSpacing
+                    visible: root.controller.exitButtonVisible
                     glyph: FluentIcons.ArrowExit20
                     toolTip: qsTr("Quit Wynpix")
                     onPressed: Actions.invoke("exit")

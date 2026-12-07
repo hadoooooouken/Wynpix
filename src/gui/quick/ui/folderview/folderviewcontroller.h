@@ -68,6 +68,7 @@ class FolderViewController : public QObject {
     Q_PROPERTY(int placesPanelMinimumWidth READ placesPanelMinimumWidth CONSTANT FINAL)
     Q_PROPERTY(bool bookmarksExpanded READ bookmarksExpanded NOTIFY placesPanelChanged FINAL)
     Q_PROPERTY(bool treeExpanded READ treeExpanded NOTIFY placesPanelChanged FINAL)
+    Q_PROPERTY(bool exitButtonVisible READ isExitButtonVisible NOTIFY exitButtonVisibleChanged FINAL)
 
 public:
     // The places panel needs a view at least this wide.
@@ -101,6 +102,7 @@ public:
     [[nodiscard]] static int placesPanelMinimumWidth();
     [[nodiscard]] bool bookmarksExpanded() const;
     [[nodiscard]] bool treeExpanded() const;
+    [[nodiscard]] bool isExitButtonVisible() const;
 
     // --- application (Quick UI host) -------------------------------------
     void applySettings(const UiSettingsSnapshot &settings);
@@ -168,6 +170,7 @@ signals:
     void folderSortingModeChanged();
     void nameFilterChanged();
     void placesPanelChanged();
+    void exitButtonVisibleChanged();
     // The first activation needs the folder tree (setFolderTree()).
     void folderTreeRequested();
     // Readiness for the cold-start reveal.
@@ -224,6 +227,7 @@ private:
     int mPlacesPanelWidth = kPlacesPanelMinimumWidth;
     bool mBookmarksExpanded = true;
     bool mTreeExpanded = true;
+    bool mExitButtonVisible = false;
     // 0 until the view reports its width (the panel counts as fitting).
     int mViewWidth = 0;
 

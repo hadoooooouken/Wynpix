@@ -70,6 +70,7 @@ UiSettingsSnapshot BridgeSnapshots::readUiSettings(Settings &settings) {
               .bookmarksExpanded = settings.placesPanelBookmarksExpanded(),
               .treeExpanded = settings.placesPanelTreeExpanded(),
               .masonry = settings.folderViewMasonry(),
+              .standbyMode = settings.standbyMode(),
           },
       .overlays =
           {

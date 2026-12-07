@@ -81,6 +81,9 @@ struct FolderViewSettings {
   bool treeExpanded{};
   // The grid lays its images out in rows of equal height (masonry).
   bool masonry{};
+  // The full-exit button in the top bar is shown only when closing suspends
+  // to standby.
+  bool standbyMode{};
 
   friend bool operator==(const FolderViewSettings &,
                          const FolderViewSettings &) = default;

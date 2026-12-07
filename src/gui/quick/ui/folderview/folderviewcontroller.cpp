@@ -134,6 +134,10 @@ bool FolderViewController::treeExpanded() const {
     return mTreeExpanded;
 }
 
+bool FolderViewController::isExitButtonVisible() const {
+    return mExitButtonVisible;
+}
+
 //------------------------------------------------------------------------------
 // Application
 
@@ -146,6 +150,10 @@ void FolderViewController::applySettings(const UiSettingsSnapshot &settings) {
     mDropAction = folderView.dropAction;
     mFormatFilter.setCheckedExtensions(folderView.formatFilter);
     mBookmarks.setPaths(folderView.bookmarks);
+    if (mExitButtonVisible != folderView.standbyMode) {
+        mExitButtonVisible = folderView.standbyMode;
+        emit exitButtonVisibleChanged();
+    }
     mGrid.applySettings(settings);
 }
 
