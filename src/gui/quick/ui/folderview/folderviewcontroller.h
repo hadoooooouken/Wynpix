@@ -4,6 +4,7 @@
 #include <QList>
 #include <QObject>
 #include <QPersistentModelIndex>
+#include <QPointF>
 #include <QPointer>
 #include <QSet>
 #include <QString>
@@ -11,6 +12,8 @@
 #include <QTimer>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
+
+#include <optional>
 
 #include "gui/quick/bridges/settingsenums.h"
 #include "gui/quick/bridges/uisettings.h"
@@ -140,9 +143,13 @@ public:
     Q_INVOKABLE void listFolder(const QModelIndex &index);
     // A folder picked in the "new bookmark" dialog.
     Q_INVOKABLE void addBookmark(const QUrl &folder);
-    // Drops (action: a Qt::DropAction).
-    Q_INVOKABLE void dropOnFolder(const QList<QUrl> &urls, const QModelIndex &index, int action);
-    Q_INVOKABLE void dropOnBookmark(const QList<QUrl> &urls, const QString &path, int action);
+    // Drops (action: a Qt::DropAction for completePendingDrop).
+    Q_INVOKABLE bool requestDropOnFolder(const QList<QUrl> &urls, const QModelIndex &index,
+                                         QPointF position);
+    Q_INVOKABLE bool requestDropOnBookmark(const QList<QUrl> &urls, const QString &path,
+                                           QPointF position);
+    Q_INVOKABLE void completePendingDrop(int action);
+    Q_INVOKABLE void cancelPendingDrop();
     // Folders dropped onto the bookmarks header or the new bookmark button;
     // returns whether one was bookmarked.
     Q_INVOKABLE bool dropFoldersOnBookmarks(const QList<QUrl> &urls);
@@ -176,6 +183,8 @@ signals:
     void directorySelected(const QString &path);
     void copyUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
     void moveUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
+    void dropMenuRequested(QPointF position);
+    void dropMenuClosed();
 
     // To be stored.
     void placesPanelEnabledRequested(bool enabled);
@@ -191,6 +200,7 @@ private:
     void notifyIfFilesystemViewReady();
     void requestTransfer(const QList<QString> &paths, const QString &destination,
                          Qt::DropAction action);
+    void dispatchDrop(QList<QString> paths, QString destination, QPointF position);
     void setPlacesPanelState(bool enabled, int width, bool bookmarks, bool tree);
 
     FolderGridController &mGrid;
@@ -206,6 +216,7 @@ private:
     QString mDirectoryPath;
     SettingsEnums::SortingMode mSortingMode = SettingsEnums::SortingMode::Name;
     SettingsEnums::SortingMode mFolderSortingMode = SettingsEnums::SortingMode::Name;
+    SettingsEnums::FolderDropAction mDropAction = SettingsEnums::FolderDropAction::Ask;
     QString mNameFilter;
     QTimer mNameFilterTimer;
 
@@ -221,6 +232,12 @@ private:
     QString mDirectoryToLoad;
     QSet<QString> mLoadedDirectories;
     bool mReadyReported = false;
+    struct PendingDrop {
+        QList<QString> paths;
+        QString destination;
+    };
+
     // Folders above the current one that are being listed (normalized).
     QSet<QString> mListingAncestors;
+    std::optional<PendingDrop> mPendingDrop;
 };

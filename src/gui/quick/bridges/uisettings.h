@@ -71,6 +71,7 @@ struct FolderViewSettings {
   SettingsEnums::SortingMode sortingMode{};
   // Sorting of the folder icons (folderIconSortingMode).
   SettingsEnums::SortingMode folderSortingMode{};
+  SettingsEnums::FolderDropAction dropAction{};
   // Extensions the grid shows; empty for all formats.
   QStringList formatFilter;
   QStringList bookmarks;

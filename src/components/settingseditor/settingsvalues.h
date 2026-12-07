@@ -30,6 +30,7 @@ struct GeneralSettings {
     Q_PROPERTY(bool autoResizeWindow MEMBER autoResizeWindow FINAL)
     Q_PROPERTY(int autoResizeLimitStep MEMBER autoResizeLimitStep FINAL)
     Q_PROPERTY(int sortingMode MEMBER sortingMode FINAL)
+    Q_PROPERTY(int folderDropAction MEMBER folderDropAction FINAL)
     Q_PROPERTY(bool sortFolders MEMBER sortFolders FINAL)
     Q_PROPERTY(bool showHiddenFiles MEMBER showHiddenFiles FINAL)
     Q_PROPERTY(int slideshowIntervalMs MEMBER slideshowIntervalMs FINAL)
@@ -46,6 +47,7 @@ public:
     bool autoResizeWindow = false;
     int autoResizeLimitStep = 0; // SettingsScales::autoResizeLimit*
     int sortingMode = 0;         // SortingMode
+    int folderDropAction = 0;    // FolderDropAction
     bool sortFolders = false;
     bool showHiddenFiles = false;
     int slideshowIntervalMs = 0;

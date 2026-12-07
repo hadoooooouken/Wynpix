@@ -51,6 +51,7 @@ class SettingsEditorModel final : public QObject {
     Q_PROPERTY(QVariantList panelPositions READ panelPositions CONSTANT FINAL)
     Q_PROPERTY(QVariantList folderEndActions READ folderEndActions CONSTANT FINAL)
     Q_PROPERTY(QVariantList sortingModes READ sortingModes CONSTANT FINAL)
+    Q_PROPERTY(QVariantList folderDropActions READ folderDropActions CONSTANT FINAL)
     Q_PROPERTY(QVariantList fitModes READ fitModes CONSTANT FINAL)
     Q_PROPERTY(QVariantList focusPoints READ focusPoints CONSTANT FINAL)
     Q_PROPERTY(QVariantList scalingFilters READ scalingFilters CONSTANT FINAL)
@@ -123,6 +124,7 @@ public:
     [[nodiscard]] static QVariantList panelPositions();
     [[nodiscard]] static QVariantList folderEndActions();
     [[nodiscard]] static QVariantList sortingModes();
+    [[nodiscard]] static QVariantList folderDropActions();
     [[nodiscard]] static QVariantList fitModes();
     [[nodiscard]] static QVariantList focusPoints();
     [[nodiscard]] static QVariantList scalingFilters();

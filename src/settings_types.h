@@ -9,6 +9,8 @@ enum SortingMode {
   SORT_TIME_DESC
 };
 
+enum FolderDropAction { DROP_ASK, DROP_COPY, DROP_MOVE };
+
 enum ImageFitMode {
   FIT_WINDOW,
   FIT_WIDTH,

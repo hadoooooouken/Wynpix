@@ -301,9 +301,10 @@ FocusScope {
                 root.controller.dragLeft();
                 return;
             }
-            root.controller.drop(drop.urls, drop.source, root.itemAt(drop.x, drop.y),
-                                 drop.proposedAction);
-            drop.accept(drop.proposedAction);
+            if (root.controller.requestDrop(drop.urls, drop.source, root.itemAt(drop.x, drop.y),
+                                            Qt.point(drop.x, drop.y))) {
+                drop.accept(Qt.CopyAction);
+            }
         }
     }
 

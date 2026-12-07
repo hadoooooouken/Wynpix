@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QPoint>
 #include <QPointF>
+#include <QPointer>
 #include <QRectF>
 #include <QString>
 #include <QTimer>
@@ -13,6 +14,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
+#include <optional>
 
 #include "gui/quick/bridges/uisettings.h"
 #include "gui/quick/ui/folderview/foldergridlayout.h"
@@ -149,9 +151,13 @@ public:
     // Drag and drop over the grid: index is the item under the pointer,
     // action a Qt::DropAction.
     [[nodiscard]] Q_INVOKABLE static bool acceptsDropAction(int action);
+    [[nodiscard]] Q_INVOKABLE bool canDropAt(QObject *source, int index) const;
     Q_INVOKABLE void dragMoved(int index);
     Q_INVOKABLE void dragLeft();
-    Q_INVOKABLE void drop(const QList<QUrl> &urls, QObject *source, int index, int action);
+    Q_INVOKABLE bool requestDrop(const QList<QUrl> &urls, QObject *source, int index,
+                                 QPointF position);
+    Q_INVOKABLE void completePendingDrop(int action);
+    Q_INVOKABLE void cancelPendingDrop();
     // Context menu rows.
     Q_INVOKABLE void openSelected();
     Q_INVOKABLE void requestBatchConversion();
@@ -189,12 +195,15 @@ signals:
     void contextMenuRequested(QPointF position);
     void draggedOver(int index);
     void urlsDropped(const QList<QUrl> &urls, QObject *source, int index, Qt::DropAction action);
+    void dropMenuRequested(QPointF position);
+    void dropMenuClosed();
     void openSelectedRequested();
     void batchConversionRequested();
     void batchAddRequested();
 
 private:
     [[nodiscard]] bool checkRange(int index) const;
+    [[nodiscard]] int effectiveDropTarget(int index) const;
     [[nodiscard]] int current() const;
     [[nodiscard]] int itemAbove(int index) const;
     [[nodiscard]] int itemBelow(int index) const;
@@ -257,9 +266,17 @@ private:
     // Item under the pointer of the drag in progress, -1 for none.
     int mDragTarget = -1;
 
+    struct PendingDrop {
+        QList<QUrl> urls;
+        QPointer<QObject> source;
+        bool hadSource = false;
+        int index = -1;
+    };
+
     bool mRubberBandActive = false;
     // Start of the rubber band in content coordinates.
     QPointF mRubberBandOrigin;
     QRectF mRubberBand;
     QList<int> mRubberBandStartSelection;
+    std::optional<PendingDrop> mPendingDrop;
 };

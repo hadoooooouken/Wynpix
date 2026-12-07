@@ -39,6 +39,7 @@ SettingsValues validValues() {
     v.general.language = u"de_DE"_s;
     v.general.autoResizeLimitStep = 18;
     v.general.sortingMode = SORT_TIME_DESC;
+    v.general.folderDropAction = DROP_MOVE;
     v.general.slideshowIntervalMs = 3000;
     v.view.folderEndAction = FOLDER_END_LOOP;
     v.view.panelEnabled = true;
@@ -173,6 +174,7 @@ private slots:
     void loadFallsBackToOfferedChoices() {
         EditorFixture f;
         f.values.stored.general.language = u"xx_XX"_s;
+        f.values.stored.general.folderDropAction = 99;
         f.values.stored.view.scalingFilter = 99;
         f.values.stored.view.monitorProfileType = u"Bogus"_s;
         f.values.stored.view.hdrOperator = 9;
@@ -181,6 +183,7 @@ private slots:
         SettingsEditorModel editor(f.values, f.shortcuts);
         editor.load();
         QCOMPARE(editor.general().language, u"en_US"_s);
+        QCOMPARE(editor.general().folderDropAction, static_cast<int>(DROP_ASK));
         QCOMPARE(editor.view().scalingFilter, static_cast<int>(QI_FILTER_BILINEAR));
         QCOMPARE(editor.view().monitorProfileType, u"System"_s);
         QCOMPARE(editor.view().hdrOperator, 0);

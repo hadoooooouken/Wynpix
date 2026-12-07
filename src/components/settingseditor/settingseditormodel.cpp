@@ -186,6 +186,10 @@ QVariantList SettingsEditorModel::sortingModes() {
     return SettingsOptions::toVariantList(SettingsOptions::sortingModes());
 }
 
+QVariantList SettingsEditorModel::folderDropActions() {
+    return SettingsOptions::toVariantList(SettingsOptions::folderDropActions());
+}
+
 QVariantList SettingsEditorModel::fitModes() {
     return SettingsOptions::toVariantList(SettingsOptions::fitModes());
 }
@@ -334,6 +338,9 @@ void SettingsEditorModel::normalize(SettingsValues &values) const {
     values.general.language =
         offeredOr(SettingsOptions::languages(), values.general.language,
                   SettingsOptions::kFallbackLanguage.toString());
+    values.general.folderDropAction =
+        offeredOr(SettingsOptions::folderDropActions(), values.general.folderDropAction,
+                  static_cast<int>(DROP_ASK));
     values.view.scalingFilter = offeredOr(SettingsOptions::scalingFilters(),
                                           values.view.scalingFilter, kFallbackScalingFilter);
 

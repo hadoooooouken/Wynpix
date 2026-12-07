@@ -75,6 +75,13 @@ enum class SortingMode {
 };
 Q_ENUM_NS(SortingMode)
 
+enum class FolderDropAction {
+  Ask = DROP_ASK,
+  Copy = DROP_COPY,
+  Move = DROP_MOVE,
+};
+Q_ENUM_NS(FolderDropAction)
+
 enum class ZoomIndicatorMode {
   Disabled = INDICATOR_DISABLED,
   Enabled = INDICATOR_ENABLED,

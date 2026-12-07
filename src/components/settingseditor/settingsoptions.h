@@ -34,6 +34,7 @@ inline constexpr QStringView kCustomMonitorProfile = u"Custom";
 [[nodiscard]] SettingsOptionList panelPositions();
 [[nodiscard]] SettingsOptionList folderEndActions();
 [[nodiscard]] SettingsOptionList sortingModes();
+[[nodiscard]] SettingsOptionList folderDropActions();
 [[nodiscard]] SettingsOptionList fitModes();
 [[nodiscard]] SettingsOptionList focusPoints();
 [[nodiscard]] SettingsOptionList scalingFilters();

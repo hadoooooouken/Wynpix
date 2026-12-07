@@ -5,6 +5,8 @@
 #include <QFileInfo>
 #include <QFileSystemModel>
 
+#include <utility>
+
 namespace {
 constexpr int kFirstSortingMode = static_cast<int>(SettingsEnums::SortingMode::Name);
 constexpr int kLastSortingMode = static_cast<int>(SettingsEnums::SortingMode::TimeDescending);
@@ -40,6 +42,8 @@ FolderViewController::FolderViewController(FolderGridController &grid,
             &FolderViewController::bookmarksRequested);
     connect(&mFormatFilter, &FormatFilterModel::filterSelected, this,
             &FolderViewController::formatFilterSelected);
+    connect(&mGrid, &FolderGridController::dropMenuRequested, this,
+            [this]() { cancelPendingDrop(); });
     mNameFilterTimer.setSingleShot(true);
     mNameFilterTimer.setInterval(kNameFilterDelayMs);
     connect(&mNameFilterTimer, &QTimer::timeout, this,
@@ -139,6 +143,7 @@ void FolderViewController::applySettings(const UiSettingsSnapshot &settings) {
     setPlacesPanelState(folderView.placesPanel, folderView.placesPanelWidth,
                         folderView.bookmarksExpanded, folderView.treeExpanded);
     setFolderSortingMode(folderView.folderSortingMode);
+    mDropAction = folderView.dropAction;
     mFormatFilter.setCheckedExtensions(folderView.formatFilter);
     mBookmarks.setPaths(folderView.bookmarks);
     mGrid.applySettings(settings);
@@ -150,6 +155,8 @@ void FolderViewController::setActive(bool active) {
     mActive = active;
     emit activeChanged();
     if (!active) {
+        cancelPendingDrop();
+        mGrid.cancelPendingDrop();
         mGrid.focusLost();
         return;
     }
@@ -410,35 +417,86 @@ void FolderViewController::addBookmark(const QUrl &folder) {
 }
 
 // FolderView::onDroppedInByIndex().
-void FolderViewController::dropOnFolder(const QList<QUrl> &urls, const QModelIndex &index,
-                                        int action) {
+bool FolderViewController::requestDropOnFolder(const QList<QUrl> &urls, const QModelIndex &index,
+                                                 QPointF position) {
     if (!mTree || !index.isValid() || index.model() != mTree) {
         qWarning() << "FolderViewController cannot drop onto a folder outside the folder tree";
-        return;
+        return false;
     }
+    const QString destination = mTree->filePath(index);
+    if (destination.isEmpty())
+        return false;
+    const QString normalizedDestination = normalizedDirectory(destination);
     QList<QString> paths;
-    for (const QUrl &url : urls)
-        paths.append(url.toLocalFile());
-    requestTransfer(paths, mTree->filePath(index), static_cast<Qt::DropAction>(action));
+    for (const QUrl &url : urls) {
+        const QString localPath = url.toLocalFile();
+        if (localPath.isEmpty() || normalizedDirectory(localPath) == normalizedDestination)
+            continue;
+        paths.append(localPath);
+    }
+    if (paths.isEmpty())
+        return false;
+    dispatchDrop(std::move(paths), destination, position);
+    return true;
 }
 
 // BookmarksItem::dropEvent(): folders become bookmarks, files go into the
 // bookmarked folder.
-void FolderViewController::dropOnBookmark(const QList<QUrl> &urls, const QString &path,
-                                          int action) {
+bool FolderViewController::requestDropOnBookmark(const QList<QUrl> &urls, const QString &path,
+                                                   QPointF position) {
+    bool bookmarked = false;
     QList<QString> files;
     for (const QUrl &url : urls) {
         const QString localPath = url.toLocalFile();
         if (localPath.isEmpty())
             continue;
         const QFileInfo info(localPath);
-        if (isFolder(info))
+        if (isFolder(info)) {
             mBookmarks.add(localPath);
-        else if (info.isFile())
+            bookmarked = true;
+        } else if (info.isFile()) {
             files.append(localPath);
+        }
     }
-    if (!files.isEmpty())
-        requestTransfer(files, path, static_cast<Qt::DropAction>(action));
+    if (files.isEmpty() || path.isEmpty())
+        return bookmarked;
+    dispatchDrop(std::move(files), path, position);
+    return true;
+}
+
+void FolderViewController::dispatchDrop(QList<QString> paths, QString destination,
+                                        QPointF position) {
+    mGrid.cancelPendingDrop();
+    if (mDropAction == SettingsEnums::FolderDropAction::Copy) {
+        cancelPendingDrop();
+        requestTransfer(paths, destination, Qt::CopyAction);
+        return;
+    }
+    if (mDropAction == SettingsEnums::FolderDropAction::Move) {
+        cancelPendingDrop();
+        requestTransfer(paths, destination, Qt::MoveAction);
+        return;
+    }
+    mPendingDrop = PendingDrop{
+        .paths = std::move(paths),
+        .destination = std::move(destination),
+    };
+    emit dropMenuRequested(position);
+}
+
+void FolderViewController::completePendingDrop(int action) {
+    if (!mPendingDrop)
+        return;
+    const PendingDrop pending = std::move(*mPendingDrop);
+    mPendingDrop.reset();
+    requestTransfer(pending.paths, pending.destination, static_cast<Qt::DropAction>(action));
+}
+
+void FolderViewController::cancelPendingDrop() {
+    if (!mPendingDrop)
+        return;
+    mPendingDrop.reset();
+    emit dropMenuClosed();
 }
 
 bool FolderViewController::dropFoldersOnBookmarks(const QList<QUrl> &urls) {

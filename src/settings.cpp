@@ -467,6 +467,19 @@ SortingMode Settings::sortingMode() {
   return static_cast<SortingMode>(mode);
 }
 //------------------------------------------------------------------------------
+void Settings::setFolderDropAction(FolderDropAction mode) {
+  if (mode < DROP_ASK || mode > DROP_MOVE)
+    mode = DROP_ASK;
+  settings->settingsConf->setValue("folderDropAction", mode);
+}
+
+FolderDropAction Settings::folderDropAction() {
+  int mode = settings->settingsConf->value("folderDropAction", DROP_ASK).toInt();
+  if (mode < DROP_ASK || mode > DROP_MOVE)
+    mode = DROP_ASK;
+  return static_cast<FolderDropAction>(mode);
+}
+//------------------------------------------------------------------------------
 void Settings::setFolderIconSortingMode(SortingMode mode) {
   if (mode < 0 || mode > SortingMode::SORT_TIME_DESC)
     mode = SortingMode::SORT_TIME_DESC;

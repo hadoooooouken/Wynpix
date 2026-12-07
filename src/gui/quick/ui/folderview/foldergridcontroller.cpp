@@ -35,6 +35,16 @@ FolderGridController::FolderGridController(ThumbnailListModel &model,
     // When a directory is populated / reset, determine initial masonry readiness.
     connect(&mModel, &QAbstractItemModel::modelReset, this,
             &FolderGridController::onModelReset);
+    // Cancel an open drop menu targeting a grid item if rows shift or disappear.
+    const auto cancelIndexedDrop = [this]() {
+        if (mPendingDrop && mPendingDrop->index >= 0)
+            cancelPendingDrop();
+    };
+    connect(&mModel, &QAbstractItemModel::rowsInserted, this, cancelIndexedDrop);
+    connect(&mModel, &QAbstractItemModel::rowsRemoved, this, cancelIndexedDrop);
+    connect(&mModel, &QAbstractItemModel::rowsMoved, this, cancelIndexedDrop);
+    connect(&mModel, &QAbstractItemModel::layoutChanged, this, cancelIndexedDrop);
+    connect(&mModel, &ThumbnailListModel::dirCountChanged, this, cancelIndexedDrop);
     // Dynamic additions and removals update the layout.
     connect(&mModel, &ThumbnailListModel::countChanged, this,
             &FolderGridController::updateLayout);
@@ -301,6 +311,7 @@ void FolderGridController::resetMasonryReadiness() {
 }
 
 void FolderGridController::onModelReset() {
+    cancelPendingDrop();
     resetMasonryReadiness();
     updateLayout();
 }
@@ -729,6 +740,16 @@ bool FolderGridController::acceptsDropAction(int action) {
     return dropAction == Qt::CopyAction || dropAction == Qt::MoveAction;
 }
 
+bool FolderGridController::canDropAt(QObject *source, int index) const {
+    if (!checkRange(index) || index >= mModel.dirCount())
+        return source == nullptr;
+    return source == nullptr || !mModel.selection().contains(index);
+}
+
+int FolderGridController::effectiveDropTarget(int index) const {
+    return checkRange(index) && index < mModel.dirCount() ? index : -1;
+}
+
 // FolderGridView::dragMoveEvent(): a new target removes the frame of the
 // previous one; the presenter frames the new one if it is a directory.
 void FolderGridController::dragMoved(int index) {
@@ -744,14 +765,55 @@ void FolderGridController::dragLeft() {
     mModel.setDragHover(-1);
 }
 
-void FolderGridController::drop(const QList<QUrl> &urls, QObject *source, int index, int action) {
+bool FolderGridController::requestDrop(const QList<QUrl> &urls, QObject *source, int index,
+                                       QPointF position) {
     dragLeft();
+    const bool hasLocalFile = std::ranges::any_of(urls, [](const QUrl &url) {
+        return !url.toLocalFile().isEmpty();
+    });
+    if (!hasLocalFile || !canDropAt(source, index))
+        return false;
+    const int targetIndex = effectiveDropTarget(index);
+    if (mFolderView.dropAction == SettingsEnums::FolderDropAction::Copy) {
+        cancelPendingDrop();
+        emit urlsDropped(urls, source, targetIndex, Qt::CopyAction);
+        return true;
+    }
+    if (mFolderView.dropAction == SettingsEnums::FolderDropAction::Move) {
+        cancelPendingDrop();
+        emit urlsDropped(urls, source, targetIndex, Qt::MoveAction);
+        return true;
+    }
+    mPendingDrop = PendingDrop{
+        .urls = urls,
+        .source = source,
+        .hadSource = source != nullptr,
+        .index = targetIndex,
+    };
+    emit dropMenuRequested(position);
+    return true;
+}
+
+void FolderGridController::completePendingDrop(int action) {
+    if (!mPendingDrop)
+        return;
+    const PendingDrop pending = *mPendingDrop;
+    mPendingDrop.reset();
+    if (pending.hadSource && !pending.source)
+        return;
     if (!acceptsDropAction(action)) {
         qWarning() << "FolderGridController ignores a drop with action" << action;
         return;
     }
-    emit urlsDropped(urls, source, checkRange(index) ? index : -1,
+    emit urlsDropped(pending.urls, pending.source.data(), pending.index,
                      static_cast<Qt::DropAction>(action));
+}
+
+void FolderGridController::cancelPendingDrop() {
+    if (!mPendingDrop)
+        return;
+    mPendingDrop.reset();
+    emit dropMenuClosed();
 }
 
 void FolderGridController::openSelected() {

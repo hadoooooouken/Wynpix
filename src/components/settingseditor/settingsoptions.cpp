@@ -97,6 +97,14 @@ SettingsOptionList sortingModes() {
     };
 }
 
+SettingsOptionList folderDropActions() {
+    return {
+        option(DROP_ASK, QT_TRANSLATE_NOOP("SettingsDialog", "Always ask")),
+        option(DROP_COPY, QT_TRANSLATE_NOOP("SettingsDialog", "Copy")),
+        option(DROP_MOVE, QT_TRANSLATE_NOOP("SettingsDialog", "Move")),
+    };
+}
+
 SettingsOptionList fitModes() {
     return {
         option(FIT_WINDOW, QT_TRANSLATE_NOOP("SettingsDialog", "Fit to window")),

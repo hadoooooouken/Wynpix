@@ -766,14 +766,79 @@ private slots:
     QVERIFY(!fixture.model.data(fixture.model.index(3), ThumbnailListModel::DragHoverRole).toBool());
 
     const QList<QUrl> urls{QUrl::fromLocalFile(u"C:/images/a.png"_s)};
-    fixture.grid.drop(urls, nullptr, 3, Qt::MoveAction);
+    QVERIFY(fixture.grid.requestDrop(urls, nullptr, 3, QPointF(10, 20)));
+    fixture.grid.completePendingDrop(Qt::MoveAction);
     QCOMPARE(dropped.count(), 1);
     QCOMPARE(dropped.first().at(0).value<QList<QUrl>>(), urls);
-    QCOMPARE(dropped.first().at(2).toInt(), 3);
+    QCOMPARE(dropped.first().at(2).toInt(), -1);
     QCOMPARE(dropped.first().at(3).value<Qt::DropAction>(), Qt::MoveAction);
+    QVERIFY(fixture.grid.requestDrop(urls, nullptr, 3, QPointF(10, 20)));
     QTest::ignoreMessage(QtWarningMsg, "FolderGridController ignores a drop with action 4");
-    fixture.grid.drop(urls, nullptr, 3, Qt::LinkAction);
+    fixture.grid.completePendingDrop(Qt::LinkAction);
     QCOMPARE(dropped.count(), 1);
+  }
+
+  void dropMenuValidatesTargetsAndDispatchesPendingGridDrop() {
+    GridFixture fixture;
+    fixture.model.setDirCount(2);
+    fixture.model.select(QList<int>{0});
+    QObject internalSource;
+    const QList<QUrl> urls{QUrl::fromLocalFile(u"C:/images/a.png"_s)};
+    QSignalSpy menuRequested(&fixture.grid, &FolderGridController::dropMenuRequested);
+    QSignalSpy menuClosed(&fixture.grid, &FolderGridController::dropMenuClosed);
+    QSignalSpy dropped(&fixture.grid, &FolderGridController::urlsDropped);
+
+    // Folders not in the current selection accept drops; external drops onto
+    // empty space or file cells fall back to the current folder (-1), while
+    // internal drops onto files, current folder or selected folders are rejected.
+    QVERIFY(fixture.grid.canDropAt(nullptr, 1));
+    QVERIFY(fixture.grid.canDropAt(&internalSource, 1));
+    QVERIFY(!fixture.grid.canDropAt(&internalSource, 0));
+    QVERIFY(fixture.grid.canDropAt(nullptr, -1));
+    QVERIFY(!fixture.grid.canDropAt(&internalSource, -1));
+    QVERIFY(fixture.grid.canDropAt(nullptr, 2));
+    QVERIFY(!fixture.grid.canDropAt(&internalSource, 2));
+
+    QVERIFY(!fixture.grid.requestDrop(urls, &internalSource, 2, QPointF(10, 20)));
+    QVERIFY(!fixture.grid.requestDrop(urls, &internalSource, 0, QPointF(10, 20)));
+    QCOMPARE(menuRequested.count(), 0);
+
+    // External drop over a file targets the current directory (-1).
+    QVERIFY(fixture.grid.requestDrop(urls, nullptr, 2, QPointF(10, 20)));
+    QCOMPARE(menuRequested.count(), 1);
+    fixture.grid.completePendingDrop(Qt::CopyAction);
+    QCOMPARE(dropped.count(), 1);
+    QCOMPARE(dropped.first().at(2).toInt(), -1);
+    QCOMPARE(dropped.first().at(3).value<Qt::DropAction>(), Qt::CopyAction);
+
+    // Choosing Move completes the pending drop; cancelling clears it.
+    QVERIFY(fixture.grid.requestDrop(urls, &internalSource, 1, QPointF(15, 25)));
+    QCOMPARE(menuRequested.count(), 2);
+    QCOMPARE(menuRequested.last().at(0).toPointF(), QPointF(15, 25));
+    fixture.grid.completePendingDrop(Qt::MoveAction);
+    QCOMPARE(dropped.count(), 2);
+    QCOMPARE(dropped.last().at(0).value<QList<QUrl>>(), urls);
+    QCOMPARE(dropped.last().at(2).toInt(), 1);
+    QCOMPARE(dropped.last().at(3).value<Qt::DropAction>(), Qt::MoveAction);
+
+    QVERIFY(fixture.grid.requestDrop(urls, nullptr, -1, QPointF(5, 5)));
+    fixture.grid.cancelPendingDrop();
+    QCOMPARE(menuClosed.count(), 1);
+    fixture.grid.completePendingDrop(Qt::CopyAction);
+    QCOMPARE(dropped.count(), 2);
+
+    // Structural model updates invalidate an indexed pending drop and close the menu.
+    QVERIFY(fixture.grid.requestDrop(urls, &internalSource, 1, QPointF(15, 25)));
+    fixture.model.insertItem(0);
+    QCOMPARE(menuClosed.count(), 2);
+    fixture.grid.completePendingDrop(Qt::CopyAction);
+    QCOMPARE(dropped.count(), 2);
+
+    QVERIFY(fixture.grid.requestDrop(urls, nullptr, -1, QPointF(5, 5)));
+    fixture.model.populate(4);
+    QCOMPARE(menuClosed.count(), 3);
+    fixture.grid.completePendingDrop(Qt::CopyAction);
+    QCOMPARE(dropped.count(), 2);
   }
 
   void selectedImagesSkipFolders() {
@@ -1095,7 +1160,7 @@ private slots:
     view.setFolderTree(nullptr);
   }
 
-  void dropsOntoBookmarksAndFolders() {
+  void dropMenuQueuesAndDispatchesPlacesDrops() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QVERIFY(QDir(dir.path()).mkdir(u"folder"_s));
@@ -1108,25 +1173,102 @@ private slots:
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());
     FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy menuRequested(&view, &FolderViewController::dropMenuRequested);
+    QSignalSpy menuClosed(&view, &FolderViewController::dropMenuClosed);
     QSignalSpy copies(&view, &FolderViewController::copyUrlsRequested);
     QSignalSpy moves(&view, &FolderViewController::moveUrlsRequested);
-    view.dropOnBookmark({fileUrl, folderUrl}, u"C:/bookmarked"_s, Qt::CopyAction);
+
+    // Dropping only a folder onto a bookmark bookmarks it without a transfer menu.
+    QVERIFY(view.requestDropOnBookmark({folderUrl}, u"C:/bookmarked"_s, QPointF(8, 12)));
+    QVERIFY(view.bookmarks()->paths().contains(dir.filePath(u"folder"_s)));
+    QCOMPARE(menuRequested.count(), 0);
+    // Only folders are taken by the header.
+    QVERIFY(!view.dropFoldersOnBookmarks({fileUrl}));
+
+    // Dropping a file onto a bookmark opens the menu and dispatches Copy/Move.
+    QVERIFY(view.requestDropOnBookmark({fileUrl}, u"C:/bookmarked"_s, QPointF(8, 12)));
+    QCOMPARE(menuRequested.count(), 1);
+    view.completePendingDrop(Qt::CopyAction);
     QCOMPARE(copies.count(), 1);
     QCOMPARE(copies.first().at(0).value<QList<QString>>(), QList<QString>{file.fileName()});
     QCOMPARE(copies.first().at(1).toString(), u"C:/bookmarked"_s);
-    QVERIFY(view.bookmarks()->paths().contains(dir.filePath(u"folder"_s)));
-    // Only folders are taken by the header.
-    QVERIFY(!view.dropFoldersOnBookmarks({fileUrl}));
 
     QFileSystemModel tree;
     view.setFolderTree(&tree);
     const QModelIndex target = tree.index(dir.filePath(u"folder"_s));
-    view.dropOnFolder({fileUrl}, target, Qt::MoveAction);
+    // Dropping a folder onto itself is ignored.
+    QVERIFY(!view.requestDropOnFolder({folderUrl}, target, QPointF(10, 10)));
+    QCOMPARE(menuRequested.count(), 1);
+
+    QVERIFY(view.requestDropOnFolder({fileUrl}, target, QPointF(20, 30)));
+    QCOMPARE(menuRequested.count(), 2);
+    view.completePendingDrop(Qt::MoveAction);
     QCOMPARE(moves.count(), 1);
+    QCOMPARE(moves.first().at(0).value<QList<QString>>(), QList<QString>{file.fileName()});
     QCOMPARE(moves.first().at(1).toString(), dir.filePath(u"folder"_s));
+
+    QVERIFY(view.requestDropOnFolder({fileUrl}, target, QPointF(20, 30)));
+    view.cancelPendingDrop();
+    QCOMPARE(menuClosed.count(), 1);
+    view.completePendingDrop(Qt::CopyAction);
+    QCOMPARE(copies.count(), 1);
+
     QTest::ignoreMessage(QtWarningMsg,
                          "FolderViewController cannot drop onto a folder outside the folder tree");
-    view.dropOnFolder({fileUrl}, {}, Qt::MoveAction);
+    QVERIFY(!view.requestDropOnFolder({fileUrl}, {}, QPointF(20, 30)));
+    view.setFolderTree(nullptr);
+  }
+
+  void dropActionSettingSkipsMenuWhenConfigured() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkdir(u"folder"_s));
+    QFile file(dir.filePath(u"image.png"_s));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.close();
+    const QUrl fileUrl = QUrl::fromLocalFile(file.fileName());
+
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.dropAction = Enums::FolderDropAction::Copy;
+
+    ThumbnailListModel model;
+    model.populate(4);
+    model.setDirCount(2);
+    FolderGridController grid(model, settings);
+    FolderViewController view(grid, settings, u"C:/home"_s);
+    QFileSystemModel tree;
+    view.setFolderTree(&tree);
+    const QModelIndex treeTarget = tree.index(dir.filePath(u"folder"_s));
+
+    QSignalSpy gridMenu(&grid, &FolderGridController::dropMenuRequested);
+    QSignalSpy gridDropped(&grid, &FolderGridController::urlsDropped);
+    QSignalSpy viewMenu(&view, &FolderViewController::dropMenuRequested);
+    QSignalSpy copies(&view, &FolderViewController::copyUrlsRequested);
+    QSignalSpy moves(&view, &FolderViewController::moveUrlsRequested);
+
+    // Copy setting dispatches CopyAction directly without opening the menu.
+    QVERIFY(grid.requestDrop({fileUrl}, nullptr, 1, QPointF(10, 10)));
+    QCOMPARE(gridMenu.count(), 0);
+    QCOMPARE(gridDropped.count(), 1);
+    QCOMPARE(gridDropped.last().at(3).value<Qt::DropAction>(), Qt::CopyAction);
+
+    QVERIFY(view.requestDropOnFolder({fileUrl}, treeTarget, QPointF(10, 10)));
+    QVERIFY(view.requestDropOnBookmark({fileUrl}, u"C:/bookmarked"_s, QPointF(10, 10)));
+    QCOMPARE(viewMenu.count(), 0);
+    QCOMPARE(copies.count(), 2);
+
+    // Move setting dispatches MoveAction directly without opening the menu.
+    settings.folderView.dropAction = Enums::FolderDropAction::Move;
+    view.applySettings(settings);
+    QVERIFY(grid.requestDrop({fileUrl}, nullptr, 1, QPointF(10, 10)));
+    QCOMPARE(gridMenu.count(), 0);
+    QCOMPARE(gridDropped.count(), 2);
+    QCOMPARE(gridDropped.last().at(3).value<Qt::DropAction>(), Qt::MoveAction);
+
+    QVERIFY(view.requestDropOnFolder({fileUrl}, treeTarget, QPointF(10, 10)));
+    QVERIFY(view.requestDropOnBookmark({fileUrl}, u"C:/bookmarked"_s, QPointF(10, 10)));
+    QCOMPARE(viewMenu.count(), 0);
+    QCOMPARE(moves.count(), 2);
     view.setFolderTree(nullptr);
   }
 

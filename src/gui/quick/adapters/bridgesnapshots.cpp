@@ -61,6 +61,8 @@ UiSettingsSnapshot BridgeSnapshots::readUiSettings(Settings &settings) {
               .sortingMode = static_cast<Enums::SortingMode>(settings.sortingMode()),
               .folderSortingMode =
                   static_cast<Enums::SortingMode>(settings.folderIconSortingMode()),
+              .dropAction =
+                  static_cast<Enums::FolderDropAction>(settings.folderDropAction()),
               .formatFilter = settings.formatFilter(),
               .bookmarks = settings.bookmarks(),
               .placesPanel = settings.placesPanel(),

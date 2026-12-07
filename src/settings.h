@@ -151,6 +151,8 @@ public:
   void setBackgroundOpacity(qreal value);
   void setSortingMode(SortingMode mode);
   SortingMode sortingMode();
+  void setFolderDropAction(FolderDropAction mode);
+  FolderDropAction folderDropAction();
   void readScripts(QMap<QString, Script> &scripts);
   void saveScripts(const QMap<QString, Script> &scripts);
   int folderViewIconSize();

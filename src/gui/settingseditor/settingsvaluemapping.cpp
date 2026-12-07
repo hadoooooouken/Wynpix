@@ -63,6 +63,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.autoResizeWindow = s.autoResizeWindow();
     general.autoResizeLimitStep = autoResizeLimitStep(s.autoResizeLimit());
     general.sortingMode = s.sortingMode();
+    general.folderDropAction = s.folderDropAction();
     general.sortFolders = s.sortFolders();
     general.showHiddenFiles = s.showHiddenFiles();
     general.slideshowIntervalMs = s.slideshowInterval();
@@ -172,6 +173,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setAutoResizeWindow(general.autoResizeWindow);
     s.setAutoResizeLimit(autoResizeLimitPercent(general.autoResizeLimitStep));
     s.setSortingMode(static_cast<SortingMode>(general.sortingMode));
+    s.setFolderDropAction(static_cast<FolderDropAction>(general.folderDropAction));
     s.setSortFolders(general.sortFolders);
     s.setShowHiddenFiles(general.showHiddenFiles);
     s.setSlideshowInterval(general.slideshowIntervalMs);

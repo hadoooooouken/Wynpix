@@ -110,6 +110,18 @@ SettingsPage {
                 onPicked: value => root.editor.general.sortingMode = value
             }
         }
+        RowLayout {
+            spacing: StyleConstants.dialogSpacing
+
+            Label {
+                text: qsTranslate("SettingsDialog", "Drag & drop action:")
+            }
+            SettingsComboBox {
+                options: root.editor.folderDropActions
+                value: root.editor.general.folderDropAction
+                onPicked: value => root.editor.general.folderDropAction = value
+            }
+        }
         CheckBox {
             text: qsTranslate("SettingsDialog", "Apply sorting to folders")
             checked: root.editor.general.sortFolders

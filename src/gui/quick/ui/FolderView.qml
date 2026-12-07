@@ -70,6 +70,39 @@ FocusScope {
     // asynchronous Loader incubates it, it has the size the Loader had when
     // the incubation started, and the readiness must not follow that size.
     property bool viewCompleted: false
+    property bool dropMenuCreated: false
+    property point dropMenuPosition
+    property bool pendingGridDrop: false
+
+    function openDropMenu(sourceItem: Item, position: point, gridDrop: bool): void {
+        pendingGridDrop = gridDrop;
+        dropMenuPosition = sourceItem.mapToItem(root, position.x, position.y);
+        const menu = dropMenuLoader.item as DropActionMenu;
+        if (menu)
+            menu.openAt(dropMenuPosition);
+        else
+            dropMenuCreated = true;
+    }
+
+    function completeDrop(action: int): void {
+        if (pendingGridDrop)
+            gridController.completePendingDrop(action);
+        else
+            controller.completePendingDrop(action);
+    }
+
+    function cancelDrop(): void {
+        if (pendingGridDrop)
+            gridController.cancelPendingDrop();
+        else
+            controller.cancelPendingDrop();
+    }
+
+    function closeDropMenu(): void {
+        const menu = dropMenuLoader.item as DropActionMenu;
+        if (menu)
+            menu.close();
+    }
 
     onWidthChanged: {
         if (viewCompleted)
@@ -473,6 +506,98 @@ FocusScope {
         function onNameFilterFocusRequested() {
             nameFilter.forceActiveFocus(Qt.ShortcutFocusReason);
             nameFilter.contentItem.selectAll();
+        }
+
+        function onDropMenuRequested(position: point) {
+            root.openDropMenu(placesPanel, position, false);
+        }
+
+        function onDropMenuClosed() {
+            if (!root.pendingGridDrop)
+                root.closeDropMenu();
+        }
+
+        function onActiveChanged() {
+            if (!root.controller.active)
+                root.closeDropMenu();
+        }
+    }
+
+    Connections {
+        target: root.gridController
+
+        function onDropMenuRequested(position: point) {
+            root.openDropMenu(folderGrid, position, true);
+        }
+
+        function onDropMenuClosed() {
+            if (root.pendingGridDrop)
+                root.closeDropMenu();
+        }
+    }
+
+    Loader {
+        id: dropMenuLoader
+
+        active: root.dropMenuCreated
+        sourceComponent: DropActionMenu {}
+        onLoaded: (item as DropActionMenu).openAt(root.dropMenuPosition)
+    }
+
+    component DropActionMenu: Menu {
+        id: dropMenu
+
+        property int sessionId: 0
+        property bool actionChosen: false
+
+        function openAt(position: point): void {
+            ++sessionId;
+            actionChosen = false;
+            popup(root, position);
+        }
+
+        popupType: T.Popup.Item
+        width: Math.ceil(Math.max(copyItem.implicitWidth, moveItem.implicitWidth))
+               + leftPadding + rightPadding
+
+        onOpened: currentIndex = -1
+        onClosed: {
+            const closedSession = sessionId;
+            Qt.callLater(() => {
+                if (dropMenu.sessionId === closedSession && !dropMenu.actionChosen)
+                    root.cancelDrop();
+            });
+        }
+
+        DropMenuRow {
+            id: copyItem
+
+            text: qsTr("Copy")
+            glyph: FluentIcons.CopyAdd20
+            onTriggered: {
+                dropMenu.actionChosen = true;
+                root.completeDrop(Qt.CopyAction);
+            }
+        }
+
+        DropMenuRow {
+            id: moveItem
+
+            text: qsTr("Move")
+            glyph: FluentIcons.Move20
+            onTriggered: {
+                dropMenu.actionChosen = true;
+                root.completeDrop(Qt.MoveAction);
+            }
+        }
+    }
+
+    component DropMenuRow: MenuItem {
+        hasGlyph: true
+        shortcutText: ""
+        onHoveredChanged: {
+            if (!hovered && highlighted && menu)
+                menu.currentIndex = -1;
         }
     }
 

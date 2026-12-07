@@ -43,6 +43,7 @@ Item {
         readonly property int nameFilterTimeout: 1000
         readonly property url droppedFile: "file:///C:/images/dropped.png"
         readonly property int copyAction: 1
+        readonly property int moveAction: 2
 
         name: "FolderView"
         when: windowShown
@@ -65,6 +66,17 @@ Item {
                 const found = findText(item.children[i], text);
                 if (found)
                     return found;
+            }
+            return null;
+        }
+
+        function findDropMenu() {
+            for (let i = 0; i < view.children.length; ++i) {
+                const child = view.children[i];
+                if (child.toString().startsWith("QQuickLoader") && child.item
+                        && child.item.toString().startsWith("DropActionMenu")) {
+                    return child.item;
+                }
             }
             return null;
         }
@@ -121,10 +133,51 @@ Item {
             compare(Fixture.lastFolderRequest, "activated:5");
         }
 
-        function test_dropKeepsItsTarget() {
-            const point = centreOf(4);
-            verify(Fixture.dropExternalFile(root.Window.window, point, droppedFile));
-            compare(Fixture.lastFolderRequest, "drop:4:" + copyAction);
+        function test_dropOpensMenuForCopyMoveAndCancel() {
+            // External drop onto a file targets the current directory (-1).
+            const filePoint = centreOf(4);
+            verify(Fixture.dropExternalFile(root.Window.window, filePoint, droppedFile));
+            compare(Fixture.lastFolderRequest, "");
+            tryVerify(() => view.dropMenuCreated, createTimeout);
+            const menu = findDropMenu();
+            verify(menu !== null);
+            tryVerify(() => menu.opened, createTimeout);
+            waitForRendering(menu.contentItem);
+
+            const copyItem = menu.itemAt(0);
+            const moveItem = menu.itemAt(1);
+            compare(copyItem.text, qsTranslate("FolderView", "Copy"));
+            compare(moveItem.text, qsTranslate("FolderView", "Move"));
+
+            mouseClick(copyItem);
+            tryVerify(() => !menu.visible, createTimeout);
+            compare(Fixture.lastFolderRequest, "drop:-1:" + copyAction);
+
+            // Dropping onto a folder opens the Copy/Move menu without running yet.
+            Fixture.clearFolderRequest();
+            const folderPoint = centreOf(1);
+            verify(Fixture.dropExternalFile(root.Window.window, folderPoint, droppedFile));
+            compare(Fixture.lastFolderRequest, "");
+            tryVerify(() => menu.opened, createTimeout);
+            waitForRendering(menu.contentItem);
+            mouseClick(moveItem);
+            tryVerify(() => !menu.visible, createTimeout);
+            compare(Fixture.lastFolderRequest, "drop:1:" + moveAction);
+
+            // Dismissing with Escape cancels without transferring.
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalFile(root.Window.window, folderPoint, droppedFile));
+            tryVerify(() => menu.opened, createTimeout);
+            keyClick(Qt.Key_Escape);
+            tryVerify(() => !menu.visible, createTimeout);
+            compare(Fixture.lastFolderRequest, "");
+
+            // Resetting the directory while the menu is open closes it.
+            verify(Fixture.dropExternalFile(root.Window.window, folderPoint, droppedFile));
+            tryVerify(() => menu.opened, createTimeout);
+            Fixture.populateFolder(40, dirCount, "C:/");
+            tryVerify(() => !menu.visible, createTimeout);
+            compare(Fixture.lastFolderRequest, "");
         }
 
         // The grid's keys are action shortcuts: the grid does not move on

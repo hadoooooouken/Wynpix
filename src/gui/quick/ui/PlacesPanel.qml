@@ -386,8 +386,9 @@ Rectangle {
             anchors.fill: parent
             onEntered: drag => drag.accepted = drag.hasUrls
             onDropped: drop => {
-                root.controller.dropOnBookmark(drop.urls, row.path, drop.proposedAction);
-                drop.acceptProposedAction();
+                const pos = dropArea.mapToItem(root, drop.x, drop.y);
+                if (root.controller.requestDropOnBookmark(drop.urls, row.path, pos))
+                    drop.accept(Qt.CopyAction);
             }
         }
 
@@ -512,10 +513,10 @@ Rectangle {
             anchors.fill: parent
             onEntered: drag => drag.accepted = drag.hasUrls
             onDropped: drop => {
-                root.controller.dropOnFolder(drop.urls,
-                                             treeRow.treeView.index(treeRow.row, treeRow.column),
-                                             drop.proposedAction);
-                drop.acceptProposedAction();
+                const pos = treeDrop.mapToItem(root, drop.x, drop.y);
+                const index = treeRow.treeView.index(treeRow.row, treeRow.column);
+                if (root.controller.requestDropOnFolder(drop.urls, index, pos))
+                    drop.accept(Qt.CopyAction);
             }
         }
 
