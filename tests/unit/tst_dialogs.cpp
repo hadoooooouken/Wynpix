@@ -249,12 +249,12 @@ private slots:
         QFETCH(FileReplaceDialogModel::Collision, collision);
         FileReplaceDialogModel dialog;
         QVERIFY(dialog.start({.sourcePath = u"C:/a/x"_s,
-                              .targetPath = u"C:/b/x"_s,
+                              .targetPath = u"C:/b//x"_s,
                               .mode = static_cast<FileReplaceMode>(mode),
                               .multiple = true}));
         QCOMPARE(dialog.collision(), collision);
-        QCOMPARE(dialog.source(), u"C:/a/x"_s);
-        QCOMPARE(dialog.destination(), u"C:/b/x"_s);
+        QCOMPARE(dialog.source(), u"C:\\a\\x"_s);
+        QCOMPARE(dialog.destination(), u"C:\\b\\x"_s);
         QVERIFY(dialog.isMultiple());
     }
 

@@ -1,5 +1,7 @@
 #include "filereplacedialogmodel.h"
 
+#include <QDir>
+
 namespace {
 FileReplaceDialogModel::Collision collisionFor(FileReplaceMode mode) {
     using Collision = FileReplaceDialogModel::Collision;
@@ -17,6 +19,10 @@ FileReplaceDialogModel::Collision collisionFor(FileReplaceMode mode) {
 }
 
 constexpr FileReplaceDecision kCancelled{.yes = false, .all = false, .cancel = true};
+
+QString displayPath(const QString &path) {
+    return QDir::toNativeSeparators(QDir::cleanPath(path));
+}
 } // namespace
 
 FileReplaceDialogModel::FileReplaceDialogModel(QObject *parent) : DialogSession(parent) {}
@@ -26,11 +32,11 @@ FileReplaceDialogModel::Collision FileReplaceDialogModel::collision() const {
 }
 
 QString FileReplaceDialogModel::source() const {
-    return mRequest.sourcePath;
+    return displayPath(mRequest.sourcePath);
 }
 
 QString FileReplaceDialogModel::destination() const {
-    return mRequest.targetPath;
+    return displayPath(mRequest.targetPath);
 }
 
 bool FileReplaceDialogModel::isMultiple() const {
