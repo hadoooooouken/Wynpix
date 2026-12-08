@@ -1,6 +1,8 @@
 #include "quickdialogport.h"
 
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QImageWriter>
@@ -11,6 +13,7 @@
 #include "gui/quick/ui/dialogs/dialogcoordinator.h"
 #include "components/batchconverter/batchjobrules.h"
 #include "settings.h"
+#include "utils/fileoperations.h"
 
 namespace {
 QSize primaryScreenSize() {
@@ -28,6 +31,23 @@ qreal primaryScreenDevicePixelRatio() {
     const QScreen *screen = QGuiApplication::primaryScreen();
     return screen ? screen->devicePixelRatio() : kFallbackDevicePixelRatio;
 }
+
+FileReplaceItemInfo readReplaceItemInfo(const QString &filePath) {
+    FileReplaceItemInfo info;
+    const QFileInfo fi(filePath);
+    if (!fi.exists() || !fi.isFile())
+        return info;
+    info.sizeBytes = fi.size();
+    info.modified = fi.lastModified();
+    QImageReader reader(filePath);
+    reader.setAutoTransform(true);
+    const QSize dims = reader.size();
+    if (dims.isValid() && !dims.isEmpty()) {
+        info.dimensions = dims;
+        info.isImage = true;
+    }
+    return info;
+}
 } // namespace
 
 QuickDialogPort::QuickDialogPort(DialogCoordinator &dialogs, Settings &settings)
@@ -42,9 +62,33 @@ ConfirmationResult QuickDialogPort::confirm(const ConfirmationRequest &request) 
 }
 
 FileReplaceDecision QuickDialogPort::resolveFileReplace(const FileReplaceRequest &request) {
+    FileReplaceRequest enriched = request;
+    const QString targetDir = QFileInfo(enriched.targetPath).absolutePath();
+    const QString originalName = QFileInfo(enriched.sourcePath).fileName();
+    if (!targetDir.isEmpty() && !originalName.isEmpty()) {
+        if (enriched.suggestedFileName.isEmpty() && enriched.mode != DIR_TO_DIR) {
+            const TargetEntryKind kind = enriched.mode == DIR_TO_FILE
+                                             ? TargetEntryKind::Directory
+                                             : TargetEntryKind::File;
+            enriched.suggestedFileName =
+                FileOperations::uniqueTargetFileName(targetDir, originalName, kind);
+        }
+        if (!enriched.targetNameExists) {
+            enriched.targetNameExists = [targetDir](const QString &fileName) {
+                return FileOperations::targetExistsInDir(targetDir, fileName);
+            };
+        }
+    }
+    if (enriched.mode == FILE_TO_FILE) {
+        if (!enriched.sourceInfo && !enriched.sourcePath.isEmpty())
+            enriched.sourceInfo = readReplaceItemInfo(enriched.sourcePath);
+        if (!enriched.targetInfo && !enriched.targetPath.isEmpty())
+            enriched.targetInfo = readReplaceItemInfo(enriched.targetPath);
+    }
+
     FileReplaceDialogModel &dialog = *mDialogs.fileReplace();
-    if (!dialog.start(request))
-        return {.yes = false, .all = false, .cancel = true};
+    if (!dialog.start(enriched))
+        return {.action = FileReplaceAction::Cancel};
     runModalDialog(dialog);
     return dialog.result();
 }

@@ -21,6 +21,13 @@ TestCase {
     readonly property int fileToFile: 0
     readonly property int dirToDir: 1
 
+    // FileReplaceAction values.
+    readonly property int actionReplace: 0
+    readonly property int actionSkip: 1
+    readonly property int actionKeepBoth: 2
+    readonly property int actionRename: 3
+    readonly property int actionCancel: 4
+
     // Row of "1920 x 1080 (FullHD)" in ResizeDialogModel.commonSizes.
     readonly property int fullHdRow: 5
     readonly property int activationTimeoutMs: 5000
@@ -69,6 +76,17 @@ TestCase {
         return found;
     }
 
+    function findByObjectName(item, name) {
+        if (item.objectName === name)
+            return item;
+        for (let i = 0; i < item.children.length; ++i) {
+            const found = findByObjectName(item.children[i], name);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
     // The window of the dialog at index, once open and active.
     function openedWindow(index) {
         const loader = dialogLayer.children[index];
@@ -76,6 +94,7 @@ TestCase {
         const window = loader.item;
         tryVerify(() => window.active, activationTimeoutMs, "the dialog window was not activated");
         tryVerify(() => window.activeFocusItem !== null, activationTimeoutMs, "nothing in the dialog has the focus");
+        waitForRendering(window.contentItem);
         return window;
     }
 
@@ -150,9 +169,14 @@ TestCase {
         compare(window.title, "File already exists");
         const applyAll = findType(window.contentItem, "CheckBox");
         verify(!applyAll.visible);
-        mouseClick(roleButton(window, DialogButtonBox.NoRole));
+        const skipButton = findByObjectName(window.contentItem, "skipButton");
+        verify(skipButton !== null);
+        verify(!skipButton.visible);
+        const keepBothButton = findByObjectName(window.contentItem, "keepBothButton");
+        verify(keepBothButton !== null && keepBothButton.visible);
+        mouseClick(keepBothButton);
         tryCompare(window, "visible", false);
-        compare(Fixture.lastDialogAnswer, "replace:0:0:0");
+        compare(Fixture.lastDialogAnswer, "replace:" + actionKeepBoth + ":0:");
     }
 
     function test_fileReplaceApplyToAllAndCancel() {
@@ -164,25 +188,83 @@ TestCase {
         verify(!applyAll.checked);
         mouseClick(applyAll);
         verify(applyAll.checked);
-        mouseClick(roleButton(window, DialogButtonBox.YesRole));
+        const replaceButton = findByObjectName(window.contentItem, "replaceButton");
+        verify(replaceButton !== null);
+        mouseClick(replaceButton);
         tryCompare(window, "visible", false);
-        compare(Fixture.lastDialogAnswer, "replace:1:1:0");
+        compare(Fixture.lastDialogAnswer, "replace:" + actionReplace + ":1:");
 
         // The next question starts with "Apply to all" cleared.
         verify(Fixture.requestFileReplace("C:/a/dir2", "C:/b/dir2", dirToDir, true));
         window = openedWindow(fileReplaceIndex);
         verify(!applyAll.checked);
-        mouseClick(roleButton(window, DialogButtonBox.RejectRole));
+        const cancelButton = findByObjectName(window.contentItem, "cancelButton");
+        verify(cancelButton !== null);
+        mouseClick(cancelButton);
         tryCompare(window, "visible", false);
-        compare(Fixture.lastDialogAnswer, "replace:0:0:1");
+        compare(Fixture.lastDialogAnswer, "replace:" + actionCancel + ":0:");
     }
 
-    function test_fileReplaceEscapeSkipsTheItem() {
+    function test_fileReplaceEscapeCancelsTheOperation() {
         verify(Fixture.requestFileReplace("C:/a/photo.png", "C:/b/photo.png", fileToFile, true));
         const window = openedWindow(fileReplaceIndex);
         Fixture.sendKey(window, Qt.Key_Escape);
         tryCompare(window, "visible", false);
-        compare(Fixture.lastDialogAnswer, "replace:0:0:0");
+        compare(Fixture.lastDialogAnswer, "replace:" + actionCancel + ":0:");
+    }
+
+    function test_fileReplaceSkipShortcut() {
+        verify(Fixture.requestFileReplace("C:/a/photo.png", "C:/b/photo.png", fileToFile, true));
+        const window = openedWindow(fileReplaceIndex);
+        Fixture.sendKey(window, Qt.Key_S);
+        tryCompare(window, "visible", false);
+        compare(Fixture.lastDialogAnswer, "replace:" + actionSkip + ":0:");
+    }
+
+    function test_fileReplaceManualRename() {
+        verify(Fixture.requestFileReplace("C:/a/photo.png", "C:/b/photo.png", fileToFile, false));
+        const window = openedWindow(fileReplaceIndex);
+        Fixture.sendKey(window, Qt.Key_R);
+        const renameField = findByObjectName(window.contentItem, "renameField");
+        const confirmButton = findByObjectName(window.contentItem, "confirmRenameButton");
+        verify(renameField !== null);
+        verify(confirmButton !== null);
+        tryVerify(() => renameField.visible && renameField.activeFocus);
+        compare(renameField.text, "photo (2).png");
+        verify(confirmButton.enabled);
+
+        renameField.selectAll();
+        Fixture.sendText(window, "photo.png");
+        verify(!confirmButton.enabled);
+
+        renameField.selectAll();
+        Fixture.sendText(window, "custom.png");
+        verify(confirmButton.enabled);
+        Fixture.sendKey(window, Qt.Key_Return);
+        tryCompare(window, "visible", false);
+        compare(Fixture.lastDialogAnswer, "replace:" + actionRename + ":0:custom.png");
+    }
+
+    function test_fileReplaceEscapeExitsRenameModeBeforeCancelling() {
+        verify(Fixture.requestFileReplace("C:/a/photo.png", "C:/b/photo.png", fileToFile, false));
+        const window = openedWindow(fileReplaceIndex);
+        const renameField = findByObjectName(window.contentItem, "renameField");
+        const keepBothButton = findByObjectName(window.contentItem, "keepBothButton");
+        verify(renameField !== null);
+        verify(keepBothButton !== null);
+
+        Fixture.sendKey(window, Qt.Key_R);
+        tryVerify(() => renameField.visible && renameField.activeFocus);
+
+        // First Escape collapses rename mode without closing the dialog.
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryVerify(() => !renameField.visible && keepBothButton.visible);
+        verify(window.visible);
+
+        // Second Escape cancels the operation and closes the dialog.
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+        compare(Fixture.lastDialogAnswer, "replace:" + actionCancel + ":0:");
     }
 
     function test_resizeTypedWidthIsCommittedByEnter() {

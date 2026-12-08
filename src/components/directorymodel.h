@@ -38,7 +38,9 @@ public:
     bool forceInsert(QString filePath);
     bool insertDir(const QString &dirPath);
     void copyFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result);
+    void copyFileTo(const QString &srcFile, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result);
     void moveFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result);
+    void moveFileTo(const QString &srcFile, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result);
     void renameEntry(const QString &oldFilePath, const QString &newName, bool force, FileOpResult &result);
     void removeFile(const QString &filePath, bool trash, FileOpResult &result);
     void removeDir(const QString &dirPath, bool trash, bool recursive, FileOpResult &result);

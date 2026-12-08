@@ -1,9 +1,11 @@
 #pragma once
 
+#include <QDateTime>
 #include <QImage>
 #include <QList>
 #include <QSize>
 #include <QString>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -27,22 +29,49 @@ enum FileReplaceMode {
     DIR_TO_FILE
 };
 
+// Action chosen in response to a FileReplaceRequest.
+enum class FileReplaceAction {
+    Replace,
+    Skip,
+    KeepBoth,
+    Rename,
+    Cancel
+};
+
+// Optional preview and file metadata for side-by-side comparison.
+struct FileReplaceItemInfo {
+    QSize dimensions;
+    qint64 sizeBytes = -1;
+    QDateTime modified;
+    bool isImage = false;
+};
+
 struct FileReplaceRequest {
     QString sourcePath;
     QString targetPath;
     FileReplaceMode mode = FILE_TO_FILE;
     // True when more collisions may follow, so "apply to all" is offered.
     bool multiple = false;
+    // Suggested free file name in the destination directory (e.g. "1 (2).jpg").
+    QString suggestedFileName;
+    // Optional metadata populated by the dialog port for FileOverFile comparisons.
+    std::optional<FileReplaceItemInfo> sourceInfo;
+    std::optional<FileReplaceItemInfo> targetInfo;
+    // Optional existence predicate for manual Rename validation in target dir.
+    std::function<bool(const QString &fileName)> targetNameExists;
 };
 
-// Answer to a FileReplaceRequest. Converts to bool as "replace this item".
+// Answer to a FileReplaceRequest.
 struct FileReplaceDecision {
-    bool yes = false;
-    bool all = false;
-    bool cancel = false;
+    FileReplaceAction action = FileReplaceAction::Skip;
+    bool applyToAll = false;
+    QString customFileName;
 
-    explicit operator bool() const {
-        return yes;
+    [[nodiscard]] bool replaces() const noexcept {
+        return action == FileReplaceAction::Replace;
+    }
+    [[nodiscard]] bool cancels() const noexcept {
+        return action == FileReplaceAction::Cancel;
     }
 };
 

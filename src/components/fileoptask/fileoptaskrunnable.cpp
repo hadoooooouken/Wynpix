@@ -10,6 +10,7 @@
 
 #include "components/directorymodel.h"
 #include "components/fileoptask/fileopcontroller.h"
+#include "components/fileoptask/fileopresolution.h"
 
 namespace {
 
@@ -159,20 +160,21 @@ FileReplaceDecision FileOperationTask::requestReplaceDecision(
             return controllerPtr->resolveFileReplace(replaceRequest);
         });
     if (!decision && isCancelled())
-        return {.yes = false, .all = false, .cancel = true};
+        return {.action = FileReplaceAction::Cancel};
     return decision.value_or(FileReplaceDecision{});
 }
 
 FileOpResult FileOperationTask::moveFileOnGuiThread(const QString &path,
                                                     const QString &destDirectory,
+                                                    const QString &destFileName,
                                                     bool force) {
     if (!model)
         return FileOpResult::OTHER_ERROR;
     return invokeOnGuiThread(model.data(), cancelled,
-                             [modelPtr = model, path, destDirectory, force]() {
+                             [modelPtr = model, path, destDirectory, destFileName, force]() {
                                  FileOpResult result = FileOpResult::OTHER_ERROR;
                                  if (modelPtr)
-                                     modelPtr->moveFileTo(path, destDirectory, force, result);
+                                     modelPtr->moveFileTo(path, destDirectory, destFileName, force, result);
                                  return result;
                              })
         .value_or(FileOpResult::OTHER_ERROR);
@@ -200,12 +202,12 @@ void FileOperationTask::run() {
             processMove(path, request.destDirectory, overwriteFiles);
         else
             processCopy(path, request.destDirectory, overwriteFiles);
-        if (overwriteFiles.cancel || isCancelled())
+        if (overwriteFiles.cancels() || isCancelled())
             break;
     }
 
     FileOpSummary summary;
-    summary.cancelled = overwriteFiles.cancel || isCancelled();
+    summary.cancelled = overwriteFiles.cancels() || isCancelled();
     summary.filesProcessed = filesProcessed;
     summary.isMove = request.isMove;
     notifier.reportFinished(std::move(summary));
@@ -230,22 +232,24 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
     // SINGLE FILE COPY
     // ===========================================================================
     if (!srcFi.isDir()) {
-        FileOpResult result;
-        FileOperations::copyFileTo(path, destDirectory, overwriteFiles.yes, result);
-        if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
-            if (overwriteFiles.all) // skipping all
-                return;
-            FileReplaceDecision dialogResult;
-            QString srcPath = srcFi.absoluteFilePath();
-            QString dstPath = destDirectory + "/" + srcFi.fileName();
-            dialogResult = requestReplaceDecision({srcPath, dstPath, FILE_TO_FILE, true});
-            overwriteFiles = dialogResult;
-            if (!overwriteFiles || overwriteFiles.cancel)
-                return;
-            FileOperations::copyFileTo(path, destDirectory, true, result);
-        }
+        const FileOpResult result = transferSingleFileWithConflictResolution(
+            path, destDirectory, overwriteFiles,
+            {
+                .transfer = [&path, &destDirectory](const QString &destFileName, bool force) {
+                    FileOpResult opResult;
+                    FileOperations::copyFileTo(path, destDirectory, destFileName, force, opResult);
+                    return opResult;
+                },
+                .resolveConflict = [this](const FileReplaceRequest &req) {
+                    return requestReplaceDecision(req);
+                },
+                .isCancelled = [this]() { return isCancelled(); },
+            });
+        if (isCancelled())
+            return;
         if (result != FileOpResult::SUCCESS &&
-            !(result == FileOpResult::DESTINATION_FILE_EXISTS && !overwriteFiles)) {
+            result != FileOpResult::NOTHING_TO_DO &&
+            result != FileOpResult::DESTINATION_FILE_EXISTS) {
             QString errorText = FileOperations::decodeResult(result);
             notifier.reportError(errorText);
             qDebug() << errorText;
@@ -254,8 +258,6 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
             ++filesProcessed;
             notifier.reportProgress({path, filesProcessed, /*isMove=*/false});
         }
-        if (!overwriteFiles.all) // copy attempt done; reset temporary flag
-            overwriteFiles.yes = false;
         return;
     }
     // DIR COPY (RECURSIVE)
@@ -264,24 +266,29 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
     QFileInfo dstFi(destDirectory + "/" + srcFi.fileName());
     QDir dstDir(dstFi.absoluteFilePath());
     if (dstFi.exists() && !dstFi.isDir()) { // overwriting file with a folder
-        if (!overwriteFiles && !overwriteFiles.all) {
-            FileReplaceDecision dialogResult;
-            QString srcPath = srcFi.absoluteFilePath();
-            QString dstPath = dstFi.absoluteFilePath();
-            dialogResult = requestReplaceDecision({srcPath, dstPath, DIR_TO_FILE, true});
-            overwriteFiles = dialogResult;
-            if (!overwriteFiles || overwriteFiles.cancel)
+        const DirOverFileResolution resolution = resolveDirOverFileCollision(
+            srcFi.absoluteFilePath(), destDirectory, overwriteFiles,
+            [this](const FileReplaceRequest &req) { return requestReplaceDecision(req); });
+        if (!resolution.proceed)
+            return;
+        dstFi.setFile(QDir(destDirectory).filePath(resolution.targetDirName));
+        dstDir.setPath(dstFi.absoluteFilePath());
+        if (resolution.replaceExistingFile) {
+            // remove dst file; give up if not writable
+            FileOpResult result;
+            FileOperations::removeFile(dstFi.absoluteFilePath(), result);
+            if (result != FileOpResult::SUCCESS) {
+                QString errorText = FileOperations::decodeResult(result);
+                notifier.reportError(errorText);
+                qDebug() << errorText;
                 return;
-            if (!overwriteFiles.all) // reset temp flag right away
-                overwriteFiles.yes = false;
+            }
         }
-        // remove dst file; give up if not writable
-        FileOpResult result;
-        FileOperations::removeFile(dstFi.absoluteFilePath(), result);
-        if (result != FileOpResult::SUCCESS) {
-            QString errorText = FileOperations::decodeResult(result);
-            notifier.reportError(errorText);
-            qDebug() << errorText;
+        if (!dstDir.mkpath(".")) {
+            QString dirPath = dstDir.absolutePath();
+            notifier.reportError(QCoreApplication::translate(
+                "FileOperationTask", "Could not create directory ") + dirPath);
+            qDebug() << "Could not create directory " << dirPath;
             return;
         }
     } else if (!dstDir.mkpath(".")) {
@@ -299,7 +306,7 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
         if (isCancelled())
             return;
         processCopy(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(), overwriteFiles);
-        if (overwriteFiles.cancel)
+        if (overwriteFiles.cancels())
             return;
     }
 }
@@ -325,25 +332,22 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
     // SINGLE FILE MOVE
     // ===========================================================================
     if (!srcFi.isDir()) {
-        FileOpResult result = moveFileOnGuiThread(path, destDirectory, overwriteFiles.yes);
+        const FileOpResult result = transferSingleFileWithConflictResolution(
+            path, destDirectory, overwriteFiles,
+            {
+                .transfer = [this, &path, &destDirectory](const QString &destFileName, bool force) {
+                    return moveFileOnGuiThread(path, destDirectory, destFileName, force);
+                },
+                .resolveConflict = [this](const FileReplaceRequest &req) {
+                    return requestReplaceDecision(req);
+                },
+                .isCancelled = [this]() { return isCancelled(); },
+            });
         if (isCancelled())
             return;
-        if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
-            if (overwriteFiles.all) // skipping all
-                return;
-            FileReplaceDecision dialogResult;
-            QString srcPath = srcFi.absoluteFilePath();
-            QString dstPath = destDirectory + "/" + srcFi.fileName();
-            dialogResult = requestReplaceDecision({srcPath, dstPath, FILE_TO_FILE, true});
-            overwriteFiles = dialogResult;
-            if (!overwriteFiles || overwriteFiles.cancel)
-                return;
-            result = moveFileOnGuiThread(path, destDirectory, true);
-            if (isCancelled())
-                return;
-        }
         if (result != FileOpResult::SUCCESS &&
-            !(result == FileOpResult::DESTINATION_FILE_EXISTS && !overwriteFiles)) {
+            result != FileOpResult::NOTHING_TO_DO &&
+            result != FileOpResult::DESTINATION_FILE_EXISTS) {
             QString errorText = FileOperations::decodeResult(result);
             notifier.reportError(errorText);
             qDebug() << errorText;
@@ -352,8 +356,6 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
             ++filesProcessed;
             notifier.reportProgress({path, filesProcessed, /*isMove=*/true});
         }
-        if (!overwriteFiles.all) // move attempt done; reset temporary flag
-            overwriteFiles.yes = false;
         return;
     }
     // DIR MOVE (RECURSIVE)
@@ -362,24 +364,29 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
     QFileInfo dstFi(destDirectory + "/" + srcFi.fileName());
     QDir dstDir(dstFi.absoluteFilePath());
     if (dstFi.exists() && !dstFi.isDir()) { // overwriting file with a folder
-        if (!overwriteFiles && !overwriteFiles.all) {
-            FileReplaceDecision dialogResult;
-            QString srcPath = srcFi.absoluteFilePath();
-            QString dstPath = dstFi.absoluteFilePath();
-            dialogResult = requestReplaceDecision({srcPath, dstPath, DIR_TO_FILE, true});
-            overwriteFiles = dialogResult;
-            if (!overwriteFiles || overwriteFiles.cancel)
+        const DirOverFileResolution resolution = resolveDirOverFileCollision(
+            srcFi.absoluteFilePath(), destDirectory, overwriteFiles,
+            [this](const FileReplaceRequest &req) { return requestReplaceDecision(req); });
+        if (!resolution.proceed)
+            return;
+        dstFi.setFile(QDir(destDirectory).filePath(resolution.targetDirName));
+        dstDir.setPath(dstFi.absoluteFilePath());
+        if (resolution.replaceExistingFile) {
+            // remove dst file; give up if not writable
+            FileOpResult result;
+            FileOperations::removeFile(dstFi.absoluteFilePath(), result);
+            if (result != FileOpResult::SUCCESS) {
+                QString errorText = FileOperations::decodeResult(result);
+                notifier.reportError(errorText);
+                qDebug() << errorText;
                 return;
-            if (!overwriteFiles.all) // reset temp flag right away
-                overwriteFiles.yes = false;
+            }
         }
-        // remove dst file; give up if not writable
-        FileOpResult result;
-        FileOperations::removeFile(dstFi.absoluteFilePath(), result);
-        if (result != FileOpResult::SUCCESS) {
-            QString errorText = FileOperations::decodeResult(result);
-            notifier.reportError(errorText);
-            qDebug() << errorText;
+        if (!dstDir.mkpath(".")) {
+            QString dirPath = dstDir.absolutePath();
+            notifier.reportError(QCoreApplication::translate(
+                "FileOperationTask", "Could not create directory ") + dirPath);
+            qDebug() << "Could not create directory " << dirPath;
             return;
         }
     } else if (!dstDir.mkpath(".")) {
@@ -397,7 +404,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
         if (isCancelled())
             return;
         processMove(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(), overwriteFiles);
-        if (overwriteFiles.cancel)
+        if (overwriteFiles.cancels())
             return;
     }
     // Clean up the now-empty source directory. FileOperations::removeDir()

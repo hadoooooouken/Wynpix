@@ -87,5 +87,6 @@ int main(int argc, char **argv) {
   status |= runApngTests(argc, argv);
   status |= runColdStartWindowTests(argc, argv);
   status |= runComfyJsonSanitizerTests(argc, argv);
+  status |= runFileOperationsTests(argc, argv);
   return status;
 }

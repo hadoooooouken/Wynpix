@@ -107,6 +107,7 @@ private:
     // callers check isCancelled() before reporting it.
     [[nodiscard]] FileOpResult moveFileOnGuiThread(const QString &path,
                                                    const QString &destDirectory,
+                                                   const QString &destFileName,
                                                    bool force);
     [[nodiscard]] FileOpResult removeDirOnGuiThread(const QString &dirPath);
 

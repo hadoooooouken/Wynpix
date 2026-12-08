@@ -9,6 +9,7 @@
 
 #include "gui/quick/ui/dialogs/dialogcoordinator.h"
 #include "testsuites.h"
+#include "utils/filenamevalidation.h"
 #include "utils/savefilefilters.h"
 
 namespace {
@@ -260,46 +261,149 @@ private slots:
 
     void fileReplaceAnswers() {
         FileReplaceDialogModel dialog;
-        QVERIFY(dialog.start({.multiple = true}));
-        dialog.answer(true, true);
-        QCOMPARE(dialog.result().yes, true);
-        QCOMPARE(dialog.result().all, true);
-        QCOMPARE(dialog.result().cancel, false);
+        QVERIFY(dialog.start({.sourcePath = u"C:/a/1.jpg"_s,
+                              .targetPath = u"C:/b/1.jpg"_s,
+                              .multiple = true,
+                              .suggestedFileName = u"1 (2).jpg"_s}));
+        dialog.replace(true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Replace);
+        QCOMPARE(dialog.result().applyToAll, true);
+        QVERIFY(dialog.result().customFileName.isEmpty());
 
         QVERIFY(dialog.start({.multiple = true}));
-        dialog.answer(false, false);
-        QCOMPARE(dialog.result().yes, false);
-        QCOMPARE(dialog.result().all, false);
-        QCOMPARE(dialog.result().cancel, false);
+        dialog.skip(false);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Skip);
+        QCOMPARE(dialog.result().applyToAll, false);
+
+        QVERIFY(dialog.start({.sourcePath = u"C:/a/1.jpg"_s,
+                              .targetPath = u"C:/b/1.jpg"_s,
+                              .multiple = true,
+                              .suggestedFileName = u"1 (2).jpg"_s}));
+        dialog.keepBoth(true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::KeepBoth);
+        QCOMPARE(dialog.result().applyToAll, true);
 
         QVERIFY(dialog.start({.multiple = true}));
         dialog.cancel();
-        QCOMPARE(dialog.result().cancel, true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Cancel);
     }
 
     void fileReplaceAppliesToAllOnlyForMultipleCollisions() {
         FileReplaceDialogModel dialog;
         QVERIFY(dialog.start({.multiple = false}));
-        dialog.answer(true, true);
-        QCOMPARE(dialog.result().yes, true);
-        QCOMPARE(dialog.result().all, false);
+        dialog.replace(true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Replace);
+        QCOMPARE(dialog.result().applyToAll, false);
+
+        QVERIFY(dialog.start({.sourcePath = u"C:/a/1.jpg"_s,
+                              .targetPath = u"C:/b/1.jpg"_s,
+                              .multiple = false}));
+        dialog.keepBoth(true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::KeepBoth);
+        QCOMPARE(dialog.result().applyToAll, false);
     }
 
-    void fileReplaceDismissSkipsTheItem() {
+    void fileReplaceValidatesManualRename() {
+        FileReplaceDialogModel dialog;
+        QVERIFY(dialog.start({
+            .sourcePath = u"C:/a/1.jpg"_s,
+            .targetPath = u"C:/b/1.jpg"_s,
+            .mode = FILE_TO_FILE,
+            .multiple = true,
+            .suggestedFileName = u"1 (2).jpg"_s,
+            .targetNameExists = [](const QString &name) {
+                return name.compare(u"1.jpg"_s, Qt::CaseInsensitive) == 0;
+            },
+        }));
+        QCOMPARE(dialog.suggestedName(), u"1 (2).jpg"_s);
+        QCOMPARE(dialog.renameSelectionEnd(), 5);
+        QVERIFY(dialog.canAcceptRename());
+
+        dialog.setRenameText(u"1.jpg"_s);
+        QVERIFY(!dialog.canAcceptRename());
+        QVERIFY(!dialog.renameError().isEmpty());
+
+        dialog.setRenameText(u"CON.jpg"_s);
+        QVERIFY(!dialog.canAcceptRename());
+        QVERIFY(!dialog.renameError().isEmpty());
+
+        dialog.setRenameText(u"custom "_s);
+        QVERIFY(!dialog.canAcceptRename());
+        QVERIFY(!dialog.renameError().isEmpty());
+
+        // Invalid rename must keep the dialog open.
+        dialog.renameTo(u"1.jpg"_s);
+        QVERIFY(dialog.isOpen());
+
+        dialog.renameTo(u"vacation.jpg"_s);
+        QVERIFY(!dialog.isOpen());
+        QCOMPARE(dialog.result().action, FileReplaceAction::Rename);
+        QCOMPARE(dialog.result().applyToAll, false);
+        QCOMPARE(dialog.result().customFileName, u"vacation.jpg"_s);
+
+        // Folder collisions keep dots inside the folder name when selecting the stem.
+        QVERIFY(dialog.start({.sourcePath = u"C:/a/backup.2026"_s,
+                              .targetPath = u"C:/b/backup.2026"_s,
+                              .mode = DIR_TO_FILE,
+                              .suggestedFileName = u"backup.2026 (2)"_s}));
+        QCOMPARE(dialog.renameSelectionEnd(), 15);
+    }
+
+    void fileReplaceDismissCancelsTheOperation() {
         FileReplaceDialogModel dialog;
         QVERIFY(dialog.start({.multiple = true}));
         dialog.dismiss();
-        QCOMPARE(dialog.result().yes, false);
-        QCOMPARE(dialog.result().all, false);
-        QCOMPARE(dialog.result().cancel, false);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Cancel);
+        QCOMPARE(dialog.result().applyToAll, false);
     }
 
     void fileReplaceAbandonedCancelsTheOperation() {
         FileReplaceDialogModel dialog;
         QVERIFY(dialog.start({.multiple = true}));
         dialog.abandon();
-        QCOMPARE(dialog.result().yes, false);
-        QCOMPARE(dialog.result().cancel, true);
+        QCOMPARE(dialog.result().action, FileReplaceAction::Cancel);
+    }
+
+    void fileNameValidationAndUniqueSuffixes() {
+        QCOMPARE(validateFileName(u""_s), FileNameValidationError::Empty);
+        QCOMPARE(validateFileName(u"."_s), FileNameValidationError::InvalidCharacters);
+        QCOMPARE(validateFileName(u".."_s), FileNameValidationError::InvalidCharacters);
+        QCOMPARE(validateFileName(u"a/b.jpg"_s), FileNameValidationError::InvalidCharacters);
+        QCOMPARE(validateFileName(u"a:b.jpg"_s), FileNameValidationError::InvalidCharacters);
+        QCOMPARE(validateFileName(u"name."_s), FileNameValidationError::TrailingDotOrSpace);
+        QCOMPARE(validateFileName(u"name "_s), FileNameValidationError::TrailingDotOrSpace);
+        QCOMPARE(validateFileName(u"con"_s), FileNameValidationError::ReservedDeviceName);
+        QCOMPARE(validateFileName(u"COM1.jpg"_s), FileNameValidationError::ReservedDeviceName);
+        QCOMPARE(validateFileName(u"lpt9.png"_s), FileNameValidationError::ReservedDeviceName);
+        QCOMPARE(validateFileName(u"valid (2).jpg"_s), FileNameValidationError::None);
+
+        const auto occupied = [](const QString &candidate) {
+            return candidate.compare(u"1.jpg"_s, Qt::CaseInsensitive) == 0 ||
+                   candidate.compare(u"1 (2).jpg"_s, Qt::CaseInsensitive) == 0;
+        };
+        QCOMPARE(uniqueFileNameWithCheck(u"1.jpg"_s, occupied), u"1 (3).jpg"_s);
+        QCOMPARE(uniqueFileNameWithCheck(u"1 (2).jpg"_s, occupied), u"1 (3).jpg"_s);
+        QCOMPARE(uniqueFileNameWithCheck(u"photo.2026.jpg"_s,
+                                         [](const QString &c) { return c == u"photo.2026.jpg"_s; }),
+                 u"photo.2026 (2).jpg"_s);
+        QCOMPARE(uniqueFileNameWithCheck(
+                     u"backup.2026"_s,
+                     [](const QString &c) {
+                         return c == u"backup.2026"_s || c == u"backup.2026 (2)"_s;
+                     },
+                     TargetEntryKind::Directory),
+                 u"backup.2026 (3)"_s);
+        // Huge suffix exceeding quint64 must not overflow or loop.
+        QCOMPARE(uniqueFileNameWithCheck(
+                     u"x (99999999999999999999999999).jpg"_s,
+                     [](const QString &c) {
+                         return c == u"x (99999999999999999999999999).jpg"_s;
+                     }),
+                 u"x (99999999999999999999999999) (2).jpg"_s);
+
+        QVERIFY(isSameDirectoryPath(u"C:/Images/"_s, u"c:\\images"_s));
+        QVERIFY(isSameFilePath(u"C:/Images/1.JPG"_s, u"c:\\images\\1.jpg"_s));
+        QVERIFY(!isSameFilePath(u"C:/Images/1.jpg"_s, u"C:/Images/2.jpg"_s));
     }
 
     //--- save path ------------------------------------------------------------

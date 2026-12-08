@@ -5,6 +5,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QDropEvent>
+#include <QFileInfo>
 #include <QFileSystemModel>
 #include <QGuiApplication>
 #include <QImage>
@@ -22,6 +23,7 @@
 #include "gui/quick/adapters/themesnapshotbuilder.h"
 #include "settings_types.h"
 #include "themestore.h"
+#include "utils/filenamevalidation.h"
 
 namespace {
 using namespace Qt::StringLiterals;
@@ -467,9 +469,10 @@ void BridgeTestFixture::connectDialogs() {
   });
   connect(mDialogs.fileReplace(), &DialogSession::finished, this, [this]() {
     const FileReplaceDecision decision = mDialogs.fileReplace()->result();
-    mLastDialogAnswer = u"replace:%1:%2:%3"_s.arg(decision.yes ? 1 : 0)
-                            .arg(decision.all ? 1 : 0)
-                            .arg(decision.cancel ? 1 : 0);
+    mLastDialogAnswer = u"replace:%1:%2:%3"_s
+                            .arg(static_cast<int>(decision.action))
+                            .arg(decision.applyToAll ? 1 : 0)
+                            .arg(decision.customFileName);
   });
   connect(mDialogs.resize(), &DialogSession::finished, this, [this]() {
     const std::optional<ResizeRequest> request = mDialogs.resize()->result();
@@ -569,10 +572,24 @@ bool BridgeTestFixture::requestConfirmation(const QString &title, const QString 
 
 bool BridgeTestFixture::requestFileReplace(const QString &source, const QString &destination,
                                            int mode, bool multiple) {
+  const QString existingName = QFileInfo(destination).fileName();
+  const auto existsFn = [existingName](const QString &candidate) {
+    return !existingName.isEmpty() &&
+           candidate.compare(existingName, Qt::CaseInsensitive) == 0;
+  };
+  const auto replaceMode = static_cast<FileReplaceMode>(mode);
+  const TargetEntryKind entryKind =
+      replaceMode == DIR_TO_FILE ? TargetEntryKind::Directory : TargetEntryKind::File;
+  const QString suggested =
+      replaceMode == DIR_TO_DIR
+          ? QString()
+          : uniqueFileNameWithCheck(QFileInfo(source).fileName(), existsFn, entryKind);
   return mDialogs.fileReplace()->start({.sourcePath = source,
                                         .targetPath = destination,
-                                        .mode = static_cast<FileReplaceMode>(mode),
-                                        .multiple = multiple});
+                                        .mode = replaceMode,
+                                        .multiple = multiple,
+                                        .suggestedFileName = suggested,
+                                        .targetNameExists = existsFn});
 }
 
 bool BridgeTestFixture::requestResize(QSize originalSize, QSize desktopSize,

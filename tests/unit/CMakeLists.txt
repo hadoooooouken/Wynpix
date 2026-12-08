@@ -44,6 +44,7 @@ qt_add_executable(wynpix_tests
     tst_apng.cpp
     tst_coldstartwindow.cpp
     tst_comfyjsonsanitizer.cpp
+    tst_fileoperations.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
@@ -88,6 +89,9 @@ qt_add_executable(wynpix_tests
     # itself is not linked: it shares a translation unit with the PNG chunk
     # reader, which needs zlib-ng.
     "${WYNPIX_APP_SOURCE_DIR}/components/comfymetadata/comfyjsonsanitizer.cpp"
+    # FileOperations and batch conflict resolution (tst_fileoperations.cpp).
+    "${WYNPIX_APP_SOURCE_DIR}/utils/fileoperations.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/fileoptask/fileopresolution.cpp"
 )
 
 # Components under test are compiled from the application sources and use

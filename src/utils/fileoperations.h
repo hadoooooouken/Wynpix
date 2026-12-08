@@ -1,5 +1,6 @@
 #pragma once
 
+#include "filenamevalidation.h"
 #include <QCryptographicHash>
 #include <QDebug>
 #include <QString>
@@ -91,14 +92,31 @@ private:
 
 class QImage;
 
+struct FileTransferRequest {
+    QString srcFilePath;
+    QString destDirPath;
+    QString destFileName;
+    bool force = false;
+    bool isMove = false;
+};
+
 class FileOperations {
 public:
     static void copyFileTo(const QString &srcFilePath, const QString &destDirPath, bool force, FileOpResult &result);
+    static void copyFileTo(const QString &srcFilePath, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result);
     static void moveFileTo(const QString &srcFilePath, const QString &destDirPath, bool force, FileOpResult &result);
+    static void moveFileTo(const QString &srcFilePath, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result);
+    static void transferFile(const FileTransferRequest &request, FileOpResult &result);
     static void rename(const QString &srcFilePath, const QString &newName, bool force, FileOpResult &result);
     static void removeFile(const QString &filePath, FileOpResult &result);
     static void removeDir(const QString &dirPath, bool recursive, FileOpResult &result);
     static void moveToTrash(const QString &filePath, FileOpResult &result);
+
+    [[nodiscard]] static bool targetExistsInDir(const QString &destDirPath, const QString &fileName);
+    [[nodiscard]] static QString uniqueTargetFileName(
+        const QString &destDirPath,
+        const QString &fileName,
+        TargetEntryKind kind = TargetEntryKind::File);
 
     static QString decodeResult(const FileOpResult &result);
     static QString generateHash(const QString &str);

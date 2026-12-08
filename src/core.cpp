@@ -12,6 +12,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QDrag>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
 #include <QMimeDatabase>
@@ -35,6 +36,8 @@
 #include <windows.h>
 #include <psapi.h>
 #include "utils/colormanager.h"
+#include "utils/filenamevalidation.h"
+#include "utils/fileoperations.h"
 #include "utils/formatregistry.h"
 #include "utils/hdrtonemapper.h"
 #include "utils/imagelib.h"
@@ -1461,27 +1464,90 @@ void Core::onDirectoryPresenterDroppedInto(QList<QString> paths, QString destDir
   }
 }
 
+namespace {
+bool resolveSingleTransferCollision(const QString &sourcePath,
+                                    const QString &destDirectory,
+                                    IDialogPort &dialogs,
+                                    QString &targetFileName,
+                                    bool &force) {
+  const QFileInfo srcInfo(sourcePath);
+  const QString currentName =
+      targetFileName.isEmpty() ? srcInfo.fileName() : targetFileName;
+  const FileReplaceDecision decision = dialogs.resolveFileReplace({
+      .sourcePath = sourcePath,
+      .targetPath = QDir(destDirectory).filePath(currentName),
+      .mode = FILE_TO_FILE,
+      .multiple = false,
+  });
+  if (decision.action == FileReplaceAction::Skip ||
+      decision.action == FileReplaceAction::Cancel) {
+    return false;
+  }
+  force = false;
+  if (decision.action == FileReplaceAction::Replace) {
+    force = true;
+  } else if (decision.action == FileReplaceAction::KeepBoth) {
+    targetFileName =
+        FileOperations::uniqueTargetFileName(destDirectory, srcInfo.fileName());
+  } else if (decision.action == FileReplaceAction::Rename) {
+    targetFileName = decision.customFileName;
+  }
+  return true;
+}
+
+template <typename TransferFn>
+void runSingleFileTransfer(const QString &sourcePath,
+                           const QString &destDirectory,
+                           IDialogPort &dialogs,
+                           TransferFn &&perform,
+                           FileOpResult &result,
+                           QString &targetFileName) {
+  perform(targetFileName, false, result);
+  while (result == FileOpResult::DESTINATION_FILE_EXISTS) {
+    bool force = false;
+    if (!resolveSingleTransferCollision(sourcePath, destDirectory, dialogs,
+                                        targetFileName, force)) {
+      break;
+    }
+    perform(targetFileName, force, result);
+  }
+}
+} // namespace
+
 void Core::moveCurrentFile(QString destDirectory) {
   if (model->isEmpty())
     return;
-  // move fails during file playback, so we close it temporarily
-  ui.viewer.closeImage();
-  // The overwrite prompt runs a nested event loop that can change the
+  // The replace prompt runs a nested event loop that can change the
   // selection, so the retry must move the file the user confirmed.
   const QString sourcePath = selectedPath();
-  FileOpResult result;
-  model->moveFileTo(sourcePath, destDirectory, false, result);
-  if (result == FileOpResult::SUCCESS) {
-    ui.notifications.showSuccess(tr("File moved."));
-  } else if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
-    if (ui.dialogs.confirm({tr("File exists"),
-                            tr("Destination file exists. Overwrite?")}).accepted)
-      model->moveFileTo(sourcePath, destDirectory, true, result);
+  if (sourcePath.isEmpty())
+    return;
+  if (isSameDirectoryPath(QFileInfo(sourcePath).absolutePath(), destDirectory)) {
+    ui.notifications.showMessage(tr("Already in target folder"));
+    return;
   }
-  if (result != FileOpResult::SUCCESS) {
+  // move fails during file playback, so we close it temporarily
+  ui.viewer.closeImage();
+  FileOpResult result = FileOpResult::OTHER_ERROR;
+  QString targetFileName;
+  runSingleFileTransfer(
+      sourcePath, destDirectory, ui.dialogs,
+      [this, &sourcePath, &destDirectory](const QString &fileName, bool force,
+                                          FileOpResult &opResult) {
+        model->moveFileTo(sourcePath, destDirectory, fileName, force, opResult);
+      },
+      result, targetFileName);
+  if (result == FileOpResult::SUCCESS) {
+    if (targetFileName.isEmpty())
+      ui.notifications.showSuccess(tr("File moved."));
+    else
+      ui.notifications.showSuccess(tr("File moved as \"%1\".").arg(targetFileName));
+  } else {
     guiSetImage(model->getImage(sourcePath));
     updateInfoString();
-    if (result != FileOpResult::DESTINATION_FILE_EXISTS)
+    if (result == FileOpResult::NOTHING_TO_DO)
+      ui.notifications.showMessage(tr("Already in target folder"));
+    else if (result != FileOpResult::DESTINATION_FILE_EXISTS)
       outputError(result);
   }
 }
@@ -1489,21 +1555,34 @@ void Core::moveCurrentFile(QString destDirectory) {
 void Core::copyCurrentFile(QString destDirectory) {
   if (model->isEmpty())
     return;
-  // The overwrite prompt runs a nested event loop that can change the
+  // The replace prompt runs a nested event loop that can change the
   // selection, so the retry must copy the file the user confirmed.
   const QString sourcePath = selectedPath();
-  FileOpResult result;
-  model->copyFileTo(sourcePath, destDirectory, false, result);
-  if (result == FileOpResult::SUCCESS) {
-    ui.notifications.showSuccess(tr("File copied."));
-  } else if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
-    if (ui.dialogs.confirm({tr("File exists"),
-                            tr("Destination file exists. Overwrite?")}).accepted)
-      model->copyFileTo(sourcePath, destDirectory, true, result);
+  if (sourcePath.isEmpty())
+    return;
+  if (isSameDirectoryPath(QFileInfo(sourcePath).absolutePath(), destDirectory)) {
+    ui.notifications.showMessage(tr("Already in target folder"));
+    return;
   }
-  if (result != FileOpResult::SUCCESS &&
-      result != FileOpResult::DESTINATION_FILE_EXISTS)
+  FileOpResult result = FileOpResult::OTHER_ERROR;
+  QString targetFileName;
+  runSingleFileTransfer(
+      sourcePath, destDirectory, ui.dialogs,
+      [this, &sourcePath, &destDirectory](const QString &fileName, bool force,
+                                          FileOpResult &opResult) {
+        model->copyFileTo(sourcePath, destDirectory, fileName, force, opResult);
+      },
+      result, targetFileName);
+  if (result == FileOpResult::SUCCESS) {
+    if (targetFileName.isEmpty())
+      ui.notifications.showSuccess(tr("File copied."));
+    else
+      ui.notifications.showSuccess(tr("File copied as \"%1\".").arg(targetFileName));
+  } else if (result == FileOpResult::NOTHING_TO_DO) {
+    ui.notifications.showMessage(tr("Already in target folder"));
+  } else if (result != FileOpResult::DESTINATION_FILE_EXISTS) {
     outputError(result);
+  }
 }
 
 void Core::toggleCropPanel() {

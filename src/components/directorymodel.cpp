@@ -1,4 +1,5 @@
 #include "directorymodel.h"
+#include "utils/filenamevalidation.h"
 #include "sourcecontainers/imagestatic.h"
 #include "settings.h"
 #include "utils/decodebudget.h"
@@ -215,12 +216,20 @@ void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPa
     FileOperations::copyFileTo(srcFile, destDirPath, force, result);
 }
 
+void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result) {
+    FileOperations::copyFileTo(srcFile, destDirPath, destFileName, force, result);
+}
+
 void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result) {
-    FileOperations::moveFileTo(srcFile, destDirPath, force, result);
+    moveFileTo(srcFile, destDirPath, {}, force, result);
+}
+
+void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result) {
+    FileOperations::moveFileTo(srcFile, destDirPath, destFileName, force, result);
     // chew through watcher events so they wont be processed out of order
     qApp->processEvents();
     if(result == FileOpResult::SUCCESS) {
-        if(destDirPath != this->directoryPath())
+        if(!isSameDirectoryPath(destDirPath, this->directoryPath()))
             dirManager.removeFileEntry(srcFile);
     }
 }

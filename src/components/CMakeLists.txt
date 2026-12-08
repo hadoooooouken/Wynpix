@@ -36,6 +36,7 @@ target_sources(wynpix PRIVATE
     directorymanager/watchers/windows/windowsworker.cpp
 
     fileoptask/fileopcontroller.cpp
+    fileoptask/fileopresolution.cpp
     fileoptask/fileoptaskrunnable.cpp
 
     batchconverter/batchconverter.cpp
