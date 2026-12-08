@@ -16,11 +16,11 @@ T.ComboBox {
                              implicitContentHeight + topPadding + bottomPadding,
                              implicitIndicatorHeight + topPadding + bottomPadding)
 
-    topPadding: StyleConstants.comboVerticalPadding
-    bottomPadding: StyleConstants.comboVerticalPadding
-    leftPadding: StyleConstants.comboHorizontalPadding
+    topPadding: topInset + StyleConstants.comboVerticalPadding
+    bottomPadding: bottomInset + StyleConstants.comboVerticalPadding
+    leftPadding: leftInset + StyleConstants.comboHorizontalPadding
                  + (control.mirrored && indicator ? indicator.width + spacing : 0)
-    rightPadding: StyleConstants.comboHorizontalPadding
+    rightPadding: rightInset + StyleConstants.comboHorizontalPadding
                   + (!control.mirrored && indicator ? indicator.width + spacing : 0)
     spacing: StyleConstants.indicatorSpacing
     highlightOnHover: true
@@ -40,8 +40,8 @@ T.ComboBox {
     }
 
     indicator: IconGlyph {
-        x: control.mirrored ? StyleConstants.comboHorizontalPadding
-                            : control.width - width - StyleConstants.comboHorizontalPadding
+        x: control.mirrored ? control.leftInset + StyleConstants.comboHorizontalPadding
+                            : control.width - width - control.rightInset - StyleConstants.comboHorizontalPadding
         y: control.topPadding + (control.availableHeight - height) / 2
         icon: FluentIcons.ChevronDown12
         size: StyleConstants.chevronSize
@@ -79,8 +79,9 @@ T.ComboBox {
     }
 
     popup: T.Popup {
-        y: control.height + StyleConstants.comboPopupGap
-        width: control.width
+        x: control.leftInset
+        y: control.height - control.bottomInset + StyleConstants.comboPopupGap
+        width: control.width - control.leftInset - control.rightInset
         // An explicit height is never shrunk by the margins, so it is capped
         // to the window here; a longer list then scrolls inside the popup
         // instead of being cut off by the window edge.

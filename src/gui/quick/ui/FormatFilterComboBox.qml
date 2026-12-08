@@ -51,7 +51,7 @@ T.AbstractButton {
         if (!control.Window.window)
             return popup.implicitHeight;
         const fieldY = control.mapToItem(null, 0, 0).y;
-        const popupWindowY = fieldY + control.height + control.popupTopGap;
+        const popupWindowY = fieldY + control.height - control.bottomInset + control.popupTopGap;
         return Math.max(0, control.Window.window.height - popupWindowY
                            - control.popupBottomGap - StyleConstants.popupShadowMargin);
     }
@@ -66,8 +66,12 @@ T.AbstractButton {
         return Math.ceil(width);
     }
 
-    implicitWidth: textLeftPadding + widestText + textIconSpacing + Theme.compactIconSize
-                   + iconRightPadding + 2 * borderWidth
+    implicitWidth: leftPadding + rightPadding + textLeftPadding + widestText + textIconSpacing
+                   + Theme.compactIconSize + iconRightPadding + 2 * borderWidth
+    topPadding: topInset
+    bottomPadding: bottomInset
+    leftPadding: leftInset
+    rightPadding: rightInset
     focusPolicy: Qt.NoFocus
     hoverEnabled: true
     onClicked: popup.opened ? popup.close() : popup.open()
@@ -91,12 +95,12 @@ T.AbstractButton {
 
         const win = control.Window.window;
         const fieldPos = control.mapToItem(null, 0, 0);
-        const fieldX = fieldPos.x;
+        const fieldX = fieldPos.x + control.leftInset;
 
         const rightmostX = win.width - control.popupRightGap - StyleConstants.popupShadowMargin - popup.width;
         const leftmostX = control.popupLeftGap + StyleConstants.popupShadowMargin;
         const targetWindowX = Math.max(leftmostX, Math.min(fieldX, rightmostX));
-        popup.x = targetWindowX - fieldX;
+        popup.x = targetWindowX - fieldPos.x;
     }
 
     Connections {
@@ -146,7 +150,7 @@ T.AbstractButton {
 
         parent: control
 
-        y: control.height + control.popupTopGap
+        y: control.height - control.bottomInset + control.popupTopGap
         width: Math.min(control.targetPopupWidth, control.maxAllowedWidth)
         height: Math.min(implicitHeight, control.maxAllowedHeight)
         popupType: T.Popup.Item

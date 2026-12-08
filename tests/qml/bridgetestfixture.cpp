@@ -841,6 +841,11 @@ void BridgeTestFixture::selectLastFolderItem() {
   mFolderGrid.selectLast();
 }
 
+void BridgeTestFixture::setFolderExitButtonVisible(bool visible) {
+  mSettings.folderView.standbyMode = visible;
+  mFolderView.applySettings(mSettings);
+}
+
 void BridgeTestFixture::panelPointerMoved(QPointF position, int buttons) {
   mThumbnailPanel.pointerMoved(position, Qt::MouseButtons::fromInt(buttons));
 }

@@ -233,6 +233,7 @@ public:
   Q_INVOKABLE void focusNameFilter();
   // The "folderLastItem" action.
   Q_INVOKABLE void selectLastFolderItem();
+  Q_INVOKABLE void setFolderExitButtonVisible(bool visible);
 
   // Dialog requests as QuickDialogPort starts them (without waiting).
   Q_INVOKABLE bool requestConfirmation(const QString &title, const QString &message);

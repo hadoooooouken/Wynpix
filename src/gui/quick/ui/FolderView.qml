@@ -52,7 +52,8 @@ FocusScope {
     // The width the top bar groups share (see topBarFlow). The path bar may
     // shrink to its minimum before the groups wrap; the other groups keep
     // their natural widths.
-    readonly property real topBarWidth: Math.max(0, width - topBarRightMargin)
+    readonly property real topBarWidth: width
+    readonly property real topBarWrappedWidth: Math.max(0, width - topBarRightMargin)
     readonly property int navigationMinimumWidth: placesButtonLeftMargin + placesButtonWidth
                                                   + controlMarginH + controlMarginH
                                                   + pathBarMinimumWidth + controlMarginH
@@ -136,7 +137,6 @@ FocusScope {
 
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.rightMargin: root.topBarRightMargin
             spacing: 0
 
             TopBarGroup {
@@ -145,11 +145,11 @@ FocusScope {
                 // On a single row the path bar gives up room to the other
                 // groups; wrapped, the group is on a row of its own.
                 width: root.topBarSingleRow ? Math.min(implicitWidth, root.navigationSingleRowWidth)
-                                            : Math.min(implicitWidth, root.topBarWidth)
+                                            : Math.min(implicitWidth, root.topBarWrappedWidth)
 
                 TopBarButton {
-                    Layout.preferredWidth: root.placesButtonWidth
-                    Layout.leftMargin: root.placesButtonLeftMargin
+                    Layout.preferredWidth: root.placesButtonWidth + leftInset
+                    leftInset: root.placesButtonLeftMargin
                     glyph: FluentIcons.PanelLeft20
                     active: root.controller.placesPanelEnabled
                     toolTip: qsTr("Toggle side panel")
@@ -160,62 +160,70 @@ FocusScope {
                 // without fillWidth keeps its preferred width, so the bar
                 // must fill to shrink (elide the path) when the group is
                 // narrower than its natural width.
-                Rectangle {
+                Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.topMargin: root.controlMarginV
-                    Layout.bottomMargin: root.controlMarginV
                     Layout.leftMargin: root.controlMarginH
                     Layout.rightMargin: root.controlMarginH
                     Layout.minimumWidth: root.pathBarMinimumWidth
                     Layout.preferredWidth: root.upButtonWidth + pathText.implicitWidth
-                    radius: StyleConstants.controlRadius
-                    color: Theme.tokens.fillRest
 
-                    Row {
+                    Rectangle {
                         anchors.fill: parent
+                        anchors.topMargin: root.controlMarginV
+                        anchors.bottomMargin: root.controlMarginV
+                        radius: StyleConstants.controlRadius
+                        color: Theme.tokens.fillRest
+                    }
 
-                        T.AbstractButton {
-                            id: upButton
+                    T.AbstractButton {
+                        id: upButton
 
-                            width: root.upButtonWidth
-                            height: parent.height
-                            focusPolicy: Qt.NoFocus
-                            hoverEnabled: true
-                            onClicked: Actions.invoke("goUp")
+                        x: 0
+                        y: 0
+                        width: root.upButtonWidth
+                        height: parent.height
+                        topInset: root.controlMarginV
+                        bottomInset: root.controlMarginV
+                        topPadding: topInset
+                        bottomPadding: bottomInset
+                        focusPolicy: Qt.NoFocus
+                        hoverEnabled: true
+                        onClicked: Actions.invoke("goUp")
 
-                            ToolTip {
-                                visible: upButton.hovered
-                                text: qsTr("Go up")
-                            }
-
-                            background: Rectangle {
-                                radius: StyleConstants.controlRadius
-                                color: upButton.down ? Theme.tokens.fillPressed
-                                     : upButton.hovered ? Theme.tokens.fillHover
-                                     : "transparent"
-                            }
-                            contentItem: IconGlyph {
-                                icon: FluentIcons.ChevronUp16
-                                size: Theme.compactIconSize
-                            }
+                        ToolTip {
+                            visible: upButton.hovered
+                            text: qsTr("Go up")
                         }
 
-                        Text {
-                            id: pathText
+                        background: Rectangle {
+                            radius: StyleConstants.controlRadius
+                            color: upButton.down ? Theme.tokens.fillPressed
+                                 : upButton.hovered ? Theme.tokens.fillHover
+                                 : "transparent"
+                        }
+                        contentItem: IconGlyph {
+                            icon: FluentIcons.ChevronUp16
+                            size: Theme.compactIconSize
+                        }
+                    }
 
-                            width: Math.max(0, parent.width - upButton.width)
-                            height: parent.height
-                            rightPadding: root.pathTextRightPadding
-                            text: root.controller.directoryPath
-                            color: Theme.tokens.textSecondary
-                            font: Theme.fonts.body
-                            elide: Text.ElideMiddle
-                            verticalAlignment: Text.AlignVCenter
+                    Text {
+                        id: pathText
 
-                            HoverHandler {
-                                cursorShape: Qt.IBeamCursor
-                            }
+                        x: upButton.width
+                        y: root.controlMarginV
+                        width: Math.max(0, parent.width - upButton.width)
+                        height: Math.max(0, parent.height - 2 * root.controlMarginV)
+                        rightPadding: root.pathTextRightPadding
+                        text: root.controller.directoryPath
+                        color: Theme.tokens.textSecondary
+                        font: Theme.fonts.body
+                        elide: Text.ElideMiddle
+                        verticalAlignment: Text.AlignVCenter
+
+                        HoverHandler {
+                            cursorShape: Qt.IBeamCursor
                         }
                     }
                 }
@@ -244,8 +252,10 @@ FocusScope {
                     id: batchButton
 
                     Layout.fillHeight: true
-                    Layout.topMargin: root.controlMarginV
-                    Layout.bottomMargin: root.controlMarginV
+                    topInset: root.controlMarginV
+                    bottomInset: root.controlMarginV
+                    topPadding: topInset
+                    bottomPadding: bottomInset
                     Layout.leftMargin: (root.gridController.selectedImageCount > 0)
                                        ? root.controlMarginH : root.placesButtonLeftMargin
                     Layout.rightMargin: root.batchButtonMargin
@@ -299,6 +309,7 @@ FocusScope {
                 Slider {
                     id: zoomSlider
 
+                    Layout.fillHeight: true
                     Layout.preferredWidth: root.sliderWidth
                     Layout.rightMargin: root.sliderSpacing
                     focusPolicy: Qt.NoFocus
@@ -366,8 +377,8 @@ FocusScope {
                     id: formatFilterBox
 
                     Layout.fillHeight: true
-                    Layout.topMargin: root.controlMarginV
-                    Layout.bottomMargin: root.controlMarginV
+                    topInset: root.controlMarginV
+                    bottomInset: root.controlMarginV
                     Layout.leftMargin: root.comboSpacing + root.controlMarginH
                     Layout.rightMargin: root.comboSpacing
                     filter: root.controller.formatFilter
@@ -382,13 +393,15 @@ FocusScope {
             TopBarGroup {
                 id: filterGroup
 
+                width: Math.min(implicitWidth, root.topBarWidth)
+
                 SearchField {
                     id: nameFilter
 
                     Layout.preferredWidth: root.nameFilterWidth
                     Layout.fillHeight: true
-                    Layout.topMargin: root.controlMarginV
-                    Layout.bottomMargin: root.controlMarginV
+                    topInset: root.controlMarginV
+                    bottomInset: root.controlMarginV
                     Layout.leftMargin: root.placesButtonLeftMargin
                     Layout.rightMargin: root.controlMarginH
                     placeholderText: qsTr("Name filter")
@@ -434,6 +447,8 @@ FocusScope {
 
                 TopBarButton {
                     compact: true
+                    rightInset: !root.controller.fullscreen && !root.controller.exitButtonVisible
+                                ? root.topBarRightMargin : 0
                     glyph: FluentIcons.Settings20
                     toolTip: qsTr("Settings")
                     onPressed: Actions.invoke("openSettings")
@@ -442,6 +457,7 @@ FocusScope {
                 TopBarButton {
                     compact: true
                     visible: root.controller.exitButtonVisible
+                    rightInset: !root.controller.fullscreen ? root.topBarRightMargin : 0
                     glyph: FluentIcons.ArrowExit20
                     toolTip: qsTr("Quit Wynpix")
                     onClicked: Actions.invoke("exit")
@@ -450,6 +466,7 @@ FocusScope {
                 TopBarButton {
                     compact: true
                     visible: root.controller.fullscreen
+                    rightInset: root.topBarRightMargin
                     glyph: FluentIcons.Dismiss16
                     glyphSize: Theme.compactIconSize
                     toolTip: qsTr("Close")
@@ -611,7 +628,7 @@ FocusScope {
 
     // A part of the top bar that is never split: the Flow wraps whole groups.
     component TopBarGroup: RowLayout {
-        width: Math.min(implicitWidth, root.topBarWidth)
+        width: Math.min(implicitWidth, root.topBarWrappedWidth)
         height: Theme.metrics.topPanelHeight
         spacing: 0
     }
@@ -629,10 +646,14 @@ FocusScope {
         property bool compact: false
 
         Layout.fillHeight: true
-        Layout.preferredWidth: compact ? root.compactButtonSize : -1
-        Layout.topMargin: root.controlMarginV
-        Layout.bottomMargin: root.controlMarginV
+        Layout.preferredWidth: compact ? root.compactButtonSize + leftInset + rightInset : -1
         Layout.rightMargin: compact ? 0 : root.controlMarginH
+        topInset: root.controlMarginV
+        bottomInset: root.controlMarginV
+        topPadding: topInset
+        bottomPadding: bottomInset
+        leftPadding: leftInset
+        rightPadding: rightInset
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
 
@@ -677,8 +698,8 @@ FocusScope {
 
         implicitWidth: leftPadding + widestText + rightPadding
         Layout.fillHeight: true
-        Layout.topMargin: root.controlMarginV
-        Layout.bottomMargin: root.controlMarginV
+        topInset: root.controlMarginV
+        bottomInset: root.controlMarginV
         Layout.leftMargin: root.controlMarginH
         Layout.rightMargin: root.controlMarginH
         focusPolicy: Qt.NoFocus
@@ -695,7 +716,7 @@ FocusScope {
         }
 
         indicator: IconGlyph {
-            x: combo.width - width - StyleConstants.comboHorizontalPadding
+            x: combo.width - width - combo.rightInset - StyleConstants.comboHorizontalPadding
             y: combo.topPadding + (combo.availableHeight - height) / 2
             icon: combo.glyph
             size: Theme.compactIconSize

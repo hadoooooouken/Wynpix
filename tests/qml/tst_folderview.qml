@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import wynpix.bridges
+import wynpix.style
 import wynpix.ui
 import wynpix.tests
 
@@ -47,6 +48,13 @@ Item {
 
         name: "FolderView"
         when: windowShown
+
+        SignalSpy {
+            id: closeWindowSpy
+
+            target: Fixture.folderView
+            signalName: "closeWindowRequested"
+        }
 
         function findType(item, typeName) {
             if (item.toString().startsWith(typeName))
@@ -104,6 +112,8 @@ Item {
 
         function initTestCase() {
             Fixture.setShortcut("exit", "");
+            Fixture.setShortcut("goUp", "");
+            Fixture.setShortcut("openSettings", "");
             Fixture.setFolderViewActive(true);
         }
 
@@ -450,6 +460,116 @@ Item {
             mouseRelease(root, second.x, second.y);
             compare(Fixture.folderView.grid.model.currentIndex, 1);
             verify(Fixture.folderView.grid.rubberBand.width === 0);
+        }
+
+        // Top and bottom paddings (and the top window corners for the edge
+        // buttons) are part of the top bar controls' hit areas.
+        function test_topBarCornersAndInsetsActivateControls() {
+            const combo = findType(view, "PanelComboBox");
+            const formatFilter = findType(view, "FormatFilterComboBox");
+            const field = findType(view, "SearchField");
+            const slider = findType(view, "Slider");
+            const pathText = findText(view, Fixture.folderView.directoryPath);
+            const upButton = pathText ? findType(pathText.parent, "QQuickAbstractButton") : null;
+            verify(combo !== null);
+            verify(formatFilter !== null);
+            verify(field !== null);
+            verify(slider !== null);
+            verify(upButton !== null);
+
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            try {
+                // Top-right corner closes the fullscreen folder view without aiming inside the glyph.
+                Fixture.setFullscreen(true);
+                closeWindowSpy.clear();
+                mouseMove(root, root.width - 1, 0);
+                mouseClick(root, root.width - 1, 0);
+                compare(closeWindowSpy.count, 1);
+
+                // In non-fullscreen mode, the top-right corner switches from Settings to Quit
+                // when exitButtonVisible is enabled.
+                Fixture.setFullscreen(false);
+                Fixture.setFolderExitButtonVisible(false);
+                Fixture.clearInputLog();
+                mouseMove(root, root.width - 1, 0);
+                mouseClick(root, root.width - 1, 0);
+                compare(Fixture.lastInvoked, "openSettings");
+
+                Fixture.setFolderExitButtonVisible(true);
+                Fixture.clearInputLog();
+                mouseMove(root, root.width - 1, 0);
+                mouseClick(root, root.width - 1, 0);
+                compare(Fixture.lastInvoked, "exit");
+                Fixture.setFolderExitButtonVisible(false);
+
+                // Top-left corner activates the side panel button.
+                mouseMove(root, 0, 0);
+                mouseClick(root, 0, 0);
+                compare(Fixture.folderView.placesPanelEnabled, !wasPlacesEnabled);
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+
+                // Up button top and bottom insets hover and trigger goUp.
+                const upTop = upButton.mapToItem(root, upButton.width / 2, 1);
+                const upBottom = upButton.mapToItem(root, upButton.width / 2, upButton.height - 2);
+                Fixture.clearInputLog();
+                mouseMove(root, upTop.x, upTop.y);
+                verify(upButton.hovered);
+                mouseMove(root, upBottom.x, upBottom.y);
+                verify(upButton.hovered);
+                mouseClick(root, upTop.x, upTop.y);
+                compare(Fixture.lastInvoked, "goUp");
+
+                // Zoom slider fills top bar height for hit testing while keeping its groove thin and centered.
+                compare(slider.background.height, StyleConstants.sliderGrooveThickness);
+                compare(slider.background.y, (slider.height - slider.background.height) / 2);
+
+                // ComboBox top and bottom insets hover and open the popup.
+                const comboTop = combo.mapToItem(root, combo.width / 2, 1);
+                const comboBottom = combo.mapToItem(root, combo.width / 2, combo.height - 2);
+                mouseMove(root, comboTop.x, comboTop.y);
+                verify(combo.hovered);
+                mouseMove(root, comboBottom.x, comboBottom.y);
+                verify(combo.hovered);
+                mouseClick(root, comboTop.x, comboTop.y);
+                tryCompare(combo.popup, "opened", true);
+                combo.popup.close();
+                tryCompare(combo.popup, "opened", false);
+
+                // FormatFilterComboBox top and bottom insets hover and open its popup.
+                const filterTop = formatFilter.mapToItem(root, formatFilter.width / 2, 1);
+                const filterBottom = formatFilter.mapToItem(root, formatFilter.width / 2, formatFilter.height - 2);
+                mouseMove(root, filterTop.x, filterTop.y);
+                verify(formatFilter.hovered);
+                mouseMove(root, filterBottom.x, filterBottom.y);
+                verify(formatFilter.hovered);
+                mouseClick(root, filterTop.x, filterTop.y);
+                tryCompare(formatFilter, "popupOpen", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(formatFilter, "popupOpen", false);
+
+                // SearchField top and bottom insets hover and focus the text input.
+                const gridPoint = centreOf(0);
+                mouseClick(root, gridPoint.x, gridPoint.y);
+                verify(!field.contentItem.activeFocus);
+                const fieldTop = field.mapToItem(root, field.width / 2, 1);
+                const fieldBottom = field.mapToItem(root, field.width / 2, field.height - 2);
+                mouseMove(root, fieldTop.x, fieldTop.y);
+                verify(field.hovered);
+                mouseMove(root, fieldBottom.x, fieldBottom.y);
+                verify(field.hovered);
+                mouseClick(root, fieldTop.x, fieldTop.y);
+                verify(field.contentItem.activeFocus);
+            } finally {
+                if (combo.popup.opened)
+                    combo.popup.close();
+                if (formatFilter.popupOpen) {
+                    keyClick(Qt.Key_Escape);
+                    tryCompare(formatFilter, "popupOpen", false);
+                }
+                Fixture.setFolderExitButtonVisible(false);
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+                Fixture.setFullscreen(false);
+            }
         }
     }
 }

@@ -19,12 +19,12 @@ T.SearchField {
     readonly property bool __clearIndicatorVisible: control.clearIndicator.indicator
                                                     && control.clearIndicator.indicator.visible
 
-    topPadding: StyleConstants.fieldVerticalPadding + StyleConstants.fieldBorderWidth
-    bottomPadding: StyleConstants.fieldVerticalPadding + StyleConstants.fieldBorderWidth
-    leftPadding: StyleConstants.fieldHorizontalPadding + StyleConstants.fieldBorderWidth
+    topPadding: topInset + StyleConstants.fieldVerticalPadding + StyleConstants.fieldBorderWidth
+    bottomPadding: bottomInset + StyleConstants.fieldVerticalPadding + StyleConstants.fieldBorderWidth
+    leftPadding: leftInset + StyleConstants.fieldHorizontalPadding + StyleConstants.fieldBorderWidth
                  + (control.mirrored && __clearIndicatorVisible
                     ? control.clearIndicator.indicator.width + spacing : 0)
-    rightPadding: StyleConstants.fieldHorizontalPadding + StyleConstants.fieldBorderWidth
+    rightPadding: rightInset + StyleConstants.fieldHorizontalPadding + StyleConstants.fieldBorderWidth
                   + (!control.mirrored && __clearIndicatorVisible
                      ? control.clearIndicator.indicator.width + spacing : 0)
     spacing: StyleConstants.indicatorSpacing
@@ -58,10 +58,10 @@ T.SearchField {
     searchIndicator.indicator: null
 
     clearIndicator.indicator: SpinStepIndicator {
-        x: control.mirrored ? StyleConstants.fieldBorderWidth
-                            : control.width - width - StyleConstants.fieldBorderWidth
-        y: StyleConstants.fieldBorderWidth
-        height: control.height - 2 * StyleConstants.fieldBorderWidth
+        x: control.mirrored ? control.leftInset + StyleConstants.fieldBorderWidth
+                            : control.width - width - control.rightInset - StyleConstants.fieldBorderWidth
+        y: control.topInset + StyleConstants.fieldBorderWidth
+        height: control.height - control.topInset - control.bottomInset - 2 * StyleConstants.fieldBorderWidth
         visible: control.text.length > 0
         icon: FluentIcons.Dismiss16
         pressed: control.clearIndicator.pressed
@@ -105,8 +105,9 @@ T.SearchField {
     }
 
     popup: T.Popup {
-        y: control.height + StyleConstants.comboPopupGap
-        width: control.width
+        x: control.leftInset
+        y: control.height - control.bottomInset + StyleConstants.comboPopupGap
+        width: control.width - control.leftInset - control.rightInset
         // An explicit height is never shrunk by the margins, so it is capped
         // to the window here; a longer list then scrolls inside the popup.
         height: Math.min(contentItem.implicitHeight + topPadding + bottomPadding,
