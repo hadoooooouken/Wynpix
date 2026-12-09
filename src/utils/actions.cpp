@@ -203,6 +203,7 @@ void Actions::init() {
   add(u"focusNameFilter"_s, QT_TRANSLATE_NOOP("Actions", "Name filter"), ActionCategory::FolderView, ActionGroup::Navigation);
   add(u"toggleMasonry"_s, QT_TRANSLATE_NOOP("Actions", "Toggle masonry view"), ActionCategory::FolderView, ActionGroup::View);
   add(u"folderOpenSelected"_s, QT_TRANSLATE_NOOP("Actions", "Open selected"), ActionCategory::FolderView, ActionGroup::Selection);
+  add(u"folderQuickPreview"_s, QT_TRANSLATE_NOOP("Actions", "Quick preview"), ActionCategory::FolderView, ActionGroup::View);
   add(u"folderSelectAll"_s, QT_TRANSLATE_NOOP("Actions", "Select all"), ActionCategory::FolderView, ActionGroup::Selection);
   add(u"folderBack"_s, QT_TRANSLATE_NOOP("Actions", "Back"), ActionCategory::FolderView, ActionGroup::Navigation);
   add(u"folderForward"_s, QT_TRANSLATE_NOOP("Actions", "Forward"), ActionCategory::FolderView, ActionGroup::Navigation);

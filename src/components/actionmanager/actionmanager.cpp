@@ -110,6 +110,7 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+F", "focusNameFilter");
   // The folder view; Shift with a selection move extends the selection.
   actionManager->defaults.insert("Enter", "folderOpenSelected");
+  actionManager->defaults.insert("Space", "folderQuickPreview");
   actionManager->defaults.insert("XButton1", "folderBack");
   actionManager->defaults.insert("XButton2", "folderForward");
   actionManager->defaults.insert("F", "folderToggleFullscreen");

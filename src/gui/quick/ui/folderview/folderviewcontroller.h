@@ -19,6 +19,7 @@
 #include "gui/quick/bridges/uisettings.h"
 #include "gui/quick/ui/folderview/bookmarksmodel.h"
 #include "gui/quick/ui/folderview/foldergridcontroller.h"
+#include "gui/quick/ui/folderview/folderpeekcontroller.h"
 #include "gui/quick/ui/folderview/formatfiltermodel.h"
 
 class QFileSystemModel;
@@ -46,6 +47,7 @@ class FolderViewController : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Provided by the Quick UI host")
     Q_PROPERTY(FolderGridController *grid READ grid CONSTANT FINAL)
+    Q_PROPERTY(FolderPeekController *peek READ peek NOTIFY peekChanged FINAL)
     Q_PROPERTY(BookmarksModel *bookmarks READ bookmarks CONSTANT FINAL)
     Q_PROPERTY(FormatFilterModel *formatFilter READ formatFilter CONSTANT FINAL)
     Q_PROPERTY(QAbstractItemModel *folderTree READ folderTree NOTIFY folderTreeChanged FINAL)
@@ -84,6 +86,7 @@ public:
     ~FolderViewController() override;
 
     [[nodiscard]] FolderGridController *grid() const;
+    [[nodiscard]] FolderPeekController *peek() const;
     [[nodiscard]] BookmarksModel *bookmarks();
     [[nodiscard]] FormatFilterModel *formatFilter();
     [[nodiscard]] QAbstractItemModel *folderTree() const;
@@ -107,6 +110,7 @@ public:
 
     // --- application (Quick UI host) -------------------------------------
     void applySettings(const UiSettingsSnapshot &settings);
+    void setPeek(FolderPeekController *peek);
     // The folder view is the window's view; the first activation creates
     // the content and asks for the folder tree.
     void setActive(bool active);
@@ -160,6 +164,7 @@ public:
     Q_INVOKABLE void requestWindowClose();
 
 signals:
+    void peekChanged();
     void folderTreeChanged();
     void currentFolderChanged();
     // The tree should scroll the current folder into view (again: each
@@ -213,6 +218,7 @@ private:
     void setPlacesPanelState(bool enabled, int width, bool bookmarks, bool tree);
 
     FolderGridController &mGrid;
+    QPointer<FolderPeekController> mPeek;
     BookmarksModel mBookmarks;
     FormatFilterModel mFormatFilter;
     QString mHomePath;

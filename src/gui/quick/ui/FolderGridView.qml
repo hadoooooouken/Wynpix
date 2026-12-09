@@ -114,6 +114,10 @@ FocusScope {
     }
 
     Keys.onPressed: event => {
+        if (event.isAutoRepeat && Actions.matchesShortcut("folderQuickPreview", event)) {
+            event.accepted = true;
+            return;
+        }
         event.accepted = root.controller.keyPressed(event.key, event.modifiers)
                          || Actions.handleKeyEvent(event);
     }

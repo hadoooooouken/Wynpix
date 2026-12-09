@@ -27,6 +27,12 @@ public:
   // Name of the key of event without modifiers, independent of the keyboard
   // layout ("3" for the key in the digit row); empty when unknown.
   [[nodiscard]] virtual QString keyText(const QKeyEvent &event) const = 0;
+  // True when event matches any shortcut bound to action.
+  [[nodiscard]] virtual bool matchesShortcut(const QString &action,
+                                             QInputEvent &event) const {
+    const QString text = shortcutText(event);
+    return !text.isEmpty() && text == shortcutFor(action);
+  }
 
 protected:
   IActionDispatcher() = default;

@@ -57,6 +57,17 @@ FolderGridController *FolderViewController::grid() const {
     return &mGrid;
 }
 
+FolderPeekController *FolderViewController::peek() const {
+    return mPeek.data();
+}
+
+void FolderViewController::setPeek(FolderPeekController *peek) {
+    if (mPeek == peek)
+        return;
+    mPeek = peek;
+    emit peekChanged();
+}
+
 BookmarksModel *FolderViewController::bookmarks() {
     return &mBookmarks;
 }
@@ -163,6 +174,8 @@ void FolderViewController::setActive(bool active) {
     mActive = active;
     emit activeChanged();
     if (!active) {
+        if (mPeek)
+            mPeek->close();
         cancelPendingDrop();
         mGrid.cancelPendingDrop();
         mGrid.focusLost();
@@ -201,6 +214,8 @@ void FolderViewController::setFolderTree(QFileSystemModel *tree) {
 
 // FolderView::setDirectoryPath().
 void FolderViewController::setDirectoryPath(const QString &path) {
+    if (mPeek)
+        mPeek->close();
     if (path != mDirectoryPath) {
         mDirectoryPath = path;
         emit directoryPathChanged();
@@ -242,6 +257,8 @@ void FolderViewController::endFolderTreeRefresh() {
 void FolderViewController::focusNameFilter() {
     if (!mActive)
         return;
+    if (mPeek)
+        mPeek->close();
     emit nameFilterFocusRequested();
 }
 

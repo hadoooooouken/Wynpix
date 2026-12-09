@@ -52,6 +52,8 @@ public:
   // Shortcut text of a QML KeyEvent ("Ctrl+R"), as shortcuts are stored;
   // empty for events without a shortcut.
   Q_INVOKABLE QString shortcutText(QObject *event) const;
+  // True when a QML KeyEvent matches any shortcut bound to action name.
+  Q_INVOKABLE bool matchesShortcut(const QString &name, QObject *event) const;
   // Layout-independent name of the key of a QML KeyEvent, without
   // modifiers ("3" for the key in the digit row).
   Q_INVOKABLE QString keyText(QObject *event) const;

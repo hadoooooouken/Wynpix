@@ -55,6 +55,11 @@ public:
     // setImageSize() for every image; reading them costs file accesses.
     [[nodiscard]] virtual bool imageSizesWanted() const { return false; }
     [[nodiscard]] virtual bool hasThumbnail(int pos) const { Q_UNUSED(pos); return false; }
+    // Delivers the filesystem path resolved for an itemPathRequested() index.
+    virtual void setResolvedItemPath(int absoluteIndex, const QString &filePath) {
+        Q_UNUSED(absoluteIndex)
+        Q_UNUSED(filePath)
+    }
 
 //signals
     virtual void itemActivated(int) = 0;
@@ -70,6 +75,7 @@ public:
     virtual void backRequested() = 0;
     virtual void forwardRequested() = 0;
     virtual void openSelectedRequested() {}
+    virtual void itemPathRequested(int) {}
 };
 
 Q_DECLARE_INTERFACE(IDirectoryView, "IDirectoryView")

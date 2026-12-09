@@ -15,6 +15,8 @@ public:
   bool processEvent(QInputEvent &event) override;
   [[nodiscard]] QString shortcutText(QInputEvent &event) const override;
   [[nodiscard]] QString keyText(const QKeyEvent &event) const override;
+  [[nodiscard]] bool matchesShortcut(const QString &action,
+                                     QInputEvent &event) const override;
 
 private:
   ActionManager &mActionManager;

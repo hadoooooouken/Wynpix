@@ -111,3 +111,7 @@ bool DirectoryViewAdapter::imageSizesWanted() const {
 bool DirectoryViewAdapter::hasThumbnail(int pos) const {
     return ThumbnailListModel::hasThumbnail(pos);
 }
+
+void DirectoryViewAdapter::setResolvedItemPath(int absoluteIndex, const QString &filePath) {
+    emit itemPathResolved(absoluteIndex, filePath);
+}

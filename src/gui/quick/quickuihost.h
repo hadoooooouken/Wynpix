@@ -11,6 +11,7 @@
 #include "gui/ports/uievents.h"
 #include "gui/ports/uiports.h"
 #include "gui/quick/adapters/actionmanagerdispatcher.h"
+#include "gui/quick/adapters/appfolderpeekloader.h"
 #include "gui/quick/adapters/directoryviewadapter.h"
 #include "gui/quick/adapters/quickcontextmenuactions.h"
 #include "gui/quick/adapters/quickcropactions.h"
@@ -25,6 +26,7 @@
 #include "gui/quick/ui/crop/cropcontroller.h"
 #include "gui/quick/ui/dialogs/dialogcoordinator.h"
 #include "gui/quick/ui/folderview/foldergridcontroller.h"
+#include "gui/quick/ui/folderview/folderpeekcontroller.h"
 #include "gui/quick/ui/folderview/folderviewcontroller.h"
 #include "gui/quick/ui/imageviewportcontroller.h"
 #include "gui/quick/ui/mainwindowshell.h"
@@ -129,6 +131,8 @@ private:
   CropController mCrop;
   QuickCropActions mCropActions;
   FolderGridController mFolderGrid;
+  AppFolderPeekLoader mFolderPeekLoader;
+  FolderPeekController mFolderPeek;
   FolderViewController mFolderView;
   QuickFolderViewActions mFolderViewActions;
   DialogCoordinator mDialogCoordinator;

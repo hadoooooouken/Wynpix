@@ -114,7 +114,13 @@ ApplicationWindow {
         anchors.fill: parent
         visible: root.windowShell.folderViewActive
         focus: visible && !root.overlays.keyboardOverlayOpen
-        Keys.onPressed: event => event.accepted = Actions.handleKeyEvent(event)
+        Keys.onPressed: event => {
+            if (event.isAutoRepeat && Actions.matchesShortcut("folderQuickPreview", event)) {
+                event.accepted = true;
+                return;
+            }
+            event.accepted = Actions.handleKeyEvent(event);
+        }
 
         Loader {
             anchors.fill: parent

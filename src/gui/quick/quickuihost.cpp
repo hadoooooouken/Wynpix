@@ -136,6 +136,8 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
           .settings = settings,
       }),
       mFolderGrid(*mFolderGridView, BridgeSnapshots::readUiSettings(settings)),
+      mFolderPeek(*mFolderGridView, mFolderPeekLoader,
+                  BridgeSnapshots::readUiSettings(settings)),
       mFolderView(mFolderGrid, BridgeSnapshots::readUiSettings(settings), QDir::homePath()),
       mFolderViewActions(QuickFolderViewContext{
           .folderView = mFolderView,
@@ -144,6 +146,7 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
           .events = mEvents,
           .settings = settings,
           .actions = actionManager,
+          .peek = &mFolderPeek,
       }),
       mDialogs(mDialogCoordinator, settings),
       mSettingsStore(settings, actionManager, scriptManager),
@@ -272,8 +275,14 @@ void QuickUiHost::connectThumbnailPanel() {
 // batch conversion button stays while the batch converter, hidden by its
 // "Add more" button, keeps a list.
 void QuickUiHost::connectFolderView() {
+  mFolderView.setPeek(&mFolderPeek);
   mFolderGrid.setLabelFont(mThemeBridge.fonts().body);
   mFolderGrid.setDevicePixelRatio(qGuiApp->devicePixelRatio());
+  NotificationOverlayModel *messages = mOverlays.messages();
+  QObject::connect(&mFolderPeek, &FolderPeekController::notificationRequested,
+                   messages, [messages](const QString &message) {
+                     messages->showError(message);
+                   });
   BatchConverterDialogModel *batchConverter = mDialogCoordinator.batchConverter();
   QObject::connect(batchConverter, &BatchConverterDialogModel::listKeptChanged,
                    &mFolderGrid, [this, batchConverter]() {
@@ -306,6 +315,7 @@ void QuickUiHost::onSettingsChanged() {
   mOverlays.applySettings(snapshot);
   mThumbnailPanel.applySettings(snapshot);
   mCrop.applySettings(snapshot);
+  mFolderPeek.applySettings(snapshot);
   mFolderView.applySettings(snapshot);
   mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
   mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());

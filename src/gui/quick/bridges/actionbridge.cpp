@@ -42,6 +42,16 @@ QString ActionBridge::shortcutText(QObject *event) const {
   return mDispatcher.shortcutText(*keyEvent);
 }
 
+bool ActionBridge::matchesShortcut(const QString &name, QObject *event) const {
+  const std::unique_ptr<QKeyEvent> keyEvent =
+      QmlInputEvents::keyPressFrom(event);
+  if (!keyEvent) {
+    qWarning() << "ActionBridge::matchesShortcut: not a QML KeyEvent:" << event;
+    return false;
+  }
+  return mDispatcher.matchesShortcut(name, *keyEvent);
+}
+
 QString ActionBridge::keyText(QObject *event) const {
   const std::unique_ptr<QKeyEvent> keyEvent =
       QmlInputEvents::keyPressFrom(event);
