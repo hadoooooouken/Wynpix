@@ -52,7 +52,6 @@ enum class FluentIcon {
     Folder20,
     FolderAdd20,
     Grid20,
-    Home20,
     Info20,
     Move20,
     ChevronDown20,

@@ -77,7 +77,8 @@ public:
     static constexpr int kNameFilterDelayMs = 150;
 
     // grid must outlive the controller; settings: the initial UI settings;
-    // homePath: the folder of the home button and of an empty bookmark list.
+    // homePath: the fallback folder for an empty bookmark list and the new
+    // bookmark dialog.
     FolderViewController(FolderGridController &grid, const UiSettingsSnapshot &settings,
                          const QString &homePath, QObject *parent = nullptr);
     ~FolderViewController() override;
@@ -138,7 +139,6 @@ public:
     Q_INVOKABLE void resizePlacesPanel(int width);
     Q_INVOKABLE void toggleBookmarks();
     Q_INVOKABLE void toggleTree();
-    Q_INVOKABLE void goHome();
     Q_INVOKABLE void openBookmark(const QString &path);
     Q_INVOKABLE void openFolder(const QModelIndex &index);
     // Lists the subfolders of a folder of the tree that expanded.

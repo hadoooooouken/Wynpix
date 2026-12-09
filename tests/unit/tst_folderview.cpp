@@ -1302,15 +1302,13 @@ private slots:
     view.setFolderTree(nullptr);
   }
 
-  void homeAndBookmarkDialogFolders() {
+  void bookmarkDialogFolders() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());
     FolderViewController view(grid, folderSettings(), u"C:/home"_s);
     QSignalSpy selected(&view, &FolderViewController::directorySelected);
-    view.goHome();
-    QCOMPARE(selected.last().at(0).toString(), u"C:/home"_s);
     view.openBookmark(u"C:/bookmarked"_s);
     QCOMPARE(selected.last().at(0).toString(), u"C:/bookmarked"_s);
     QCOMPARE(view.bookmarkDialogFolder(), QUrl::fromLocalFile(u"C:/home"_s));

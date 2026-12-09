@@ -142,10 +142,7 @@ Rectangle {
 
         SectionHeader {
             text: qsTranslate("FolderView", "Filesystem")
-            buttonGlyph: FluentIcons.Home20
-            buttonToolTip: qsTranslate("FolderView", "Home")
             onHeaderClicked: root.controller.toggleTree()
-            onButtonClicked: root.controller.goHome()
         }
 
         TreeView {
@@ -234,12 +231,13 @@ Rectangle {
         onAccepted: root.controller.addBookmark(selectedFolder)
     }
 
-    // PanelSectionHeader with its PlacesPanelButton.
+    // PanelSectionHeader with an optional PlacesPanelButton.
     component SectionHeader: Item {
         id: header
 
         required property string text
-        required property int buttonGlyph
+        // Negative when the header has no action button.
+        property int buttonGlyph: -1
         property string buttonToolTip
         // Folders dropped onto the header are bookmarked.
         property bool acceptsFolders: false
@@ -250,7 +248,7 @@ Rectangle {
         Layout.fillWidth: true
         Layout.leftMargin: root.headerLeftMargin
         Layout.rightMargin: root.headerRightMargin
-        implicitHeight: headerRow.implicitHeight
+        implicitHeight: Math.max(root.headerButtonSize, headerRow.implicitHeight)
 
         DropArea {
             anchors.fill: parent
@@ -284,28 +282,33 @@ Rectangle {
                 }
             }
 
-            T.AbstractButton {
-                id: headerButton
-
+            Loader {
+                active: header.buttonGlyph >= 0
+                visible: active
                 Layout.preferredWidth: root.headerButtonSize
                 Layout.preferredHeight: root.headerButtonSize
-                focusPolicy: Qt.NoFocus
-                hoverEnabled: true
-                onClicked: header.buttonClicked()
 
-                ToolTip {
-                    visible: headerButton.hovered && text.length > 0
-                    text: header.buttonToolTip
-                }
+                sourceComponent: T.AbstractButton {
+                    id: headerButton
 
-                background: Rectangle {
-                    radius: StyleConstants.controlRadius
-                    color: headerButton.down ? Theme.tokens.fillPressed
-                         : headerButton.hovered ? Theme.tokens.fillHover
-                         : "transparent"
-                }
-                contentItem: IconGlyph {
-                    icon: header.buttonGlyph
+                    focusPolicy: Qt.NoFocus
+                    hoverEnabled: true
+                    onClicked: header.buttonClicked()
+
+                    ToolTip {
+                        visible: headerButton.hovered && text.length > 0
+                        text: header.buttonToolTip
+                    }
+
+                    background: Rectangle {
+                        radius: StyleConstants.controlRadius
+                        color: headerButton.down ? Theme.tokens.fillPressed
+                             : headerButton.hovered ? Theme.tokens.fillHover
+                             : "transparent"
+                    }
+                    contentItem: IconGlyph {
+                        icon: header.buttonGlyph
+                    }
                 }
             }
         }

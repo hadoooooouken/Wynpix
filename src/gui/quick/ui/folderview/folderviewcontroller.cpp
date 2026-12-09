@@ -389,10 +389,6 @@ void FolderViewController::toggleTree() {
     emit treeExpandedRequested(mTreeExpanded);
 }
 
-void FolderViewController::goHome() {
-    emit directorySelected(mHomePath);
-}
-
 void FolderViewController::openBookmark(const QString &path) {
     if (!path.isEmpty())
         emit directorySelected(path);
