@@ -32,20 +32,34 @@ void MainWindowShell::setFullscreen(bool fullscreen) {
 }
 
 qreal MainWindowShell::backgroundOpacity() const {
-    return mFullscreen || mFolderViewActive ? opaque : mWindowedBackgroundOpacity;
+    if (mFolderViewActive || (mFullscreen && mOpaqueFullscreenBackground))
+        return opaque;
+    return mConfiguredBackgroundOpacity;
 }
 
-void MainWindowShell::setWindowedBackgroundOpacity(qreal opacity) {
+void MainWindowShell::setConfiguredBackgroundOpacity(qreal opacity) {
     if (!std::isfinite(opacity)) {
         qWarning() << "MainWindowShell: the window opacity" << opacity
                    << "is not finite; the previous value is kept";
         return;
     }
     const qreal bounded = std::clamp(opacity, transparent, opaque);
-    if (mWindowedBackgroundOpacity == bounded)
+    if (mConfiguredBackgroundOpacity == bounded)
         return;
     const qreal previousOpacity = backgroundOpacity();
-    mWindowedBackgroundOpacity = bounded;
+    mConfiguredBackgroundOpacity = bounded;
+    notifyBackgroundOpacity(previousOpacity);
+}
+
+bool MainWindowShell::opaqueFullscreenBackground() const {
+    return mOpaqueFullscreenBackground;
+}
+
+void MainWindowShell::setOpaqueFullscreenBackground(bool opaqueFullscreen) {
+    if (mOpaqueFullscreenBackground == opaqueFullscreen)
+        return;
+    const qreal previousOpacity = backgroundOpacity();
+    mOpaqueFullscreenBackground = opaqueFullscreen;
     notifyBackgroundOpacity(previousOpacity);
 }
 

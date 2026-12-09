@@ -86,6 +86,12 @@ SettingsPage {
             checked: root.editor.theme.useBlackBackground
             onToggled: root.editor.setUseBlackBackground(checked)
         }
+        CheckBox {
+            text: qsTranslate("SettingsDialog", "Show opaque background in fullscreen")
+            enabled: root.editor.theme.backgroundOpacityPercent < root.editor.ranges.opacity.to
+            checked: root.editor.theme.opaqueFullscreenBackground
+            onToggled: root.editor.theme.opaqueFullscreenBackground = checked
+        }
     }
 
     SettingsSection {

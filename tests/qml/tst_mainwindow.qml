@@ -49,7 +49,8 @@ TestCase {
     function cleanup() {
         Fixture.setFolderViewActive(false);
         Fixture.setFullscreen(false);
-        Fixture.setWindowedBackgroundOpacity(testCase.opaque);
+        Fixture.setOpaqueFullscreenBackground(false);
+        Fixture.setConfiguredBackgroundOpacity(testCase.opaque);
         Fixture.setTranslucentWindow(false);
     }
 
@@ -79,18 +80,22 @@ TestCase {
         verify(Qt.colorEqual(viewport.backgroundColor, Theme.tokens.surfaceCanvasFullscreen));
     }
 
-    function test_windowOpacityMakesOnlyTheWindowedBackgroundTranslucent() {
+    function test_windowOpacityAppliesInWindowedAndFullscreenUnlessOpaqueFullscreen() {
         Fixture.setTranslucentWindow(true);
         const window = createWindow();
         const viewport = childOfType(window, "ImageViewport");
         verify(viewport !== null, "no ImageViewport in the main window");
 
-        Fixture.setWindowedBackgroundOpacity(testCase.halfOpacity);
+        Fixture.setConfiguredBackgroundOpacity(testCase.halfOpacity);
         fuzzyCompare(window.windowBackground.a, testCase.halfOpacity, testCase.alphaTolerance);
         // The background item carries the alpha alone.
         compare(viewport.backgroundColor.a, 0);
 
         Fixture.setFullscreen(true);
+        fuzzyCompare(window.windowBackground.a, testCase.halfOpacity, testCase.alphaTolerance);
+        compare(viewport.backgroundColor.a, 0);
+
+        Fixture.setOpaqueFullscreenBackground(true);
         compare(window.windowBackground.a, testCase.opaque);
         verify(Qt.colorEqual(viewport.backgroundColor, Theme.tokens.surfaceCanvasFullscreen));
         Fixture.setFullscreen(false);
@@ -107,7 +112,7 @@ TestCase {
         const window = createWindow();
         compare(window.color.a, 0);
         Fixture.setFolderViewActive(false);
-        Fixture.setWindowedBackgroundOpacity(testCase.halfOpacity);
+        Fixture.setConfiguredBackgroundOpacity(testCase.halfOpacity);
         compare(window.color.a, 0);
         Fixture.setFullscreen(true);
         compare(window.color.a, 0);

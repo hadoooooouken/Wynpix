@@ -117,6 +117,7 @@ SettingsValues SettingsValueMapping::load() const {
     theme.backgroundOpacityPercent = opacityPercent(s.backgroundOpacity());
     theme.thumbnailOpacityPercent = opacityPercent(s.thumbnailOpacity());
     theme.useBlackBackground = s.useBlackBackground();
+    theme.opaqueFullscreenBackground = s.opaqueFullscreenBackground();
 
     ControlsSettings &controls = v.controls;
     controls.clickableEdges = s.clickableEdges();
@@ -229,6 +230,7 @@ void SettingsValueMapping::storeTheme(const ThemeSettings &theme) {
     s.setQuickTextRenderType(static_cast<QuickTextRenderType>(theme.textRenderType));
     s.setThumbnailOpacity(opacity(theme.thumbnailOpacityPercent));
     s.setUseBlackBackground(theme.useBlackBackground);
+    s.setOpaqueFullscreenBackground(theme.opaqueFullscreenBackground);
     s.setHasCustomAccent(theme.customAccent);
     if (theme.customAccent)
         s.setColorScheme(schemeWithAccent(s.colorScheme(), theme.accentColor));

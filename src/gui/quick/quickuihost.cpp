@@ -162,7 +162,8 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
   connectSettingsDialog();
   // Before the window exists: its colour decides its surface format.
   mWindowShell.setTranslucentWindow(presentsTranslucentWindows(mGraphicsApi));
-  mWindowShell.setWindowedBackgroundOpacity(windowedBackgroundOpacity());
+  mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
+  mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());
 }
 
 QuickUiHost::~QuickUiHost() = default;
@@ -306,7 +307,8 @@ void QuickUiHost::onSettingsChanged() {
   mThumbnailPanel.applySettings(snapshot);
   mCrop.applySettings(snapshot);
   mFolderView.applySettings(snapshot);
-  mWindowShell.setWindowedBackgroundOpacity(windowedBackgroundOpacity());
+  mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
+  mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());
   mThemeBridge.apply(BridgeSnapshots::readTheme(mSettings));
   mContextMenu.refreshShortcuts();
 }
@@ -411,7 +413,7 @@ void QuickUiHost::createTranslucentNativeWindow(QQuickWindow &window) const {
 }
 
 //------------------------------------------------------------------------------
-qreal QuickUiHost::windowedBackgroundOpacity() const {
+qreal QuickUiHost::configuredBackgroundOpacity() const {
   return presentsTranslucentWindows(mGraphicsApi) ? mSettings.backgroundOpacity()
                                                   : opaqueOpacity;
 }

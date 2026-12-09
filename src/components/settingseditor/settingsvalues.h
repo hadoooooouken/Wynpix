@@ -152,6 +152,7 @@ struct ThemeSettings {
     Q_PROPERTY(int backgroundOpacityPercent MEMBER backgroundOpacityPercent FINAL)
     Q_PROPERTY(int thumbnailOpacityPercent MEMBER thumbnailOpacityPercent FINAL)
     Q_PROPERTY(bool useBlackBackground MEMBER useBlackBackground FINAL)
+    Q_PROPERTY(bool opaqueFullscreenBackground MEMBER opaqueFullscreenBackground FINAL)
 
 public:
     int themeMode = 0;           // ThemeMode
@@ -164,6 +165,7 @@ public:
     int backgroundOpacityPercent = 0;
     int thumbnailOpacityPercent = 0;
     bool useBlackBackground = false;
+    bool opaqueFullscreenBackground = false;
 
     friend bool operator==(const ThemeSettings &, const ThemeSettings &) = default;
 };

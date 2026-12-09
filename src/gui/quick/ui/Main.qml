@@ -32,9 +32,9 @@ ApplicationWindow {
     readonly property int initialHeight: 800
     readonly property real opaqueOpacity: 1.0
 
-    // The background behind the image. In windowed mode the window opacity
-    // setting makes it translucent; the background item then carries the
-    // alpha alone and the viewer clears to transparent, so it applies once.
+    // The background behind the image. When windowShell.backgroundOpacity is
+    // translucent, the background item carries the alpha alone and the viewer
+    // clears to transparent, so it applies once.
     readonly property color viewerBackground: windowShell.fullscreen ? Theme.tokens.surfaceCanvasFullscreen
                                                                      : Theme.tokens.surfaceCanvas
     readonly property color windowBackground: Color.transparent(viewerBackground,

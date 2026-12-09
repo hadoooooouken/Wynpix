@@ -63,33 +63,64 @@ private slots:
     QCOMPARE(shell.backgroundOpacity(), opaque);
   }
 
-  void windowedOpacityAppliesOnlyInWindowedDocumentMode() {
+  void configuredOpacityAppliesInWindowedAndFullscreenUnlessOpaqueFullscreen() {
     MainWindowShell shell;
     QSignalSpy opacitySpy(&shell, &MainWindowShell::backgroundOpacityChanged);
-    shell.setWindowedBackgroundOpacity(halfOpacity);
+    shell.setConfiguredBackgroundOpacity(halfOpacity);
     QCOMPARE(shell.backgroundOpacity(), halfOpacity);
     QCOMPARE(opacitySpy.count(), 1);
 
     shell.setFullscreen(true);
+    QCOMPARE(shell.backgroundOpacity(), halfOpacity);
+    QCOMPARE(opacitySpy.count(), 1);
+
+    shell.setOpaqueFullscreenBackground(true);
+    QVERIFY(shell.opaqueFullscreenBackground());
     QCOMPARE(shell.backgroundOpacity(), opaque);
     QCOMPARE(opacitySpy.count(), 2);
-    shell.setFullscreen(false);
+
+    shell.setOpaqueFullscreenBackground(false);
     QCOMPARE(shell.backgroundOpacity(), halfOpacity);
     QCOMPARE(opacitySpy.count(), 3);
 
-    shell.setFolderViewActive(true);
+    shell.setOpaqueFullscreenBackground(true);
     QCOMPARE(shell.backgroundOpacity(), opaque);
     QCOMPARE(opacitySpy.count(), 4);
+    shell.setFullscreen(false);
+    QCOMPARE(shell.backgroundOpacity(), halfOpacity);
+    QCOMPARE(opacitySpy.count(), 5);
+
+    shell.setFolderViewActive(true);
+    QCOMPARE(shell.backgroundOpacity(), opaque);
+    QCOMPARE(opacitySpy.count(), 6);
   }
 
-  void opacityChangesHiddenByFullscreenAreNotNotified() {
+  void opacityChangesHiddenByOpaqueFullscreenAreNotNotified() {
     MainWindowShell shell;
     shell.setFullscreen(true);
+    shell.setOpaqueFullscreenBackground(true);
     QSignalSpy opacitySpy(&shell, &MainWindowShell::backgroundOpacityChanged);
-    shell.setWindowedBackgroundOpacity(halfOpacity);
+    shell.setConfiguredBackgroundOpacity(halfOpacity);
     QCOMPARE(opacitySpy.count(), 0);
     shell.setFullscreen(false);
     QCOMPARE(shell.backgroundOpacity(), halfOpacity);
+    QCOMPARE(opacitySpy.count(), 1);
+  }
+
+  void opaqueFullscreenChangesOutsideFullscreenAreNotNotified() {
+    MainWindowShell shell;
+    shell.setConfiguredBackgroundOpacity(halfOpacity);
+    QSignalSpy opacitySpy(&shell, &MainWindowShell::backgroundOpacityChanged);
+
+    shell.setOpaqueFullscreenBackground(true);
+    QCOMPARE(shell.backgroundOpacity(), halfOpacity);
+    QCOMPARE(opacitySpy.count(), 0);
+
+    shell.setFolderViewActive(true);
+    QCOMPARE(opacitySpy.count(), 1);
+    shell.setFullscreen(true);
+    shell.setOpaqueFullscreenBackground(false);
+    QCOMPARE(shell.backgroundOpacity(), opaque);
     QCOMPARE(opacitySpy.count(), 1);
   }
 
@@ -103,18 +134,18 @@ private slots:
     QCOMPARE(translucentSpy.count(), 1);
   }
 
-  void windowedOpacityIsClampedAndValidated() {
+  void configuredOpacityIsClampedAndValidated() {
     MainWindowShell shell;
-    shell.setWindowedBackgroundOpacity(belowTransparent);
+    shell.setConfiguredBackgroundOpacity(belowTransparent);
     QCOMPARE(shell.backgroundOpacity(), transparent);
-    shell.setWindowedBackgroundOpacity(aboveOpaque);
+    shell.setConfiguredBackgroundOpacity(aboveOpaque);
     QCOMPARE(shell.backgroundOpacity(), opaque);
 
-    shell.setWindowedBackgroundOpacity(halfOpacity);
+    shell.setConfiguredBackgroundOpacity(halfOpacity);
     QTest::ignoreMessage(QtWarningMsg,
                          QRegularExpression(u"^MainWindowShell: the window opacity .* is "
                                             u"not finite; the previous value is kept$"_s));
-    shell.setWindowedBackgroundOpacity(std::numeric_limits<qreal>::quiet_NaN());
+    shell.setConfiguredBackgroundOpacity(std::numeric_limits<qreal>::quiet_NaN());
     QCOMPARE(shell.backgroundOpacity(), halfOpacity);
   }
 };

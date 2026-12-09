@@ -245,6 +245,9 @@ public:
   bool useBlackBackground();
   void setUseBlackBackground(bool mode);
 
+  bool opaqueFullscreenBackground();
+  void setOpaqueFullscreenBackground(bool mode);
+
   void loadTheme();
   void saveTheme();
   bool hasCustomAccent() const { return mHasCustomAccent; }

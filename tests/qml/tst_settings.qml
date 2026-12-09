@@ -220,6 +220,26 @@ TestCase {
         compare(Fixture.settingsApplyCount, 0);
     }
 
+    function test_opaqueFullscreenBackgroundCheckboxAppliesOnOk() {
+        const page = openOn(themePage);
+        const checkbox = findText(page, "CheckBox", "Show opaque background in fullscreen");
+        verify(checkbox !== null);
+        verify(!checkbox.enabled);
+        verify(!checkbox.checked);
+
+        const sliders = findAll(page, "SettingsSliderRow", []);
+        verify(sliders.length > 0);
+        sliders[0].moved(80);
+        verify(checkbox.enabled);
+
+        mouseClick(checkbox);
+        compare(Fixture.settingsApplyCount, 0);
+        mouseClick(button(settingsWindow.contentItem, "OK"));
+        tryVerify(() => !settingsWindow.visible);
+        compare(Fixture.settingsApplyCount, 1);
+        compare(Fixture.storedSetting("theme", "opaqueFullscreenBackground"), true);
+    }
+
     function test_theAccentPickerReturnsAnUnchangedAccentAsItWas() {
         const page = openOn(themePage);
         const editor = Fixture.settingsDialog.editor;

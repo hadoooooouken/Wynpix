@@ -31,12 +31,14 @@ public:
     void setFullscreen(bool fullscreen);
 
     // Opacity of the window background behind the image viewer, in [0, 1]:
-    // the windowed opacity in windowed document mode, opaque in fullscreen
-    // and in folder view (like the widget UI).
+    // opaque in folder view, and in fullscreen when opaqueFullscreenBackground
+    // is enabled; otherwise the configured opacity.
     [[nodiscard]] qreal backgroundOpacity() const;
-    // The opacity setting for windowed mode; values outside [0, 1] are
-    // clamped, a value that is not finite is rejected.
-    void setWindowedBackgroundOpacity(qreal opacity);
+    // The configured background opacity for the viewer; values outside [0, 1]
+    // are clamped, a value that is not finite is rejected.
+    void setConfiguredBackgroundOpacity(qreal opacity);
+    [[nodiscard]] bool opaqueFullscreenBackground() const;
+    void setOpaqueFullscreenBackground(bool opaqueFullscreen);
     // Whether the window is presented with an alpha channel. Set by the
     // Quick UI host before the window is created; Main.qml then keeps the
     // window colour transparent and paints the background with an item.
@@ -65,6 +67,7 @@ private:
 
     bool mFolderViewActive = false;
     bool mFullscreen = false;
-    qreal mWindowedBackgroundOpacity = opaque;
+    bool mOpaqueFullscreenBackground = false;
+    qreal mConfiguredBackgroundOpacity = opaque;
     bool mTranslucentWindow = false;
 };

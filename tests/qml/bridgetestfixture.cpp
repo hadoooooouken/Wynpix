@@ -381,8 +381,12 @@ void BridgeTestFixture::setFullscreen(bool fullscreen) {
   mOverlays.setFullscreen(fullscreen);
 }
 
-void BridgeTestFixture::setWindowedBackgroundOpacity(qreal opacity) {
-  mWindowShell.setWindowedBackgroundOpacity(opacity);
+void BridgeTestFixture::setConfiguredBackgroundOpacity(qreal opacity) {
+  mWindowShell.setConfiguredBackgroundOpacity(opacity);
+}
+
+void BridgeTestFixture::setOpaqueFullscreenBackground(bool opaqueFullscreen) {
+  mWindowShell.setOpaqueFullscreenBackground(opaqueFullscreen);
 }
 
 void BridgeTestFixture::setTranslucentWindow(bool translucent) {

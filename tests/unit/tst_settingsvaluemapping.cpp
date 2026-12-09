@@ -101,7 +101,8 @@ ValueSet valueSetA() {
              .accentColor = QColor(u"#3366cc"_s),
              .backgroundOpacityPercent = 85,
              .thumbnailOpacityPercent = 70,
-             .useBlackBackground = true};
+             .useBlackBackground = true,
+             .opaqueFullscreenBackground = true};
   v.controls = {.clickableEdges = true,
                 .clickableEdgesVisible = true,
                 .imageScrolling = SCROLL_BY_TRACKPAD,
@@ -189,6 +190,7 @@ ValueSet valueSetA() {
       {u"backgroundOpacity"_s, 0.85},
       {u"thumbnailOpacity"_s, 0.7},
       {u"useBlackBackground"_s, true},
+      {u"opaqueFullscreenBackground"_s, true},
       {u"clickableEdges"_s, true},
       {u"clickableEdgesVisible"_s, true},
       {u"imageScrolling"_s, int(SCROLL_BY_TRACKPAD)},
@@ -280,7 +282,8 @@ ValueSet valueSetB() {
              .accentColor = QColor(u"#cc6633"_s),
              .backgroundOpacityPercent = 40,
              .thumbnailOpacityPercent = 30,
-             .useBlackBackground = false};
+             .useBlackBackground = false,
+             .opaqueFullscreenBackground = false};
   v.controls = {.clickableEdges = false,
                 .clickableEdgesVisible = false,
                 .imageScrolling = SCROLL_BY_TRACKPAD_AND_WHEEL,
@@ -364,6 +367,7 @@ ValueSet valueSetB() {
       {u"backgroundOpacity"_s, 0.4},
       {u"thumbnailOpacity"_s, 0.3},
       {u"useBlackBackground"_s, false},
+      {u"opaqueFullscreenBackground"_s, false},
       {u"clickableEdges"_s, false},
       {u"clickableEdgesVisible"_s, false},
       {u"imageScrolling"_s, int(SCROLL_BY_TRACKPAD_AND_WHEEL)},

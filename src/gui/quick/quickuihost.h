@@ -84,9 +84,9 @@ private:
   void applyGraphicsApi();
   void applyTextRenderType();
   void applyApplicationFont();
-  // The windowed background opacity the window can show: the setting when
+  // The viewer background opacity the window can show: the setting when
   // the window is translucent, opaque otherwise.
-  [[nodiscard]] qreal windowedBackgroundOpacity() const;
+  [[nodiscard]] qreal configuredBackgroundOpacity() const;
   void configurePipelineCache(QQuickWindow &window);
   // Creates the native window of a translucent main window without a
   // redirection surface. Must run before the window is shown.

@@ -419,6 +419,15 @@ bool Settings::useBlackBackground() {
 void Settings::setUseBlackBackground(bool mode) {
   settings->settingsConf->setValue("useBlackBackground", mode);
 }
+
+bool Settings::opaqueFullscreenBackground() {
+  return settings->settingsConf->value("opaqueFullscreenBackground", false)
+      .toBool();
+}
+
+void Settings::setOpaqueFullscreenBackground(bool mode) {
+  settings->settingsConf->setValue("opaqueFullscreenBackground", mode);
+}
 //------------------------------------------------------------------------------
 QVersionNumber Settings::lastVersion() {
   int vmajor = settings->settingsConf->value("lastVerMajor", 0).toInt();

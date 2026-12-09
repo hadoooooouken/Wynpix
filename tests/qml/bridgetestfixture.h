@@ -170,7 +170,8 @@ public:
   // Sets the window shell state, as the Quick UI host does.
   Q_INVOKABLE void setFolderViewActive(bool active);
   Q_INVOKABLE void setFullscreen(bool fullscreen);
-  Q_INVOKABLE void setWindowedBackgroundOpacity(qreal opacity);
+  Q_INVOKABLE void setConfiguredBackgroundOpacity(qreal opacity);
+  Q_INVOKABLE void setOpaqueFullscreenBackground(bool opaqueFullscreen);
   Q_INVOKABLE void setTranslucentWindow(bool translucent);
   // Drags a file with url from another application onto window at
   // position (window coordinates) and drops it there, with the drag and drop
