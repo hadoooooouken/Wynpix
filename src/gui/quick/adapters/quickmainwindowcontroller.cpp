@@ -160,7 +160,11 @@ QuickMainWindowController::QuickMainWindowController(
             &QuickMainWindowController::updateTitle);
     connect(&actions, &ActionManager::lockZoom, this, &QuickMainWindowController::updateTitle);
     connect(&actions, &ActionManager::lockView, this, &QuickMainWindowController::updateTitle);
-    connect(&settings, &Settings::settingsChanged, this, &QuickMainWindowController::updateTitle);
+    connect(&settings, &Settings::settingsChanged, this, [this]() {
+        updateTitle();
+        windowState.setShowTaskbarInFullscreen(settings.showTaskbarInFullscreen());
+    });
+    windowState.setShowTaskbarInFullscreen(settings.showTaskbarInFullscreen());
 
     connect(&actions, &ActionManager::toggleFullscreen, this,
             [this]() { windowState.toggleFullscreen(); });
@@ -168,6 +172,14 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { windowState.toggleFullscreen(); });
     connect(&actions, &ActionManager::closeFullScreenOrExit, this,
             &QuickMainWindowController::closeFullscreenOrExit);
+    connect(overlays.fullscreenChrome(), &FullscreenChromeController::minimizeRequested, this,
+            [this]() { windowState.showMinimized(); });
+    connect(overlays.fullscreenChrome(), &FullscreenChromeController::restoreWindowedRequested, this,
+            [this]() { windowState.showWindowed(); });
+    connect(&folderView, &FolderViewController::minimizeRequested, this,
+            [this]() { windowState.showMinimized(); });
+    connect(&folderView, &FolderViewController::restoreWindowedRequested, this,
+            [this]() { windowState.showWindowed(); });
     connect(&folderView, &FolderViewController::closeWindowRequested, this,
             &QuickMainWindowController::onCloseRequested);
 

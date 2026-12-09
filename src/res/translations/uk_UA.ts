@@ -1455,6 +1455,16 @@ Total files: %3</source>
         <translation>Налаштування</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
         <source>Exit</source>
         <translation>Вихід</translation>
@@ -2412,6 +2422,16 @@ Staged copy:
         <translation>Вийти з Wynpix</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
         <source>Bookmarks</source>
         <translation>Закладки</translation>
@@ -3366,6 +3386,11 @@ Staged copy:
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="34"/>
         <source>Open in fullscreen</source>
         <translation>Відкривати в повноекранному режимі</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <source>Show taskbar in fullscreen</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>

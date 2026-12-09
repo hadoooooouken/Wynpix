@@ -1,6 +1,8 @@
 #pragma once
 
+#include <QMetaObject>
 #include <QObject>
+#include <QPointer>
 #include <QRect>
 #include <QSize>
 #include <QTimer>
@@ -56,12 +58,19 @@ public:
                           QObject *parent = nullptr);
 
     [[nodiscard]] bool isFullscreen() const;
+    [[nodiscard]] bool isTaskbarShownInFullscreen() const;
     [[nodiscard]] WindowPlacement placement() const;
+
+    // Updates whether pseudo-fullscreen leaves the taskbar visible
+    // (availableGeometry) or covers the whole display (geometry). Applies
+    // immediately if already in fullscreen.
+    void setShowTaskbarInFullscreen(bool show);
 
     // Shows the window in the given state.
     void showFullscreen();
     void showWindowed();
     void toggleFullscreen();
+    void showMinimized();
 
     // Resizes a plain window (neither fullscreen, maximized nor minimized)
     // to fit a document of contentSize on its display, within limitPercent
@@ -78,11 +87,20 @@ signals:
     void fullscreenChanged(bool fullscreen);
 
 private:
+    [[nodiscard]] QRect targetFullscreenGeometry(const QScreen &screen) const;
+    void applyFullscreenGeometry();
     void setFrameless(bool frameless);
+    // Keeps WS_MINIMIZEBOX and WS_SYSMENU on a frameless HWND without
+    // WS_CAPTION so taskbar clicks minimize and restore the window on Windows.
+    void ensureFramelessMinimizeStyle();
     // Turns the DWM window transitions (minimize, maximize and restore
     // animations) off while the window switches to or from fullscreen.
     void setTransitionsSuppressed(bool suppressed);
     void restorePlacement();
+    void observeScreen(QScreen *screen);
+    void onScreenChanged();
+    void onScreenGeometryChanged();
+    void realignFullscreenAfterRestore();
     void onGeometryChanged();
     void onWindowStateChanged(Qt::WindowStates states);
     void onPlacementSettled();
@@ -92,6 +110,11 @@ private:
     QWindow &window;
     WindowPlacement current;
     bool fullscreen = false;
+    bool showTaskbarInFullscreen = false;
+    bool minimizedInFullscreen = false;
     bool transitionsSuppressed = false;
+    QPointer<QScreen> observedScreen;
+    QMetaObject::Connection availableGeometryConnection;
+    QMetaObject::Connection screenGeometryConnection;
     QTimer placementSettleTimer;
 };

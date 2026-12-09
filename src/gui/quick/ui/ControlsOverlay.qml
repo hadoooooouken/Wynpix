@@ -14,6 +14,9 @@ Item {
     readonly property int buttonSize: 30
     readonly property int largeGlyphSize: 20
     readonly property int smallGlyphSize: 16
+    // Snaps centered Subtract16 (y = 7.49..8.51) onto a pixel row without
+    // half-pixel SDF blurring while keeping it centered like Windows captions.
+    readonly property real minimizeGlyphOffset: 0.5
     readonly property real backgroundOpacity: 0.9
     // Glyphs and fills on the HUD panel, which is dark in both schemes.
     readonly property color glyphColor: Theme.tokens.textOnHud
@@ -85,6 +88,33 @@ Item {
                 surfaceInset: 0
                 Accessible.name: qsTr("Settings")
                 onClicked: Actions.invoke("openSettings")
+            }
+            Item {
+                width: root.buttonSize
+                height: root.buttonSize
+            }
+            OverlayHeaderButton {
+                glyph: FluentIcons.Subtract16
+                glyphSize: root.smallGlyphSize
+                glyphVerticalOffset: root.minimizeGlyphOffset
+                glyphColor: root.glyphColor
+                hoverColor: root.hoverColor
+                pressedColor: root.pressedColor
+                size: root.buttonSize
+                surfaceInset: 0
+                Accessible.name: qsTr("Minimize")
+                onClicked: root.chrome.requestMinimize()
+            }
+            OverlayHeaderButton {
+                glyph: FluentIcons.SquareMultiple16
+                glyphSize: root.smallGlyphSize
+                glyphColor: root.glyphColor
+                hoverColor: root.hoverColor
+                pressedColor: root.pressedColor
+                size: root.buttonSize
+                surfaceInset: 0
+                Accessible.name: qsTr("Restore")
+                onClicked: root.chrome.requestRestoreWindowed()
             }
             OverlayHeaderButton {
                 glyph: FluentIcons.Dismiss16

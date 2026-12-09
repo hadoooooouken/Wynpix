@@ -429,6 +429,26 @@ private slots:
     QVERIFY(chrome.areControlsActive());
   }
 
+  void windowControlsEmitIntentsOnlyInFullscreen() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(defaultSettings());
+    QSignalSpy minimizeSpy(&chrome, &FullscreenChromeController::minimizeRequested);
+    QSignalSpy restoreSpy(&chrome, &FullscreenChromeController::restoreWindowedRequested);
+
+    chrome.requestMinimize();
+    chrome.requestRestoreWindowed();
+    QCOMPARE(minimizeSpy.count(), 0);
+    QCOMPARE(restoreSpy.count(), 0);
+
+    chrome.setFullscreen(true);
+    chrome.setControlsHovered(true);
+    chrome.requestMinimize();
+    chrome.requestRestoreWindowed();
+    QCOMPARE(minimizeSpy.count(), 1);
+    QCOMPARE(restoreSpy.count(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+  }
+
   //--- coordinator ------------------------------------------------------------
   void folderViewClosesDocumentOverlays() {
     OverlayCoordinator overlays(defaultSettings());

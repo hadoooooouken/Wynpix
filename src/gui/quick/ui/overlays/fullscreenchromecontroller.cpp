@@ -114,6 +114,19 @@ void FullscreenChromeController::setControlsHovered(bool hovered) {
     }
 }
 
+void FullscreenChromeController::requestMinimize() {
+    if (!mFullscreen)
+        return;
+    setControlsHovered(false);
+    emit minimizeRequested();
+}
+
+void FullscreenChromeController::requestRestoreWindowed() {
+    if (!mFullscreen)
+        return;
+    emit restoreWindowedRequested();
+}
+
 void FullscreenChromeController::updateActive() {
     const bool inViewer = mFullscreen && mViewMode != MODE_FOLDERVIEW;
     const bool infoBarActive = inViewer && mInfoBarEnabled;

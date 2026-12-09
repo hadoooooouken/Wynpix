@@ -1455,6 +1455,16 @@ Total files: %3</source>
         <translation>设置</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
         <source>Exit</source>
         <translation>退出</translation>
@@ -2406,6 +2416,16 @@ Staged copy:
         <location filename="../../gui/quick/ui/FolderView.qml" line="414"/>
         <source>Quit Wynpix</source>
         <translation>退出 Wynpix</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
@@ -3363,6 +3383,11 @@ Staged copy:
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="34"/>
         <source>Open in fullscreen</source>
         <translation>打开时全屏</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <source>Show taskbar in fullscreen</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>

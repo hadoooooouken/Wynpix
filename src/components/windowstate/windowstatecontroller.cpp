@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QGuiApplication>
+#include <QMetaObject>
 #include <QScreen>
 #include <QWindow>
 
@@ -62,17 +63,30 @@ WindowStateController::WindowStateController(QWindow &window,
     connect(&window, &QWindow::heightChanged, this, &WindowStateController::onGeometryChanged);
     connect(&window, &QWindow::windowStateChanged, this,
             [this]() { onWindowStateChanged(this->window.windowStates()); });
-    connect(&window, &QWindow::screenChanged, this, &WindowStateController::updateDisplay);
+    connect(&window, &QWindow::screenChanged, this, &WindowStateController::onScreenChanged);
 
     restorePlacement();
+    observeScreen(window.screen() ? window.screen() : targetScreen());
 }
 
 bool WindowStateController::isFullscreen() const {
     return fullscreen;
 }
 
+bool WindowStateController::isTaskbarShownInFullscreen() const {
+    return showTaskbarInFullscreen;
+}
+
 WindowPlacement WindowStateController::placement() const {
     return current;
+}
+
+void WindowStateController::setShowTaskbarInFullscreen(bool show) {
+    if (showTaskbarInFullscreen == show)
+        return;
+    showTaskbarInFullscreen = show;
+    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized))
+        applyFullscreenGeometry();
 }
 
 void WindowStateController::showFullscreen() {
@@ -94,12 +108,15 @@ void WindowStateController::showFullscreen() {
     if (entering && window.isVisible())
         setTransitionsSuppressed(true);
     fullscreen = true;
+    minimizedInFullscreen = false;
     placementSettleTimer.stop();
     // A maximized window would keep its maximized geometry.
     window.setWindowStates(Qt::WindowNoState);
     setFrameless(true);
-    window.setGeometry(screen->geometry());
+    window.setGeometry(targetFullscreenGeometry(*screen));
     window.setVisible(true);
+    ensureFramelessMinimizeStyle();
+    observeScreen(window.screen() ? window.screen() : screen);
     if (entering)
         emit fullscreenChanged(true);
 }
@@ -107,6 +124,7 @@ void WindowStateController::showFullscreen() {
 void WindowStateController::showWindowed() {
     const bool leaving = fullscreen;
     fullscreen = false;
+    minimizedInFullscreen = false;
     setFrameless(false);
     if (leaving)
         restorePlacement();
@@ -128,6 +146,12 @@ void WindowStateController::toggleFullscreen() {
         showWindowed();
     else
         showFullscreen();
+}
+
+void WindowStateController::showMinimized() {
+    if (fullscreen)
+        ensureFramelessMinimizeStyle();
+    window.showMinimized();
 }
 
 void WindowStateController::fitToContent(QSize contentSize, int limitPercent) {
@@ -161,14 +185,49 @@ void WindowStateController::savePlacement() {
     emit placementChanged(current);
 }
 
+QRect WindowStateController::targetFullscreenGeometry(const QScreen &screen) const {
+    return showTaskbarInFullscreen ? screen.availableGeometry() : screen.geometry();
+}
+
+void WindowStateController::applyFullscreenGeometry() {
+    QScreen *screen = targetScreen();
+    if (!screen)
+        return;
+    const QRect target = targetFullscreenGeometry(*screen);
+    if (window.geometry() != target)
+        window.setGeometry(target);
+}
+
 // Changing the flags of a native window restyles it; only real changes are
 // applied.
 void WindowStateController::setFrameless(bool frameless) {
-    if (window.flags().testFlag(Qt::FramelessWindowHint) == frameless)
+    if (window.flags().testFlag(Qt::FramelessWindowHint) == frameless) {
+        if (frameless)
+            ensureFramelessMinimizeStyle();
         return;
+    }
     Qt::WindowFlags flags = window.flags();
     flags.setFlag(Qt::FramelessWindowHint, frameless);
     window.setFlags(flags);
+    if (frameless)
+        ensureFramelessMinimizeStyle();
+}
+
+void WindowStateController::ensureFramelessMinimizeStyle() {
+    if (!window.handle())
+        return;
+    const auto hwnd = reinterpret_cast<HWND>(window.winId());
+    if (!hwnd || !IsWindow(hwnd))
+        return;
+    const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    if (style == 0)
+        return;
+    const LONG_PTR updated = (style | WS_MINIMIZEBOX | WS_SYSMENU) & ~WS_CAPTION;
+    if (updated == style)
+        return;
+    SetWindowLongPtrW(hwnd, GWL_STYLE, updated);
+    SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                 SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 void WindowStateController::setTransitionsSuppressed(bool suppressed) {
@@ -198,6 +257,41 @@ void WindowStateController::restorePlacement() {
     window.setWindowStates(current.maximized ? Qt::WindowMaximized : Qt::WindowNoState);
 }
 
+void WindowStateController::observeScreen(QScreen *screen) {
+    if (observedScreen == screen)
+        return;
+    disconnect(availableGeometryConnection);
+    disconnect(screenGeometryConnection);
+    observedScreen = screen;
+    if (!observedScreen)
+        return;
+    availableGeometryConnection =
+        connect(observedScreen, &QScreen::availableGeometryChanged, this,
+                [this](const QRect &) { onScreenGeometryChanged(); });
+    screenGeometryConnection =
+        connect(observedScreen, &QScreen::geometryChanged, this,
+                [this](const QRect &) { onScreenGeometryChanged(); });
+}
+
+void WindowStateController::onScreenChanged() {
+    updateDisplay();
+    observeScreen(window.screen() ? window.screen() : targetScreen());
+    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized))
+        applyFullscreenGeometry();
+}
+
+void WindowStateController::onScreenGeometryChanged() {
+    if (!fullscreen || window.windowStates().testFlag(Qt::WindowMinimized))
+        return;
+    applyFullscreenGeometry();
+}
+
+void WindowStateController::realignFullscreenAfterRestore() {
+    if (!fullscreen || !window.isVisible() || window.windowStates().testFlag(Qt::WindowMinimized))
+        return;
+    applyFullscreenGeometry();
+}
+
 void WindowStateController::onGeometryChanged() {
     if (fullscreen || !window.isVisible())
         return;
@@ -205,9 +299,24 @@ void WindowStateController::onGeometryChanged() {
 }
 
 void WindowStateController::onWindowStateChanged(Qt::WindowStates states) {
+    const bool minimized = states.testFlag(Qt::WindowMinimized);
+    if (fullscreen) {
+        const bool restoredFromMinimized = minimizedInFullscreen && !minimized;
+        minimizedInFullscreen = minimized;
+        if (restoredFromMinimized && window.isVisible()) {
+            if (states.testFlag(Qt::WindowMaximized) || states.testFlag(Qt::WindowFullScreen))
+                window.setWindowStates(Qt::WindowNoState);
+            ensureFramelessMinimizeStyle();
+            applyFullscreenGeometry();
+            QMetaObject::invokeMethod(this, &WindowStateController::realignFullscreenAfterRestore,
+                                      Qt::QueuedConnection);
+        }
+        return;
+    }
+    minimizedInFullscreen = false;
     // Only states the user chose while the window is shown windowed count;
     // minimizing keeps the state the window returns to.
-    if (!window.isVisible() || fullscreen || states.testFlag(Qt::WindowMinimized))
+    if (!window.isVisible() || minimized)
         return;
     current.maximized = states.testFlag(Qt::WindowMaximized);
     placementSettleTimer.start();

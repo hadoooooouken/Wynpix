@@ -56,6 +56,7 @@ SettingsValues SettingsValueMapping::load() const {
     GeneralSettings &general = v.general;
     general.language = s.language();
     general.fullscreenMode = s.fullscreenMode();
+    general.showTaskbarInFullscreen = s.showTaskbarInFullscreen();
     general.startInFolderView = s.defaultViewMode() == MODE_FOLDERVIEW;
     general.standbyMode = s.standbyMode();
     general.rememberLastFolder = s.rememberLastFolder();
@@ -166,6 +167,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     Settings &s = mSettings;
     s.setLanguage(general.language);
     s.setFullscreenMode(general.fullscreenMode);
+    s.setShowTaskbarInFullscreen(general.showTaskbarInFullscreen);
     s.setDefaultViewMode(general.startInFolderView ? MODE_FOLDERVIEW : MODE_DOCUMENT);
     s.setStandbyMode(general.standbyMode);
     s.setRememberLastFolder(general.rememberLastFolder);

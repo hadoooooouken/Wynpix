@@ -26,6 +26,10 @@ WindowPlacement savedPlacement() {
 QRect primaryScreenGeometry() {
   return QGuiApplication::primaryScreen()->geometry();
 }
+
+QRect primaryScreenAvailableGeometry() {
+  return QGuiApplication::primaryScreen()->availableGeometry();
+}
 } // namespace
 
 class WindowStateTests : public QObject {
@@ -280,6 +284,78 @@ private slots:
     QCOMPARE(window.geometry(), primaryScreenGeometry());
     controller.showWindowed();
     QCOMPARE(window.geometry(), kSavedGeometry);
+  }
+
+  void pseudoFullscreenWithTaskbarUsesAvailableGeometry() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.setShowTaskbarInFullscreen(true);
+    controller.showWindowed();
+
+    controller.showFullscreen();
+
+    QVERIFY(controller.isFullscreen());
+    QVERIFY(window.flags().testFlag(Qt::FramelessWindowHint));
+    QCOMPARE(window.windowStates(), Qt::WindowStates(Qt::WindowNoState));
+    QCOMPARE(window.geometry(), primaryScreenAvailableGeometry());
+
+    controller.showWindowed();
+    QCOMPARE(window.geometry(), kSavedGeometry);
+  }
+
+  void togglingTaskbarInFullscreenUpdatesGeometryLive() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.showWindowed();
+    controller.showFullscreen();
+    QCOMPARE(window.geometry(), primaryScreenGeometry());
+
+    controller.setShowTaskbarInFullscreen(true);
+    QCOMPARE(window.geometry(), primaryScreenAvailableGeometry());
+
+    controller.setShowTaskbarInFullscreen(false);
+    QCOMPARE(window.geometry(), primaryScreenGeometry());
+  }
+
+  void taskbarFullscreenPreservesWindowPlacementOnSave() {
+    QWindow window;
+    WindowPlacement placement = savedPlacement();
+    placement.maximized = true;
+    WindowStateController controller(window, placement);
+    controller.setShowTaskbarInFullscreen(true);
+    controller.showWindowed();
+    controller.showFullscreen();
+    QSignalSpy placementSpy(&controller, &WindowStateController::placementChanged);
+
+    window.setGeometry(kMovedGeometry);
+    QTest::qWait(kQuietPeriodMs);
+    QCOMPARE(placementSpy.count(), 0);
+
+    controller.savePlacement();
+    QCOMPARE(placementSpy.count(), 1);
+    const auto reported = placementSpy.last().first().value<WindowPlacement>();
+    QCOMPARE(reported.geometry, kSavedGeometry);
+    QVERIFY(reported.maximized);
+  }
+
+  void restoringFromMinimizedRealignsFullscreenGeometry() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.showWindowed();
+
+    for (const bool showTaskbar : {false, true}) {
+      controller.setShowTaskbarInFullscreen(showTaskbar);
+      controller.showFullscreen();
+      const QRect expected =
+          showTaskbar ? primaryScreenAvailableGeometry() : primaryScreenGeometry();
+      QCOMPARE(window.geometry(), expected);
+
+      window.setWindowStates(Qt::WindowMinimized);
+      QTRY_VERIFY(window.windowStates().testFlag(Qt::WindowMinimized));
+      window.setGeometry(kMovedGeometry);
+      window.setWindowStates(Qt::WindowNoState);
+      QTRY_COMPARE(window.geometry(), expected);
+    }
   }
 };
 

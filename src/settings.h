@@ -90,6 +90,8 @@ public:
   QStringList availableUpscaylModels();
   bool fullscreenMode();
   void setFullscreenMode(bool mode);
+  bool showTaskbarInFullscreen();
+  void setShowTaskbarInFullscreen(bool mode);
   bool standbyMode();
   void setStandbyMode(bool mode);
   // Hidden setting (no settings dialog entry yet); Direct3D 11 by default.

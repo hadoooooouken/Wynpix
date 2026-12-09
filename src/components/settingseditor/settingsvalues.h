@@ -23,6 +23,7 @@ struct GeneralSettings {
     Q_GADGET
     Q_PROPERTY(QString language MEMBER language FINAL)
     Q_PROPERTY(bool fullscreenMode MEMBER fullscreenMode FINAL)
+    Q_PROPERTY(bool showTaskbarInFullscreen MEMBER showTaskbarInFullscreen FINAL)
     Q_PROPERTY(bool startInFolderView MEMBER startInFolderView FINAL)
     Q_PROPERTY(bool standbyMode MEMBER standbyMode FINAL)
     Q_PROPERTY(bool rememberLastFolder MEMBER rememberLastFolder FINAL)
@@ -40,6 +41,7 @@ public:
     // Language code ("en_US") or "system".
     QString language;
     bool fullscreenMode = false;
+    bool showTaskbarInFullscreen = false;
     bool startInFolderView = false;
     bool standbyMode = false;
     bool rememberLastFolder = false;

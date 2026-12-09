@@ -47,6 +47,7 @@ ValueSet valueSetA() {
   SettingsValues &v = set.values;
   v.general = {.language = u"de_DE"_s,
                .fullscreenMode = true,
+               .showTaskbarInFullscreen = true,
                .startInFolderView = true,
                .standbyMode = true,
                .rememberLastFolder = true,
@@ -131,6 +132,7 @@ ValueSet valueSetA() {
   set.ini = {
       {u"language"_s, u"de_DE"_s},
       {u"openInFullscreen"_s, true},
+      {u"showTaskbarInFullscreen"_s, true},
       {u"defaultViewMode"_s, int(MODE_FOLDERVIEW)},
       {u"standbyMode"_s, true},
       {u"rememberLastFolder"_s, true},
@@ -224,6 +226,7 @@ ValueSet valueSetB() {
   SettingsValues &v = set.values;
   v.general = {.language = u"en_US"_s,
                .fullscreenMode = false,
+               .showTaskbarInFullscreen = false,
                .startInFolderView = false,
                .standbyMode = false,
                .rememberLastFolder = false,
@@ -308,6 +311,7 @@ ValueSet valueSetB() {
   set.ini = {
       {u"language"_s, u"en_US"_s},
       {u"openInFullscreen"_s, false},
+      {u"showTaskbarInFullscreen"_s, false},
       {u"defaultViewMode"_s, int(MODE_DOCUMENT)},
       {u"standbyMode"_s, false},
       {u"rememberLastFolder"_s, false},

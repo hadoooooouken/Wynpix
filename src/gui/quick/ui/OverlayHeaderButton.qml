@@ -12,6 +12,7 @@ T.AbstractButton {
     // A FluentIcons value.
     required property int glyph
     property int glyphSize: Theme.compactIconSize
+    property real glyphVerticalOffset: 0
     property color glyphColor: Theme.tokens.iconDefault
     // Edge of the square button.
     property int size: Theme.metrics.overlayHeaderSize
@@ -41,6 +42,7 @@ T.AbstractButton {
     contentItem: IconGlyph {
         icon: control.glyph
         size: control.glyphSize
+        verticalOffset: control.glyphVerticalOffset
         color: control.glyphColor
     }
 }

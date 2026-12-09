@@ -155,6 +155,8 @@ public:
     // Folders dropped onto the bookmarks header or the new bookmark button;
     // returns whether one was bookmarked.
     Q_INVOKABLE bool dropFoldersOnBookmarks(const QList<QUrl> &urls);
+    Q_INVOKABLE void requestMinimize();
+    Q_INVOKABLE void requestRestoreWindowed();
     Q_INVOKABLE void requestWindowClose();
 
 signals:
@@ -185,6 +187,8 @@ signals:
     void formatFilterSelected(const QStringList &extensions);
     void nameFilterSelected(const QString &nameFilter);
     void directorySelected(const QString &path);
+    void minimizeRequested();
+    void restoreWindowedRequested();
     void closeWindowRequested();
     void copyUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
     void moveUrlsRequested(const QList<QString> &paths, const QString &destDirectory);

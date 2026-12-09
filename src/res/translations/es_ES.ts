@@ -1455,6 +1455,16 @@ Archivos totales: %3</translation>
         <translation>Configuración</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
         <source>Exit</source>
         <translation>Salir</translation>
@@ -2410,6 +2420,16 @@ Copia provisional:
         <translation>Salir de Wynpix</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
@@ -3309,6 +3329,11 @@ Copia provisional:
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="34"/>
         <source>Open in fullscreen</source>
         <translation>Abrir en pantalla completa</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <source>Show taskbar in fullscreen</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>

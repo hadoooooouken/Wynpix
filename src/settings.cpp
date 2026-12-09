@@ -667,6 +667,14 @@ void Settings::setFullscreenMode(bool mode) {
   settings->settingsConf->setValue("openInFullscreen", mode);
 }
 //------------------------------------------------------------------------------
+bool Settings::showTaskbarInFullscreen() {
+  return settings->settingsConf->value("showTaskbarInFullscreen", false).toBool();
+}
+
+void Settings::setShowTaskbarInFullscreen(bool mode) {
+  settings->settingsConf->setValue("showTaskbarInFullscreen", mode);
+}
+//------------------------------------------------------------------------------
 bool Settings::standbyMode() {
   return settings->settingsConf->value("standbyMode", false).toBool();
 }

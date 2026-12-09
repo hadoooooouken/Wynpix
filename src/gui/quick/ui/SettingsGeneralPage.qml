@@ -36,6 +36,11 @@ SettingsPage {
             onToggled: root.editor.general.fullscreenMode = checked
         }
         CheckBox {
+            text: qsTranslate("SettingsDialog", "Show taskbar in fullscreen")
+            checked: root.editor.general.showTaskbarInFullscreen
+            onToggled: root.editor.general.showTaskbarInFullscreen = checked
+        }
+        CheckBox {
             text: qsTranslate("SettingsDialog", "Start in folder view by default")
             checked: root.editor.general.startInFolderView
             onToggled: root.editor.general.startInFolderView = checked

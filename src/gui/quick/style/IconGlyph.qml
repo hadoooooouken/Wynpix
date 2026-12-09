@@ -10,6 +10,7 @@ Item {
     required property int icon
     // Edge of the glyph square, in pixels.
     property int size: Theme.standardIconSize
+    property real verticalOffset: 0
     property alias color: glyph.color
     readonly property alias text: glyph.text
     readonly property alias font: glyph.font
@@ -20,7 +21,10 @@ Item {
     Text {
         id: glyph
 
-        anchors.fill: parent
+        x: 0
+        y: root.verticalOffset
+        width: root.width
+        height: root.height
         text: Theme.glyph(root.icon)
         color: Theme.tokens.iconDefault
         font.family: Theme.iconFontFamily

@@ -507,6 +507,18 @@ bool FolderViewController::dropFoldersOnBookmarks(const QList<QUrl> &urls) {
     return mBookmarks.addFolders(urls);
 }
 
+void FolderViewController::requestMinimize() {
+    if (!mFullscreen)
+        return;
+    emit minimizeRequested();
+}
+
+void FolderViewController::requestRestoreWindowed() {
+    if (!mFullscreen)
+        return;
+    emit restoreWindowedRequested();
+}
+
 void FolderViewController::requestWindowClose() {
     emit closeWindowRequested();
 }

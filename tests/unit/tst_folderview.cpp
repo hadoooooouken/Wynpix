@@ -1039,6 +1039,25 @@ private slots:
     QCOMPARE(closeRequested.count(), 1);
   }
 
+  void windowMinimizeAndRestoreRequireFullscreen() {
+    ThumbnailListModel model;
+    FolderGridController grid(model, folderSettings());
+    FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy minimizeSpy(&view, &FolderViewController::minimizeRequested);
+    QSignalSpy restoreSpy(&view, &FolderViewController::restoreWindowedRequested);
+
+    view.requestMinimize();
+    view.requestRestoreWindowed();
+    QCOMPARE(minimizeSpy.count(), 0);
+    QCOMPARE(restoreSpy.count(), 0);
+
+    view.setFullscreen(true);
+    view.requestMinimize();
+    view.requestRestoreWindowed();
+    QCOMPARE(minimizeSpy.count(), 1);
+    QCOMPARE(restoreSpy.count(), 1);
+  }
+
   void nameFilterIsPublishedAfterTheDelay() {
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());

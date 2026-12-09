@@ -29,6 +29,7 @@ FocusScope {
     // Compact square size for the right-side action buttons, matching their
     // height in the top bar (30 px at default metrics, like ControlsOverlay).
     readonly property int compactButtonSize: Theme.metrics.topPanelHeight - 2 * controlMarginV
+    readonly property real minimizeGlyphOffset: 0.5
     readonly property int placesButtonLeftMargin: 4
     readonly property int pathTextRightPadding: 9
     readonly property int pathBarMinimumWidth: 80
@@ -466,6 +467,26 @@ FocusScope {
                 TopBarButton {
                     compact: true
                     visible: root.controller.fullscreen
+                    Layout.leftMargin: root.compactButtonSize
+                    glyph: FluentIcons.Subtract16
+                    glyphSize: Theme.compactIconSize
+                    glyphVerticalOffset: root.minimizeGlyphOffset
+                    toolTip: qsTr("Minimize")
+                    onClicked: root.controller.requestMinimize()
+                }
+
+                TopBarButton {
+                    compact: true
+                    visible: root.controller.fullscreen
+                    glyph: FluentIcons.SquareMultiple16
+                    glyphSize: Theme.compactIconSize
+                    toolTip: qsTr("Restore")
+                    onClicked: root.controller.requestRestoreWindowed()
+                }
+
+                TopBarButton {
+                    compact: true
+                    visible: root.controller.fullscreen
                     rightInset: root.topBarRightMargin
                     glyph: FluentIcons.Dismiss16
                     glyphSize: Theme.compactIconSize
@@ -639,6 +660,7 @@ FocusScope {
 
         required property int glyph
         property int glyphSize: Theme.standardIconSize
+        property real glyphVerticalOffset: 0
         property string toolTip
         // Checked look, not toggled by a press.
         property bool active: false
@@ -679,6 +701,7 @@ FocusScope {
         contentItem: IconGlyph {
             icon: button.glyph
             size: button.glyphSize
+            verticalOffset: button.glyphVerticalOffset
         }
     }
 

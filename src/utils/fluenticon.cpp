@@ -28,6 +28,8 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::Rename20,           0xF0A39 }, // ic_fluent_rename_a_20_regular <- Context/folder menus and rename
         { FluentIcon::Settings20,          0xF6A9 }, // ic_fluent_settings_20_regular <- Settings actions in context menu, toolbars, and panels
         { FluentIcon::ShowInFolder20,      0xF42E }, // ic_fluent_folder_open_20_regular <- Show-in-folder actions in context and folder-view menus
+        { FluentIcon::SquareMultiple16,    0xEB95 }, // ic_fluent_square_multiple_16_regular <- Restore window from fullscreen
+        { FluentIcon::Subtract16,          0xEBCF }, // ic_fluent_subtract_16_regular <- Minimize window in fullscreen
         { FluentIcon::ZoomOriginal20,      0xF70A }, // ic_fluent_ratio_one_to_one_20_regular <- Context menu
 
         // Context menu

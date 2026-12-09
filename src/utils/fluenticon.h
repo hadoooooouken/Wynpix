@@ -65,6 +65,8 @@ enum class FluentIcon {
     Resize20,
     Settings20,
     ShowInFolder20,
+    SquareMultiple16,
+    Subtract16,
     BookmarkRemove20,
     Wallpaper20,
     Warning20,

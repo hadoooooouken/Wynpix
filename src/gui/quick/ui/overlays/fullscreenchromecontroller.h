@@ -62,6 +62,8 @@ public:
 
     // The pointer is over the controls.
     Q_INVOKABLE void setControlsHovered(bool hovered);
+    Q_INVOKABLE void requestMinimize();
+    Q_INVOKABLE void requestRestoreWindowed();
 
 signals:
     void infoBarActiveChanged();
@@ -71,6 +73,8 @@ signals:
     void infoTextChanged();
     // The info bar setting changed through toggleInfoBar(); to be stored.
     void infoBarSettingToggled(bool enabled);
+    void minimizeRequested();
+    void restoreWindowedRequested();
 
 private:
     void updateActive();
