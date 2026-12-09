@@ -23,20 +23,26 @@ T.AbstractButton {
     property color hoverColor: Theme.tokens.fillHover
     property color pressedColor: Theme.tokens.fillPressed
 
-    implicitWidth: size
-    implicitHeight: size
+    implicitWidth: size + leftInset + rightInset
+    implicitHeight: size + topInset + bottomInset
+    topPadding: topInset
+    bottomPadding: bottomInset
+    leftPadding: leftInset
+    rightPadding: rightInset
     focusPolicy: Qt.NoFocus
     hoverEnabled: true
 
     Accessible.role: Accessible.Button
 
-    background: Rectangle {
-        anchors.fill: parent
-        anchors.margins: control.surfaceInset
-        radius: control.surfaceRadius
-        color: control.down ? control.pressedColor
-             : control.hovered ? control.hoverColor
-             : "transparent"
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: control.surfaceInset
+            radius: control.surfaceRadius
+            color: control.down ? control.pressedColor
+                 : control.hovered ? control.hoverColor
+                 : "transparent"
+        }
     }
 
     contentItem: IconGlyph {

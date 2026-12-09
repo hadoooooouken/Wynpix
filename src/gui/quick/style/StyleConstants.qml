@@ -26,6 +26,9 @@ QtObject {
     readonly property int toolButtonVerticalInset: 4
     readonly property int toolButtonHorizontalInset: 2
     readonly property int toolButtonPadding: 6
+    // Top bar and fullscreen controls edge margins.
+    readonly property int topBarLeftMargin: 4
+    readonly property int topBarRightMargin: 5
 
     // Text fields, spin boxes and search fields; also the width of the focus
     // ring of every entry control, combo boxes included.

@@ -23,14 +23,14 @@ FocusScope {
     // FolderView::setupUi() sizes.
     readonly property int placesButtonWidth: 40
     readonly property int upButtonWidth: 34
-    readonly property int topBarRightMargin: 5
-    readonly property int controlMarginV: 4
+    readonly property int topBarRightMargin: StyleConstants.topBarRightMargin
+    readonly property int controlMarginV: StyleConstants.toolButtonVerticalInset
     readonly property int controlMarginH: 2
     // Compact square size for the right-side action buttons, matching their
     // height in the top bar (30 px at default metrics, like ControlsOverlay).
     readonly property int compactButtonSize: Theme.metrics.topPanelHeight - 2 * controlMarginV
     readonly property real minimizeGlyphOffset: 0.5
-    readonly property int placesButtonLeftMargin: 4
+    readonly property int placesButtonLeftMargin: StyleConstants.topBarLeftMargin
     readonly property int pathTextRightPadding: 9
     readonly property int pathBarMinimumWidth: 80
     readonly property int pathBarSpacing: 12

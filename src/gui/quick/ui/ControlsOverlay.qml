@@ -11,9 +11,14 @@ Item {
 
     required property FullscreenChromeController chrome
 
-    readonly property int buttonSize: 30
-    readonly property int largeGlyphSize: 20
-    readonly property int smallGlyphSize: 16
+    readonly property int verticalMargin: StyleConstants.toolButtonVerticalInset
+    readonly property int rightMargin: StyleConstants.topBarRightMargin
+    readonly property int leftMargin: StyleConstants.topBarLeftMargin
+    // Matches FolderView's compact top bar buttons so glyphs stay at the same
+    // vertical and horizontal coordinates when switching modes in fullscreen.
+    readonly property int buttonSize: Theme.metrics.topPanelHeight - 2 * verticalMargin
+    readonly property int largeGlyphSize: Theme.standardIconSize
+    readonly property int smallGlyphSize: Theme.compactIconSize
     // Snaps centered Subtract16 (y = 7.49..8.51) onto a pixel row without
     // half-pixel SDF blurring while keeping it centered like Windows captions.
     readonly property real minimizeGlyphOffset: 0.5
@@ -75,6 +80,9 @@ Item {
                 pressedColor: root.pressedColor
                 size: root.buttonSize
                 surfaceInset: 0
+                topInset: root.verticalMargin
+                bottomInset: root.verticalMargin
+                leftInset: root.leftMargin
                 Accessible.name: qsTr("Folder view")
                 onClicked: Actions.invoke("folderView")
             }
@@ -86,12 +94,14 @@ Item {
                 pressedColor: root.pressedColor
                 size: root.buttonSize
                 surfaceInset: 0
+                topInset: root.verticalMargin
+                bottomInset: root.verticalMargin
                 Accessible.name: qsTr("Settings")
                 onClicked: Actions.invoke("openSettings")
             }
             Item {
                 width: root.buttonSize
-                height: root.buttonSize
+                height: Theme.metrics.topPanelHeight
             }
             OverlayHeaderButton {
                 glyph: FluentIcons.Subtract16
@@ -102,6 +112,8 @@ Item {
                 pressedColor: root.pressedColor
                 size: root.buttonSize
                 surfaceInset: 0
+                topInset: root.verticalMargin
+                bottomInset: root.verticalMargin
                 Accessible.name: qsTr("Minimize")
                 onClicked: root.chrome.requestMinimize()
             }
@@ -113,6 +125,8 @@ Item {
                 pressedColor: root.pressedColor
                 size: root.buttonSize
                 surfaceInset: 0
+                topInset: root.verticalMargin
+                bottomInset: root.verticalMargin
                 Accessible.name: qsTr("Restore")
                 onClicked: root.chrome.requestRestoreWindowed()
             }
@@ -124,6 +138,9 @@ Item {
                 pressedColor: root.pressedColor
                 size: root.buttonSize
                 surfaceInset: 0
+                topInset: root.verticalMargin
+                bottomInset: root.verticalMargin
+                rightInset: root.rightMargin
                 Accessible.name: qsTr("Exit")
                 onClicked: Actions.invoke("exit")
             }

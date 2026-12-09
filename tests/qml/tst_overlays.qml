@@ -1,5 +1,7 @@
 import QtQuick
 import QtTest
+import wynpix.bridges
+import wynpix.style
 import wynpix.ui
 import wynpix.tests
 
@@ -292,6 +294,44 @@ Item {
             verify(!Fixture.overlays.fullscreenChrome.controlsActive);
             tryVerify(() => loader(controlsLoader).item === null);
             verify(controls !== null);
+        }
+
+        function test_fullscreenControlsMatchTopBarAlignmentAndCornerHitArea() {
+            Fixture.setFullscreen(true);
+            const controls = overlay(controlsLoader);
+            const bar = controls.children[0];
+            verify(bar !== null);
+            compare(bar.height, Theme.metrics.topPanelHeight);
+            compare(bar.children.length, 1);
+            const row = bar.children[0];
+            verify(row !== null && row.children.length === 6);
+
+            const expectedInset = StyleConstants.toolButtonVerticalInset;
+            const expectedSize = Theme.metrics.topPanelHeight - 2 * expectedInset;
+            const folderButton = row.children[0];
+            const exitButton = row.children[5];
+            compare(folderButton.contentItem.x, controls.leftMargin);
+            compare(folderButton.contentItem.y, expectedInset);
+            compare(folderButton.contentItem.width, expectedSize);
+            compare(folderButton.contentItem.height, expectedSize);
+            compare(exitButton.contentItem.x, 0);
+            compare(exitButton.contentItem.y, expectedInset);
+            compare(exitButton.contentItem.width, expectedSize);
+            compare(exitButton.contentItem.height, expectedSize);
+            compare(exitButton.rightInset, StyleConstants.topBarRightMargin);
+
+            const folderOrigin = folderButton.contentItem.mapToItem(root, 0, 0);
+            const exitOrigin = exitButton.contentItem.mapToItem(root, 0, 0);
+            compare(folderOrigin.x, bar.x + controls.leftMargin);
+            compare(folderOrigin.y, expectedInset);
+            compare(exitOrigin.x, root.width - StyleConstants.topBarRightMargin - expectedSize);
+            compare(exitOrigin.y, expectedInset);
+
+            Fixture.clearInputLog();
+            mouseMove(root, root.width - 1, 0);
+            verify(exitButton.hovered);
+            mouseClick(root, root.width - 1, 0);
+            compare(Fixture.lastInvoked, "exit");
         }
     }
 }
