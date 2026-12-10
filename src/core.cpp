@@ -224,7 +224,6 @@ Core::Core(const UiPorts &ports)
   lastAutoThumbnailResolution = settings->autoThumbnailResolution();
   lastShowSubfoldersInPanel = settings->showSubfoldersInPanel();
   lastShowHiddenFiles = settings->showHiddenFiles();
-  lastPanelPreviewsSize = settings->panelPreviewsSize();
   lastSortFolders = settings->sortFolders();
   lastFolderIconSortingMode = settings->folderIconSortingMode();
   lastThumbPanelStyle = settings->thumbPanelStyle();
@@ -414,7 +413,6 @@ void Core::onSettingsChanged() {
   bool newAutoThumbnailResolution = settings->autoThumbnailResolution();
   bool newShowSubfoldersInPanel = settings->showSubfoldersInPanel();
   bool newShowHiddenFiles = settings->showHiddenFiles();
-  int newPanelPreviewsSize = settings->panelPreviewsSize();
   bool newSortFolders = settings->sortFolders();
   SortingMode newFolderIconSortingMode = settings->folderIconSortingMode();
   ThumbPanelStyle newThumbPanelStyle = settings->thumbPanelStyle();
@@ -427,7 +425,6 @@ void Core::onSettingsChanged() {
                        autoThumbnailResolutionChanged ||
                        (newShowSubfoldersInPanel != lastShowSubfoldersInPanel) ||
                        (newShowHiddenFiles != lastShowHiddenFiles) ||
-                       (newPanelPreviewsSize != lastPanelPreviewsSize) ||
                        (newSortFolders != lastSortFolders) ||
                        (newFolderIconSortingMode != lastFolderIconSortingMode) ||
                        (newThumbPanelStyle != lastThumbPanelStyle);
@@ -445,7 +442,6 @@ void Core::onSettingsChanged() {
       lastAutoThumbnailResolution = newAutoThumbnailResolution;
       lastShowSubfoldersInPanel = newShowSubfoldersInPanel;
       lastShowHiddenFiles = newShowHiddenFiles;
-      lastPanelPreviewsSize = newPanelPreviewsSize;
       lastSortFolders = newSortFolders;
       lastFolderIconSortingMode = newFolderIconSortingMode;
       lastThumbPanelStyle = newThumbPanelStyle;

@@ -173,14 +173,14 @@ void ThumbnailListModel::populate(int count, int dirCount, const QList<QSize> &k
 void ThumbnailListModel::setThumbnail(int pos, const ThumbnailEntry &entry) {
     if (!checkRange(pos))
         return;
-    mRequested.remove(pos);
-    mUnavailable.remove(pos);
-    mCacheMissed.remove(pos);
     // The thumbnailer publishes to every view, and another view may request
     // the same path and box with the other crop.
     const bool otherCrop = entry.cropped.has_value() && *entry.cropped != mRequest.crop;
     if (entry.targetSize != targetSizeFor(pos) || otherCrop)
         return;
+    mRequested.remove(pos);
+    mUnavailable.remove(pos);
+    mCacheMissed.remove(pos);
     if (!entry.handle.isValid()) {
         mLoaded.remove(pos);
         mUnavailable.insert(pos);
@@ -215,12 +215,10 @@ void ThumbnailListModel::setThumbnailPending(int pos, bool pending) {
 }
 
 void ThumbnailListModel::setThumbnailUnavailable(int pos, QSize targetSize) {
-    if (!checkRange(pos))
+    if (!checkRange(pos) || targetSize != targetSizeFor(pos))
         return;
     mRequested.remove(pos);
     mCacheMissed.remove(pos);
-    if (targetSize != targetSizeFor(pos))
-        return;
     mLoaded.remove(pos);
     mUnavailable.insert(pos);
     emitRowChanged(pos, kThumbnailRoles);
@@ -274,27 +272,47 @@ void ThumbnailListModel::focusOn(int index) {
     const int row = itemRows.rowOf(index);
     const qreal start = itemRows.rowStart(row);
     const qreal extent = itemRows.rowExtent(row);
+    bool scrolled = false;
     if (mScroll.centerSelection) {
         const qreal targetCenter = start + extent / 2.0;
         // A hidden view scrolls at once: nobody sees the animation, and it
         // is shown where the selection is rather than on the way there.
         if (mScroll.smoothScroll && mActive) {
             const qreal currentCenter = mOffset + mExtent / 2.0;
-            scrollSmooth(static_cast<int>(currentCenter - targetCenter), 1.0, 1.0, false);
+            const int delta = static_cast<int>(currentCenter - targetCenter);
+            if (delta != 0) {
+                scrolled = !((delta > 0 && atStart()) || (delta < 0 && atEnd()));
+                scrollSmooth(delta, 1.0, 1.0, false);
+            }
         } else {
-            scrollTo(targetCenter - mExtent / 2.0);
+            const qreal target = qBound(0.0, targetCenter - mExtent / 2.0, maximumOffset());
+            if (!qFuzzyCompare(target + 1.0, mOffset + 1.0)) {
+                scrolled = true;
+                scrollTo(target);
+            }
         }
     } else {
         // Shows part of the next thumbnail when there is room
         // (QGraphicsView::ensureVisible() with a margin).
         const qreal margin =
             mScroll.focusShowsNeighbours && mExtent > extent * 2.0 ? extent / 2.0 : 0.0;
-        if (start - margin < mOffset)
-            scrollTo(start - margin);
-        else if (start + extent + margin > mOffset + mExtent)
-            scrollTo(start + extent + margin - mExtent);
+        if (start - margin < mOffset) {
+            const qreal target = qBound(0.0, start - margin, maximumOffset());
+            if (!qFuzzyCompare(target + 1.0, mOffset + 1.0)) {
+                scrolled = true;
+                scrollTo(target);
+            }
+        } else if (start + extent + margin > mOffset + mExtent) {
+            const qreal target =
+                qBound(0.0, start + extent + margin - mExtent, maximumOffset());
+            if (!qFuzzyCompare(target + 1.0, mOffset + 1.0)) {
+                scrolled = true;
+                scrollTo(target);
+            }
+        }
     }
-    loadVisibleThumbnails();
+    if (scrolled || !mLoadTimer.isActive())
+        loadVisibleThumbnails();
 }
 
 void ThumbnailListModel::focusOnSelection() {
@@ -521,7 +539,10 @@ void ThumbnailListModel::setScrollConfig(const ThumbnailScrollConfig &config) {
     const bool onlyRowsChanged = withCurrentRows == mScroll;
     mScroll = config;
     refreshUniformRows();
-    updateScrollEdges();
+    if (mOffset > maximumOffset() + kScrollEdgeTolerancePx)
+        scrollTo(maximumOffset());
+    else
+        updateScrollEdges();
     if (!onlyRowsChanged)
         focusOnSelection();
     if (!mLoadTimer.isActive())

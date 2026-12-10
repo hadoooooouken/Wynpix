@@ -24,12 +24,19 @@ Item {
     readonly property bool masonryActive: stripLayout.masonry
     // The view that scrolls: the list, or the tiles of the masonry mode.
     readonly property Flickable scroller: masonryActive ? tiles : list
-    readonly property real viewOffset: horizontal ? scroller.contentX : scroller.contentY
+    readonly property real scrollerOrigin: horizontal ? scroller.originX : scroller.originY
+    readonly property real viewOffset: (horizontal ? scroller.contentX : scroller.contentY) - scrollerOrigin
     readonly property real viewExtent: horizontal ? scroller.width : scroller.height
     // Fade of the masonry tiles in once the first sizes are known.
     readonly property int readyFadeDuration: 60
     // Item under the pointer, -1 for none.
     property int hoveredIndex: -1
+    // The list is rebuilding its delegates and does not report its viewport.
+    property bool regenerating: false
+    // Non-animated scrollTo() target set after a layout change before
+    // ListView::updatePolish() shifts originX/originY.
+    property bool hasPendingScrollTarget: false
+    property real pendingScrollTarget: 0
 
     // The scroll bar of one orientation; only the bar of the strip's current
     // orientation and mode is in use, the others stay off.
@@ -47,6 +54,15 @@ Item {
         readonly property int markerInset: 2
 
         policy: inUse ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+
+        onPressedChanged: {
+            if (pressed)
+                strip.hasPendingScrollTarget = false;
+        }
+        onPositionChanged: {
+            if (pressed)
+                strip.hasPendingScrollTarget = false;
+        }
 
         // The strip's scroll bar track carries the panel colour once more,
         // as the thumbnail cells do (ThumbnailStrip QScrollBar in the widget
@@ -67,8 +83,68 @@ Item {
     }
 
     function reportViewport() {
+        if (regenerating || (!masonryActive && (horizontal ? list.originX : list.originY) !== 0))
+            return;
         thumbnails.setViewport(viewOffset, viewExtent);
         masonry.tiles.setViewport(viewOffset, viewExtent);
+    }
+
+    // ListView keeps its first visible delegate in place when the cell size
+    // changes and shifts its origin, so a strip scrolled into the directory
+    // moves away from 0: scrollTo() and edge-scroll targets in model
+    // coordinates then land past the end or in the wrong place, and
+    // unloadOffscreenThumbnails() drops visible items. Rebuilding the
+    // delegates lays them out from 0 again, keeping any pending scrollTo()
+    // target or otherwise the relative content offset.
+    function normalizeOrigin() {
+        if (masonryActive)
+            return;
+        let origin = horizontal ? list.originX : list.originY;
+        if (origin === 0 && !hasPendingScrollTarget)
+            return;
+        const wasAnimating = scrollAnimation.running;
+        const animTarget = scrollAnimation.to;
+        if (wasAnimating)
+            scrollAnimation.stop();
+        const offset = hasPendingScrollTarget
+            ? pendingScrollTarget
+            : (horizontal ? list.contentX : list.contentY) - origin;
+        hasPendingScrollTarget = false;
+        regenerating = true;
+        if (origin === 0 && list.count > 0) {
+            list.forceLayout();
+            origin = horizontal ? list.originX : list.originY;
+        }
+        if (origin !== 0) {
+            list.model = null;
+            list.model = Qt.binding(() => strip.masonryActive ? null : strip.thumbnails);
+            if (list.count > 0)
+                list.forceLayout();
+        }
+        const lastOffset = Math.max(0, horizontal ? list.contentWidth - list.width
+                                                  : list.contentHeight - list.height);
+        const clamped = Math.max(0, Math.min(offset, lastOffset));
+        if (horizontal)
+            list.contentX = clamped;
+        else
+            list.contentY = clamped;
+        regenerating = false;
+        reportViewport();
+        updateHoveredIndex();
+        if (wasAnimating) {
+            const clampedTarget = Math.max(0, Math.min(animTarget, lastOffset));
+            if (Math.abs(clamped - clampedTarget) <= 0.5) {
+                if (horizontal)
+                    list.contentX = clampedTarget;
+                else
+                    list.contentY = clampedTarget;
+                thumbnails.scrollAnimationFinished();
+            } else {
+                scrollAnimation.property = horizontal ? "contentX" : "contentY";
+                scrollAnimation.to = clampedTarget;
+                scrollAnimation.start();
+            }
+        }
     }
 
     // The item at a point of the view, -1 for none.
@@ -87,16 +163,27 @@ Item {
     function scrollTo(offset: real, durationMs: int) {
         scrollAnimation.stop();
         if (durationMs <= 0) {
+            hasPendingScrollTarget = false;
+            pendingScrollTarget = offset;
+            const target = scrollerOrigin + offset;
             if (horizontal)
-                scroller.contentX = offset;
+                scroller.contentX = target;
             else
-                scroller.contentY = offset;
+                scroller.contentY = target;
+            if (!masonryActive) {
+                hasPendingScrollTarget = true;
+                if (Math.abs(viewOffset - offset) > 0.5)
+                    Qt.callLater(strip.normalizeOrigin);
+            }
             return;
         }
+        hasPendingScrollTarget = false;
         scrollAnimation.property = horizontal ? "contentX" : "contentY";
         scrollAnimation.to = offset;
         scrollAnimation.duration = durationMs;
         scrollAnimation.start();
+        if (!masonryActive && scrollerOrigin !== 0)
+            Qt.callLater(strip.normalizeOrigin);
     }
 
     // The tiles view keeps its position when it is not the one that scrolls,
@@ -107,6 +194,7 @@ Item {
     // selection scrolls them where they belong.
     function resetTiles() {
         scrollAnimation.stop();
+        hasPendingScrollTarget = false;
         tiles.contentX = 0;
         tiles.contentY = 0;
         // The cells under the pointer are other ones now, and the offset may
@@ -114,9 +202,14 @@ Item {
         updateHoveredIndex();
     }
 
+    onStripLayoutChanged: hasPendingScrollTarget = false
     onHorizontalChanged: resetTiles()
     onMasonryActiveChanged: resetTiles()
     onViewOffsetChanged: {
+        if (!regenerating && scrollerOrigin === 0 && hasPendingScrollTarget
+                && Math.abs(viewOffset - pendingScrollTarget) > 0.5) {
+            hasPendingScrollTarget = false;
+        }
         reportViewport();
         updateHoveredIndex();
     }
@@ -164,8 +257,17 @@ Item {
         model: strip.masonryActive ? null : strip.thumbnails
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
-        reuseItems: !strip.masonryActive
+        reuseItems: !strip.regenerating && !strip.masonryActive
         clip: true
+
+        onOriginXChanged: {
+            if (!strip.regenerating && strip.horizontal && originX !== 0)
+                Qt.callLater(strip.normalizeOrigin);
+        }
+        onOriginYChanged: {
+            if (!strip.regenerating && !strip.horizontal && originY !== 0)
+                Qt.callLater(strip.normalizeOrigin);
+        }
 
         // Each bar keeps its slot for the strip's lifetime: emptying a slot
         // makes Qt hide and unparent the bar it held (hideOldItem()), so a

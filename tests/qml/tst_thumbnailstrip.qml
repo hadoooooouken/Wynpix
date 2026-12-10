@@ -681,5 +681,218 @@ Item {
             Fixture.panelPointerMoved(Qt.point(root.width / 2, root.height / 2), Qt.NoButton);
             tryCompare(panel, "visible", false, createTimeout);
         }
+
+        function test_resizeWhileScrolledAtEndAndEdgeSwipe_data() {
+            return [
+                { tag: "horizontal", position: SettingsEnums.PanelPosition.Bottom, horizontal: true },
+                { tag: "vertical", position: SettingsEnums.PanelPosition.Left, horizontal: false }
+            ];
+        }
+
+        // Regression test: shrinking thumbnails, right-button swiping to the
+        // end, enlarging thumbnails several times, and swiping to the end again
+        // must keep ListView origin at 0 and show all trailing thumbnails.
+        function test_resizeWhileScrolledAtEndAndEdgeSwipe(data) {
+            const directorySize = 104;
+            const shrinkClicks = 4;
+            const growClicks = 6;
+            const gestureDragPx = 80;
+
+            Fixture.allowThumbnailPanelCreation();
+            pinnedAt(data.position);
+            const view = list();
+            const zoomIn = findButtonByGlyph(panel, FluentIcons.ZoomIn20);
+            const zoomOut = findButtonByGlyph(panel, FluentIcons.ZoomOut20);
+            verify(zoomIn !== null && zoomOut !== null);
+
+            Fixture.populateThumbnails(directorySize);
+            Fixture.selectThumbnail(0);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "initial strip cells did not load");
+
+            for (let i = 0; i < shrinkClicks && zoomOut.enabled; ++i)
+                mouseClick(zoomOut);
+
+            const swipeStart = Qt.point(view.width / 2, view.height / 2);
+            const swipeToEndDelta = data.horizontal ? Qt.point(-gestureDragPx, 0)
+                                                    : Qt.point(0, -gestureDragPx);
+            mousePress(view, swipeStart.x, swipeStart.y, Qt.RightButton);
+            mouseMove(view, swipeStart.x + swipeToEndDelta.x, swipeStart.y + swipeToEndDelta.y, 0, Qt.RightButton);
+            mouseRelease(view, swipeStart.x + swipeToEndDelta.x, swipeStart.y + swipeToEndDelta.y, Qt.RightButton);
+
+            tryVerify(() => !panel.controller.model.canScrollForward, createTimeout,
+                      "first edge swipe did not reach the end");
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells at end after first swipe did not load");
+
+            for (let i = 0; i < growClicks && zoomIn.enabled; ++i)
+                mouseClick(zoomIn);
+
+            tryCompare(view, data.horizontal ? "originX" : "originY", 0, createTimeout);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells after enlarging from end did not load");
+
+            mousePress(view, swipeStart.x, swipeStart.y, Qt.RightButton);
+            mouseMove(view, swipeStart.x + swipeToEndDelta.x, swipeStart.y + swipeToEndDelta.y, 0, Qt.RightButton);
+            mouseRelease(view, swipeStart.x + swipeToEndDelta.x, swipeStart.y + swipeToEndDelta.y, Qt.RightButton);
+
+            tryVerify(() => !panel.controller.model.canScrollForward, createTimeout,
+                      "second edge swipe did not reach the end");
+            tryCompare(view, data.horizontal ? "originX" : "originY", 0, createTimeout);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells at end after second swipe did not load");
+
+            const visible = cells(view);
+            verify(visible.length > 1, "expected multiple visible cells at end, got " + visible.length);
+            verify(cellOf(view, directorySize - 1) !== null, "last item is not visible");
+            compare(collectListCellIssues(view, directorySize), "");
+        }
+
+        // Regression test: increasing preview size preserves existing loaded
+        // thumbnails (no clock placeholders) and subsequent non-reset settings
+        // updates keep them loaded.
+        function test_previewSizeIncreasePreservesLoadedThumbnails() {
+            const directorySize = 60;
+            const growClicks = 3;
+
+            Fixture.allowThumbnailPanelCreation();
+            pinnedAt(SettingsEnums.PanelPosition.Bottom);
+            const view = list();
+            const zoomIn = findButtonByGlyph(panel, FluentIcons.ZoomIn20);
+            verify(zoomIn !== null);
+
+            Fixture.populateThumbnails(directorySize);
+            Fixture.selectThumbnail(1);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "initial cells did not load");
+
+            for (let i = 0; i < growClicks && zoomIn.enabled; ++i) {
+                mouseClick(zoomIn);
+                for (const cell of cells(view)) {
+                    verify(cell.loaded, "cell " + cell.index + " lost loaded state on zoom in");
+                    verify(cell.hasImage, "cell " + cell.index + " lost image on zoom in");
+                }
+                tryVerify(() => collectListCellIssues(view, directorySize) === "", createTimeout,
+                          "cells had layout issues after zoom in");
+            }
+
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells after preview size increase did not stay loaded");
+
+            // Re-applying panel settings (e.g. toggling another panel option)
+            // keeps loaded thumbnails intact.
+            Fixture.setPanelPreviewsSize(panel.controller.previewSize);
+            compare(collectListCellIssues(view, directorySize), "");
+        }
+
+        // Regression test: resizing while scrolled near the end keeps origin
+        // normalized at 0 and preserves both the selected item and loaded
+        // cells (both when focusOn scrolls and when selection stays in view).
+        function test_resizeNearEndWithSelectionInViewKeepsOriginAndOffset() {
+            const directorySize = 104;
+            const selectedNearEnd = 96;
+            const growClicks = 3;
+
+            pinnedAt(SettingsEnums.PanelPosition.Bottom);
+            Fixture.allowThumbnailPanelCreation();
+            const view = list();
+            const zoomIn = findButtonByGlyph(panel, FluentIcons.ZoomIn20);
+            verify(zoomIn !== null);
+
+            Fixture.populateThumbnails(directorySize);
+            Fixture.selectThumbnail(selectedNearEnd);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells near end did not load");
+            verify(view.contentX > 0);
+            verify(cellOf(view, selectedNearEnd) !== null);
+
+            for (let i = 0; i < growClicks && zoomIn.enabled; ++i)
+                mouseClick(zoomIn);
+
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return view.originX === 0
+                    && cellOf(view, selectedNearEnd) !== null
+                    && collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells near end after resize did not settle with selection in view");
+            compare(view.originX, 0);
+            compare(collectListCellIssues(view, directorySize), "");
+
+            // Resizing once more while selection is already near the start of
+            // the current viewport (no scrollTo() needed) preserves the
+            // relative offset and keeps origin at 0.
+            const firstVisible = Math.floor(view.contentX / panel.controller.layout.cellWidth) + 1;
+            Fixture.selectThumbnail(firstVisible);
+            const zoomOut = findButtonByGlyph(panel, FluentIcons.ZoomOut20);
+            verify(zoomOut !== null && zoomOut.enabled);
+            mouseClick(zoomOut);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return view.originX === 0
+                    && cellOf(view, firstVisible) !== null
+                    && collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells after zoom out with selection in view did not settle");
+        }
+
+        // Regression test: scrolling via ScrollBar after populate() must clear
+        // any prior pending scroll target so a later zoom does not snap back to 0.
+        function test_scrollBarDragThenZoomDoesNotSnapBackToZero() {
+            const directorySize = 104;
+            const targetBarFraction = 0.5;
+
+            pinnedAt(SettingsEnums.PanelPosition.Bottom);
+            Fixture.allowThumbnailPanelCreation();
+            const view = list();
+            const zoomIn = findButtonByGlyph(panel, FluentIcons.ZoomIn20);
+            const bar = findNamed(view.parent, "horizontalScrollBar");
+            verify(zoomIn !== null && bar !== null);
+
+            Fixture.populateThumbnails(directorySize);
+            Fixture.selectThumbnail(0);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "initial cells did not load");
+
+            // Drag the scroll bar to ~50% (populate() previously ran scrollTo(0, 0)).
+            const startX = bar.position * bar.width + 4;
+            const endX = bar.width * targetBarFraction;
+            const midY = bar.height / 2;
+            mousePress(bar, startX, midY, Qt.LeftButton);
+            mouseMove(bar, endX, midY, 0, Qt.LeftButton);
+            mouseRelease(bar, endX, midY, Qt.LeftButton);
+            verify(view.contentX > view.width, "scroll bar drag did not scroll past first page");
+
+            const visibleIdx = Math.floor(view.contentX / panel.controller.layout.cellWidth) + 2;
+            Fixture.selectThumbnail(visibleIdx);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells after scrollbar drag did not load");
+
+            mouseClick(zoomIn);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return view.originX === 0
+                    && cellOf(view, visibleIdx) !== null
+                    && collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "cells after zoom following scrollbar drag did not settle");
+            verify(view.contentX > view.width,
+                   "strip snapped back toward 0 after zoom following scrollbar drag; contentX=" + view.contentX);
+        }
     }
 }

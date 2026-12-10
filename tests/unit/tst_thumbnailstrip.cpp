@@ -1709,6 +1709,72 @@ private slots:
     view.select(QList<int>{2});
     QCOMPARE(view.selection(), QList<int>{2});
   }
+
+  void staleSizeCallbacksPreserveActivePendingAndDebounce() {
+    constexpr QSize kLargerRequestSize(160, 120);
+    constexpr int kLargerItemExtent = 180;
+    constexpr int kLargerThumbnailSize = 160;
+    constexpr int kCount = 40;
+
+    ThumbnailListModel model;
+    prepare(model, kCount);
+    model.select(0);
+    for (int i = 0; i < kVisibleItems; ++i)
+      model.setThumbnail(i, sampleEntry());
+
+    QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
+
+    // Resizing while selection stays in view preserves the delayed load timer
+    // across setScrollConfig() and keeps existing thumbnails loaded.
+    model.configure({.targetSize = kLargerRequestSize});
+    model.setScrollConfig({.itemExtent = kLargerItemExtent, .thumbnailSize = kLargerThumbnailSize});
+    QCOMPARE(requests.count(), 0);
+    QCOMPARE(cancelled.count(), 1);
+    QVERIFY(requestedIndices(cancelled.first()).contains(kVisibleItems));
+    QVERIFY(isLoaded(model, 0));
+
+    QTRY_VERIFY(requests.count() >= 1);
+    QVERIFY(model.data(model.index(kVisibleItems), ThumbnailListModel::PendingRole).toBool());
+
+    // Stale old-size completion and failure must not clear PendingRole for kLargerRequestSize.
+    model.setThumbnail(kVisibleItems, sampleEntry(kRequestSize));
+    QVERIFY(model.data(model.index(kVisibleItems), ThumbnailListModel::PendingRole).toBool());
+    QVERIFY(!isLoaded(model, kVisibleItems));
+
+    model.setThumbnailUnavailable(kVisibleItems, kRequestSize);
+    QVERIFY(model.data(model.index(kVisibleItems), ThumbnailListModel::PendingRole).toBool());
+    QVERIFY(!model.data(model.index(kVisibleItems), ThumbnailListModel::UnavailableRole).toBool());
+
+    // Matching target size completes the request.
+    model.setThumbnail(kVisibleItems, sampleEntry(kLargerRequestSize));
+    QVERIFY(!model.data(model.index(kVisibleItems), ThumbnailListModel::PendingRole).toBool());
+    QVERIFY(isLoaded(model, kVisibleItems));
+
+    // Centered selection already centered with smoothScroll preserves mLoadTimer.
+    constexpr int kCenteredItem = 20;
+    constexpr QSize kEvenLargerRequestSize(200, 150);
+    model.select(kCenteredItem);
+    model.setScrollConfig({.itemExtent = kLargerItemExtent,
+                           .thumbnailSize = kLargerThumbnailSize,
+                           .centerSelection = true,
+                           .smoothScroll = true});
+    const qreal centeredOffset =
+        kCenteredItem * kLargerItemExtent + kLargerItemExtent / 2.0 - kViewExtent / 2.0;
+    model.setViewport(centeredOffset, kViewExtent);
+    model.scrollAnimationFinished();
+    model.setThumbnail(kCenteredItem, sampleEntry(kLargerRequestSize));
+    requests.clear();
+    model.configure({.targetSize = kEvenLargerRequestSize});
+    model.focusOn(kCenteredItem);
+    QCOMPARE(requests.count(), 0);
+
+    // Shrinking itemExtent while scrolled to the end without selection clamps mOffset.
+    model.select(QList<int>{});
+    model.setViewport(kCount * kLargerItemExtent - kViewExtent, kViewExtent);
+    model.setScrollConfig({.itemExtent = kItemExtent, .thumbnailSize = kThumbnailSize});
+    QCOMPARE(model.viewOffset(), kCount * kItemExtent - kViewExtent);
+  }
 };
 
 int runThumbnailStripTests(int argc, char **argv) {
