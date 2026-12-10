@@ -110,14 +110,62 @@ Item {
             return findType(panel, "QQuickListView");
         }
 
-        function cells(view) {
+        function allDelegates(view) {
             const result = [];
             const children = view.contentItem.children;
             for (let i = 0; i < children.length; ++i) {
-                if (children[i].toString().startsWith("ThumbnailWidget") && children[i].visible)
+                if (children[i].toString().startsWith("ThumbnailWidget"))
                     result.push(children[i]);
             }
             return result;
+        }
+
+        function cells(view) {
+            return allDelegates(view).filter(cell => cell.visible);
+        }
+
+        function rectsOverlap(a, b) {
+            return a.x < b.x + b.width && a.x + a.width > b.x
+                   && a.y < b.y + b.height && a.y + a.height > b.y;
+        }
+
+        function collectListCellIssues(view, itemCount) {
+            const layout = panel.controller.layout;
+            const step = layout.horizontal ? layout.cellWidth : layout.cellHeight;
+            const extent = layout.horizontal ? view.width : view.height;
+            const viewStart = layout.horizontal ? view.contentX - view.originX
+                                                : view.contentY - view.originY;
+            if (!view || step <= 0 || extent <= 0)
+                return "strip layout is not ready";
+            const visible = cells(view);
+            if (visible.length === 0)
+                return "no visible cells";
+            const byIndex = {};
+            for (let i = 0; i < visible.length; ++i) {
+                const cell = visible[i];
+                if (byIndex[cell.index] !== undefined)
+                    return "duplicate visible delegate for index " + cell.index;
+                byIndex[cell.index] = cell;
+                for (let j = i + 1; j < visible.length; ++j) {
+                    if (rectsOverlap(cell, visible[j])) {
+                        return "overlapping visible delegates for indices "
+                               + cell.index + " and " + visible[j].index;
+                    }
+                }
+                if (!cell.loaded)
+                    return "cell " + cell.index + " is not loaded";
+                if (!cell.hasImage)
+                    return "cell " + cell.index + " has no image";
+                if (cell.name.length === 0)
+                    return "cell " + cell.index + " has empty name";
+            }
+            const firstIndex = Math.max(0, Math.floor(viewStart / step));
+            const lastIndex = Math.min(itemCount - 1, Math.floor((viewStart + extent - 1) / step));
+            for (let idx = firstIndex; idx <= lastIndex; ++idx) {
+                if (byIndex[idx] === undefined)
+                    return "missing visible delegate for index " + idx;
+            }
+            return "";
         }
 
         function cellOf(view, index) {
@@ -304,6 +352,60 @@ Item {
             tryVerify(() => view.contentX > 0, createTimeout, "the list stayed at the start");
             tryVerify(() => cellOf(view, selected) !== null, createTimeout,
                       "the selection is not among the cells");
+        }
+
+        // Regression test: pooling/reusing delegates across scroll, masonry
+        // toggle (which resets model to null) and preview-size/side changes
+        // must never leave stale unloaded or overlapping delegates in ListView.
+        function test_masonryToggleAndScrollKeepVisibleCellsLoaded() {
+            const directorySize = 200;
+            const initialSelection = 40;
+            const secondSelection = 90;
+            const wheelClicks = 6;
+            const wheelStep = -120;
+            const resizedPreviewSize = 144;
+            Fixture.allowThumbnailPanelCreation();
+            Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Bottom, true);
+            Fixture.setPanelWindowSize(root.width, root.height);
+            const view = list();
+            Fixture.populateThumbnails(directorySize);
+            Fixture.selectThumbnail(0);
+            tryVerify(() => Fixture.thumbnailRequestCount > 0, createTimeout);
+            Fixture.deliverRequestedThumbnails();
+
+            Fixture.selectThumbnail(initialSelection);
+            for (let i = 0; i < wheelClicks; ++i)
+                mouseWheel(view, view.width / 2, view.height / 2, 0, wheelStep);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "strip cells before masonry toggle did not load");
+
+            panel.controller.toggleMasonry();
+            verify(panel.stripLayout.masonry);
+            tryVerify(() => allDelegates(view).length === 0, createTimeout,
+                      "pooled delegates were not drained");
+
+            panel.controller.toggleMasonry();
+            verify(!panel.stripLayout.masonry);
+            verify(view.visible);
+            Fixture.selectThumbnail(secondSelection);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "strip cells after masonry exit did not load");
+            compare(collectListCellIssues(view, directorySize), "");
+
+            Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Left, true);
+            Fixture.setPanelPreviewsSize(resizedPreviewSize);
+            Fixture.setPanelWindowSize(root.width, root.height);
+            compare(panel.controller.layout.thumbnailSize, resizedPreviewSize);
+            Fixture.selectThumbnail(initialSelection);
+            tryVerify(() => {
+                Fixture.deliverRequestedThumbnails();
+                return collectListCellIssues(view, directorySize) === "";
+            }, createTimeout, "vertical resized strip cells did not load");
+            compare(collectListCellIssues(view, directorySize), "");
         }
 
         function test_largeDirectoryKeepsToTheVisibleRange() {

@@ -177,7 +177,7 @@ FocusScope {
         model: root.masonry ? null : root.thumbnails
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
-        reuseItems: true
+        reuseItems: !root.regenerating && !root.masonry
 
         ScrollBar.vertical: scrollBar
 

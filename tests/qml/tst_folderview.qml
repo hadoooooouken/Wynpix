@@ -119,9 +119,87 @@ Item {
 
         function init() {
             root.width = 1200;
+            Fixture.setFolderScrollOptions(false, false);
             Fixture.populateFolder(40, dirCount, "C:/");
             Fixture.deliverFolderThumbnails();
             tryVerify(() => cellOf(0) !== null, createTimeout, "the grid shows no cells");
+        }
+
+        function cleanup() {
+            Fixture.setFolderScrollOptions(false, false);
+            root.width = 1200;
+        }
+
+        function visibleCells() {
+            const result = [];
+            const children = grid().contentItem.children;
+            for (let i = 0; i < children.length; ++i) {
+                const child = children[i];
+                if (child.toString().startsWith("ThumbnailWidget") && child.visible)
+                    result.push(child);
+            }
+            return result;
+        }
+
+        function rectsOverlap(a, b) {
+            return a.x < b.x + b.width && a.x + a.width > b.x
+                   && a.y < b.y + b.height && a.y + a.height > b.y;
+        }
+
+        function waitForGridToSettle() {
+            tryVerify(() => {
+                const contentY = grid().contentY;
+                wait(scrollSettleMs);
+                return grid().contentY === contentY;
+            }, createTimeout, "the grid did not settle");
+        }
+
+        function collectGridCellIssues(itemCount) {
+            const g = grid();
+            const layout = Fixture.folderView.grid.layout;
+            if (!g || layout.columns <= 0 || layout.cellHeight <= 0)
+                return "grid layout is not ready";
+            const cells = visibleCells();
+            if (cells.length === 0)
+                return "no visible cells";
+            const byIndex = {};
+            for (let i = 0; i < cells.length; ++i) {
+                const cell = cells[i];
+                if (byIndex[cell.index] !== undefined)
+                    return "duplicate visible delegate for index " + cell.index;
+                byIndex[cell.index] = cell;
+                for (let j = i + 1; j < cells.length; ++j) {
+                    if (rectsOverlap(cell, cells[j])) {
+                        return "overlapping visible delegates for indices "
+                               + cell.index + " and " + cells[j].index;
+                    }
+                }
+                if (!cell.loaded)
+                    return "cell " + cell.index + " is not loaded";
+                if (!cell.hasImage)
+                    return "cell " + cell.index + " has no image";
+                if (cell.name.length === 0)
+                    return "cell " + cell.index + " has empty name";
+            }
+            const totalRows = Math.ceil(itemCount / layout.columns);
+            const viewTop = g.contentY - g.originY;
+            const firstRow = Math.max(0, Math.floor(viewTop / layout.cellHeight));
+            const lastRow = Math.min(totalRows - 1,
+                                     Math.floor((viewTop + g.height - 1) / layout.cellHeight));
+            const lastItem = Math.min(itemCount - 1, (lastRow + 1) * layout.columns - 1);
+            for (let idx = firstRow * layout.columns; idx <= lastItem; ++idx) {
+                if (byIndex[idx] === undefined)
+                    return "missing visible delegate for index " + idx;
+            }
+            return "";
+        }
+
+        function deliverAndVerifyCells(itemCount, label) {
+            tryVerify(() => {
+                Fixture.deliverFolderThumbnails();
+                return collectGridCellIssues(itemCount) === "";
+            }, createTimeout, label);
+            compare(collectGridCellIssues(itemCount), "");
         }
 
         function test_narrowTopBarWrapsControls() {
@@ -331,6 +409,107 @@ Item {
             const first = grid().indexAt(0, grid().contentY + grid().topMargin);
             verify(first > 0);
             compare(cellOf(first).y, Math.floor(first / layout.columns) * layout.cellHeight);
+        }
+
+        // Regression test (without originY shift): partial thumbnail delivery,
+        // small scroll, narrowing, further scrolling, full delivery and
+        // re-maximizing keep every visible delegate loaded and non-overlapping.
+        function test_resizeAndScrollWithoutOriginShiftKeepsCellsValid() {
+            const directorySize = 400;
+            const partialDeliveryCount = 12;
+            const smallWheelStep = -40;
+            const minCompactColumns = 2;
+            const maxCompactColumns = 3;
+            const wideWidth = 1200;
+            const wideColumns = Fixture.folderView.grid.layout.columns;
+            Fixture.setFolderScrollOptions(true, true);
+            Fixture.populateFolder(directorySize, dirCount, "C:/");
+            tryVerify(() => cellOf(0) !== null, createTimeout, "the grid shows no cells");
+            Fixture.selectFolderItem(0);
+            tryVerify(() => Fixture.folderThumbnailRequestCount > 0, createTimeout);
+            verify(Fixture.deliverFolderThumbnailsUpTo(partialDeliveryCount) > 0);
+
+            const g = grid();
+            const centerX = g.x + g.width / 2;
+            const centerY = g.y + g.height / 2;
+            mouseWheel(root, centerX, centerY, 0, smallWheelStep);
+            waitForGridToSettle();
+            verify(g.contentY > 0);
+            compare(g.originY, 0);
+
+            root.width = compactWidth;
+            tryVerify(() => {
+                const cols = Fixture.folderView.grid.layout.columns;
+                return cols >= minCompactColumns && cols <= maxCompactColumns;
+            }, createTimeout);
+            compare(g.originY, 0);
+
+            const model = Fixture.folderView.grid.model;
+            model.scrollPage(true);
+            waitForGridToSettle();
+            deliverAndVerifyCells(directorySize, "compact grid cells did not load");
+
+            root.width = wideWidth;
+            tryVerify(() => Fixture.folderView.grid.layout.columns === wideColumns, createTimeout);
+            tryCompare(g, "originY", 0);
+            waitForGridToSettle();
+            deliverAndVerifyCells(directorySize, "re-maximized grid cells did not load");
+        }
+
+        // Regression test (with originY shift and normalizeOrigin()): deep
+        // scroll, narrowing to 2-3 columns, scrolling, thumbnail delivery and
+        // re-maximizing must not leave pooled/unloaded delegates in the grid.
+        function test_resizeAndScrollWithNormalizeOriginKeepsCellsValid() {
+            const directorySize = largeDirectory;
+            const selectedItemIndex = 21;
+            const deepScrollPages = 6;
+            const minRowsScrolled = 3;
+            const minCompactColumns = 2;
+            const maxCompactColumns = 3;
+            const minOriginChanges = 2;
+            const wideWidth = 1200;
+            const wideColumns = Fixture.folderView.grid.layout.columns;
+            Fixture.setFolderScrollOptions(true, true);
+            Fixture.populateFolder(directorySize, dirCount, "C:/");
+            tryVerify(() => cellOf(0) !== null, createTimeout, "the grid shows no cells");
+            tryVerify(() => Fixture.folderThumbnailRequestCount > 0, createTimeout);
+            Fixture.deliverFolderThumbnails();
+
+            Fixture.selectFolderItem(selectedItemIndex);
+            const model = Fixture.folderView.grid.model;
+            for (let page = 0; page < deepScrollPages; ++page)
+                model.scrollPage(true);
+            waitForGridToSettle();
+            const g = grid();
+            verify(g.contentY > Fixture.folderView.grid.layout.cellHeight * minRowsScrolled);
+
+            const originSpy = Qt.createQmlObject(
+                'import QtTest; SignalSpy { signalName: "originYChanged" }',
+                testCase, "originSpy");
+            originSpy.target = g;
+            try {
+                root.width = compactWidth;
+                tryVerify(() => {
+                    const cols = Fixture.folderView.grid.layout.columns;
+                    return cols >= minCompactColumns && cols <= maxCompactColumns;
+                }, createTimeout);
+                tryVerify(() => originSpy.count >= minOriginChanges && g.originY === 0,
+                          createTimeout, "normalizeOrigin did not restore originY");
+            } finally {
+                originSpy.destroy();
+            }
+
+            model.scrollPage(true);
+            waitForGridToSettle();
+            deliverAndVerifyCells(directorySize,
+                                  "compact grid cells after normalizeOrigin did not load");
+
+            root.width = wideWidth;
+            tryVerify(() => Fixture.folderView.grid.layout.columns === wideColumns, createTimeout);
+            tryCompare(g, "originY", 0);
+            waitForGridToSettle();
+            deliverAndVerifyCells(directorySize,
+                                  "re-maximized grid cells after normalizeOrigin did not load");
         }
 
         // A grid widened at the end of a small directory shows its last row

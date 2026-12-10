@@ -14,9 +14,11 @@
 #include <QMetaProperty>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QSet>
 #include <QTest>
 #include <QWheelEvent>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -777,6 +779,17 @@ void BridgeTestFixture::connectFolderView() {
             ++mFolderThumbnailRequestCount;
             mUnansweredFolderThumbnails.append(requests);
           });
+  connect(&mFolderThumbnails, &ThumbnailListModel::thumbnailsCancelled, this,
+          [this](const QList<ThumbnailItemRequest> &requests) {
+            QSet<int> cancelled;
+            cancelled.reserve(requests.count());
+            for (const ThumbnailItemRequest &req : requests)
+              cancelled.insert(req.index);
+            mUnansweredFolderThumbnails.removeIf(
+                [&cancelled](const ThumbnailItemRequest &req) {
+                  return cancelled.contains(req.index);
+                });
+          });
   connect(&mFolderThumbnails, &ThumbnailListModel::activated, this,
           [this](int index) { mLastFolderRequest = u"activated:%1"_s.arg(index); });
   connect(&mFolderView, &FolderViewController::folderTreeRequested, this, [this]() {
@@ -835,7 +848,15 @@ void BridgeTestFixture::populateFolder(int count, int dirCount, const QString &p
 }
 
 int BridgeTestFixture::deliverFolderThumbnails() {
-  const QList<ThumbnailItemRequest> requests = std::exchange(mUnansweredFolderThumbnails, {});
+  return deliverFolderThumbnailsUpTo(static_cast<int>(mUnansweredFolderThumbnails.count()));
+}
+
+int BridgeTestFixture::deliverFolderThumbnailsUpTo(int maxCount) {
+  if (maxCount <= 0 || mUnansweredFolderThumbnails.isEmpty())
+    return 0;
+  const int count = std::min(maxCount, static_cast<int>(mUnansweredFolderThumbnails.count()));
+  const QList<ThumbnailItemRequest> requests = mUnansweredFolderThumbnails.mid(0, count);
+  mUnansweredFolderThumbnails.remove(0, count);
   for (const ThumbnailItemRequest &req : requests) {
     QImage image(kTestThumbnailWidth, kTestThumbnailHeight, QImage::Format_ARGB32_Premultiplied);
     image.fill(QColor::fromHsv((req.index * kHueStride) % kHueSteps, kThumbnailSaturation,
@@ -860,6 +881,17 @@ void BridgeTestFixture::focusNameFilter() {
 
 void BridgeTestFixture::selectLastFolderItem() {
   mFolderGrid.selectLast();
+}
+
+void BridgeTestFixture::selectFolderItem(int index) {
+  mFolderThumbnails.select(index);
+  mFolderThumbnails.focusOn(index);
+}
+
+void BridgeTestFixture::setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails) {
+  mSettings.viewer.smoothScroll = smoothScroll;
+  mSettings.panel.unloadThumbnails = unloadThumbnails;
+  mFolderView.applySettings(mSettings);
 }
 
 void BridgeTestFixture::setFolderExitButtonVisible(bool visible) {

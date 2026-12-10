@@ -164,7 +164,7 @@ Item {
         model: strip.masonryActive ? null : strip.thumbnails
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
-        reuseItems: true
+        reuseItems: !strip.masonryActive
         clip: true
 
         // Each bar keeps its slot for the strip's lifetime: emptying a slot

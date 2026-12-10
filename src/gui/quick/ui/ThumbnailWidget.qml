@@ -61,17 +61,36 @@ Item {
     height: cellLayout.cellHeight
 
     onHoveredChanged: {
+        if (!visible) {
+            resetHover();
+            return;
+        }
         hoverAnimation.stop();
         hoverAnimation.to = hovered ? 1 : 0;
         hoverAnimation.duration = hovered ? hoverInDuration : hoverOutDuration;
         hoverAnimation.start();
     }
-    ListView.onReused: resetHover()
-    GridView.onReused: resetHover()
+    ListView.onPooled: handlePooled()
+    GridView.onPooled: handlePooled()
+    ListView.onReused: handleReused()
+    GridView.onReused: handleReused()
 
     function resetHover() {
         hoverAnimation.stop();
-        hoverAmount = hovered ? 1 : 0;
+        hoverAmount = visible && hovered ? 1 : 0;
+    }
+
+    // ListView/GridView only set QQuickItem::culled on pooled delegates,
+    // leaving QQuickItem::visible true. Manage visible imperatively here (no
+    // declarative visible binding exists on ThumbnailWidget roots).
+    function handlePooled() {
+        visible = false;
+        resetHover();
+    }
+
+    function handleReused() {
+        visible = true;
+        resetHover();
     }
 
     NumberAnimation {

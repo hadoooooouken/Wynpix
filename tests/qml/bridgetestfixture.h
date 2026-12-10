@@ -229,11 +229,14 @@ public:
   // folders) shown at path; thumbnails answered like the panel's.
   Q_INVOKABLE void populateFolder(int count, int dirCount, const QString &path);
   Q_INVOKABLE int deliverFolderThumbnails();
+  Q_INVOKABLE int deliverFolderThumbnailsUpTo(int maxCount);
   Q_INVOKABLE void clearFolderRequest();
   // The "focusNameFilter" action.
   Q_INVOKABLE void focusNameFilter();
   // The "folderLastItem" action.
   Q_INVOKABLE void selectLastFolderItem();
+  Q_INVOKABLE void selectFolderItem(int index);
+  Q_INVOKABLE void setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails);
   Q_INVOKABLE void setFolderExitButtonVisible(bool visible);
 
   // Dialog requests as QuickDialogPort starts them (without waiting).
