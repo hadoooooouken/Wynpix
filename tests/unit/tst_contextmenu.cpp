@@ -2,6 +2,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include <cstdlib>
+
 #include "gui/quick/bridges/actiondispatcher.h"
 #include "gui/quick/ui/menus/contextmenumodel.h"
 #include "testsuites.h"
@@ -60,6 +62,7 @@ const ContextMenuEntry &entryFor(const std::vector<ContextMenuEntry> &entries,
       return entry;
   }
   qFatal("No context menu entry for %s", qPrintable(action));
+  std::abort();
 }
 
 const ContextMenuEntry &entryOfKind(const std::vector<ContextMenuEntry> &entries, Kind kind) {
@@ -68,6 +71,7 @@ const ContextMenuEntry &entryOfKind(const std::vector<ContextMenuEntry> &entries
       return entry;
   }
   qFatal("No context menu entry of kind %d", static_cast<int>(kind));
+  std::abort();
 }
 
 // Every row of the menu that runs an action.

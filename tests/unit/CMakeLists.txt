@@ -92,6 +92,9 @@ qt_add_executable(wynpix_tests
     # FileOperations and batch conflict resolution (tst_fileoperations.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/utils/fileoperations.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/fileoptask/fileopresolution.cpp"
+    # ImageSizeProvider and DocumentInfo format/header sizing (tst_folderview.cpp).
+    "${WYNPIX_APP_SOURCE_DIR}/components/imagesizeprovider.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/documentinfo.cpp"
 )
 
 # Components under test are compiled from the application sources and use

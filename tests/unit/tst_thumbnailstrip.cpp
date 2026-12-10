@@ -254,7 +254,7 @@ private slots:
   //--- loading ----------------------------------------------------------------
   void requestsTheVisibleAndPreloadedItems() {
     constexpr int kLastPreloaded =
-        static_cast<int>(kViewExtent + ThumbnailListModel::kStripPreloadDistance) / kItemExtent;
+        static_cast<int>(kViewExtent + ThumbnailScrollConfig::kStripPreloadDistance) / kItemExtent;
     constexpr int kPreloadedCount = kLastPreloaded + 1;
     ThumbnailListModel model;
     QSignalSpy requests(&model, &ThumbnailListModel::thumbnailsNeeded);
