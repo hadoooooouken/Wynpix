@@ -670,16 +670,6 @@ FocusScope {
                 color: Theme.tokens.surfaceCanvas
                 border.width: root.peekCardBorderWidth
                 border.color: Theme.tokens.strokeSubtle
-
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.AllButtons
-                    hoverEnabled: true
-                    onPressed: mouse => mouse.accepted = true
-                    onReleased: mouse => mouse.accepted = true
-                    onDoubleClicked: mouse => mouse.accepted = true
-                    onWheel: wheel => wheel.accepted = true
-                }
             }
 
             ThumbnailItem {
