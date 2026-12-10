@@ -304,26 +304,26 @@ Item {
             compare(bar.height, Theme.metrics.topPanelHeight);
             compare(bar.children.length, 1);
             const row = bar.children[0];
-            verify(row !== null && row.children.length === 6);
+            verify(row !== null && row.children.length === 3);
 
             const expectedInset = StyleConstants.toolButtonVerticalInset;
             const expectedSize = Theme.metrics.topPanelHeight - 2 * expectedInset;
-            const folderButton = row.children[0];
-            const exitButton = row.children[5];
-            compare(folderButton.contentItem.x, controls.leftMargin);
-            compare(folderButton.contentItem.y, expectedInset);
-            compare(folderButton.contentItem.width, expectedSize);
-            compare(folderButton.contentItem.height, expectedSize);
+            const minimizeButton = row.children[0];
+            const exitButton = row.children[2];
+            compare(minimizeButton.contentItem.x, controls.leftMargin);
+            compare(minimizeButton.contentItem.y, expectedInset);
+            compare(minimizeButton.contentItem.width, expectedSize);
+            compare(minimizeButton.contentItem.height, expectedSize);
             compare(exitButton.contentItem.x, 0);
             compare(exitButton.contentItem.y, expectedInset);
             compare(exitButton.contentItem.width, expectedSize);
             compare(exitButton.contentItem.height, expectedSize);
             compare(exitButton.rightInset, StyleConstants.topBarRightMargin);
 
-            const folderOrigin = folderButton.contentItem.mapToItem(root, 0, 0);
+            const minimizeOrigin = minimizeButton.contentItem.mapToItem(root, 0, 0);
             const exitOrigin = exitButton.contentItem.mapToItem(root, 0, 0);
-            compare(folderOrigin.x, bar.x + controls.leftMargin);
-            compare(folderOrigin.y, expectedInset);
+            compare(minimizeOrigin.x, bar.x + controls.leftMargin);
+            compare(minimizeOrigin.y, expectedInset);
             compare(exitOrigin.x, root.width - StyleConstants.topBarRightMargin - expectedSize);
             compare(exitOrigin.y, expectedInset);
 

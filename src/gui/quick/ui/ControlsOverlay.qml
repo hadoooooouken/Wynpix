@@ -3,9 +3,9 @@ import wynpix.bridges
 import wynpix.style
 
 // Window controls in the top right corner in fullscreen (ControlsOverlay in
-// the widget UI): folder view, settings and exit. They run their actions;
-// FullscreenChromeController shows them on pointer moves and keeps them
-// while hovered. Faded out, they let input through.
+// the widget UI): minimize, restore and exit. FullscreenChromeController shows
+// them on pointer moves and keeps them while hovered. Faded out, they let input
+// through.
 Item {
     id: root
 
@@ -14,11 +14,11 @@ Item {
     readonly property int verticalMargin: StyleConstants.toolButtonVerticalInset
     readonly property int rightMargin: StyleConstants.topBarRightMargin
     readonly property int leftMargin: StyleConstants.topBarLeftMargin
-    // Matches FolderView's compact top bar buttons so glyphs stay at the same
-    // vertical and horizontal coordinates when switching modes in fullscreen.
+    // Matches FolderView's compact top bar window buttons so glyphs stay at
+    // the same vertical and horizontal coordinates when switching modes in
+    // fullscreen.
     readonly property int buttonSize: Theme.metrics.topPanelHeight - 2 * verticalMargin
-    readonly property int largeGlyphSize: Theme.standardIconSize
-    readonly property int smallGlyphSize: Theme.compactIconSize
+    readonly property int glyphSize: Theme.compactIconSize
     // Snaps centered Subtract16 (y = 7.49..8.51) onto a pixel row without
     // half-pixel SDF blurring while keeping it centered like Windows captions.
     readonly property real minimizeGlyphOffset: 0.5
@@ -73,39 +73,8 @@ Item {
             id: buttons
 
             OverlayHeaderButton {
-                glyph: FluentIcons.Grid20
-                glyphSize: root.largeGlyphSize
-                glyphColor: root.glyphColor
-                hoverColor: root.hoverColor
-                pressedColor: root.pressedColor
-                size: root.buttonSize
-                surfaceInset: 0
-                topInset: root.verticalMargin
-                bottomInset: root.verticalMargin
-                leftInset: root.leftMargin
-                Accessible.name: qsTr("Folder view")
-                onClicked: Actions.invoke("folderView")
-            }
-            OverlayHeaderButton {
-                glyph: FluentIcons.Settings20
-                glyphSize: root.largeGlyphSize
-                glyphColor: root.glyphColor
-                hoverColor: root.hoverColor
-                pressedColor: root.pressedColor
-                size: root.buttonSize
-                surfaceInset: 0
-                topInset: root.verticalMargin
-                bottomInset: root.verticalMargin
-                Accessible.name: qsTr("Settings")
-                onClicked: Actions.invoke("openSettings")
-            }
-            Item {
-                width: root.buttonSize
-                height: Theme.metrics.topPanelHeight
-            }
-            OverlayHeaderButton {
                 glyph: FluentIcons.Subtract16
-                glyphSize: root.smallGlyphSize
+                glyphSize: root.glyphSize
                 glyphVerticalOffset: root.minimizeGlyphOffset
                 glyphColor: root.glyphColor
                 hoverColor: root.hoverColor
@@ -114,12 +83,13 @@ Item {
                 surfaceInset: 0
                 topInset: root.verticalMargin
                 bottomInset: root.verticalMargin
+                leftInset: root.leftMargin
                 Accessible.name: qsTr("Minimize")
                 onClicked: root.chrome.requestMinimize()
             }
             OverlayHeaderButton {
                 glyph: FluentIcons.SquareMultiple16
-                glyphSize: root.smallGlyphSize
+                glyphSize: root.glyphSize
                 glyphColor: root.glyphColor
                 hoverColor: root.hoverColor
                 pressedColor: root.pressedColor
@@ -132,7 +102,7 @@ Item {
             }
             OverlayHeaderButton {
                 glyph: FluentIcons.Dismiss16
-                glyphSize: root.smallGlyphSize
+                glyphSize: root.glyphSize
                 glyphColor: root.glyphColor
                 hoverColor: root.hoverColor
                 pressedColor: root.pressedColor

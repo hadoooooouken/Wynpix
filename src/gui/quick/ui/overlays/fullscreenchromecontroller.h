@@ -17,7 +17,7 @@
 //   while the infoBarFullscreen setting is on; it shows when it becomes
 //   active, when the file changes and when the pointer moves, and fades out
 //   after kHideTimeoutMs;
-// - the controls (folder view, settings, exit) are active in fullscreen
+// - the window controls (minimize, restore, exit) are active in fullscreen
 //   when the thumbnail panel is off or at the bottom or left; they show when
 //   they become active, when the file changes and on pointer moves, and fade
 //   out after kHideTimeoutMs unless hovered.
