@@ -625,13 +625,15 @@ Item {
                 pinnedAt(side.position);
                 compare(panel.horizontal, side.horizontal);
 
+                const pin = findButtonByGlyph(panel, FluentIcons.Pin20);
                 const masonry = findButtonByGlyph(panel, FluentIcons.Masonry20);
+                const folderView = findButtonByGlyph(panel, FluentIcons.Grid20);
                 const settings = findButtonByGlyph(panel, FluentIcons.Settings20);
                 const pageButtons = findButtonsByGlyph(panel, FluentIcons.ChevronDown20);
-                verify(masonry !== null && settings !== null);
+                verify(pin !== null && masonry !== null && folderView !== null && settings !== null);
                 compare(pageButtons.length, 2);
 
-                for (const button of [masonry, settings, pageButtons[0], pageButtons[1]]) {
+                for (const button of [pin, masonry, folderView, settings, pageButtons[0], pageButtons[1]]) {
                     compare(button.width, panel.buttonSize);
                     compare(button.height, panel.buttonSize);
                     const pos = button.mapToItem(panel, 0, 0);
@@ -639,18 +641,24 @@ Item {
                     verify(pos.y >= 0 && pos.y + button.height <= panel.height);
                 }
 
+                const pPos = pin.mapToItem(panel, 0, 0);
                 const mPos = masonry.mapToItem(panel, 0, 0);
+                const gPos = folderView.mapToItem(panel, 0, 0);
                 const sPos = settings.mapToItem(panel, 0, 0);
                 const bPos = pageButtons[0].mapToItem(panel, 0, 0);
                 const fPos = pageButtons[1].mapToItem(panel, 0, 0);
                 if (side.horizontal) {
-                    compare(mPos.x, sPos.x);
-                    compare(mPos.y + masonry.height, sPos.y);
+                    compare(pPos.x, mPos.x);
+                    compare(pPos.y + pin.height, mPos.y);
+                    compare(gPos.x, sPos.x);
+                    compare(gPos.y + folderView.height, sPos.y);
                     compare(bPos.x, fPos.x);
                     compare(bPos.y + pageButtons[0].height, fPos.y);
                 } else {
-                    compare(sPos.y, mPos.y);
-                    compare(sPos.x + settings.width, mPos.x);
+                    compare(pPos.y, mPos.y);
+                    compare(mPos.x + masonry.width, pPos.x);
+                    compare(sPos.y, gPos.y);
+                    compare(sPos.x + settings.width, gPos.x);
                     compare(bPos.y, fPos.y);
                     compare(bPos.x + pageButtons[0].width, fPos.x);
                 }

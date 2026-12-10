@@ -241,7 +241,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
 
-                // Near the strip end: exit, folder view, pin; the strip mode
+                // Near the strip end: exit, pin, strip mode; the folder view
                 // and settings buttons at the far end.
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
@@ -260,18 +260,19 @@ Item {
                     }
                     PanelButton {
                         size: panel.buttonSize
-                        glyph: FluentIcons.Grid20
-                        onPressed: Actions.invoke("folderView")
-                    }
-                    PanelButton {
-                        size: panel.buttonSize
                         glyph: FluentIcons.Pin20
                         active: panel.controller.pinned
                         onPressed: panel.controller.togglePinned()
                     }
+                    PanelButton {
+                        size: panel.buttonSize
+                        glyph: FluentIcons.Masonry20
+                        active: panel.stripLayout.masonry
+                        onPressed: panel.controller.toggleMasonry()
+                    }
                 }
 
-                // The settings button ends the group; the strip mode button
+                // The settings button ends the group; the folder view button
                 // is next to it.
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
@@ -282,9 +283,8 @@ Item {
 
                     PanelButton {
                         size: panel.buttonSize
-                        glyph: FluentIcons.Masonry20
-                        active: panel.stripLayout.masonry
-                        onPressed: panel.controller.toggleMasonry()
+                        glyph: FluentIcons.Grid20
+                        onPressed: Actions.invoke("folderView")
                     }
                     PanelButton {
                         size: panel.buttonSize
