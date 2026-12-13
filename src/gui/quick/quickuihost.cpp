@@ -246,6 +246,11 @@ void QuickUiHost::forwardOverlayEvents() {
   QObject::connect(mOverlays.pageNavigation(),
                    &PageNavigationController::pageRequested, events,
                    &UiEvents::pageRequested);
+  QObject::connect(mOverlays.messages(),
+                   &NotificationOverlayModel::actionTriggered, &mActionBridge,
+                   [this](const QString &actionId) {
+                     mActionBridge.invoke(actionId);
+                   });
   mOverlays.animationPlayback()->attachPlayer(&mViewport.animationPlayer());
 }
 

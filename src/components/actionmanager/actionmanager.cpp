@@ -91,6 +91,9 @@ void ActionManager::initDefaults() {
                                  "showInDirectory");
   actionManager->defaults.insert("`", "toggleSlideshow");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+Z",
+                                 "undoTrash");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+" +
+                                     InputMap::keyNameShift() + "+R",
                                  "discardEdits");
   actionManager->defaults.insert(InputMap::keyNameShift() + "+Right",
                                  "nextDirectory");

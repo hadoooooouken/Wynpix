@@ -83,6 +83,7 @@ Item {
 
         function test_iconGlyphs() {
             compare(Theme.glyph(FluentIcons.Settings20), testCase.settingsGlyph);
+            verify(Theme.glyph(FluentIcons.ArrowUndo20).length > 0);
             verify(Theme.iconFontFamily.length > 0);
             verify(Theme.compactIconSize > 0);
             verify(Theme.standardIconSize > Theme.compactIconSize);

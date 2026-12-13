@@ -123,6 +123,7 @@ public:
     void setInteractionEnabled(bool enabled);
     void setImageDisplayed(bool displayed);
     void setCasFilterActive(bool active);
+    void setTrashUndoState(bool available, int batchSize);
     // Names of the scripts that have a command, in menu order.
     void setScripts(const QStringList &names);
     void refreshShortcuts();
@@ -170,4 +171,6 @@ private:
     bool mInteractionEnabled = true;
     bool mImageDisplayed = false;
     bool mCasFilterActive = false;
+    bool mUndoTrashAvailable = false;
+    int mUndoTrashCount = 0;
 };

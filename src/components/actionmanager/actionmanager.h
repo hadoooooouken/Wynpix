@@ -20,7 +20,7 @@ enum ActionType {
 class ActionManager : public QObject {
     Q_OBJECT
 public:
-    static constexpr int kCurrentShortcutsVersion = 6;
+    static constexpr int kCurrentShortcutsVersion = 7;
 
     explicit ActionManager(QObject *parent = nullptr);
     static ActionManager* getInstance();
@@ -107,6 +107,7 @@ signals:
     void runScript(const QString&);
     void toggleFolderView();
     void moveToTrash();
+    void undoTrash();
     void reloadImage();
     void copyFileClipboard();
     void copyPathClipboard();

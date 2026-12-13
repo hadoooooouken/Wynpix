@@ -110,7 +110,8 @@ public:
     static void rename(const QString &srcFilePath, const QString &newName, bool force, FileOpResult &result);
     static void removeFile(const QString &filePath, FileOpResult &result);
     static void removeDir(const QString &dirPath, bool recursive, FileOpResult &result);
-    static void moveToTrash(const QString &filePath, FileOpResult &result);
+    static void moveToTrash(const QString &filePath, FileOpResult &result,
+                            QString *pathInTrash = nullptr);
 
     [[nodiscard]] static bool targetExistsInDir(const QString &destDirPath, const QString &fileName);
     [[nodiscard]] static QString uniqueTargetFileName(
@@ -131,5 +132,5 @@ public:
                                                    int quality);
 
 private:
-    static bool moveToTrashImpl(const QString &path);
+    static bool moveToTrashImpl(const QString &path, QString *pathInTrash);
 };

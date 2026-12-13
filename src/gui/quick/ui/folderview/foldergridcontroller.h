@@ -69,6 +69,8 @@ class FolderGridController : public QObject {
     Q_PROPERTY(MasonryTilesModel *tiles READ tiles CONSTANT FINAL)
     // Files wait in the batch converter (hidden by its "Add more" button).
     Q_PROPERTY(bool batchListPending READ batchListPending NOTIFY batchListPendingChanged FINAL)
+    Q_PROPERTY(bool canUndoTrash READ canUndoTrash NOTIFY trashUndoStateChanged FINAL)
+    Q_PROPERTY(int undoTrashCount READ undoTrashCount NOTIFY trashUndoStateChanged FINAL)
 
 public:
     // Distance beyond the visible rows in which thumbnails are loaded
@@ -105,6 +107,9 @@ public:
     [[nodiscard]] int selectedImageCount() const;
     [[nodiscard]] bool batchListPending() const;
     void setBatchListPending(bool pending);
+    [[nodiscard]] bool canUndoTrash() const;
+    [[nodiscard]] int undoTrashCount() const;
+    void setTrashUndoState(bool canUndo, int batchSize);
     [[nodiscard]] bool masonryEnabled() const;
     [[nodiscard]] bool masonryReady() const;
     [[nodiscard]] qreal masonryContentHeight() const;
@@ -185,6 +190,7 @@ signals:
     void rubberBandChanged();
     void selectedImageCountChanged();
     void batchListPendingChanged();
+    void trashUndoStateChanged();
     void masonryEnabledChanged();
     void masonryReadyChanged();
     // The masonry layout was made again (or dropped).
@@ -263,6 +269,8 @@ private:
     int mShiftedColumn = -1;
     int mSelectedImageCount = 0;
     bool mBatchListPending = false;
+    bool mCanUndoTrash = false;
+    int mUndoTrashCount = 0;
     // Item under the pointer of the drag in progress, -1 for none.
     int mDragTarget = -1;
 

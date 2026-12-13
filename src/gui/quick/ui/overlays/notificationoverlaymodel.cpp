@@ -5,6 +5,7 @@
 namespace {
 // Display times of the widget UI (mainwindow.cpp).
 constexpr int kDefaultMessageDurationMs = 1500;
+constexpr int kActionMessageDurationMs = 4500;
 constexpr int kErrorMessageDurationMs = 2800;
 constexpr int kDirectoryMessageDurationMs = 1700;
 constexpr int kDirectoryEdgeMessageDurationMs = 600;
@@ -47,9 +48,13 @@ QString defaultTextOf(NotificationKind kind) {
 
 NotificationPresentation notificationPresentationFor(const NotificationRequest &request) {
     const KindPresentation kind = presentationOf(request.kind);
+    const bool hasAction = !request.actionLabel.isEmpty() && !request.actionId.isEmpty();
+    const int defaultDuration = hasAction ? kActionMessageDurationMs : kind.durationMs;
     return {.icon = kind.icon,
             .text = request.text.isEmpty() ? defaultTextOf(request.kind) : request.text,
-            .durationMs = request.durationMs.value_or(kind.durationMs)};
+            .durationMs = request.durationMs.value_or(defaultDuration),
+            .actionLabel = hasAction ? request.actionLabel : QString(),
+            .actionId = hasAction ? request.actionId : QString()};
 }
 
 //------------------------------------------------------------------------------
@@ -72,6 +77,22 @@ QString NotificationOverlayModel::text() const {
 
 FluentIcon NotificationOverlayModel::icon() const {
     return mPresentation.icon;
+}
+
+QString NotificationOverlayModel::actionLabel() const {
+    return mPresentation.actionLabel;
+}
+
+bool NotificationOverlayModel::hasAction() const {
+    return !mPresentation.actionLabel.isEmpty() && !mPresentation.actionId.isEmpty();
+}
+
+void NotificationOverlayModel::triggerAction() {
+    if (!hasAction())
+        return;
+    const QString actionId = mPresentation.actionId;
+    hideNotifications();
+    emit actionTriggered(actionId);
 }
 
 void NotificationOverlayModel::showNotification(const NotificationRequest &request) {

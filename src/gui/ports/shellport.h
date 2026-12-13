@@ -29,6 +29,12 @@ struct ShellFileInfo {
 // Ordered (label, value) pairs; the order is kept for display.
 using MetadataEntries = QList<QPair<QString, QString>>;
 
+// Availability and size of the top undoable soft-delete batch.
+struct TrashUndoState {
+    bool canUndo = false;
+    int lastBatchSize = 0;
+};
+
 // Outbound UI port for application-shell state: the window title and info
 // bars, metadata overlay, folder view header and the panels/overlays the
 // core opens. Must only be called on the GUI thread.
@@ -39,6 +45,7 @@ public:
     virtual void setDirectoryPath(const QString &path) = 0;
     virtual void setCurrentInfo(const ShellFileInfo &info) = 0;
     virtual void setMetadata(const MetadataEntries &entries) = 0;
+    virtual void setTrashUndoState(const TrashUndoState &state) = 0;
     virtual void notifySortingChanged(SortingMode mode) = 0;
     virtual void notifyFolderSortingChanged(SortingMode mode) = 0;
     // Re-reads the given directory in the folder tree.

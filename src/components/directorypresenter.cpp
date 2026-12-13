@@ -1025,6 +1025,29 @@ void DirectoryPresenter::selectAndFocus(QString path) {
   }
 }
 
+void DirectoryPresenter::selectAndFocus(const QList<QString> &paths) {
+  if (!model || !view || paths.isEmpty())
+    return;
+  QList<int> indices;
+  indices.reserve(paths.size());
+  for (const QString &path : paths) {
+    if (path.isEmpty())
+      continue;
+    if (model->containsDir(path) && showDirs()) {
+      indices.append(model->indexOfDir(path));
+    } else if (model->containsFile(path)) {
+      const int fileIndex = showDirs()
+          ? model->indexOfFile(path) + model->dirCount()
+          : model->indexOfFile(path);
+      indices.append(fileIndex);
+    }
+  }
+  if (indices.isEmpty())
+    return;
+  view->select(indices);
+  view->focusOn(indices.constFirst());
+}
+
 void DirectoryPresenter::selectAndFocus(int absoluteIndex) {
   if (!model || !view)
     return;

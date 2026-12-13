@@ -152,6 +152,27 @@ private slots:
     QVERIFY(!model.isVisible());
   }
 
+  void notificationActionTriggersAndHides() {
+    NotificationOverlayModel model;
+    QSignalSpy actionSpy(&model, &NotificationOverlayModel::actionTriggered);
+
+    model.showNotification({u"Moved to trash"_s, NotificationKind::Success,
+                            std::nullopt, u"Undo"_s, u"undoTrash"_s});
+    QVERIFY(model.isVisible());
+    QVERIFY(model.hasAction());
+    QCOMPARE(model.actionLabel(), u"Undo"_s);
+
+    model.triggerAction();
+    QVERIFY(!model.isVisible());
+    QCOMPARE(actionSpy.count(), 1);
+    QCOMPARE(actionSpy.takeFirst().at(0).toString(), u"undoTrash"_s);
+
+    // A regular notification clears any previous action.
+    model.showSuccess(u"Restored"_s);
+    QVERIFY(!model.hasAction());
+    QVERIFY(model.actionLabel().isEmpty());
+  }
+
   //--- sliders ----------------------------------------------------------------
   void sliderValueTexts() {
     QCOMPARE(sliderValueText(120, SliderValueFormat::Percent), u"120%"_s);

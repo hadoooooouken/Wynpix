@@ -53,11 +53,18 @@ bool mergeMissingDefaults(const ShortcutMap &defaults, ShortcutMap &shortcuts) {
 }
 
 bool removeRetiredDefaults(int version, ShortcutMap &shortcuts) {
+  bool removed = false;
   // Since then Enter opens the selected folder view item, not fullscreen.
   constexpr int kEnterOpensSelectionVersion = 3;
-  if (version >= kEnterOpensSelectionVersion)
-    return false;
-  return shortcuts.remove("Enter", "toggleFullscreen") > 0;
+  if (version < kEnterOpensSelectionVersion)
+    removed = shortcuts.remove("Enter", "toggleFullscreen") > 0;
+
+  // Since then Ctrl+Z undoes trash deletion instead of discarding edits.
+  constexpr int kCtrlZUndoTrashVersion = 7;
+  if (version < kCtrlZUndoTrashVersion)
+    removed = (shortcuts.remove("Ctrl+Z", "discardEdits") > 0) || removed;
+
+  return removed;
 }
 
 QString actionFor(const ShortcutMap &shortcuts, const QString &shortcut, bool folderView) {

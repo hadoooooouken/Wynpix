@@ -39,6 +39,10 @@ target_sources(wynpix PRIVATE
     fileoptask/fileopresolution.cpp
     fileoptask/fileoptaskrunnable.cpp
 
+    trashundo/trashundocontroller.cpp
+    trashundo/trashundocontroller.h
+    trashundo/trashundotypes.h
+
     batchconverter/batchconverter.cpp
 
     wallpaper/wallpapercontroller.cpp

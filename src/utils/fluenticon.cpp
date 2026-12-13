@@ -36,6 +36,7 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::ArrowAutofitHeight20,          0xE077 }, // ic_fluent_arrow_autofit_height_20_regular <- Fit Height
         { FluentIcon::ArrowRotateClockwise20,        0xF185 }, // ic_fluent_arrow_rotate_clockwise_20_regular <- Rotate clockwise
         { FluentIcon::ArrowRotateCounterclockwise20, 0xF187 }, // ic_fluent_arrow_rotate_counterclockwise_20_regular <- Rotate counterclockwise
+        { FluentIcon::ArrowUndo20,                   0xF199 }, // ic_fluent_arrow_undo_20_regular <- Undo delete
         { FluentIcon::ChevronDown20,                 0xF2A3 }, // ic_fluent_chevron_down_20_regular <- Expand More actions
         { FluentIcon::ChevronUp20,                   0xF2B6 }, // ic_fluent_chevron_up_20_regular <- Collapse More actions
         { FluentIcon::Crop20,                        0xE42B }, // ic_fluent_crop_20_regular <- Crop action

@@ -3,8 +3,8 @@ import wynpix.bridges
 import wynpix.style
 
 // Transient notification at the bottom centre of the window (FloatingMessage
-// in the widget UI): icon and bold text. It appears at once and fades out
-// when its display time is over. It takes no input.
+// in the widget UI): icon, bold text, and an optional action button. It
+// appears at once and fades out when its display time is over.
 Item {
     id: root
 
@@ -74,6 +74,18 @@ Item {
                 visible: text.length > 0
                 color: Theme.tokens.textPrimary
                 font: Theme.fonts.bodyStrong
+            }
+
+            Button {
+                id: actionButton
+
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.message.hasAction
+                enabled: root.message.hasAction && root.message.visible
+                flat: true
+                text: root.message.actionLabel
+                font: Theme.fonts.bodyStrong
+                onClicked: root.message.triggerAction()
             }
         }
     }

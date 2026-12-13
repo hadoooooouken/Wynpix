@@ -52,6 +52,7 @@ public:
 
     // Re-reads directoryPath in the folder tree (empty: everything).
     void refreshFolderTree(const QString &directoryPath);
+    void setTrashUndoState(bool canUndo, int batchSize);
 
 private:
     void createFolderTree();

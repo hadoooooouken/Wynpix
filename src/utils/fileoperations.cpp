@@ -488,14 +488,17 @@ void FileOperations::rename(const QString &srcFilePath, const QString &newName, 
     }
 }
 
-void FileOperations::moveToTrash(const QString &filePath, FileOpResult &result) {
+void FileOperations::moveToTrash(const QString &filePath, FileOpResult &result,
+                                 QString *pathInTrash) {
+    if (pathInTrash)
+        pathInTrash->clear();
     QFileInfo file(filePath);
     if(!file.exists()) {
         result = FileOpResult::SOURCE_DOES_NOT_EXIST;
     } else if(!file.isDir() && !file.isWritable()) {
         result = FileOpResult::SOURCE_NOT_WRITABLE;
     } else {
-        if(moveToTrashImpl(filePath))
+        if(moveToTrashImpl(filePath, pathInTrash))
             result = FileOpResult::SUCCESS;
         else
             result = FileOpResult::OTHER_ERROR;
@@ -503,8 +506,8 @@ void FileOperations::moveToTrash(const QString &filePath, FileOpResult &result) 
     return;
 }
 
-bool FileOperations::moveToTrashImpl(const QString &filePath) {
-    return QFile::moveToTrash(filePath);
+bool FileOperations::moveToTrashImpl(const QString &filePath, QString *pathInTrash) {
+    return QFile::moveToTrash(filePath, pathInTrash);
 }
 
 ImageSaveResult FileOperations::copyFileAtomically(const QString &sourcePath,

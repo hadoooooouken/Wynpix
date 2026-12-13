@@ -96,6 +96,23 @@ void FolderGridController::setBatchListPending(bool pending) {
     emit batchListPendingChanged();
 }
 
+bool FolderGridController::canUndoTrash() const {
+    return mCanUndoTrash;
+}
+
+int FolderGridController::undoTrashCount() const {
+    return mUndoTrashCount;
+}
+
+void FolderGridController::setTrashUndoState(bool canUndo, int batchSize) {
+    const int normalizedCount = canUndo ? qMax(1, batchSize) : 0;
+    if (mCanUndoTrash == canUndo && mUndoTrashCount == normalizedCount)
+        return;
+    mCanUndoTrash = canUndo;
+    mUndoTrashCount = normalizedCount;
+    emit trashUndoStateChanged();
+}
+
 bool FolderGridController::masonryEnabled() const {
     return mMasonry;
 }

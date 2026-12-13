@@ -66,6 +66,10 @@ void QuickFolderViewActions::refreshFolderTree(const QString &directoryPath) {
     folderView.endFolderTreeRefresh();
 }
 
+void QuickFolderViewActions::setTrashUndoState(bool canUndo, int batchSize) {
+    grid.setTrashUndoState(canUndo, batchSize);
+}
+
 // The SettingsEnums values mirror the settings enums one to one.
 void QuickFolderViewActions::forwardIntents() {
     UiEvents *uiEvents = &events;

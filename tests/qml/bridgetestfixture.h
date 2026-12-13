@@ -190,6 +190,9 @@ public:
   Q_INVOKABLE void toggleCasSettings();
   Q_INVOKABLE void setSaveConfirmVisible(bool visible);
   Q_INVOKABLE void showMessage(const QString &text);
+  Q_INVOKABLE void showActionMessage(const QString &text,
+                                     const QString &actionLabel,
+                                     const QString &actionId);
   // Metadata of count entries "Name <i>" / "Value <i>".
   Q_INVOKABLE void setMetadataEntries(int count);
   Q_INVOKABLE void pointerMoved(QPointF position);

@@ -287,6 +287,9 @@ target_link_libraries(wynpix PRIVATE
     djvudec
     # DwmSetWindowAttribute (cloaking the main window until it is ready).
     dwmapi
+    # Win32 Shell / COM APIs (Recycle Bin restoration).
+    shell32
+    ole32
 )
 
 # Qt Quick UI: static QML modules, imported through their static plugins

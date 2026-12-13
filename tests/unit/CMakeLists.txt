@@ -45,6 +45,7 @@ qt_add_executable(wynpix_tests
     tst_coldstartwindow.cpp
     tst_comfyjsonsanitizer.cpp
     tst_fileoperations.cpp
+    tst_trashundo.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
@@ -92,6 +93,9 @@ qt_add_executable(wynpix_tests
     # FileOperations and batch conflict resolution (tst_fileoperations.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/utils/fileoperations.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/fileoptask/fileopresolution.cpp"
+    # TrashUndoController and RecycleBinStaThread (tst_trashundo.cpp).
+    "${WYNPIX_APP_SOURCE_DIR}/components/trashundo/trashundocontroller.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/winrecyclebin.cpp"
     # ImageSizeProvider and DocumentInfo format/header sizing (tst_folderview.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/components/imagesizeprovider.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/documentinfo.cpp"
@@ -123,6 +127,9 @@ target_link_libraries(wynpix_tests PRIVATE
     # DwmSetWindowAttribute (WindowStateController suppresses DWM transitions
     # while switching to and from fullscreen).
     dwmapi
+    # Win32 Shell / COM APIs (RecycleBinStaThread / WinRecycleBin).
+    shell32
+    ole32
 )
 
 # The APNG tests load the PNG image plugin itself (tst_apng.cpp); it is not

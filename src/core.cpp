@@ -31,6 +31,9 @@
 #include "components/wallpaper/wallpapercontroller.h"
 #include "components/mimepayload/mimepayloadmanager.h"
 #include "components/imagepreparer/imagepreparer.h"
+#include "components/trashundo/trashundocontroller.h"
+#include "components/trashundo/trashundotypes.h"
+#include "utils/winrecyclebin.h"
 #include <QColorSpace>
 #include <QCursor>
 #include <windows.h>
@@ -95,6 +98,81 @@ QString wallpaperApplyFailureMessage(const WallpaperApplyResult &result) {
   }
 
   return QCoreApplication::translate("Core", "Set wallpaper: unknown error");
+}
+
+struct TrashUndoFeedback {
+  NotificationKind kind = NotificationKind::Info;
+  QString message;
+};
+
+TrashUndoFeedback trashUndoFeedbackFor(const UndoRestoreReport &report,
+                                       bool inCurrentView) {
+  const bool hasIssues = !report.collisions.isEmpty() ||
+                         !report.missing.isEmpty() ||
+                         !report.failed.isEmpty();
+  if (!hasIssues) {
+    if (!inCurrentView && !report.restored.isEmpty()) {
+      const QString targetDir = !report.sourceDir.isEmpty()
+          ? report.sourceDir
+          : QFileInfo(report.restored.constFirst().originalPath).absolutePath();
+      if (!targetDir.isEmpty()) {
+        const QString nativeDir = QDir::toNativeSeparators(targetDir);
+        const QString msg = (report.restored.size() == 1)
+            ? QCoreApplication::translate("Core", "Restored to %1").arg(nativeDir)
+            : QCoreApplication::translate("Core", "Restored %1 items to %2")
+                  .arg(report.restored.size())
+                  .arg(nativeDir);
+        return {NotificationKind::Success, msg};
+      }
+    }
+    const QString msg = (report.restored.size() == 1)
+        ? QCoreApplication::translate("Core", "Restored from trash")
+        : QCoreApplication::translate("Core", "Restored: %1")
+              .arg(report.restored.size());
+    return {NotificationKind::Success, msg};
+  }
+
+  const qsizetype totalItems = report.restored.size() + report.collisions.size() +
+                               report.missing.size() + report.failed.size();
+  if (totalItems == 1) {
+    if (!report.collisions.isEmpty()) {
+      return {NotificationKind::Error,
+              QCoreApplication::translate("Core", "Already exists")};
+    }
+    if (!report.missing.isEmpty()) {
+      return {NotificationKind::Error,
+              QCoreApplication::translate("Core", "Missing from trash")};
+    }
+    return {NotificationKind::Error,
+            QCoreApplication::translate("Core", "Failed to restore")};
+  }
+
+  QStringList parts;
+  if (!report.restored.isEmpty()) {
+    parts.append(QCoreApplication::translate("Core", "Restored: %1")
+                     .arg(report.restored.size()));
+  }
+  if (!report.collisions.isEmpty()) {
+    parts.append(QCoreApplication::translate("Core", "Already exists: %1")
+                     .arg(report.collisions.size()));
+  }
+  if (!report.missing.isEmpty()) {
+    parts.append(QCoreApplication::translate("Core", "Missing from trash: %1")
+                     .arg(report.missing.size()));
+  }
+  if (!report.failed.isEmpty()) {
+    parts.append(QCoreApplication::translate("Core", "Failed: %1")
+                     .arg(report.failed.size()));
+  }
+  const NotificationKind kind = report.restored.isEmpty()
+      ? NotificationKind::Error
+      : NotificationKind::Warning;
+  return {kind, parts.join(QStringLiteral(", "))};
+}
+
+bool sameCleanPath(const QString &lhs, const QString &rhs) {
+  return !lhs.isEmpty() && !rhs.isEmpty() &&
+         QDir::cleanPath(lhs).compare(QDir::cleanPath(rhs), Qt::CaseInsensitive) == 0;
 }
 
 QString imageSaveFailureMessage(const ImageSaveResult &result) {
@@ -598,6 +676,8 @@ void Core::initComponents() {
   attachModel(new DirectoryModel());
   coldStartWindowController = std::make_unique<ColdStartWindowController>(
       ui.window, ui.viewMode, ui.viewer, ui.events);
+  trashUndoController = std::make_unique<TrashUndoController>(
+      WinRecycleBin::restore);
 }
 
 void Core::connectComponents() {
@@ -663,6 +743,11 @@ void Core::connectComponents() {
           &Core::onNavigationSettled);
   connect(&navigationPreview, &NavigationPreview::previewReady, this,
           &Core::onNavigationPreviewReady);
+  connect(trashUndoController.get(), &TrashUndoController::stateChanged, this,
+          &Core::syncTrashUndoState);
+  connect(trashUndoController.get(), &TrashUndoController::undoFinished, this,
+          &Core::onTrashUndoFinished);
+  syncTrashUndoState();
 }
 
 void Core::connectUiEvents() {
@@ -729,6 +814,7 @@ void Core::initActions() {
   connect(actionManager, &ActionManager::removeFile, this,
           &Core::removePermanent);
   connect(actionManager, &ActionManager::moveToTrash, this, &Core::moveToTrash);
+  connect(actionManager, &ActionManager::undoTrash, this, &Core::undoTrash);
   connect(actionManager, &ActionManager::folderBack, this, &Core::historyBack);
   connect(actionManager, &ActionManager::folderForward, this, &Core::historyForward);
   connect(actionManager, &ActionManager::jumpToFirst, this, &Core::jumpToFirst);
@@ -1007,6 +1093,87 @@ void Core::removePermanent() { removeSelection(false); }
 
 void Core::moveToTrash() { removeSelection(true); }
 
+void Core::undoTrash() {
+  if (trashUndoController && trashUndoController->canUndo())
+    trashUndoController->undoLast();
+}
+
+void Core::syncTrashUndoState() {
+  if (!trashUndoController)
+    return;
+  ui.shell.setTrashUndoState({
+      .canUndo = trashUndoController->canUndo(),
+      .lastBatchSize = trashUndoController->lastBatchSize(),
+  });
+}
+
+void Core::onTrashUndoFinished(const UndoRestoreReport &report) {
+  if (!model)
+    return;
+
+  if (report.restored.isEmpty() && report.collisions.isEmpty() &&
+      report.missing.isEmpty() && report.failed.isEmpty()) {
+    return;
+  }
+
+  const bool inCurrentView = report.fromSourceList
+      ? (model->source() == SOURCE_LIST)
+      : (model->source() != SOURCE_LIST &&
+         sameCleanPath(model->directoryPath(), report.sourceDir));
+
+  QString firstRestoredFile;
+  QList<QString> restoredPaths;
+  restoredPaths.reserve(report.restored.size());
+  QSet<QString> refreshedTreeParents;
+
+  for (const TrashedEntry &entry : report.restored) {
+    restoredPaths.append(entry.originalPath);
+    if (!entry.isDir && firstRestoredFile.isEmpty())
+      firstRestoredFile = entry.originalPath;
+
+    if (entry.isDir) {
+      const QString parentDir = QFileInfo(entry.originalPath).absolutePath();
+      const QString normalizedParent = QDir::cleanPath(parentDir).toLower();
+      if (!parentDir.isEmpty() && !refreshedTreeParents.contains(normalizedParent)) {
+        refreshedTreeParents.insert(normalizedParent);
+        ui.shell.refreshFolderTree(parentDir);
+      }
+    }
+  }
+
+  if (inCurrentView && !report.restored.isEmpty()) {
+    const ViewMode currentMode = ui.viewMode.currentViewMode();
+    if (currentMode == MODE_DOCUMENT && !firstRestoredFile.isEmpty())
+      mPendingUndoDocumentPath = firstRestoredFile;
+
+    for (const TrashedEntry &entry : report.restored) {
+      if (entry.isDir) {
+        model->insertDir(entry.originalPath);
+      } else if (report.fromSourceList) {
+        model->forceInsert(entry.originalPath);
+      } else {
+        model->insertFile(entry.originalPath);
+      }
+    }
+
+    if (currentMode == MODE_DOCUMENT && !mPendingUndoDocumentPath.isEmpty()) {
+      if (sameCleanPath(state.currentFilePath, firstRestoredFile)) {
+        mPendingUndoDocumentPath.clear();
+      } else if (model->containsFile(firstRestoredFile)) {
+        mPendingUndoDocumentPath.clear();
+        const int idx = model->indexOfFile(firstRestoredFile);
+        if (idx >= 0)
+          loadFileIndex(idx, false, settings->usePreloader());
+      }
+    } else if (currentMode == MODE_FOLDERVIEW) {
+      folderViewPresenter.selectAndFocus(restoredPaths);
+    }
+  }
+
+  const TrashUndoFeedback feedback = trashUndoFeedbackFor(report, inCurrentView);
+  ui.notifications.showNotification({feedback.message, feedback.kind, std::nullopt});
+}
+
 void Core::removeSelection(bool trash) {
   auto paths = currentSelection();
   if (!paths.count())
@@ -1050,37 +1217,71 @@ void Core::removeSelection(bool trash) {
   }
   FileOpResult result;
   int successCount = 0;
+  TrashBatch batch{
+      .sourceDir = model->directoryPath(),
+      .fromSourceList = (model->source() == SOURCE_LIST),
+  };
   for (const auto &path : std::as_const(paths)) {
-    QFileInfo fi(path);
-    if (fi.isDir())
-      model->removeDir(path, trash, true, result);
+    const QFileInfo fi(path);
+    const bool isDir = fi.isDir();
+    QString pathInTrash;
+    QString *trashPathOut = trash ? &pathInTrash : nullptr;
+    if (isDir)
+      model->removeDir(path, trash, true, result, trashPathOut);
     else
-      result = removeFile(path, trash);
-    if (result == FileOpResult::SUCCESS)
+      result = removeFile(path, trash, trashPathOut);
+    if (result == FileOpResult::SUCCESS) {
       successCount++;
+      if (trash && !pathInTrash.isEmpty()) {
+        batch.entries.append({
+            .originalPath = path,
+            .trashPath = pathInTrash,
+            .isDir = isDir,
+        });
+      }
+    }
   }
+  if (trash && !batch.entries.isEmpty() && trashUndoController) {
+    trashUndoController->pushBatch(std::move(batch));
+  }
+  const bool offerUndo = trash && !batch.entries.isEmpty();
+  const auto showRemovalSuccess = [&](const QString &message) {
+    if (offerUndo) {
+      ui.notifications.showNotification({message, NotificationKind::Success,
+                                         std::nullopt, tr("Undo"),
+                                         QStringLiteral("undoTrash")});
+    } else {
+      ui.notifications.showSuccess(message);
+    }
+  };
   if (paths.count() == 1) {
     if (result == FileOpResult::SUCCESS) {
       if (dirCount > 0) {
         ui.shell.refreshFolderTree(QFileInfo(paths.first()).absolutePath());
-        ui.notifications.showSuccess(trash ? tr("Folder moved to trash")
-                                           : tr("Folder removed"));
-      } else
-        ui.notifications.showSuccess(trash ? tr("Moved to trash")
-                                           : tr("File removed"));
+        showRemovalSuccess(trash ? tr("Folder moved to trash")
+                                 : tr("Folder removed"));
+      } else {
+        showRemovalSuccess(trash ? tr("Moved to trash")
+                                 : tr("File removed"));
+      }
     } else {
       outputError(result);
     }
   } else if (paths.count() > 1) {
     const QString done = (trash ? tr("Moved to trash: ") : tr("Removed: ")) +
                          QString::number(successCount);
+    QString summary;
     if (dirCount > 0 && fileCount == 0) {
-      ui.notifications.showSuccess(done + tr(" folders"));
+      summary = done + tr(" folders");
     } else if (fileCount > 0 && dirCount == 0) {
-      ui.notifications.showSuccess(done + tr(" files"));
+      summary = done + tr(" files");
     } else {
-      ui.notifications.showSuccess(done + tr(" items"));
+      summary = done + tr(" items");
     }
+    if (successCount > 0)
+      showRemovalSuccess(summary);
+    else
+      outputError(result);
   }
 }
 
@@ -1299,7 +1500,10 @@ void Core::renameCurrentSelection(QString newName) {
   outputError(result);
 }
 
-FileOpResult Core::removeFile(QString filePath, bool trash) {
+FileOpResult Core::removeFile(QString filePath, bool trash,
+                                QString *pathInTrash) {
+  if (pathInTrash)
+    pathInTrash->clear();
   if (model->isEmpty())
     return FileOpResult::NOTHING_TO_DO;
 
@@ -1313,7 +1517,7 @@ FileOpResult Core::removeFile(QString filePath, bool trash) {
     }
   }
   FileOpResult result;
-  model->removeFile(filePath, trash, result);
+  model->removeFile(filePath, trash, result, pathInTrash);
   if (result != FileOpResult::SUCCESS && reopen)
     guiSetImage(img);
   return result;
@@ -1347,7 +1551,18 @@ void Core::onFileRenamed(QString fromPath, int /*indexFrom*/,
 }
 
 void Core::onFileAdded(QString filePath) {
-  Q_UNUSED(filePath)
+  if (!mPendingUndoDocumentPath.isEmpty() &&
+      sameCleanPath(filePath, mPendingUndoDocumentPath)) {
+    mPendingUndoDocumentPath.clear();
+    updateInfoString();
+    if (ui.viewMode.currentViewMode() == MODE_DOCUMENT &&
+        !sameCleanPath(state.currentFilePath, filePath)) {
+      const int index = model->indexOfFile(filePath);
+      if (index >= 0)
+        loadFileIndex(index, false, settings->usePreloader());
+    }
+    return;
+  }
   // update file count
   updateInfoString();
   if (model->fileCount() == 1 && state.currentFilePath == "")
@@ -2260,6 +2475,7 @@ void Core::reset() {
 }
 
 bool Core::loadPath(QString path) {
+  mPendingUndoDocumentPath.clear();
   upscaler->reset();
   if (path.isEmpty())
     return false;

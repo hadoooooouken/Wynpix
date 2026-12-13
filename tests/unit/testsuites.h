@@ -42,3 +42,4 @@ int runApngTests(int argc, char **argv);
 int runColdStartWindowTests(int argc, char **argv);
 int runComfyJsonSanitizerTests(int argc, char **argv);
 int runFileOperationsTests(int argc, char **argv);
+int runTrashUndoTests(int argc, char **argv);

@@ -25,6 +25,8 @@ struct NotificationRequest {
     // Display time in milliseconds; std::nullopt selects the UI default for
     // the kind.
     std::optional<int> durationMs;
+    QString actionLabel;
+    QString actionId;
 };
 
 Q_DECLARE_METATYPE(NotificationRequest)

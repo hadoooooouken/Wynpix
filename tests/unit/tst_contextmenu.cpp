@@ -20,6 +20,7 @@ using Tone = ContextMenuModel::Tone;
 constexpr int kCopyRow = 5;
 constexpr int kMoreRow = 12;
 constexpr int kRenameRow = 14;
+constexpr int kUndoTrashRow = 18;
 
 // Runs nothing; records the invoked actions and answers shortcuts from a
 // map, like ActionManager::shortcutForAction() (scripts included).
@@ -107,7 +108,7 @@ private slots:
                           u"folderView"_s, u"showInDirectory"_s, u"toggleImageInfo"_s,
                           u"openSettings"_s, QString(), QString(), QString(),
                           u"renameFile"_s, u"setWallpaper"_s, u"print"_s, QString(),
-                          u"moveToTrash"_s, u"removeFile"_s}));
+                          u"undoTrash"_s, u"moveToTrash"_s, u"removeFile"_s}));
     const std::vector<ContextMenuEntry> &items = menu.itemEntries();
     QCOMPARE(items.at(4).kind, static_cast<int>(Kind::Separator));
     QCOMPARE(items.at(12).kind, static_cast<int>(Kind::Expander));
@@ -320,6 +321,35 @@ private slots:
     menu.configureScripts();
     QCOMPARE(settings.count(), 1);
     QVERIFY(!menu.isOpen());
+  }
+
+  void undoTrashVisibilityAndBatchCount() {
+    FakeDispatcher dispatcher;
+    ContextMenuModel menu(dispatcher);
+    QVERIFY(!entryFor(menu.itemEntries(), u"undoTrash"_s).shown);
+
+    // Hidden while "More" is collapsed even when undo is available.
+    menu.setTrashUndoState(true, 1);
+    menu.show();
+    QVERIFY(!entryFor(menu.itemEntries(), u"undoTrash"_s).shown);
+
+    menu.setCurrentRow(kMoreRow);
+    const ContextMenuEntry &single = entryFor(menu.itemEntries(), u"undoTrash"_s);
+    QVERIFY(single.shown);
+    QVERIFY(single.enabled);
+    QCOMPARE(single.text, u"Undo delete"_s);
+
+    // Hovering Undo delete keeps "More" expanded.
+    menu.setCurrentRow(kUndoTrashRow);
+    QVERIFY(entryFor(menu.itemEntries(), u"undoTrash"_s).shown);
+
+    menu.setTrashUndoState(true, 4);
+    const ContextMenuEntry &batch = entryFor(menu.itemEntries(), u"undoTrash"_s);
+    QVERIFY(batch.shown);
+    QCOMPARE(batch.text, u"Undo delete (4)"_s);
+
+    menu.setTrashUndoState(false, 0);
+    QVERIFY(!entryFor(menu.itemEntries(), u"undoTrash"_s).shown);
   }
 };
 

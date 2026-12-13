@@ -13,6 +13,8 @@ struct NotificationPresentation {
     FluentIcon icon = FluentIcon::Info20;
     QString text;
     int durationMs = 0;
+    QString actionLabel;
+    QString actionId;
 
     friend bool operator==(const NotificationPresentation &,
                            const NotificationPresentation &) = default;
@@ -38,6 +40,8 @@ class NotificationOverlayModel final : public QObject, public INotificationPort 
     Q_PROPERTY(bool created READ isCreated NOTIFY createdChanged FINAL)
     Q_PROPERTY(QString text READ text NOTIFY messageChanged FINAL)
     Q_PROPERTY(FluentIcons::FluentIcon icon READ icon NOTIFY messageChanged FINAL)
+    Q_PROPERTY(QString actionLabel READ actionLabel NOTIFY messageChanged FINAL)
+    Q_PROPERTY(bool hasAction READ hasAction NOTIFY messageChanged FINAL)
 
 public:
     explicit NotificationOverlayModel(QObject *parent = nullptr);
@@ -48,6 +52,10 @@ public:
     [[nodiscard]] bool isCreated() const;
     [[nodiscard]] QString text() const;
     [[nodiscard]] FluentIcon icon() const;
+    [[nodiscard]] QString actionLabel() const;
+    [[nodiscard]] bool hasAction() const;
+
+    Q_INVOKABLE void triggerAction();
 
     // INotificationPort
     void showNotification(const NotificationRequest &request) override;
@@ -57,6 +65,7 @@ signals:
     void visibleChanged();
     void createdChanged();
     void messageChanged();
+    void actionTriggered(const QString &actionId);
 
 private:
     void setVisible(bool visible);

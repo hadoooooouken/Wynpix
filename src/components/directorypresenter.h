@@ -43,6 +43,7 @@ public:
 
     void selectAndFocus(int index);
     void selectAndFocus(QString path);
+    void selectAndFocus(const QList<QString> &paths);
 
     void onFileRemoved(QString filePath, int index);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);

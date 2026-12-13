@@ -35,7 +35,7 @@ Item {
         readonly property int expanderRow: 12
         readonly property int submenuRow: 13
         readonly property int renameRow: 14
-        readonly property int rowCount: 20
+        readonly property int rowCount: 21
         readonly property int timeout: 3000
 
         name: "ContextMenu"

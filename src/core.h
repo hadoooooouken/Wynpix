@@ -23,7 +23,9 @@
 
 class ColdStartWindowController;
 class ImageStatic;
+class TrashUndoController;
 enum class ImageEditKind;
+struct UndoRestoreReport;
 
 // How the images an edit changed are saved.
 enum class EditSaving {
@@ -87,6 +89,7 @@ private:
     // ui stuff
     UiPorts ui;
     std::unique_ptr<ColdStartWindowController> coldStartWindowController;
+    std::unique_ptr<TrashUndoController> trashUndoController;
 
     State state;
     bool loopSlideshow = false;
@@ -213,7 +216,8 @@ private slots:
     void interactiveMove(QList<QString> paths, QString destDirectory);
     void movePathsTo(QList<QString> paths, QString destDirectory);
     void onDirectoryPresenterDroppedInto(QList<QString> paths, QString destDirectory, Qt::DropAction action);
-    FileOpResult removeFile(QString fileName, bool trash);
+    FileOpResult removeFile(QString fileName, bool trash,
+                            QString *pathInTrash = nullptr);
     void onFileRemoved(QString filePath, int index);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onFileAdded(QString filePath);
@@ -236,6 +240,9 @@ private slots:
     void setWallpaper();
     void removePermanent();
     void moveToTrash();
+    void undoTrash();
+    void onTrashUndoFinished(const UndoRestoreReport &report);
+    void syncTrashUndoState();
     void reloadImage();
     void reloadImage(QString fileName);
     void copyFileClipboard();
@@ -339,6 +346,9 @@ private:
     // in onModelLoaded() (mirrors the dirTreeView's m_pendingScrollPath
     // approach in FolderView).
     QString pendingFolderViewSelectPath;
+    // Path of the first file restored by an in-flight undo in document mode,
+    // used to open it if the filesystem watcher registers it after undoFinished.
+    QString mPendingUndoDocumentPath;
     // When a directory is activated from the thumbnail panel ("Show
     // subfolders" mode) or adjacent folder navigation, we navigate into it
     // while staying in document mode. Because directory scanning is async,

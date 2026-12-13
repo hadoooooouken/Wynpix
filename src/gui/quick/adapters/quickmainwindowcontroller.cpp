@@ -291,6 +291,11 @@ void QuickMainWindowController::setMetadata(const MetadataEntries &entries) {
     overlays.setMetadata(entries);
 }
 
+void QuickMainWindowController::setTrashUndoState(const TrashUndoState &state) {
+    contextMenu.setTrashUndoState(state.canUndo, state.lastBatchSize);
+    folderViewActions.setTrashUndoState(state.canUndo, state.lastBatchSize);
+}
+
 // The SettingsEnums values mirror the settings enums one to one. As in
 // MW::onSortingChanged() / onFolderSortingChanged(), a message announces the
 // new order only in the view whose items it sorts; the folder view shows

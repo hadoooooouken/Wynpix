@@ -24,6 +24,7 @@ private slots:
   void actionManager_actionFor_picksTheActionOfTheMode();
   void actionManager_actionFor_extendsASelectionMoveWithShift();
   void actionManager_removeRetiredDefaults_dropsEnterFullscreen();
+  void actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits();
   void actionManager_actionFor_fallsBackFromANumpadKey();
   void actionManager_mergeMissingDefaults_keepsEnterFullscreenInTheViewer();
   void inputMap_mainKeyShortcut_data();
@@ -203,6 +204,29 @@ void WynpixTests::actionManager_removeRetiredDefaults_dropsEnterFullscreen() {
   ShortcutMap current = {{"Enter", "toggleFullscreen"}};
   QVERIFY(!ShortcutRules::removeRetiredDefaults(ActionManager::kCurrentShortcutsVersion, current));
   QVERIFY(current.contains("Enter", "toggleFullscreen"));
+}
+
+void WynpixTests::actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits() {
+  ShortcutMap shortcuts = {
+      {"Ctrl+Z", "discardEdits"},
+      {"Ctrl+D", "showInDirectory"}
+  };
+  QVERIFY(ShortcutRules::removeRetiredDefaults(6, shortcuts));
+  QVERIFY(!shortcuts.contains("Ctrl+Z", "discardEdits"));
+  QVERIFY(shortcuts.contains("Ctrl+D", "showInDirectory"));
+
+  const ShortcutMap defaults = {
+      {"Ctrl+Z", "undoTrash"},
+      {"Ctrl+Shift+R", "discardEdits"}
+  };
+  QVERIFY(ShortcutRules::mergeMissingDefaults(defaults, shortcuts));
+  QCOMPARE(shortcuts.value("Ctrl+Z"), QString("undoTrash"));
+  QCOMPARE(shortcuts.value("Ctrl+Shift+R"), QString("discardEdits"));
+
+  // Current version keeps explicit user bindings untouched.
+  ShortcutMap current = {{"Ctrl+Z", "discardEdits"}};
+  QVERIFY(!ShortcutRules::removeRetiredDefaults(ActionManager::kCurrentShortcutsVersion, current));
+  QVERIFY(current.contains("Ctrl+Z", "discardEdits"));
 }
 
 void WynpixTests::actionManager_actionFor_fallsBackFromANumpadKey() {

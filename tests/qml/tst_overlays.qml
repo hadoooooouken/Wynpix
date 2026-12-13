@@ -115,6 +115,19 @@ Item {
             tryVerify(() => findText(message, "Hello") === null, messageTimeout);
         }
 
+        function test_messageActionButtonClicksAndHides() {
+            Fixture.clearInputLog();
+            Fixture.setShortcut("undoTrash", "Ctrl+Z");
+            Fixture.showActionMessage("Moved to trash", "Undo", "undoTrash");
+            const message = overlay(messageLoader);
+            const undoText = findText(message, "Undo");
+            verify(undoText !== null);
+            verify(Fixture.overlays.messages.visible);
+            mouseClick(undoText);
+            compare(Fixture.lastInvoked, "undoTrash");
+            tryCompare(Fixture.overlays.messages, "visible", false, messageTimeout);
+        }
+
         function test_imageInfoListsMetadata() {
             Fixture.setMetadataEntries(3);
             Fixture.toggleImageInfo();

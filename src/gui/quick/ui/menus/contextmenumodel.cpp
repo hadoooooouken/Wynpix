@@ -27,6 +27,7 @@ struct EntrySpec {
     const char *text = "";
     FluentIcon icon = FluentIcon::Settings20;
     bool requiresImage = false;
+    bool requiresTrashUndo = false;
     Visibility visibility = Visibility::Always;
     Tone tone = Tone::Normal;
     bool closesMenu = false;
@@ -96,6 +97,9 @@ constexpr EntrySpec kItems[] = {
     {.action = "print", .text = QT_TRANSLATE_NOOP("ContextMenu", "Print"),
      .icon = FluentIcon::Print20, .visibility = Visibility::InMore},
     {.kind = Kind::Separator, .visibility = Visibility::InMore},
+    {.action = "undoTrash", .text = QT_TRANSLATE_NOOP("ContextMenu", "Undo delete"),
+     .icon = FluentIcon::ArrowUndo20, .requiresTrashUndo = true,
+     .visibility = Visibility::InMore},
     {.action = "moveToTrash", .text = QT_TRANSLATE_NOOP("ContextMenu", "Move to trash"),
      .icon = FluentIcon::Delete20, .requiresImage = true, .visibility = Visibility::InMore,
      .tone = Tone::Trash},
@@ -233,6 +237,15 @@ void ContextMenuModel::setCasFilterActive(bool active) {
     rebuild();
 }
 
+void ContextMenuModel::setTrashUndoState(bool available, int batchSize) {
+    const int normalizedSize = available ? qMax(1, batchSize) : 0;
+    if (mUndoTrashAvailable == available && mUndoTrashCount == normalizedSize)
+        return;
+    mUndoTrashAvailable = available;
+    mUndoTrashCount = normalizedSize;
+    rebuild();
+}
+
 void ContextMenuModel::setScripts(const QStringList &names) {
     if (mScriptNames == names)
         return;
@@ -309,15 +322,22 @@ void ContextMenuModel::rebuild() {
                 shown = mMoreExpanded;
             else if (spec.visibility == Visibility::CasOnly)
                 shown = mImageDisplayed && mCasFilterActive;
+            if (spec.requiresTrashUndo)
+                shown = shown && mUndoTrashAvailable;
             FluentIcon icon = spec.icon;
             if (spec.kind == Kind::Expander && mMoreExpanded)
                 icon = FluentIcon::ChevronUp20;
+            QString text;
+            if (spec.kind != Kind::Separator) {
+                text = (spec.requiresTrashUndo && mUndoTrashCount > 1)
+                    ? QCoreApplication::translate(kTranslationContext, "Undo delete (%1)")
+                          .arg(mUndoTrashCount)
+                    : QCoreApplication::translate(kTranslationContext, spec.text);
+            }
             entries.push_back({
                 .kind = static_cast<int>(spec.kind),
                 .action = action,
-                .text = spec.kind == Kind::Separator
-                            ? QString()
-                            : QCoreApplication::translate(kTranslationContext, spec.text),
+                .text = text,
                 .icon = static_cast<int>(icon),
                 .tone = static_cast<int>(spec.tone),
                 .shortcut = shortcutFor(action),

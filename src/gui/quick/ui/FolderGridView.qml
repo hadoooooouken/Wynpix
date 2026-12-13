@@ -387,6 +387,17 @@ FocusScope {
         }
         MenuSeparator {}
         MenuRow {
+            text: root.controller.undoTrashCount > 1
+                  ? qsTr("Undo delete (%1)").arg(root.controller.undoTrashCount)
+                  : qsTr("Undo delete")
+            glyph: FluentIcons.ArrowUndo20
+            shortcutText: ShortcutText.of(Actions.shortcutFor("undoTrash"))
+            visible: root.controller.canUndoTrash
+            enabled: root.controller.canUndoTrash
+            height: visible ? implicitHeight : 0
+            onTriggered: Actions.invoke("undoTrash")
+        }
+        MenuRow {
             text: qsTr("Move to trash")
             glyph: FluentIcons.Delete20
             glyphColor: Theme.tokens.trash

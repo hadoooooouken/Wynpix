@@ -41,4 +41,6 @@ target_sources(wynpix PRIVATE
     hdrtonemapper.cpp
     hdrtonemapper.h
     hdrsource.h
+    winrecyclebin.cpp
+    winrecyclebin.h
 )

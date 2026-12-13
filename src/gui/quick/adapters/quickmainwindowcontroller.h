@@ -95,6 +95,7 @@ public:
     void setDirectoryPath(const QString &path) override;
     void setCurrentInfo(const ShellFileInfo &info) override;
     void setMetadata(const MetadataEntries &entries) override;
+    void setTrashUndoState(const TrashUndoState &state) override;
     void notifySortingChanged(SortingMode mode) override;
     void notifyFolderSortingChanged(SortingMode mode) override;
     void refreshFolderTree(const QString &directoryPath) override;

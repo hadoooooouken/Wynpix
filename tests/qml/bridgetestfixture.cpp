@@ -268,6 +268,10 @@ BridgeTestFixture::BridgeTestFixture(QObject *parent)
           [this]() { mLastFileRequest = u"saveAs"_s; });
   connect(&mOverlays, &OverlayCoordinator::discardEditsRequested, this,
           [this]() { mLastFileRequest = u"discard"_s; });
+  connect(mOverlays.messages(), &NotificationOverlayModel::actionTriggered,
+          &mActionBridge, [this](const QString &actionId) {
+            mActionBridge.invoke(actionId);
+          });
   connect(mOverlays.colorAdjustmentsEditor(), &ColorAdjustmentsEditor::previewChanged,
           &mViewport, &ImageViewportController::setColorAdjustments);
 
@@ -926,6 +930,13 @@ void BridgeTestFixture::setSaveConfirmVisible(bool visible) {
 
 void BridgeTestFixture::showMessage(const QString &text) {
   mOverlays.messages()->showMessage(text);
+}
+
+void BridgeTestFixture::showActionMessage(const QString &text,
+                                          const QString &actionLabel,
+                                          const QString &actionId) {
+  mOverlays.messages()->showNotification(
+      {text, NotificationKind::Success, std::nullopt, actionLabel, actionId});
 }
 
 void BridgeTestFixture::setMetadataEntries(int count) {

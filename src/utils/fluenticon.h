@@ -94,6 +94,7 @@ enum class FluentIcon {
     ArrowRepeatAll20,
     Add16,
     Dismiss12,
+    ArrowUndo20,
 };
 Q_ENUM_NS(FluentIcon)
 

@@ -141,6 +141,10 @@ bool DirectoryModel::forceInsert(QString filePath) {
     return dirManager.forceInsertFileEntry(filePath);
 }
 
+bool DirectoryModel::insertFile(const QString &filePath) {
+    return dirManager.insertFileEntry(filePath);
+}
+
 bool DirectoryModel::insertDir(const QString &dirPath) {
     return dirManager.insertDirEntry(dirPath);
 }
@@ -176,11 +180,15 @@ void DirectoryModel::reloadDirectorySource() {
     }
 }
 
-void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResult &result) {
-    if(trash)
-        FileOperations::moveToTrash(filePath, result);
-    else
+void DirectoryModel::removeFile(const QString &filePath, bool trash, FileOpResult &result,
+                                QString *pathInTrash) {
+    if (trash) {
+        FileOperations::moveToTrash(filePath, result, pathInTrash);
+    } else {
+        if (pathInTrash)
+            pathInTrash->clear();
         FileOperations::removeFile(filePath, result);
+    }
     if(result != FileOpResult::SUCCESS)
         return;
     dirManager.removeFileEntry(filePath);
@@ -200,10 +208,13 @@ void DirectoryModel::renameEntry(const QString &oldPath, const QString &newName,
         dirManager.renameFileEntry(oldPath, newName);
 }
 
-void DirectoryModel::removeDir(const QString &dirPath, bool trash, bool recursive, FileOpResult &result) {
-    if(trash) {
-        FileOperations::moveToTrash(dirPath, result);
+void DirectoryModel::removeDir(const QString &dirPath, bool trash, bool recursive, FileOpResult &result,
+                               QString *pathInTrash) {
+    if (trash) {
+        FileOperations::moveToTrash(dirPath, result, pathInTrash);
     } else {
+        if (pathInTrash)
+            pathInTrash->clear();
         FileOperations::removeDir(dirPath, recursive, result);
     }
     if(result != FileOpResult::SUCCESS)

@@ -151,6 +151,7 @@ void Actions::init() {
   add(u"setWallpaper"_s, QT_TRANSLATE_NOOP("Actions", "Set as wallpaper"), ActionCategory::Viewer, ActionGroup::FilesAndClipboard);
   add(u"crop"_s, QT_TRANSLATE_NOOP("Actions", "Crop"), ActionCategory::Viewer, ActionGroup::Editing);
   add(u"removeFile"_s, QT_TRANSLATE_NOOP("Actions", "Delete permanently"), ActionCategory::Common, ActionGroup::File);
+  add(u"undoTrash"_s, QT_TRANSLATE_NOOP("Actions", "Undo delete"), ActionCategory::Common, ActionGroup::File);
   add(u"copyFile"_s, QT_TRANSLATE_NOOP("Actions", "Quick copy"), ActionCategory::Viewer, ActionGroup::FilesAndClipboard);
   add(u"moveFile"_s, QT_TRANSLATE_NOOP("Actions", "Quick move"), ActionCategory::Viewer, ActionGroup::FilesAndClipboard);
   add(u"jumpToFirst"_s, QT_TRANSLATE_NOOP("Actions", "First image"), ActionCategory::Viewer, ActionGroup::Navigation);
