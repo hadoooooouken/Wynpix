@@ -647,39 +647,51 @@ Item {
             const combo = findType(view, "PanelComboBox");
             const formatFilter = findType(view, "FormatFilterComboBox");
             const field = findType(view, "SearchField");
+            const folderGrid = findType(view, "FolderGridView");
             const slider = findType(view, "Slider");
             const pathText = findText(view, Fixture.folderView.directoryPath);
             const upButton = pathText ? findType(pathText.parent, "QQuickAbstractButton") : null;
             verify(combo !== null);
             verify(formatFilter !== null);
             verify(field !== null);
+            verify(folderGrid !== null);
             verify(slider !== null);
             verify(upButton !== null);
 
+            const initialWidth = root.width;
             const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
             try {
                 // Top-right corner closes the fullscreen folder view without aiming inside the glyph.
-                Fixture.setFullscreen(true);
-                closeWindowSpy.clear();
-                mouseMove(root, root.width - 1, 0);
-                mouseClick(root, root.width - 1, 0);
-                compare(closeWindowSpy.count, 1);
+                for (const barWidth of [1200, 1201]) {
+                    root.width = barWidth;
+                    Fixture.setFullscreen(true);
+                    waitForRendering(view);
+                    closeWindowSpy.clear();
+                    mouseMove(root, root.width - 1, 0);
+                    mouseClick(root, root.width - 1, 0);
+                    compare(closeWindowSpy.count, 1);
 
-                // In non-fullscreen mode, the top-right corner switches from Settings to Quit
-                // when exitButtonVisible is enabled.
-                Fixture.setFullscreen(false);
-                Fixture.setFolderExitButtonVisible(false);
-                Fixture.clearInputLog();
-                mouseMove(root, root.width - 1, 0);
-                mouseClick(root, root.width - 1, 0);
-                compare(Fixture.lastInvoked, "openSettings");
+                    // In non-fullscreen mode, the top-right corner switches from Settings to Quit
+                    // when exitButtonVisible is enabled.
+                    Fixture.setFullscreen(false);
+                    Fixture.setFolderExitButtonVisible(false);
+                    waitForRendering(view);
+                    Fixture.clearInputLog();
+                    mouseMove(root, root.width - 1, 0);
+                    mouseClick(root, root.width - 1, 0);
+                    compare(Fixture.lastInvoked, "openSettings");
 
-                Fixture.setFolderExitButtonVisible(true);
-                Fixture.clearInputLog();
-                mouseMove(root, root.width - 1, 0);
-                mouseClick(root, root.width - 1, 0);
-                compare(Fixture.lastInvoked, "exit");
-                Fixture.setFolderExitButtonVisible(false);
+                    Fixture.setFolderExitButtonVisible(true);
+                    waitForRendering(view);
+                    Fixture.clearInputLog();
+                    mouseMove(root, root.width - 1, 0);
+                    mouseClick(root, root.width - 1, 0);
+                    compare(Fixture.lastInvoked, "exit");
+                    Fixture.setFolderExitButtonVisible(false);
+                    waitForRendering(view);
+                }
+                root.width = 1200;
+                waitForRendering(view);
 
                 // Top-left corner activates the side panel button.
                 mouseMove(root, 0, 0);
@@ -725,6 +737,16 @@ Item {
                 tryCompare(formatFilter, "popupOpen", true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(formatFilter, "popupOpen", false);
+                verify(folderGrid.activeFocus);
+                Fixture.clearInputLog();
+                keyClick(Qt.Key_Right);
+                compare(Fixture.lastKey, Qt.Key_Right);
+
+                mouseClick(root, filterTop.x, filterTop.y);
+                tryCompare(formatFilter, "popupOpen", true);
+                mouseClick(root, slider.mapToItem(root, -4, 1).x, 1);
+                tryCompare(formatFilter, "popupOpen", false);
+                verify(folderGrid.activeFocus);
 
                 // SearchField top and bottom insets hover and focus the text input.
                 const gridPoint = centreOf(0);
@@ -748,6 +770,7 @@ Item {
                 Fixture.setFolderExitButtonVisible(false);
                 Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
                 Fixture.setFullscreen(false);
+                root.width = initialWidth;
             }
         }
     }

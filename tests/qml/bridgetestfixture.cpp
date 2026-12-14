@@ -373,6 +373,10 @@ int BridgeTestFixture::lastPreviewSizeRequest() const {
   return mLastPreviewSizeRequest;
 }
 
+int BridgeTestFixture::masonryWindowMargin() {
+  return MasonryTilesModel::kWindowMargin;
+}
+
 void BridgeTestFixture::setFolderViewActive(bool active) {
   mFolderView.setActive(active);
   mWindowShell.setFolderViewActive(active);
@@ -710,13 +714,13 @@ void BridgeTestFixture::clearInputLog() {
 
 //------------------------------------------------------------------------------
 void BridgeTestFixture::configureThumbnailPanel(bool pinned, int position,
-                                                bool extended) {
+                                                bool extended, int previewsSize) {
   mSettings.panel.enabled = true;
   mSettings.panel.pinned = pinned;
   mSettings.panel.position = static_cast<SettingsEnums::PanelPosition>(position);
   mSettings.panel.style = extended ? SettingsEnums::PanelStyle::Extended
                                    : SettingsEnums::PanelStyle::Simple;
-  mSettings.panel.previewsSize = kTestPreviewsSize;
+  mSettings.panel.previewsSize = previewsSize >= 0 ? previewsSize : kTestPreviewsSize;
   mSettings.panel.hideDelayMs = kTestPanelHideDelayMs;
   mThumbnailPanel.applySettings(mSettings);
   mLastPinRequest = -1;

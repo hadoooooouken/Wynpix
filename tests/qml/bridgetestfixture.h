@@ -20,6 +20,7 @@
 #include "gui/quick/ui/dialogs/dialogcoordinator.h"
 #include "gui/quick/ui/folderview/foldergridcontroller.h"
 #include "gui/quick/ui/folderview/folderviewcontroller.h"
+#include "gui/quick/ui/folderview/masonrytilesmodel.h"
 #include "gui/quick/ui/imageviewportcontroller.h"
 #include "gui/quick/ui/mainwindowshell.h"
 #include "gui/quick/ui/menus/contextmenumodel.h"
@@ -81,6 +82,7 @@ class BridgeTestFixture : public QObject {
   Q_PROPERTY(int lastActivatedThumbnail READ lastActivatedThumbnail FINAL)
   Q_PROPERTY(int lastPinRequest READ lastPinRequest FINAL)
   Q_PROPERTY(int lastPreviewSizeRequest READ lastPreviewSizeRequest FINAL)
+  Q_PROPERTY(int masonryWindowMargin READ masonryWindowMargin CONSTANT FINAL)
   Q_PROPERTY(ContextMenuModel *contextMenu READ contextMenu CONSTANT FINAL)
   Q_PROPERTY(CropController *crop READ crop CONSTANT FINAL)
   Q_PROPERTY(QString lastCropRequest READ lastCropRequest FINAL)
@@ -138,6 +140,7 @@ public:
   [[nodiscard]] int lastPinRequest() const;
   // The last preview size button request in pixels, -1 for none.
   [[nodiscard]] int lastPreviewSizeRequest() const;
+  [[nodiscard]] static int masonryWindowMargin();
   [[nodiscard]] ContextMenuModel *contextMenu();
   [[nodiscard]] CropController *crop();
   [[nodiscard]] FolderViewController *folderView();
@@ -200,10 +203,11 @@ public:
   Q_INVOKABLE void pointerMoved(QPointF position);
   // Closes every overlay, hides the message and forgets the last request.
   Q_INVOKABLE void closeOverlays();
-  // Thumbnail panel: enabled with kTestPreviewsSize previews and a short
-  // hide delay, pinned or floating, at position (SettingsEnums::
-  // PanelPosition), with the extended style or not.
-  Q_INVOKABLE void configureThumbnailPanel(bool pinned, int position, bool extended);
+  // Thumbnail panel: enabled with previewsSize (or kTestPreviewsSize when
+  // negative) and a short hide delay, pinned or floating, at position
+  // (SettingsEnums::PanelPosition), with the extended style or not.
+  Q_INVOKABLE void configureThumbnailPanel(bool pinned, int position, bool extended,
+                                           int previewsSize = -1);
   // The masonry mode of the panel, kept by the following configurations.
   Q_INVOKABLE void setPanelMasonry(bool enabled);
   Q_INVOKABLE void setPanelPreviewsSize(int size);

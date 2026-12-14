@@ -62,9 +62,15 @@ FocusScope {
     readonly property int navigationMinimumWidth: placesButtonLeftMargin + placesButtonWidth
                                                   + controlMarginH + controlMarginH
                                                   + pathBarMinimumWidth + controlMarginH
+    // Guard against floating-point rounding wrapping Flow onto a second row
+    // while keeping the rightmost button covering x = root.width - 1.
+    readonly property real flowWrapEpsilon: 0.01
     readonly property real topBarTailWidth: Math.ceil(selectionGroup.implicitWidth
                                                       + sortingGroup.implicitWidth
                                                       + filterGroup.implicitWidth)
+    readonly property real topBarTailActualWidth: selectionGroup.width
+                                                  + sortingGroup.width
+                                                  + filterGroup.width
     readonly property real navigationSingleRowWidth: topBarWidth - topBarTailWidth - pathBarSpacing
     readonly property bool topBarSingleRow: navigationSingleRowWidth >= navigationMinimumWidth
 
@@ -235,8 +241,9 @@ FocusScope {
             }
 
             Item {
-                width: Math.max(0, Math.floor(root.topBarWidth - navigationGroup.width
-                                              - (root.topBarSingleRow ? root.topBarTailWidth : 0)))
+                width: Math.max(0, root.topBarSingleRow
+                                   ? root.topBarWidth - navigationGroup.width - root.topBarTailActualWidth - root.flowWrapEpsilon
+                                   : Math.floor(root.topBarWidth - navigationGroup.width))
                 height: Theme.metrics.topPanelHeight
             }
 
@@ -409,6 +416,7 @@ FocusScope {
                     bottomInset: root.controlMarginV
                     Layout.leftMargin: root.placesButtonLeftMargin
                     Layout.rightMargin: root.controlMarginH
+                    hoverEnabled: true
                     placeholderText: qsTr("Name filter")
                     text: root.controller.nameFilter
                     // Not textEdited: the clear button clears the text without
@@ -833,6 +841,7 @@ FocusScope {
         Layout.leftMargin: root.controlMarginH
         Layout.rightMargin: root.controlMarginH
         focusPolicy: Qt.NoFocus
+        hoverEnabled: true
 
         ToolTip {
             visible: combo.hovered && !combo.popup.visible && text.length > 0

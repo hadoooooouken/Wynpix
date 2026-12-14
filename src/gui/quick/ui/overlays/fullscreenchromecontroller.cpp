@@ -148,6 +148,7 @@ void FullscreenChromeController::updateActive() {
             showControls();
         } else {
             mControlsTimer.stop();
+            mControlsHovered = false;
             setControlsShown(false);
         }
     }

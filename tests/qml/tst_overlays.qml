@@ -89,6 +89,10 @@ Item {
             return null;
         }
 
+        function initTestCase() {
+            Fixture.setShortcut("exit", "");
+        }
+
         function init() {
             Fixture.showTestImage(400, 300);
             Fixture.overlays.colorAdjustmentsEditor.resetAll();
@@ -98,6 +102,7 @@ Item {
             Fixture.closeOverlays();
             Fixture.setFolderViewActive(false);
             Fixture.setFullscreen(false);
+            mouseMove(root, root.width / 2, root.height / 2);
         }
 
         // Runs first (alphabetical order): nothing was requested yet.

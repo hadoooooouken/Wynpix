@@ -177,8 +177,9 @@ Item {
             return null;
         }
 
-        function pinnedAt(position) {
-            Fixture.configureThumbnailPanel(true, position, false);
+        function pinnedAt(position, previewsSize) {
+            Fixture.configureThumbnailPanel(true, position, false,
+                                            previewsSize === undefined ? -1 : previewsSize);
             Fixture.setPanelWindowSize(root.width, root.height);
         }
 
@@ -322,8 +323,16 @@ Item {
                 compare(side.horizontal ? tiles.contentY : tiles.contentX, 0);
                 for (const cell of cells(tiles)) {
                     const along = side.horizontal ? cell.x - tiles.contentX : cell.y - tiles.contentY;
-                    verify(along > -cell.width - cell.height && along < tiles.width + tiles.height,
-                           "a tile is far out of view");
+                    const cellAlong = side.horizontal ? cell.width : cell.height;
+                    const viewAlong = side.horizontal ? tiles.width : tiles.height;
+                    verify(along + cellAlong > -Fixture.masonryWindowMargin
+                           && along < viewAlong + Fixture.masonryWindowMargin,
+                           "a tile is far out of view along the strip");
+                    const cross = side.horizontal ? cell.y - tiles.contentY : cell.x - tiles.contentX;
+                    const cellCross = side.horizontal ? cell.height : cell.width;
+                    const viewCross = side.horizontal ? tiles.height : tiles.width;
+                    verify(cross >= 0 && cross + cellCross <= viewCross,
+                           "a tile lies outside the strip cross bounds");
                 }
             }
         }
@@ -578,8 +587,7 @@ Item {
         }
 
         function test_pageButtonsLiveAtTopOfSecondaryBar() {
-            pinnedAt(SettingsEnums.PanelPosition.Bottom);
-            Fixture.setPanelPreviewsSize(previewSizeMin);
+            pinnedAt(SettingsEnums.PanelPosition.Bottom, previewSizeMin);
             const view = list();
             Fixture.populateThumbnails(50);
 
@@ -601,7 +609,7 @@ Item {
             verify(backward.enabled);
 
             // In a vertical panel the page buttons sit at the bottom-right end.
-            pinnedAt(SettingsEnums.PanelPosition.Left);
+            pinnedAt(SettingsEnums.PanelPosition.Left, previewSizeMin);
             const vbPos = backward.mapToItem(panel, 0, 0);
             const vfPos = forward.mapToItem(panel, 0, 0);
             const vOutPos = findButtonByGlyph(panel, FluentIcons.ZoomOut20).mapToItem(panel, 0, 0);
@@ -610,8 +618,7 @@ Item {
         }
 
         function test_panelButtonsKeepTheirGeometryWhenThePanelTurns() {
-            pinnedAt(SettingsEnums.PanelPosition.Bottom);
-            Fixture.setPanelPreviewsSize(previewSizeMin);
+            pinnedAt(SettingsEnums.PanelPosition.Bottom, previewSizeMin);
             list();
 
             const sides = [
@@ -622,7 +629,7 @@ Item {
                 { position: SettingsEnums.PanelPosition.Bottom, horizontal: true }
             ];
             for (const side of sides) {
-                pinnedAt(side.position);
+                pinnedAt(side.position, previewSizeMin);
                 compare(panel.horizontal, side.horizontal);
 
                 const pin = findButtonByGlyph(panel, FluentIcons.Pin20);

@@ -154,6 +154,7 @@ T.AbstractButton {
         width: Math.min(control.targetPopupWidth, control.maxAllowedWidth)
         height: Math.min(implicitHeight, control.maxAllowedHeight)
         popupType: T.Popup.Item
+        focus: true
         padding: control.popupMargin
         // Negative insets make the popup window large enough for the shadow;
         // the frame keeps the popup's own size.
