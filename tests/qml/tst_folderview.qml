@@ -56,6 +56,20 @@ Item {
             signalName: "closeWindowRequested"
         }
 
+        SignalSpy {
+            id: placesDirectorySpy
+
+            target: Fixture.folderView
+            signalName: "directorySelected"
+        }
+
+        SignalSpy {
+            id: placesNewTabSpy
+
+            target: Fixture.folderView
+            signalName: "openDirectoryInNewTabRequested"
+        }
+
         function findType(item, typeName) {
             if (item.toString().startsWith(typeName))
                 return item;
@@ -615,6 +629,69 @@ Item {
             verify(grid().x > places.width);
             Fixture.folderView.setPlacesPanelEnabled(false);
             tryVerify(() => !places.visible);
+        }
+
+        function test_placesPanelMiddleClickOpensBookmarksAndTreeFoldersInNewTab() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            try {
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                tryVerify(() => places.visible);
+                waitForRendering(view);
+
+                // Middle-click on a bookmark opens it in a new tab without navigating the current one.
+                const list = findType(places, "QQuickListView");
+                verify(list !== null);
+                tryVerify(() => list.itemAtIndex(0) !== null);
+                const bookmarkRow = list.itemAtIndex(0);
+                const bookmarkPt = bookmarkRow.mapToItem(root, bookmarkRow.width / 2, bookmarkRow.height / 2);
+                placesDirectorySpy.clear();
+                placesNewTabSpy.clear();
+                Fixture.clearFolderRequest();
+                mouseClick(root, bookmarkPt.x, bookmarkPt.y, Qt.MiddleButton);
+                compare(placesDirectorySpy.count, 0);
+                compare(placesNewTabSpy.count, 1);
+                compare(placesNewTabSpy.signalArguments[0][0], bookmarkRow.path);
+                compare(Fixture.lastFolderRequest, "openInNewTab:" + bookmarkRow.path);
+
+                // Middle-click on a filesystem tree row opens it in a new tab without changing selection.
+                const tree = findType(places, "QQuickTreeView");
+                verify(tree !== null);
+                let targetRow = null;
+                tryVerify(() => {
+                    const children = tree.contentItem.children;
+                    let fallbackRow = null;
+                    for (let i = 0; i < children.length; ++i) {
+                        const child = children[i];
+                        if (child.toString().startsWith("TreeRow") && child.visible) {
+                            if (!fallbackRow)
+                                fallbackRow = child;
+                            if (!child.current) {
+                                targetRow = child;
+                                return true;
+                            }
+                        }
+                    }
+                    if (fallbackRow) {
+                        targetRow = fallbackRow;
+                        return true;
+                    }
+                    return false;
+                }, createTimeout, "no visible TreeRow in PlacesPanel");
+                const wasCurrent = targetRow.current;
+                const treePt = targetRow.mapToItem(root, targetRow.width / 2, targetRow.height / 2);
+                placesDirectorySpy.clear();
+                placesNewTabSpy.clear();
+                Fixture.clearFolderRequest();
+                mouseClick(root, treePt.x, treePt.y, Qt.MiddleButton);
+                compare(placesDirectorySpy.count, 0);
+                compare(placesNewTabSpy.count, 1);
+                verify(placesNewTabSpy.signalArguments[0][0].length > 0);
+                compare(targetRow.current, wasCurrent);
+            } finally {
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
         }
 
         function test_rightClickAsksForTheMenu() {

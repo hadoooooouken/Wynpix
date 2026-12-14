@@ -90,6 +90,8 @@ void QuickFolderViewActions::forwardIntents() {
             &UiEvents::nameFilterSelected);
     connect(&folderView, &FolderViewController::directorySelected, uiEvents,
             &UiEvents::pathOpened);
+    connect(&folderView, &FolderViewController::openDirectoryInNewTabRequested, uiEvents,
+            &UiEvents::openFolderInNewTabRequested);
     connect(&folderView, &FolderViewController::copyUrlsRequested, uiEvents,
             &UiEvents::copyUrlsRequested);
     connect(&folderView, &FolderViewController::moveUrlsRequested, uiEvents,

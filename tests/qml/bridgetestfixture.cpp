@@ -830,6 +830,12 @@ void BridgeTestFixture::connectFolderView() {
           });
   connect(&mFolderView, &FolderViewController::directorySelected, this,
           [this](const QString &path) { mLastFolderRequest = u"directory:"_s + path; });
+  connect(&mFolderView, &FolderViewController::openDirectoryInNewTabRequested, this,
+          [this](const QString &path) {
+            mLastFolderRequest = u"openInNewTab:"_s + path;
+            if (mFolderTabManager)
+              mFolderTabManager->openPathInNewTab(path);
+          });
   connect(&mFolderGrid, &FolderGridController::contextMenuRequested, this,
           [this]() { mLastFolderRequest = u"contextMenu"_s; });
   connect(&mFolderGrid, &FolderGridController::batchConversionRequested, this,

@@ -451,17 +451,34 @@ void FolderViewController::toggleTree() {
     emit treeExpandedRequested(mTreeExpanded);
 }
 
+QString FolderViewController::folderPathForIndex(const QModelIndex &index) const {
+    if (!mTree || !index.isValid() || index.model() != mTree) {
+        qWarning() << "FolderViewController cannot open a folder outside the folder tree";
+        return {};
+    }
+    return mTree->fileInfo(index).absoluteFilePath();
+}
+
 void FolderViewController::openBookmark(const QString &path) {
     if (!path.isEmpty())
         emit directorySelected(path);
 }
 
+void FolderViewController::openBookmarkInNewTab(const QString &path) {
+    if (!path.isEmpty())
+        emit openDirectoryInNewTabRequested(path);
+}
+
 void FolderViewController::openFolder(const QModelIndex &index) {
-    if (!mTree || !index.isValid() || index.model() != mTree) {
-        qWarning() << "FolderViewController cannot open a folder outside the folder tree";
-        return;
-    }
-    emit directorySelected(mTree->fileInfo(index).absoluteFilePath());
+    const QString path = folderPathForIndex(index);
+    if (!path.isEmpty())
+        emit directorySelected(path);
+}
+
+void FolderViewController::openFolderInNewTab(const QModelIndex &index) {
+    const QString path = folderPathForIndex(index);
+    if (!path.isEmpty())
+        emit openDirectoryInNewTabRequested(path);
 }
 
 void FolderViewController::listFolder(const QModelIndex &index) {

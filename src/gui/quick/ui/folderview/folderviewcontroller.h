@@ -152,7 +152,9 @@ public:
     Q_INVOKABLE void toggleBookmarks();
     Q_INVOKABLE void toggleTree();
     Q_INVOKABLE void openBookmark(const QString &path);
+    Q_INVOKABLE void openBookmarkInNewTab(const QString &path);
     Q_INVOKABLE void openFolder(const QModelIndex &index);
+    Q_INVOKABLE void openFolderInNewTab(const QModelIndex &index);
     // Lists the subfolders of a folder of the tree that expanded.
     Q_INVOKABLE void listFolder(const QModelIndex &index);
     // A folder picked in the "new bookmark" dialog.
@@ -201,6 +203,7 @@ signals:
     void formatFilterSelected(const QStringList &extensions);
     void nameFilterSelected(const QString &nameFilter);
     void directorySelected(const QString &path);
+    void openDirectoryInNewTabRequested(const QString &path);
     void minimizeRequested();
     void restoreWindowedRequested();
     void closeWindowRequested();
@@ -218,6 +221,7 @@ signals:
     void bookmarksRequested(const QStringList &paths);
 
 private:
+    [[nodiscard]] QString folderPathForIndex(const QModelIndex &index) const;
     void updateCurrentFolder();
     void onDirectoryLoaded(const QString &path);
     void notifyIfFilesystemViewReady();

@@ -305,6 +305,7 @@ private slots:
     void onClearThumbnailCacheRequested();
     void onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab);
     void onOpenDirectoryIndexInNewTabRequested(int dirIndex);
+    void onOpenFolderInNewTabRequested(const QString &dirPath);
 
 private:
     struct AiResizeOperation {

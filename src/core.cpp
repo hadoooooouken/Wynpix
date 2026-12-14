@@ -827,6 +827,8 @@ void Core::connectUiEvents() {
           &Core::onTabLoadRequested);
   connect(events, &UiEvents::openDirectoryIndexInNewTabRequested, this,
           &Core::onOpenDirectoryIndexInNewTabRequested);
+  connect(events, &UiEvents::openFolderInNewTabRequested, this,
+          &Core::onOpenFolderInNewTabRequested);
   connect(events, &UiEvents::batchConversionRequested, this,
           &Core::showBatchConverter);
   connect(events, &UiEvents::batchAddRequested, this,
@@ -3329,7 +3331,10 @@ void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
 void Core::onOpenDirectoryIndexInNewTabRequested(int dirIndex) {
     if (!model || dirIndex < 0 || dirIndex >= model->dirCount())
         return;
-    const QString dirPath = model->dirPathAt(dirIndex);
+    onOpenFolderInNewTabRequested(model->dirPathAt(dirIndex));
+}
+
+void Core::onOpenFolderInNewTabRequested(const QString &dirPath) {
     if (dirPath.isEmpty())
         return;
     saveActiveTabScrollAndSelection();

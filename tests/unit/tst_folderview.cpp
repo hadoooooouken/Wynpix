@@ -1217,8 +1217,16 @@ private slots:
     QCOMPARE(ready.count(), 2);
 
     QSignalSpy selected(&view, &FolderViewController::directorySelected);
+    QSignalSpy newTab(&view, &FolderViewController::openDirectoryInNewTabRequested);
     view.openFolder(view.currentFolder());
     QCOMPARE(selected.last().at(0).toString(), path);
+    view.openFolderInNewTab(view.currentFolder());
+    QCOMPARE(newTab.count(), 1);
+    QCOMPARE(newTab.last().at(0).toString(), path);
+    QTest::ignoreMessage(QtWarningMsg,
+                         "FolderViewController cannot open a folder outside the folder tree");
+    view.openFolderInNewTab({});
+    QCOMPARE(newTab.count(), 1);
     view.setFolderTree(nullptr);
   }
 
@@ -1365,8 +1373,14 @@ private slots:
     FolderGridController grid(model, folderSettings());
     FolderViewController view(grid, folderSettings(), u"C:/home"_s);
     QSignalSpy selected(&view, &FolderViewController::directorySelected);
+    QSignalSpy newTab(&view, &FolderViewController::openDirectoryInNewTabRequested);
     view.openBookmark(u"C:/bookmarked"_s);
     QCOMPARE(selected.last().at(0).toString(), u"C:/bookmarked"_s);
+    view.openBookmarkInNewTab(u"C:/bookmarked"_s);
+    QCOMPARE(newTab.count(), 1);
+    QCOMPARE(newTab.last().at(0).toString(), u"C:/bookmarked"_s);
+    view.openBookmarkInNewTab(QString());
+    QCOMPARE(newTab.count(), 1);
     QCOMPARE(view.bookmarkDialogFolder(), QUrl::fromLocalFile(u"C:/home"_s));
     view.setDirectoryPath(dir.path());
     QCOMPARE(view.bookmarkDialogFolder(), QUrl::fromLocalFile(dir.path()));

@@ -10,12 +10,12 @@ import wynpix.style
 
 // The places panel of the folder view (FolderView's placesPanel in the widget
 // UI): the bookmarks (BookmarksWidget) and the folder tree (TreeViewCustom),
-// each under a header that collapses it. Bookmarks open on click, show their
-// move and remove buttons under the pointer, reorder by dragging and take
-// dropped folders (bookmarked) and files (copied or moved into them). The
-// tree follows the directory of the grid, opens a folder on click or Enter
-// and takes dropped files. Its strings keep the widget view's translation
-// context.
+// each under a header that collapses it. Bookmarks open on click (in a new tab
+// on middle-click), show their move and remove buttons under the pointer,
+// reorder by dragging and take dropped folders (bookmarked) and files (copied
+// or moved into them). The tree follows the directory of the grid, opens a
+// folder on click or Enter (in a new tab on middle-click) and takes dropped
+// files. Its strings keep the widget view's translation context.
 Rectangle {
     id: root
 
@@ -351,7 +351,10 @@ Rectangle {
 
             anchors.fill: parent
             hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
             onPressed: mouse => {
+                if (mouse.button !== Qt.LeftButton)
+                    return;
                 pressPosition = Qt.point(mouse.x, mouse.y);
                 dragging = false;
             }
@@ -367,7 +370,7 @@ Rectangle {
                 }
             }
             onReleased: mouse => {
-                if (dragging) {
+                if (mouse.button === Qt.LeftButton && dragging) {
                     const target = bookmarkList.dropRow;
                     dragging = false;
                     bookmarkList.dropRow = -1;
@@ -375,6 +378,8 @@ Rectangle {
                     root.bookmarks.move(row.index, target > row.index ? target - 1 : target);
                 } else if (mouse.button === Qt.LeftButton && containsMouse) {
                     root.controller.openBookmark(row.path);
+                } else if (mouse.button === Qt.MiddleButton && !dragging && containsMouse) {
+                    root.controller.openBookmarkInNewTab(row.path);
                 }
             }
             onCanceled: {
@@ -496,18 +501,26 @@ Rectangle {
 
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
             onClicked: mouse => {
+                const index = treeRow.treeView.index(treeRow.row, treeRow.column);
+                if (mouse.button === Qt.MiddleButton) {
+                    root.controller.openFolderInNewTab(index);
+                    return;
+                }
                 if (treeRow.hasChildren && mouse.x >= treeRow.branchLeft
                         && mouse.x < treeRow.branchLeft + treeRow.branchWidth) {
                     treeRow.treeView.toggleExpanded(treeRow.row);
                     return;
                 }
-                const index = treeRow.treeView.index(treeRow.row, treeRow.column);
                 treeRow.treeView.selectionModel.setCurrentIndex(index,
                                                                 ItemSelectionModel.ClearAndSelect);
                 root.controller.openFolder(index);
             }
-            onDoubleClicked: treeRow.treeView.toggleExpanded(treeRow.row)
+            onDoubleClicked: mouse => {
+                if (mouse.button === Qt.LeftButton)
+                    treeRow.treeView.toggleExpanded(treeRow.row);
+            }
         }
 
         DropArea {
