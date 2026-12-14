@@ -20,7 +20,7 @@ enum ActionType {
 class ActionManager : public QObject {
     Q_OBJECT
 public:
-    static constexpr int kCurrentShortcutsVersion = 8;
+    static constexpr int kCurrentShortcutsVersion = 9;
 
     explicit ActionManager(QObject *parent = nullptr);
     static ActionManager* getInstance();
@@ -95,6 +95,7 @@ signals:
     void prevPage();
     void firstPage();
     void lastPage();
+    void togglePageOverview();
     void exit();
     void removeFile();
     void copyFile();

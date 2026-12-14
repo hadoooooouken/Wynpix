@@ -12,6 +12,7 @@
 #include <QtQml/QQmlExtensionPlugin>
 
 #include "components/actionmanager/actionmanager.h"
+#include "components/pageoverview/pagethumbnailimageprovider.h"
 #include "gui/quick/adapters/bridgesnapshots.h"
 #include "settings.h"
 #include "utils/iconfontmanager.h"
@@ -42,6 +43,7 @@ constexpr QLatin1StringView settingsDialogProperty = "settingsDialog"_L1;
 constexpr QLatin1StringView bridgesModule = "wynpix.bridges"_L1;
 constexpr QLatin1StringView themeBridgeType = "Theme"_L1;
 constexpr QLatin1StringView actionBridgeType = "Actions"_L1;
+constexpr QLatin1StringView pageGridProviderId = "pagegrid"_L1;
 
 // Pipeline cache file in the application cache directory, one per graphics
 // API (the cached data is API specific).
@@ -121,7 +123,9 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
       mViewerActions(actionManager, settings, mViewport),
       mViewerToggleStore(settings),
       mViewerToggles(mViewerToggleStore),
-      mOverlays(BridgeSnapshots::readUiSettings(settings)),
+      mPageThumbnailCache(std::make_shared<PageThumbnailCache>()),
+      mPageThumbnailController(mPageThumbnailCache, settings.memoryAllocationLimit()),
+      mOverlays(BridgeSnapshots::readUiSettings(settings), &mPageThumbnailController),
       mOverlayActions(actionManager, settings, mOverlays, mViewport),
       mThumbnailPanel(*mThumbnailPanelView, BridgeSnapshots::readUiSettings(settings)),
       mContextMenu(mDispatcher),
@@ -246,6 +250,9 @@ void QuickUiHost::forwardOverlayEvents() {
   QObject::connect(mOverlays.pageNavigation(),
                    &PageNavigationController::pageRequested, events,
                    &UiEvents::pageRequested);
+  QObject::connect(mOverlays.pageOverview(),
+                   &PageOverviewController::pageRequested, events,
+                   &UiEvents::pageRequested);
   QObject::connect(mOverlays.messages(),
                    &NotificationOverlayModel::actionTriggered, &mActionBridge,
                    [this](const QString &actionId) {
@@ -316,6 +323,7 @@ void QuickUiHost::connectSettingsDialog() {
 //------------------------------------------------------------------------------
 void QuickUiHost::onSettingsChanged() {
   const UiSettingsSnapshot snapshot = BridgeSnapshots::readUiSettings(mSettings);
+  mPageThumbnailController.setMemoryAllocationLimitMb(mSettings.memoryAllocationLimit());
   mViewport.applySettings(snapshot);
   mOverlays.applySettings(snapshot);
   mThumbnailPanel.applySettings(snapshot);
@@ -442,6 +450,8 @@ bool QuickUiHost::start() {
   applyTextRenderType();
   applyApplicationFont();
   QQuickStyle::setStyle(controlsRuntimeStyle);
+  mEngine.addImageProvider(pageGridProviderId,
+                           new PageThumbnailImageProvider(mPageThumbnailCache));
   mEngine.setInitialProperties(
       {{viewportControllerProperty, QVariant::fromValue(&mViewport)},
        {windowShellProperty, QVariant::fromValue(&mWindowShell)},

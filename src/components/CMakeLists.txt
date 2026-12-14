@@ -66,6 +66,13 @@ target_sources(wynpix PRIVATE
     comfymetadata/comfyjsonsanitizer.cpp
     comfymetadata/comfyksamplerparser.cpp
     comfymetadata/pngtextchunkreader.cpp
+
+    pageoverview/pagethumbnailcache.cpp
+    pageoverview/pagethumbnailcache.h
+    pageoverview/pagethumbnailcontroller.cpp
+    pageoverview/pagethumbnailcontroller.h
+    pageoverview/pagethumbnailimageprovider.cpp
+    pageoverview/pagethumbnailimageprovider.h
 )
 
 # UPSCAYL SUPPORT

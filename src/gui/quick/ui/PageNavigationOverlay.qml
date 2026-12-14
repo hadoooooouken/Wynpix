@@ -12,6 +12,7 @@ Item {
     id: root
 
     required property PageNavigationController navigation
+    required property PageOverviewController overview
 
     readonly property int buttonSize: Theme.metrics.contextMenuItemHeight
     readonly property int iconSize: Theme.standardIconSize
@@ -270,6 +271,42 @@ Item {
                     color: Theme.tokens.textSecondary
                     font: Theme.fonts.body
                 }
+            }
+
+            // 7. Page overview grid toggle
+            T.AbstractButton {
+                id: overviewButton
+
+                implicitWidth: root.buttonSize
+                implicitHeight: root.buttonSize
+                enabled: root.overview.hasMultiplePages
+                opacity: enabled ? 1.0 : StyleConstants.disabledOpacity
+                focusPolicy: Qt.NoFocus
+                hoverEnabled: true
+
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Page overview")
+
+                background: Rectangle {
+                    radius: StyleConstants.controlRadius
+                    color: overviewButton.down ? Theme.tokens.fillPressed
+                           : root.overview.open ? Theme.tokens.accentTint
+                           : overviewButton.hovered && overviewButton.enabled ? Theme.tokens.fillHover
+                           : "transparent"
+                }
+
+                contentItem: IconGlyph {
+                    icon: FluentIcons.Grid20
+                    size: root.iconSize
+                    color: Theme.tokens.iconDefault
+                }
+
+                ToolTip {
+                    text: qsTr("Page overview")
+                    visible: overviewButton.hovered
+                }
+
+                onClicked: root.overview.toggleOverview()
             }
         }
     }

@@ -90,5 +90,6 @@ int main(int argc, char **argv) {
   status |= runFileOperationsTests(argc, argv);
   status |= runTrashUndoTests(argc, argv);
   status |= runClipboardTests(argc, argv);
+  status |= runPageOverviewTests(argc, argv);
   return status;
 }

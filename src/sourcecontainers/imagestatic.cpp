@@ -4,9 +4,11 @@
 #include "utils/djvureader.h"
 #include "utils/fontpreview.h"
 #include "utils/hdrtonemapper.h"
+#include "utils/pdfmutex.h"
 #include <QMutexLocker>
 #include <QPainter>
 #include <QPdfDocument>
+#include <mutex>
 #include <time.h>
 
 
@@ -165,6 +167,7 @@ void ImageStatic::loadDjvu() {
 }
 
 void ImageStatic::loadPdf() {
+  const std::lock_guard pdfLock(WynpixPdf::documentMutex());
   QPdfDocument doc;
   if (doc.load(mPath) != QPdfDocument::Error::None) {
     qWarning() << "ImageStatic: failed to load pdf" << mPath;

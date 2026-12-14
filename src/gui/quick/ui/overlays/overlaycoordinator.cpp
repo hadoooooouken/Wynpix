@@ -23,12 +23,25 @@ CasParameters casParametersOf(const ViewerSettings &viewer) {
 }
 } // namespace
 
-OverlayCoordinator::OverlayCoordinator(const UiSettingsSnapshot &settings, QObject *parent)
-    : QObject(parent) {
+OverlayCoordinator::OverlayCoordinator(const UiSettingsSnapshot &settings,
+                                       PageGridBackend *pageGridBackend,
+                                       QObject *parent)
+    : QObject(parent),
+      mPageOverview(pageGridBackend, this) {
     for (OverlayState *state : {&mCopy, &mRename}) {
-        connect(state, &OverlayState::openChanged, this,
-                &OverlayCoordinator::keyboardOverlayOpenChanged);
+        connect(state, &OverlayState::openChanged, this, [this, state]() {
+            if (state->isOpen())
+                mPageOverview.closeOverview();
+            emit keyboardOverlayOpenChanged();
+        });
     }
+    connect(&mPageOverview, &PageOverviewController::openChanged, this, [this]() {
+        if (mPageOverview.isOpen()) {
+            mCopy.close();
+            mRename.close();
+        }
+        emit keyboardOverlayOpenChanged();
+    });
     connect(&mRenamePrompt, &RenamePromptController::closeRequested, &mRename,
             &OverlayState::close);
     connect(&mCasSettingsEditor, &CasSettingsEditor::parametersEdited, this,
@@ -57,10 +70,11 @@ ColorAdjustmentsEditor *OverlayCoordinator::colorAdjustmentsEditor() { return &m
 OverlayState *OverlayCoordinator::casSettings() { return &mCasSettings; }
 CasSettingsEditor *OverlayCoordinator::casSettingsEditor() { return &mCasSettingsEditor; }
 PageNavigationController *OverlayCoordinator::pageNavigation() { return &mPageNavigation; }
+PageOverviewController *OverlayCoordinator::pageOverview() { return &mPageOverview; }
 AnimationPlaybackController *OverlayCoordinator::animationPlayback() { return &mAnimationPlayback; }
 
 bool OverlayCoordinator::isKeyboardOverlayOpen() const {
-    return mCopy.isOpen() || mRename.isOpen();
+    return mCopy.isOpen() || mRename.isOpen() || mPageOverview.isOpen();
 }
 
 bool OverlayCoordinator::isSaveConfirmAtTop() const {
@@ -94,6 +108,7 @@ void OverlayCoordinator::setFolderViewActive(bool active) {
     mFolderViewActive = active;
     mFullscreenChrome.setViewMode(active ? MODE_FOLDERVIEW : MODE_DOCUMENT);
     mPageNavigation.setFolderViewActive(active);
+    mPageOverview.setFolderViewActive(active);
     mAnimationPlayback.setFolderViewActive(active);
     if (active) {
         for (OverlayState *state : {&mCopy, &mRename, &mCasSettings})
@@ -116,6 +131,7 @@ void OverlayCoordinator::setFolderViewActive(bool active) {
 
 void OverlayCoordinator::setDocumentDisplayed(bool displayed) {
     mDocumentDisplayed = displayed;
+    mPageOverview.setDocumentDisplayed(displayed);
 }
 
 void OverlayCoordinator::setFullscreen(bool fullscreen) {
@@ -126,6 +142,7 @@ void OverlayCoordinator::setFileInfo(const ShellFileInfo &info) {
     mRenamePrompt.setName(info.fileName);
     mFullscreenChrome.setFileInfo(info);
     mPageNavigation.setFileInfo(info);
+    mPageOverview.setFileInfo(info);
 }
 
 void OverlayCoordinator::setMetadata(const MetadataEntries &entries) {

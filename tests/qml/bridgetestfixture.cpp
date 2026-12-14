@@ -955,6 +955,7 @@ void BridgeTestFixture::closeOverlays() {
        {mOverlays.imageInfo(), mOverlays.saveConfirm(), mOverlays.copy(),
         mOverlays.rename(), mOverlays.colorAdjustments(), mOverlays.casSettings()})
     state->close();
+  mOverlays.pageOverview()->closeOverview();
   mOverlays.messages()->hideNotifications();
   mLastFileRequest.clear();
 }

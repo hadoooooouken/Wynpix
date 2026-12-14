@@ -3,16 +3,19 @@
 */
 
 #include "sevenzipreader_p.h"
+#include "archivepageutils_p.h"
 
 #include "7z.h"
 #include "7zAlloc.h"
 #include "7zCrc.h"
 #include "7zTypes.h"
 
+#include <QFile>
 #include <QVector>
 #include <algorithm>
 #include <cstdlib>
 #include <mutex>
+#include <utility>
 
 namespace WynpixSevenZipInternal
 {
@@ -255,6 +258,42 @@ bool SevenZipReader::entryStat(quint32 index, SevenZipEntryStat &result) const
     return true;
 }
 
+bool SevenZipReader::collectImagePages(QVector<SevenZipPageEntry> &pages) const
+{
+    pages.clear();
+    if (!m_impl->initialized || m_impl->ioStream.failed) {
+        return false;
+    }
+
+    const quint32 count = entryCount();
+    pages.reserve(static_cast<qsizetype>(count));
+    for (quint32 index = 0; index < count; ++index) {
+        SevenZipEntryStat stat;
+        if (!entryStat(index, stat)) {
+            pages.clear();
+            return false;
+        }
+
+        QString normalizedPath = stat.name;
+        normalizedPath.replace(u'\\', u'/');
+        const QByteArray format = WynpixArchiveUtils::pageFormat(normalizedPath);
+        if (stat.directory || format.isEmpty()
+            || WynpixArchiveUtils::isHiddenOrJunkPath(normalizedPath)
+            || stat.uncompressedSize == 0
+            || stat.uncompressedSize > WynpixArchiveUtils::kMaximumPageSourceBytes) {
+            continue;
+        }
+
+        pages.push_back({stat.index, std::move(normalizedPath), format, stat.uncompressedSize});
+    }
+
+    std::sort(pages.begin(), pages.end(),
+              [](const SevenZipPageEntry &left, const SevenZipPageEntry &right) {
+                  return WynpixArchiveUtils::naturalPathLessThan(left.path, right.path);
+              });
+    return !pages.isEmpty();
+}
+
 bool SevenZipReader::extractEntry(quint32 index, quint64 maxBytes, QByteArray &data)
 {
     data.clear();
@@ -309,6 +348,90 @@ bool SevenZipReader::extractEntry(quint32 index, quint64 maxBytes, QByteArray &d
 void SevenZipReader::close()
 {
     m_impl->close();
+}
+
+bool SevenZipReader::iterateImageEntries(const QString &filePath,
+                                         const StreamEntryCallback &onEntry,
+                                         const CancelCheck &isCancelled)
+{
+    if (!onEntry || filePath.isEmpty()) {
+        return false;
+    }
+    if (isCancelled && isCancelled()) {
+        return false;
+    }
+
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+
+    const qint64 rawSize = file.size();
+    if (rawSize <= 0) {
+        return false;
+    }
+
+    SevenZipReader reader;
+    if (!reader.initialize(&file, static_cast<quint64>(rawSize))) {
+        return false;
+    }
+    if (isCancelled && isCancelled()) {
+        return false;
+    }
+
+    QVector<SevenZipPageEntry> pages;
+    if (!reader.collectImagePages(pages)) {
+        return false;
+    }
+    if (isCancelled && isCancelled()) {
+        return false;
+    }
+
+    struct TargetEntry
+    {
+        UInt32 folderIndex = 0;
+        quint32 archiveIndex = 0;
+        int sortedPageIndex = 0;
+        QByteArray format;
+        quint64 uncompressedSize = 0;
+    };
+
+    QVector<TargetEntry> targets;
+    targets.reserve(pages.size());
+    const CSzArEx &db = reader.m_impl->db;
+    for (int i = 0; i < pages.size(); ++i) {
+        const SevenZipPageEntry &page = pages.at(i);
+        const UInt32 folderIndex = (db.FileToFolder && page.index < db.NumFiles)
+            ? db.FileToFolder[page.index]
+            : 0;
+        targets.push_back({folderIndex, page.index, i, page.format, page.uncompressedSize});
+    }
+
+    std::sort(targets.begin(), targets.end(),
+              [](const TargetEntry &left, const TargetEntry &right) {
+                  if (left.folderIndex != right.folderIndex) {
+                      return left.folderIndex < right.folderIndex;
+                  }
+                  return left.archiveIndex < right.archiveIndex;
+              });
+
+    QByteArray data;
+    for (const TargetEntry &target : std::as_const(targets)) {
+        if (isCancelled && isCancelled()) {
+            return false;
+        }
+
+        const bool ok = reader.extractEntry(target.archiveIndex, target.uncompressedSize, data);
+        if (isCancelled && isCancelled()) {
+            return false;
+        }
+
+        onEntry(target.sortedPageIndex, target.format,
+                ok ? std::move(data) : QByteArray(), ok);
+        data.clear();
+    }
+
+    return true;
 }
 
 } // namespace WynpixSevenZipInternal

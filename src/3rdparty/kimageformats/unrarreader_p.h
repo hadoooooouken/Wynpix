@@ -1,4 +1,4 @@
-﻿/*
+/*
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
@@ -8,6 +8,7 @@
 #include <QString>
 #include <QVector>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <memory>
 
@@ -37,6 +38,10 @@ struct RarPageEntry {
 
 class UnrarReader final {
 public:
+    using StreamEntryCallback = std::function<void(
+        int sortedPageIndex, const QByteArray &format, QByteArray data, bool extractedOk)>;
+    using CancelCheck = std::function<bool()>;
+
     UnrarReader();
     ~UnrarReader();
 
@@ -65,6 +70,12 @@ public:
     bool extractEntry(quint32 archiveOrder, quint64 maxBytes, QByteArray &data);
 
     void close();
+
+    // Opens the archive once and streams all indexed image entries in archive
+    // order while reporting each entry's natural-sorted page index (0..N-1).
+    static bool iterateImageEntries(const QString &filePath,
+                                    const StreamEntryCallback &onEntry,
+                                    const CancelCheck &isCancelled);
 
 private:
     struct Impl;

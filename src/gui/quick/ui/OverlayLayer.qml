@@ -38,6 +38,7 @@ FocusScope {
         asynchronous: true
         sourceComponent: PageNavigationOverlay {
             navigation: overlays.coordinator.pageNavigation
+            overview: overlays.coordinator.pageOverview
         }
     }
 
@@ -105,6 +106,17 @@ FocusScope {
         focus: overlays.coordinator.rename.open
         sourceComponent: RenameOverlay {
             coordinator: overlays.coordinator
+            focus: true
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: overlays.coordinator.pageOverview.created
+        asynchronous: true
+        focus: overlays.coordinator.pageOverview.open
+        sourceComponent: PageGridView {
+            controller: overlays.coordinator.pageOverview
             focus: true
         }
     }

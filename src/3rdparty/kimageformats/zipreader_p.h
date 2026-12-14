@@ -8,9 +8,12 @@ extern "C" {
 #include "miniz.h"
 }
 
+#include "archivepageutils_p.h"
+
 #include <QByteArray>
 #include <QIODevice>
 #include <QString>
+#include <QVector>
 #include <algorithm>
 #include <cstdlib>
 #include <limits>
@@ -245,6 +248,15 @@ public:
         return true;
     }
 
+    void close()
+    {
+        if (m_initialized) {
+            mz_zip_reader_end(&m_archive);
+            m_initialized = false;
+        }
+        m_context = nullptr;
+    }
+
 private:
     bool isUsable() const
     {
@@ -289,18 +301,52 @@ private:
             && isUsable();
     }
 
-    void close()
-    {
-        if (m_initialized) {
-            mz_zip_reader_end(&m_archive);
-            m_initialized = false;
-        }
-        m_context = nullptr;
-    }
-
     mz_zip_archive m_archive{};
     DeviceReadContext *m_context = nullptr;
     bool m_initialized = false;
 };
+
+struct ZipPageEntry
+{
+    quint32 index = 0;
+    QString path;
+    QByteArray format;
+    quint64 compressedSize = 0;
+    quint64 uncompressedSize = 0;
+};
+
+inline bool collectZipPages(ZipReader &reader, QVector<ZipPageEntry> &pages)
+{
+    pages.clear();
+    const quint32 count = reader.entryCount();
+    pages.reserve(static_cast<qsizetype>(count));
+    for (quint32 index = 0; index < count; ++index) {
+        ZipEntryStat stat;
+        if (!reader.entryStat(index, stat)) {
+            pages.clear();
+            return false;
+        }
+
+        QString normalizedPath = stat.name;
+        normalizedPath.replace(u'\\', u'/');
+        const QByteArray format = WynpixArchiveUtils::pageFormat(normalizedPath);
+        if (stat.directory || stat.encrypted || !stat.supported || format.isEmpty()
+            || WynpixArchiveUtils::isHiddenOrJunkPath(normalizedPath) || stat.compressedSize == 0
+            || stat.uncompressedSize == 0
+            || stat.compressedSize > WynpixArchiveUtils::kMaximumPageSourceBytes
+            || stat.uncompressedSize > WynpixArchiveUtils::kMaximumPageSourceBytes) {
+            continue;
+        }
+
+        pages.push_back({stat.index, std::move(normalizedPath), format,
+                         stat.compressedSize, stat.uncompressedSize});
+    }
+
+    std::sort(pages.begin(), pages.end(),
+              [](const ZipPageEntry &left, const ZipPageEntry &right) {
+                  return WynpixArchiveUtils::naturalPathLessThan(left.path, right.path);
+              });
+    return !pages.isEmpty();
+}
 
 } // namespace WynpixZipInternal

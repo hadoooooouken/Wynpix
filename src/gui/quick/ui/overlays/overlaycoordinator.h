@@ -15,7 +15,10 @@
 #include "gui/quick/ui/overlays/notificationoverlaymodel.h"
 #include "gui/quick/ui/overlays/overlaystate.h"
 #include "gui/quick/ui/overlays/pagenavigationcontroller.h"
+#include "gui/quick/ui/overlays/pageoverviewcontroller.h"
 #include "gui/quick/ui/overlays/renamepromptcontroller.h"
+
+class PageGridBackend;
 
 // The overlays of the Qt Quick UI: owns their visibility (OverlayState) and
 // content models and applies the rules of the widget main window (MW) that
@@ -53,6 +56,7 @@ class OverlayCoordinator final : public QObject {
     Q_PROPERTY(OverlayState *casSettings READ casSettings CONSTANT FINAL)
     Q_PROPERTY(CasSettingsEditor *casSettingsEditor READ casSettingsEditor CONSTANT FINAL)
     Q_PROPERTY(PageNavigationController *pageNavigation READ pageNavigation CONSTANT FINAL)
+    Q_PROPERTY(PageOverviewController *pageOverview READ pageOverview CONSTANT FINAL)
     Q_PROPERTY(AnimationPlaybackController *animationPlayback READ animationPlayback CONSTANT FINAL)
     Q_PROPERTY(bool keyboardOverlayOpen READ isKeyboardOverlayOpen NOTIFY keyboardOverlayOpenChanged FINAL)
     Q_PROPERTY(bool saveConfirmAtTop READ isSaveConfirmAtTop NOTIFY placementChanged FINAL)
@@ -60,7 +64,9 @@ class OverlayCoordinator final : public QObject {
 
 public:
     // settings: the initial UI settings (applySettings()).
-    explicit OverlayCoordinator(const UiSettingsSnapshot &settings, QObject *parent = nullptr);
+    explicit OverlayCoordinator(const UiSettingsSnapshot &settings,
+                                PageGridBackend *pageGridBackend = nullptr,
+                                QObject *parent = nullptr);
 
     [[nodiscard]] NotificationOverlayModel *messages();
     [[nodiscard]] FullscreenChromeController *fullscreenChrome();
@@ -76,6 +82,7 @@ public:
     [[nodiscard]] OverlayState *casSettings();
     [[nodiscard]] CasSettingsEditor *casSettingsEditor();
     [[nodiscard]] PageNavigationController *pageNavigation();
+    [[nodiscard]] PageOverviewController *pageOverview();
     [[nodiscard]] AnimationPlaybackController *animationPlayback();
 
     // An overlay that takes the keyboard focus is open.
@@ -133,6 +140,7 @@ private:
     OverlayState mImageInfo;
     ImageInfoModel mImageInfoModel;
     PageNavigationController mPageNavigation;
+    PageOverviewController mPageOverview;
     AnimationPlaybackController mAnimationPlayback;
     OverlayState mSaveConfirm;
     OverlayState mCopy;

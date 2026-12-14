@@ -5,6 +5,8 @@
 #include <memory>
 #include <optional>
 
+#include "components/pageoverview/pagethumbnailcache.h"
+#include "components/pageoverview/pagethumbnailcontroller.h"
 #include "components/viewertoggles/appviewertogglestore.h"
 #include "components/viewertoggles/viewertoggles.h"
 #include "components/viewmode/viewmodecontroller.h"
@@ -123,6 +125,8 @@ private:
   QuickViewerActions mViewerActions;
   AppViewerToggleStore mViewerToggleStore;
   ViewerToggles mViewerToggles;
+  std::shared_ptr<PageThumbnailCache> mPageThumbnailCache;
+  PageThumbnailController mPageThumbnailController;
   OverlayCoordinator mOverlays;
   QuickOverlayActions mOverlayActions;
   ThumbnailPanelController mThumbnailPanel;

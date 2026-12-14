@@ -45,8 +45,9 @@ Item {
         readonly property int saveConfirmLoader: 7
         readonly property int copyLoader: 8
         readonly property int renameLoader: 9
-        readonly property int messageLoader: 10
-        readonly property int loaderCount: 11
+        readonly property int pageOverviewLoader: 10
+        readonly property int messageLoader: 11
+        readonly property int loaderCount: 12
 
         readonly property int messageTimeout: 3000
         readonly property int chromeTimeout: 4000

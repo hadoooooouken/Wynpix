@@ -199,6 +199,7 @@ void Actions::init() {
   add(u"prevPage"_s, QT_TRANSLATE_NOOP("Actions", "Previous page"), ActionCategory::Viewer, ActionGroup::Navigation);
   add(u"firstPage"_s, QT_TRANSLATE_NOOP("Actions", "First page"), ActionCategory::Viewer, ActionGroup::Navigation);
   add(u"lastPage"_s, QT_TRANSLATE_NOOP("Actions", "Last page"), ActionCategory::Viewer, ActionGroup::Navigation);
+  add(u"togglePageOverview"_s, QT_TRANSLATE_NOOP("Actions", "Page overview"), ActionCategory::Viewer, ActionGroup::Navigation);
   add(u"toggleUpscayl"_s, QT_TRANSLATE_NOOP("Actions", "Toggle AI upscale"), ActionCategory::Viewer, ActionGroup::Upscale);
   add(u"cycleUpscaylModel"_s, QT_TRANSLATE_NOOP("Actions", "Next AI upscale model"), ActionCategory::Viewer, ActionGroup::Upscale);
   add(u"toggleHdrToneMapping"_s, QT_TRANSLATE_NOOP("Actions", "Toggle HDR tone mapping"), ActionCategory::Viewer, ActionGroup::View);

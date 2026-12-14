@@ -7,7 +7,9 @@
 #include <QByteArray>
 #include <QIODevice>
 #include <QString>
+#include <QVector>
 #include <cstddef>
+#include <functional>
 #include <limits>
 #include <memory>
 
@@ -34,9 +36,21 @@ struct SevenZipEntryStat
     bool directory = false;
 };
 
+struct SevenZipPageEntry
+{
+    quint32 index = 0;
+    QString path;
+    QByteArray format;
+    quint64 uncompressedSize = 0;
+};
+
 class SevenZipReader final
 {
 public:
+    using StreamEntryCallback = std::function<void(
+        int sortedPageIndex, const QByteArray &format, QByteArray data, bool extractedOk)>;
+    using CancelCheck = std::function<bool()>;
+
     SevenZipReader();
     ~SevenZipReader();
 
@@ -46,8 +60,15 @@ public:
     bool initialize(QIODevice *device, quint64 archiveSize);
     quint32 entryCount() const;
     bool entryStat(quint32 index, SevenZipEntryStat &result) const;
+    bool collectImagePages(QVector<SevenZipPageEntry> &pages) const;
     bool extractEntry(quint32 index, quint64 maxBytes, QByteArray &data);
     void close();
+
+    // Opens the archive once and streams all indexed image entries in solid-block
+    // order while reporting each entry's natural-sorted page index (0..N-1).
+    static bool iterateImageEntries(const QString &filePath,
+                                    const StreamEntryCallback &onEntry,
+                                    const CancelCheck &isCancelled);
 
 private:
     struct Impl;

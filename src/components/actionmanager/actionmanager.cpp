@@ -45,6 +45,7 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert(".", "nextPage");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+,", "firstPage");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+.", "lastPage");
+  actionManager->defaults.insert("O", "togglePageOverview");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+WheelUp",
                                  "zoomInCursor");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+WheelDown",

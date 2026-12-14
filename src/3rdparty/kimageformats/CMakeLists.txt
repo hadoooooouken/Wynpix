@@ -98,8 +98,19 @@ target_compile_definitions(wynpix_7z_sdk PRIVATE Z7_PPMD_SUPPORT Z7_EXTRACT_ONLY
 wynpix_apply_msvc_profile(wynpix_7z_sdk)
 wynpix_suppress_crt_deprecation(wynpix_7z_sdk)
 
-kimageformats_add_plugin(kimg_7z SOURCES 7z.cpp sevenzipreader_p.cpp)
-target_link_libraries(kimg_7z PRIVATE wynpix_7z_sdk)
+add_library(wynpix_7z_reader STATIC
+    sevenzipreader_p.cpp
+    sevenzipreader_p.h
+    archivepageutils_p.h
+)
+target_include_directories(wynpix_7z_reader PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(wynpix_7z_reader PUBLIC cxx_std_23)
+target_link_libraries(wynpix_7z_reader PUBLIC Qt6::Core PRIVATE wynpix_7z_sdk)
+wynpix_apply_msvc_profile(wynpix_7z_reader)
+wynpix_suppress_crt_deprecation(wynpix_7z_reader)
+
+kimageformats_add_plugin(kimg_7z SOURCES 7z.cpp)
+target_link_libraries(kimg_7z PRIVATE wynpix_7z_reader)
 
 # UnRAR (RARDLL embedded read-only backend for RAR4 + RAR5)
 set(UNRAR_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../formats/unrar")
@@ -185,15 +196,25 @@ if(MSVC)
     )
 endif()
 
+add_library(wynpix_unrar_reader STATIC
+    unrarreader_p.cpp
+    unrarreader_p.h
+    archivepageutils_p.h
+)
+target_include_directories(wynpix_unrar_reader PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(wynpix_unrar_reader PUBLIC cxx_std_23)
+target_link_libraries(wynpix_unrar_reader PUBLIC Qt6::Core PRIVATE wynpix_unrar_sdk)
+wynpix_apply_msvc_profile(wynpix_unrar_reader)
+wynpix_suppress_crt_deprecation(wynpix_unrar_reader)
+if(MSVC)
+    target_compile_options(wynpix_unrar_reader PRIVATE /wd4244 /wd4267)
+endif()
+
 kimageformats_add_plugin(kimg_rar
     SOURCES
         rar.cpp
-        unrarreader_p.cpp
 )
-target_link_libraries(kimg_rar PRIVATE wynpix_unrar_sdk)
-if(MSVC)
-    target_compile_options(kimg_rar PRIVATE /wd4244 /wd4267)
-endif()
+target_link_libraries(kimg_rar PRIVATE wynpix_unrar_reader)
 # OpenEXR (Enabled with local build)
 set(OPENEXR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../formats/openexr/${WYNPIX_DEPS_INSTALL_NAME}")
 set(IMATH_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../formats/Imath/${WYNPIX_DEPS_INSTALL_NAME}")

@@ -370,4 +370,4 @@ QImageIOHandler *RarPlugin::create(QIODevice *device, const QByteArray &format) 
     return handler;
 }
 
-#include "moc_rar.cpp"
+#include "moc_rar_p.cpp"

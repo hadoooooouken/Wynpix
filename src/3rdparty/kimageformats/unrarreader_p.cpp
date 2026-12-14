@@ -1,8 +1,9 @@
-﻿/*
+/*
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
 #include "unrarreader_p.h"
+#include "archivepageutils_p.h"
 
 // Windows types (HANDLE, LPARAM, CALLBACK, …) must be visible before dll.hpp.
 #ifndef WIN32_LEAN_AND_MEAN
@@ -19,12 +20,13 @@
 // not on this translation unit.  We only consume the public C API declared here.
 #include "dll.hpp"
 
-#include <QCollator>
+#include <QFileInfo>
 #include <QString>
 #include <QVector>
 
 #include <algorithm>
 #include <limits>
+#include <utility>
 #include <wchar.h>
 
 namespace WynpixRarInternal {
@@ -45,69 +47,10 @@ constexpr size_t kRarFileNameBufferChars =
     sizeof(RARHeaderDataEx::FileNameW) / sizeof(wchar_t);
 constexpr size_t kRarMaximumReliableFileNameChars = kRarFileNameBufferChars - 1;
 
-// Determine an image format tag from a file path.
-// Returns an empty QByteArray for unsupported / non-image extensions.
-QByteArray rarPageFormat(const QString &path)
-{
-    const int dot = path.lastIndexOf(u'.');
-    if (dot < 0)
-        return {};
-
-    const QByteArray suffix = path.mid(dot + 1).toLower().toLatin1();
-
-    // Mirrors the format set accepted by the 7z / CBZ plugins.
-    static const QByteArray kSupported[] = {
-        "jpg", "jpeg", "png", "webp", "avif", "jxl",
-        "heic", "heif", "bmp", "gif", "tif", "tiff", "qoi"
-    };
-    for (const QByteArray &s : kSupported) {
-        if (suffix == s) {
-            // Canonicalise the reader hint: "tif" → "tiff".
-            if (suffix == "tif")
-                return QByteArray("tiff");
-            return suffix;
-        }
-    }
-    return {};
-}
-
-// Reject path components that indicate junk, hidden, or traversal entries.
-// Mirrors the identical check in the 7z plugin.
-bool isRarHiddenOrJunkPath(QString path)
-{
-    path.replace(u'\\', u'/');
-    if (path.startsWith(u'/'))
-        return true;
-
-    const QStringList parts = path.split(u'/', Qt::SkipEmptyParts);
-    if (parts.isEmpty())
-        return true;
-
-    for (const QString &part : parts) {
-        if (part == u".." || part.startsWith(u'.')
-            || part.compare(u"__MACOSX", Qt::CaseInsensitive) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Natural-order comparator used to sort collected image entries.
-// Uses QCollator with numeric mode and case-insensitive comparison,
-// with a secondary case-sensitive tiebreak — identical to the 7z plugin.
 bool rarNaturalPathLessThan(const RarPageEntry &left, const RarPageEntry &right)
 {
-    static thread_local QCollator collator = [] {
-        QCollator c;
-        c.setNumericMode(true);
-        c.setCaseSensitivity(Qt::CaseInsensitive);
-        return c;
-    }();
-
-    const int cmp = collator.compare(left.path, right.path);
-    if (cmp != 0)
-        return cmp < 0;
-    return QString::compare(left.path, right.path, Qt::CaseSensitive) < 0;
+    return WynpixArchiveUtils::naturalPathLessThan(left.path, right.path);
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +71,7 @@ using UniqueRarHandle = std::unique_ptr<void, RarHandleDeleter>;
 struct ExtractionContext {
     QByteArray *data = nullptr;
     quint64 maxBytes = 0;
+    const UnrarReader::CancelCheck *isCancelled = nullptr;
     bool aborted = false;
 };
 
@@ -163,8 +107,12 @@ int CALLBACK rarExtractionCallback(UINT msg, LPARAM userData, LPARAM p1, LPARAM 
     switch (msg) {
     case UCM_PROCESSDATA: {
         auto *ctx = reinterpret_cast<ExtractionContext *>(static_cast<uintptr_t>(userData));
-        if (!ctx || ctx->aborted)
+        if (!ctx || ctx->aborted
+            || (ctx->isCancelled && (*ctx->isCancelled)())) {
+            if (ctx)
+                ctx->aborted = true;
             return -1;
+        }
 
         // p1 is the data pointer (LPARAM is LONG_PTR, 64-bit on x64).
         const auto *addr = reinterpret_cast<const char *>(static_cast<uintptr_t>(p1));
@@ -224,6 +172,7 @@ int CALLBACK rarListingCallbackImpl(UINT msg, LPARAM /*userData*/, LPARAM /*p1*/
 struct UnrarReader::Impl {
     QString filePath;
     QVector<RarPageEntry> entries; // naturally-sorted image entries
+    bool isSolidArchive = false;
     bool initialized = false;
 };
 
@@ -329,13 +278,13 @@ bool UnrarReader::initialize(const QString &filePath, quint64 archiveSize)
         path.replace(u'\\', u'/');
 
         // Reject traversal / hidden / junk entries.
-        if (isRarHiddenOrJunkPath(path)) {
+        if (WynpixArchiveUtils::isHiddenOrJunkPath(path)) {
             ++scanOrder;
             continue;
         }
 
         // Only accept entries whose extension maps to a supported image format.
-        const QByteArray fmt = rarPageFormat(path);
+        const QByteArray fmt = WynpixArchiveUtils::pageFormat(path);
         if (fmt.isEmpty()) {
             ++scanOrder;
             continue;
@@ -364,6 +313,7 @@ bool UnrarReader::initialize(const QString &filePath, quint64 archiveSize)
     std::sort(m_impl->entries.begin(), m_impl->entries.end(), rarNaturalPathLessThan);
 
     m_impl->filePath = filePath;
+    m_impl->isSolidArchive = isSolidArchive;
     m_impl->initialized = true;
     return true;
 }
@@ -470,7 +420,140 @@ void UnrarReader::close()
     m_impl->entries.clear();
     m_impl->entries.squeeze();
     m_impl->filePath.clear();
+    m_impl->isSolidArchive = false;
     m_impl->initialized = false;
+}
+
+bool UnrarReader::iterateImageEntries(const QString &filePath,
+                                      const StreamEntryCallback &onEntry,
+                                      const CancelCheck &isCancelled)
+{
+    if (!onEntry || filePath.isEmpty())
+        return false;
+    if (isCancelled && isCancelled())
+        return false;
+
+    const QFileInfo fileInfo(filePath);
+    const qint64 rawSize = fileInfo.size();
+    if (!fileInfo.isFile() || rawSize <= 0)
+        return false;
+
+    UnrarReader reader;
+    if (!reader.initialize(filePath, static_cast<quint64>(rawSize)))
+        return false;
+    if (isCancelled && isCancelled())
+        return false;
+
+    struct TargetEntry {
+        quint32 archiveOrder = 0;
+        int sortedPageIndex = 0;
+        QByteArray format;
+        quint64 uncompressedSize = 0;
+    };
+
+    QVector<TargetEntry> targets;
+    const QVector<RarPageEntry> &entries = reader.m_impl->entries;
+    targets.reserve(entries.size());
+    for (int i = 0; i < entries.size(); ++i) {
+        const RarPageEntry &entry = entries.at(i);
+        targets.push_back({entry.archiveOrder, i, entry.format, entry.uncompressedSize});
+    }
+
+    std::sort(targets.begin(), targets.end(),
+              [](const TargetEntry &left, const TargetEntry &right) {
+                  return left.archiveOrder < right.archiveOrder;
+              });
+
+    const std::wstring wpath = filePath.toStdWString();
+    QByteArray currentData;
+    ExtractionContext ctx;
+    ctx.data = &currentData;
+    ctx.maxBytes = 0;
+    ctx.isCancelled = &isCancelled;
+    ctx.aborted = false;
+
+    RAROpenArchiveDataEx openData{};
+    openData.ArcNameW = const_cast<wchar_t *>(wpath.c_str());
+    openData.OpenMode = RAR_OM_EXTRACT;
+    openData.OpFlags = ROADOF_SHARED;
+    openData.Callback = rarExtractionCallback;
+    openData.UserData = reinterpret_cast<LPARAM>(&ctx);
+
+    UniqueRarHandle handle(RAROpenArchiveEx(&openData));
+    if (!handle || openData.OpenResult != ERAR_SUCCESS)
+        return false;
+    if (openData.Flags & ROADF_ENCHEADERS)
+        return false;
+
+    const bool isSolid = reader.m_impl->isSolidArchive
+        || ((openData.Flags & ROADF_SOLID) != 0);
+
+    quint32 scanOrder = 0;
+    qsizetype targetCursor = 0;
+
+    while (targetCursor < targets.size()) {
+        if (isCancelled && isCancelled())
+            return false;
+
+        RARHeaderDataEx header{};
+        const int readResult = RARReadHeaderEx(handle.get(), &header);
+        if (readResult == ERAR_END_ARCHIVE || readResult != ERAR_SUCCESS)
+            break;
+
+        const TargetEntry &target = targets.at(targetCursor);
+        if (scanOrder == target.archiveOrder) {
+            if (header.Flags & RHDF_ENCRYPTED) {
+                onEntry(target.sortedPageIndex, target.format, QByteArray(), false);
+                ++targetCursor;
+                if (isSolid)
+                    break;
+                const int skipResult = RARProcessFileW(handle.get(), RAR_SKIP, nullptr, nullptr);
+                if (skipResult != ERAR_SUCCESS && skipResult != ERAR_END_ARCHIVE)
+                    break;
+                ++scanOrder;
+                continue;
+            }
+
+            currentData.clear();
+            ctx.maxBytes = target.uncompressedSize;
+            ctx.aborted = false;
+
+            const int processResult =
+                RARProcessFileW(handle.get(), RAR_TEST, nullptr, nullptr);
+
+            if (isCancelled && isCancelled())
+                return false;
+
+            const bool ok = (processResult == ERAR_SUCCESS && !ctx.aborted && !currentData.isEmpty());
+            onEntry(target.sortedPageIndex, target.format,
+                    ok ? std::move(currentData) : QByteArray(), ok);
+            currentData.clear();
+            ++targetCursor;
+
+            if (!ok && isSolid)
+                break;
+        } else {
+            const int skipResult =
+                RARProcessFileW(handle.get(), RAR_SKIP, nullptr, nullptr);
+            if (skipResult != ERAR_SUCCESS && skipResult != ERAR_END_ARCHIVE)
+                break;
+        }
+
+        ++scanOrder;
+    }
+
+    if (isCancelled && isCancelled())
+        return false;
+
+    while (targetCursor < targets.size()) {
+        if (isCancelled && isCancelled())
+            return false;
+        const TargetEntry &remaining = targets.at(targetCursor);
+        onEntry(remaining.sortedPageIndex, remaining.format, QByteArray(), false);
+        ++targetCursor;
+    }
+
+    return true;
 }
 
 } // namespace WynpixRarInternal

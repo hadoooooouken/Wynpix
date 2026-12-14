@@ -28,6 +28,7 @@ target_sources(wynpix PRIVATE
     imagelib.cpp
     inputmap.cpp
     keyboardrepeat.cpp
+    pdfmutex.h
     randomizer.cpp
     scalelimits.h
     script.cpp

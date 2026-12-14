@@ -6,34 +6,19 @@
 #include "zipreader_p.h"
 
 #include <QBuffer>
-#include <QCollator>
-#include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
-#include <QSet>
-#include <QStringList>
 #include <QVector>
 
-#include <algorithm>
 #include <limits>
 #include <utility>
 
 namespace
 {
 
-constexpr quint64 kMaximumPageSourceBytes = 256ULL * WynpixZipInternal::kBytesPerMebibyte;
 constexpr qint64 kMaximumImageDimension = 300'000;
 constexpr quint64 kMaximumSourcePixels = 128ULL * 1024ULL * 1024ULL;
 constexpr quint64 kMaximumDecodedImageBytes = 512ULL * WynpixZipInternal::kBytesPerMebibyte;
-
-struct ArchivePageEntry
-{
-    quint32 index = 0;
-    QString path;
-    QByteArray format;
-    quint64 compressedSize = 0;
-    quint64 uncompressedSize = 0;
-};
 
 bool checkedMultiply(quint64 lhs, quint64 rhs, quint64 &result)
 {
@@ -65,60 +50,6 @@ bool isDecodedImageAllowed(const QImage &image)
 
     const qsizetype bytes = image.sizeInBytes();
     return bytes > 0 && static_cast<quint64>(bytes) <= kMaximumDecodedImageBytes;
-}
-
-QByteArray pageFormat(const QString &path)
-{
-    const QByteArray suffix = QFileInfo(path).suffix().toLower().toLatin1();
-    static const QSet<QByteArray> supportedFormats = {
-        "jpg", "jpeg", "png", "webp", "avif", "jxl", "heic", "heif",
-        "bmp", "gif", "tif", "tiff", "qoi"
-    };
-
-    if (!supportedFormats.contains(suffix)) {
-        return {};
-    }
-    if (suffix == "tif") {
-        return "tiff";
-    }
-    return suffix;
-}
-
-bool isHiddenOrJunkPath(QString path)
-{
-    path.replace(u'\\', u'/');
-    if (path.startsWith(u'/')) {
-        return true;
-    }
-
-    const QStringList components = path.split(u'/', Qt::SkipEmptyParts);
-    if (components.isEmpty()) {
-        return true;
-    }
-
-    for (const QString &component : components) {
-        if (component == u".." || component.startsWith(u'.')
-            || component.compare(u"__MACOSX", Qt::CaseInsensitive) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool naturalPathLessThan(const ArchivePageEntry &left, const ArchivePageEntry &right)
-{
-    static thread_local QCollator collator = [] {
-        QCollator value;
-        value.setNumericMode(true);
-        value.setCaseSensitivity(Qt::CaseInsensitive);
-        return value;
-    }();
-
-    const int comparison = collator.compare(left.path, right.path);
-    if (comparison != 0) {
-        return comparison < 0;
-    }
-    return QString::compare(left.path, right.path, Qt::CaseSensitive) < 0;
 }
 
 } // namespace
@@ -154,31 +85,10 @@ public:
             return false;
         }
 
-        const quint32 count = zipReader.entryCount();
-        pages.reserve(static_cast<qsizetype>(count));
-        for (quint32 index = 0; index < count; ++index) {
-            WynpixZipInternal::ZipEntryStat stat;
-            if (!zipReader.entryStat(index, stat)) {
-                pages.clear();
-                restoreDevicePosition();
-                return false;
-            }
-
-            QString normalizedPath = stat.name;
-            normalizedPath.replace(u'\\', u'/');
-            const QByteArray format = pageFormat(normalizedPath);
-            if (stat.directory || stat.encrypted || !stat.supported || format.isEmpty()
-                || isHiddenOrJunkPath(normalizedPath) || stat.compressedSize == 0
-                || stat.uncompressedSize == 0 || stat.compressedSize > kMaximumPageSourceBytes
-                || stat.uncompressedSize > kMaximumPageSourceBytes) {
-                continue;
-            }
-
-            pages.push_back({stat.index, std::move(normalizedPath), format,
-                             stat.compressedSize, stat.uncompressedSize});
+        if (!WynpixZipInternal::collectZipPages(zipReader, pages)) {
+            restoreDevicePosition();
+            return false;
         }
-
-        std::sort(pages.begin(), pages.end(), naturalPathLessThan);
         if (currentPage >= pages.size()) {
             currentPage = 0;
         }
@@ -198,7 +108,7 @@ public:
             return true;
         }
 
-        const ArchivePageEntry &page = pages.at(currentPage);
+        const WynpixZipInternal::ZipPageEntry &page = pages.at(currentPage);
         QByteArray extracted;
         if (!zipReader.extractEntry(page.index, page.uncompressedSize, extracted,
                                     page.compressedSize)) {
@@ -240,7 +150,7 @@ public:
     mutable bool indexAttempted = false;
     mutable WynpixZipInternal::DeviceReadContext readContext;
     mutable WynpixZipInternal::ZipReader zipReader;
-    mutable QVector<ArchivePageEntry> pages;
+    mutable QVector<WynpixZipInternal::ZipPageEntry> pages;
     mutable int currentPage = 0;
     mutable QByteArray pageData;
     mutable int cachedPage = -1;

@@ -44,6 +44,8 @@ void QuickOverlayActions::connectActions() {
             &OverlayCoordinator::toggleColorAdjustments);
     connect(&actions, &ActionManager::casSettings, coordinator,
             &OverlayCoordinator::toggleCasSettings);
+    connect(&actions, &ActionManager::togglePageOverview, coordinator->pageOverview(),
+            &PageOverviewController::toggleOverview);
 }
 
 void QuickOverlayActions::connectModels() {

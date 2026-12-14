@@ -292,6 +292,10 @@ target_link_libraries(wynpix PRIVATE
     # Win32 Shell / COM APIs (Recycle Bin restoration).
     shell32
     ole32
+    # Archive readers shared with kimg_cbz, kimg_7z and kimg_rar for Page Overview.
+    wynpix_miniz
+    wynpix_7z_reader
+    wynpix_unrar_reader
 )
 
 # Qt Quick UI: static QML modules, imported through their static plugins

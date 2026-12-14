@@ -47,6 +47,7 @@ qt_add_executable(wynpix_tests
     tst_fileoperations.cpp
     tst_trashundo.cpp
     tst_clipboard.cpp
+    tst_pageoverview.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
@@ -102,6 +103,11 @@ qt_add_executable(wynpix_tests
     # ImageSizeProvider and DocumentInfo format/header sizing (tst_folderview.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/components/imagesizeprovider.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/documentinfo.cpp"
+    # Page Overview cache, provider and controller (tst_pageoverview.cpp).
+    "${WYNPIX_APP_SOURCE_DIR}/components/pageoverview/pagethumbnailcache.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/pageoverview/pagethumbnailimageprovider.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/pageoverview/pagethumbnailcontroller.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/djvureader.cpp"
 )
 
 # Components under test are compiled from the application sources and use
@@ -118,8 +124,13 @@ target_link_libraries(wynpix_tests PRIVATE
     # SingleInstanceChannel (QLocalServer / QLocalSocket).
     Qt6::Network
     Qt6::Sql
+    Qt6::Pdf
     Qt6::Test
     Qt6::Quick
+    djvudec
+    wynpix_miniz
+    wynpix_7z_reader
+    wynpix_unrar_reader
     # TileGrid, ImageFilterMode (moc data of RenderEnums), colour transform
     # plans and ColorLutBuilder.
     wynpix_render
@@ -141,6 +152,14 @@ if(TARGET kimg_png)
     add_dependencies(wynpix_tests kimg_png)
     target_compile_definitions(wynpix_tests PRIVATE
         WYNPIX_TEST_PNG_PLUGIN="$<TARGET_FILE:kimg_png>")
+endif()
+
+if(TARGET kimg_cbz AND TARGET kimg_7z AND TARGET kimg_rar)
+    add_dependencies(wynpix_tests kimg_cbz kimg_7z kimg_rar)
+    target_compile_definitions(wynpix_tests PRIVATE
+        WYNPIX_TEST_CBZ_PLUGIN="$<TARGET_FILE:kimg_cbz>"
+        WYNPIX_TEST_7Z_PLUGIN="$<TARGET_FILE:kimg_7z>"
+        WYNPIX_TEST_RAR_PLUGIN="$<TARGET_FILE:kimg_rar>")
 endif()
 
 wynpix_configure_test(wynpix_tests)
