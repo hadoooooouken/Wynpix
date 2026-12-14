@@ -84,6 +84,7 @@ struct FolderViewSettings {
   // The full-exit button in the top bar is shown only when closing suspends
   // to standby.
   bool standbyMode{};
+  bool hideTabBarWhenSingle{};
 
   friend bool operator==(const FolderViewSettings &,
                          const FolderViewSettings &) = default;

@@ -21,8 +21,15 @@ FocusScope {
 
     readonly property FolderGridController gridController: controller.grid
     readonly property FolderPeekController peekController: controller.peek
+    readonly property TabManager tabManager: controller.tabManager
+    readonly property bool hasTabError: tabManager !== null && tabManager.activeTabHasError
     readonly property int peekOverlayMargin: 28
     readonly property int peekCardBorderWidth: 1
+    readonly property int errorOverlayIconSize: 32
+    readonly property int errorOverlaySpacing: 12
+    readonly property int errorOverlayPadding: 24
+    readonly property int errorMaxTextWidth: 520
+    readonly property int errorButtonSpacing: 8
 
     // FolderView::setupUi() sizes.
     readonly property int placesButtonWidth: 40
@@ -131,12 +138,23 @@ FocusScope {
         color: Theme.tokens.surfaceView
     }
 
+    FolderTabBar {
+        id: tabBar
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        visible: root.tabManager !== null && root.tabManager.tabBarVisible
+        tabManager: root.tabManager
+        returnFocusTarget: folderGrid
+    }
+
     Rectangle {
         id: topBar
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.top: tabBar.visible ? tabBar.bottom : parent.top
         height: topBarFlow.implicitHeight
         color: Theme.tokens.surfaceBar
 
@@ -548,12 +566,84 @@ FocusScope {
             controller: root.controller
         }
 
-        FolderGridView {
-            id: folderGrid
-
+        Item {
             SplitView.fillWidth: true
-            controller: root.gridController
-            focus: true
+
+            FolderGridView {
+                id: folderGrid
+
+                anchors.fill: parent
+                visible: !root.hasTabError
+                controller: root.gridController
+                focus: !root.hasTabError
+            }
+
+            Item {
+                id: tabErrorState
+
+                anchors.fill: parent
+                visible: root.hasTabError
+
+                ColumnLayout {
+                    anchors.centerIn: parent
+                    width: Math.min(root.errorMaxTextWidth, Math.max(0, parent.width - root.errorOverlayPadding * 2))
+                    spacing: root.errorOverlaySpacing
+
+                    IconGlyph {
+                        Layout.alignment: Qt.AlignHCenter
+                        icon: FluentIcons.ErrorCircle20
+                        size: root.errorOverlayIconSize
+                        color: Theme.tokens.statusError
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: qsTr("Folder is unavailable")
+                        font.bold: true
+                        color: Theme.tokens.textPrimary
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WrapAnywhere
+                        text: root.tabManager ? root.tabManager.activeTabPath : ""
+                        color: Theme.tokens.textSecondary
+                    }
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        visible: text.length > 0
+                        text: root.tabManager ? root.tabManager.activeTabErrorMessage : ""
+                        color: Theme.tokens.textSecondary
+                    }
+
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: root.errorButtonSpacing
+
+                        Button {
+                            text: qsTr("Retry")
+                            highlighted: true
+                            onClicked: {
+                                if (root.tabManager)
+                                    root.tabManager.retryActiveTab();
+                            }
+                        }
+
+                        Button {
+                            text: qsTr("Close tab")
+                            onClicked: {
+                                if (root.tabManager)
+                                    root.tabManager.closeActiveTab();
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

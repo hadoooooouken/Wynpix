@@ -15,6 +15,8 @@
 
 #include <optional>
 
+#include "components/foldertabs/tabmanager.h"
+#include "components/foldertabs/tabstate.h"
 #include "gui/quick/bridges/settingsenums.h"
 #include "gui/quick/bridges/uisettings.h"
 #include "gui/quick/ui/folderview/bookmarksmodel.h"
@@ -48,6 +50,7 @@ class FolderViewController : public QObject {
     QML_UNCREATABLE("Provided by the Quick UI host")
     Q_PROPERTY(FolderGridController *grid READ grid CONSTANT FINAL)
     Q_PROPERTY(FolderPeekController *peek READ peek NOTIFY peekChanged FINAL)
+    Q_PROPERTY(TabManager *tabManager READ tabManager NOTIFY tabManagerChanged FINAL)
     Q_PROPERTY(BookmarksModel *bookmarks READ bookmarks CONSTANT FINAL)
     Q_PROPERTY(FormatFilterModel *formatFilter READ formatFilter CONSTANT FINAL)
     Q_PROPERTY(QAbstractItemModel *folderTree READ folderTree NOTIFY folderTreeChanged FINAL)
@@ -87,6 +90,7 @@ public:
 
     [[nodiscard]] FolderGridController *grid() const;
     [[nodiscard]] FolderPeekController *peek() const;
+    [[nodiscard]] TabManager *tabManager() const;
     [[nodiscard]] BookmarksModel *bookmarks();
     [[nodiscard]] FormatFilterModel *formatFilter();
     [[nodiscard]] QAbstractItemModel *folderTree() const;
@@ -110,7 +114,11 @@ public:
 
     // --- application (Quick UI host) -------------------------------------
     void applySettings(const UiSettingsSnapshot &settings);
+    void applyGlobalSettings(const UiSettingsSnapshot &settings);
+    void applyTabState(const TabState &tab);
+    [[nodiscard]] bool isApplyingTabState() const;
     void setPeek(FolderPeekController *peek);
+    void setTabManager(TabManager *tabManager);
     // The folder view is the window's view; the first activation creates
     // the content and asks for the folder tree.
     void setActive(bool active);
@@ -165,6 +173,7 @@ public:
 
 signals:
     void peekChanged();
+    void tabManagerChanged();
     void folderTreeChanged();
     void currentFolderChanged();
     // The tree should scroll the current folder into view (again: each
@@ -219,6 +228,7 @@ private:
 
     FolderGridController &mGrid;
     QPointer<FolderPeekController> mPeek;
+    QPointer<TabManager> mTabManager;
     BookmarksModel mBookmarks;
     FormatFilterModel mFormatFilter;
     QString mHomePath;
@@ -228,6 +238,7 @@ private:
     bool mActive = false;
     bool mCreated = false;
     bool mFullscreen = false;
+    bool mApplyingTabState = false;
     QString mDirectoryPath;
     SettingsEnums::SortingMode mSortingMode = SettingsEnums::SortingMode::Name;
     SettingsEnums::SortingMode mFolderSortingMode = SettingsEnums::SortingMode::Name;

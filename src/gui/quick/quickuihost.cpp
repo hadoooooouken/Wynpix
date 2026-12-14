@@ -142,6 +142,7 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
       mFolderGrid(*mFolderGridView, BridgeSnapshots::readUiSettings(settings)),
       mFolderPeek(*mFolderGridView, mFolderPeekLoader,
                   BridgeSnapshots::readUiSettings(settings)),
+      mTabManager(QDir::homePath(), settings.hideTabBarWhenSingle()),
       mFolderView(mFolderGrid, BridgeSnapshots::readUiSettings(settings), QDir::homePath()),
       mFolderViewActions(QuickFolderViewContext{
           .folderView = mFolderView,
@@ -151,6 +152,7 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
           .settings = settings,
           .actions = actionManager,
           .peek = &mFolderPeek,
+          .tabManager = &mTabManager,
       }),
       mDialogs(mDialogCoordinator, settings),
       mSettingsStore(settings, actionManager, scriptManager),
@@ -288,9 +290,41 @@ void QuickUiHost::connectThumbnailPanel() {
 // "Add more" button, keeps a list.
 void QuickUiHost::connectFolderView() {
   mFolderView.setPeek(&mFolderPeek);
+  mFolderView.setTabManager(&mTabManager);
+  mTabManager.setViewDefaults({
+      .sortingMode = static_cast<int>(mSettings.sortingMode()),
+      .folderSortingMode = static_cast<int>(mSettings.folderIconSortingMode()),
+      .iconSize = mSettings.folderViewIconSize(),
+      .masonryEnabled = mSettings.folderViewMasonry(),
+  });
+  if (const std::optional<TabSessionData> session =
+          TabSessionData::fromJson(mSettings.folderTabSession())) {
+    mTabManager.restoreSession(*session, true);
+  }
+  mTabManager.setSnapshotProvider([this]() -> TabActiveSnapshot {
+    return {
+        .scrollAnchorPath = {},
+        .scrollFallbackY = mFolderGrid.model()->viewOffset(),
+        .selectedPaths = {},
+        .hasSelectionAndAnchor = false,
+        .nameFilter = mFolderView.nameFilter(),
+        .formatFilter = mFolderView.formatFilter()->checkedExtensions(),
+        .sortingMode = mFolderView.sortingMode(),
+        .folderSortingMode = mFolderView.folderSortingMode(),
+        .iconSize = mFolderGrid.iconSize(),
+        .masonryEnabled = mFolderGrid.masonryEnabled(),
+    };
+  });
+  NotificationOverlayModel *messages = mOverlays.messages();
+  QObject::connect(&mTabManager, &TabManager::notificationRequested, messages,
+                   [messages](const QString &message) {
+                     messages->showMessage(message);
+                   });
+  QObject::connect(&mTabManager, &TabManager::sessionChanged, &mSettings, [this]() {
+    mSettings.setFolderTabSession(mTabManager.exportSession().toJson());
+  });
   mFolderGrid.setLabelFont(mThemeBridge.fonts().body);
   mFolderGrid.setDevicePixelRatio(qGuiApp->devicePixelRatio());
-  NotificationOverlayModel *messages = mOverlays.messages();
   QObject::connect(&mFolderPeek, &FolderPeekController::notificationRequested,
                    messages, [messages](const QString &message) {
                      messages->showError(message);
@@ -329,7 +363,14 @@ void QuickUiHost::onSettingsChanged() {
   mThumbnailPanel.applySettings(snapshot);
   mCrop.applySettings(snapshot);
   mFolderPeek.applySettings(snapshot);
-  mFolderView.applySettings(snapshot);
+  mTabManager.setHideWhenSingleTab(snapshot.folderView.hideTabBarWhenSingle);
+  mTabManager.setViewDefaults({
+      .sortingMode = static_cast<int>(mSettings.sortingMode()),
+      .folderSortingMode = static_cast<int>(mSettings.folderIconSortingMode()),
+      .iconSize = mSettings.folderViewIconSize(),
+      .masonryEnabled = mSettings.folderViewMasonry(),
+  });
+  mFolderView.applyGlobalSettings(snapshot);
   mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
   mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());
   mThemeBridge.apply(BridgeSnapshots::readTheme(mSettings));
@@ -496,6 +537,7 @@ bool QuickUiHost::start() {
           .crop = mCrop,
           .folderView = mFolderView,
           .folderViewActions = mFolderViewActions,
+          .tabManager = mTabManager,
           .viewMode = mViewMode,
           .events = mEvents,
           .settings = mSettings,

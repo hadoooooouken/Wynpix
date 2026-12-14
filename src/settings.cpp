@@ -1572,6 +1572,22 @@ void Settings::setLastFolder(const QString &path) {
   settings->settingsConf->sync();
 }
 //------------------------------------------------------------------------------
+bool Settings::hideTabBarWhenSingle() {
+  return settings->settingsConf->value("hideTabBarWhenSingle", false).toBool();
+}
+
+void Settings::setHideTabBarWhenSingle(bool mode) {
+  settings->settingsConf->setValue("hideTabBarWhenSingle", mode);
+}
+
+QByteArray Settings::folderTabSession() {
+  return settings->stateConf->value("folderTabSession").toByteArray();
+}
+
+void Settings::setFolderTabSession(const QByteArray &json) {
+  settings->stateConf->setValue("folderTabSession", json);
+}
+//------------------------------------------------------------------------------
 QString Settings::excludedCachePaths() {
   QReadLocker locker(&mExcludedPathsLock);
   return mCachedExcludedCachePaths;

@@ -119,6 +119,19 @@ qreal ThumbnailListModel::viewExtent() const {
     return mExtent;
 }
 
+int ThumbnailListModel::firstVisibleIndex() const {
+    const ItemRange range = visibleRange();
+    return range.isValid() ? range.first : -1;
+}
+
+qreal ThumbnailListModel::offsetForItem(int index) const {
+    const ItemRows &itemRows = rows();
+    if (!checkRange(index) || itemRows.rowCount() == 0)
+        return 0.0;
+    const int row = itemRows.rowOf(index);
+    return qBound(0.0, itemRows.rowStart(row), maximumOffset());
+}
+
 bool ThumbnailListModel::canScrollBackward() const {
     return mCanScrollBackward;
 }

@@ -4,8 +4,12 @@
 #include <QPair>
 #include <QSize>
 #include <QString>
+#include <QStringList>
 #include <QtTypes>
 
+#include <optional>
+
+#include "components/foldertabs/tabstate.h"
 #include "settings_types.h"
 
 // Snapshot of the current file and navigation state shown in the window
@@ -58,6 +62,24 @@ public:
     // Opens (or closes, when open) the rename prompt pre-filled with
     // currentName. The chosen name arrives via UiEvents::renameRequested.
     virtual void toggleRenamePrompt(const QString &currentName) = 0;
+
+    // Folder tabs synchronization
+    [[nodiscard]] virtual bool hasRestoredTabs() const = 0;
+    virtual void loadInitialRestoredTab() = 0;
+    virtual void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) = 0;
+    virtual void openFolderInNewTab(const QString &dirPath) = 0;
+    [[nodiscard]] virtual std::optional<TabState> activeTabState() const = 0;
+    virtual void syncActiveTabNavigation(const QString &path, const QStringList &backStack,
+                                         const QStringList &forwardStack) = 0;
+    virtual void setActiveTabError(quint64 tabId, bool hasError, const QString &message) = 0;
+    [[nodiscard]] virtual int folderViewFirstVisibleIndex() const = 0;
+    [[nodiscard]] virtual qreal folderViewScrollOffset() const = 0;
+    virtual void saveTabScrollAndSelection(quint64 tabId, const QString &anchorPath,
+                                           qreal fallbackY,
+                                           const QStringList &selectedPaths) = 0;
+    virtual void applyTabViewState(const TabState &tab) = 0;
+    virtual void restoreFolderViewScroll(int anchorIndex, qreal fallbackY) = 0;
+    virtual void persistTabSession() = 0;
 
 protected:
     IShellPort() = default;

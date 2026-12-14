@@ -44,6 +44,7 @@ qt_add_qml_module(wynpix_ui
         folderview/folderpeekcontroller.h
         folderview/folderpeekloader.cpp
         folderview/folderpeekloader.h
+        folderview/foldertabtypes.h
         folderview/folderviewcontroller.cpp
         folderview/folderviewcontroller.h
         folderview/formatfiltermodel.cpp
@@ -128,6 +129,7 @@ qt_add_qml_module(wynpix_ui
         FloatingMessage.qml
         FolderGridView.qml
         FolderMasonryView.qml
+        FolderTabBar.qml
         FolderView.qml
         FormatFilterComboBox.qml
         FullscreenInfoOverlay.qml

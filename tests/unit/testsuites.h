@@ -44,4 +44,5 @@ int runComfyJsonSanitizerTests(int argc, char **argv);
 int runFileOperationsTests(int argc, char **argv);
 int runTrashUndoTests(int argc, char **argv);
 int runClipboardTests(int argc, char **argv);
+int runFolderTabsTests(int argc, char **argv);
 int runPageOverviewTests(int argc, char **argv);

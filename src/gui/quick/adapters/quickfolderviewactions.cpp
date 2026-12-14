@@ -3,6 +3,7 @@
 #include <QDir>
 
 #include "components/actionmanager/actionmanager.h"
+#include "components/foldertabs/tabmanager.h"
 #include "gui/quick/adapters/filesystemmodelcustom.h"
 #include "gui/ports/uievents.h"
 #include "gui/quick/adapters/directoryviewadapter.h"
@@ -19,7 +20,8 @@ QuickFolderViewActions::QuickFolderViewActions(const QuickFolderViewContext &con
       gridView(context.gridView),
       events(context.events),
       settings(context.settings),
-      actions(context.actions) {
+      actions(context.actions),
+      mTabManager(context.tabManager) {
     connect(&folderView, &FolderViewController::folderTreeRequested, this,
             &QuickFolderViewActions::createFolderTree);
     connect(&actions, &ActionManager::focusNameFilter, &folderView,
@@ -36,6 +38,7 @@ QuickFolderViewActions::QuickFolderViewActions(const QuickFolderViewContext &con
     }
     forwardIntents();
     forwardGridRequests();
+    connectTabs(context.tabManager);
     storeLayout();
 }
 
@@ -106,6 +109,8 @@ void QuickFolderViewActions::forwardGridRequests() {
     connect(&grid, &FolderGridController::draggedOver, view, &DirectoryViewAdapter::draggedOver);
     connect(&grid, &FolderGridController::openSelectedRequested, view,
             &DirectoryViewAdapter::openSelectedRequested);
+    connect(&grid, &FolderGridController::openDirectoryInNewTabRequested, &events,
+            &UiEvents::openDirectoryIndexInNewTabRequested);
     connect(&grid, &FolderGridController::urlsDropped, view,
             &DirectoryViewAdapter::droppedInto);
     FolderGridController *gridController = &grid;
@@ -147,4 +152,39 @@ void QuickFolderViewActions::storeLayout() {
             &Settings::setPlacesPanelTreeExpanded);
     connect(&folderView, &FolderViewController::bookmarksRequested, store,
             &Settings::setBookmarks);
+}
+
+void QuickFolderViewActions::connectTabs(TabManager *tabManager) {
+    if (!tabManager)
+        return;
+
+    connect(&actions, &ActionManager::folderNewTab, tabManager, &TabManager::createNewTab);
+    connect(&actions, &ActionManager::folderCloseTab, tabManager, &TabManager::closeActiveTab);
+    connect(&actions, &ActionManager::folderNextTab, tabManager, &TabManager::activateNextTab);
+    connect(&actions, &ActionManager::folderPrevTab, tabManager, &TabManager::activatePreviousTab);
+    connect(&actions, &ActionManager::folderTab1, tabManager, [tabManager]() { tabManager->activateTabByNumber(1); });
+    connect(&actions, &ActionManager::folderTab2, tabManager, [tabManager]() { tabManager->activateTabByNumber(2); });
+    connect(&actions, &ActionManager::folderTab3, tabManager, [tabManager]() { tabManager->activateTabByNumber(3); });
+    connect(&actions, &ActionManager::folderTab4, tabManager, [tabManager]() { tabManager->activateTabByNumber(4); });
+    connect(&actions, &ActionManager::folderTab5, tabManager, [tabManager]() { tabManager->activateTabByNumber(5); });
+    connect(&actions, &ActionManager::folderTab6, tabManager, [tabManager]() { tabManager->activateTabByNumber(6); });
+    connect(&actions, &ActionManager::folderTab7, tabManager, [tabManager]() { tabManager->activateTabByNumber(7); });
+    connect(&actions, &ActionManager::folderTab8, tabManager, [tabManager]() { tabManager->activateTabByNumber(8); });
+    connect(&actions, &ActionManager::folderTab9, tabManager, [tabManager]() { tabManager->activateTabByNumber(9); });
+
+    connect(tabManager, &TabManager::tabLoadRequested, &events, &UiEvents::tabLoadRequested);
+
+    FolderViewController *fv = &folderView;
+    const auto syncActiveTabState = [tabManager, fv]() {
+        if (fv->isApplyingTabState())
+            return;
+        tabManager->captureActiveTabState();
+        emit tabManager->sessionChanged();
+    };
+    connect(&folderView, &FolderViewController::sortingSelected, tabManager, syncActiveTabState);
+    connect(&folderView, &FolderViewController::folderSortingSelected, tabManager, syncActiveTabState);
+    connect(&folderView, &FolderViewController::formatFilterSelected, tabManager, syncActiveTabState);
+    connect(&folderView, &FolderViewController::nameFilterSelected, tabManager, syncActiveTabState);
+    connect(&grid, &FolderGridController::masonryEnabledChanged, tabManager, syncActiveTabState);
+    connect(&grid, &FolderGridController::iconSizeCommitted, tabManager, syncActiveTabState);
 }

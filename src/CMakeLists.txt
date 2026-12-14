@@ -53,6 +53,13 @@ add_library(wynpix_viewcomponents STATIC
     components/batchconverter/batchstaging.h
     components/copytargets/copytargetlist.cpp
     components/copytargets/copytargetlist.h
+    # Folder view tab state, model and manager.
+    components/foldertabs/tabmanager.cpp
+    components/foldertabs/tabmanager.h
+    components/foldertabs/tabmodel.cpp
+    components/foldertabs/tabmodel.h
+    components/foldertabs/tabstate.cpp
+    components/foldertabs/tabstate.h
     # Defers image loads while the person steps through the folder rapidly.
     components/navigationthrottle/navigationthrottle.cpp
     components/navigationthrottle/navigationthrottle.h

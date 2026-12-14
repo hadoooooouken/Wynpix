@@ -358,6 +358,11 @@ public:
   QString lastFolder();
   void setLastFolder(const QString &path);
 
+  bool hideTabBarWhenSingle();
+  void setHideTabBarWhenSingle(bool mode);
+  QByteArray folderTabSession();
+  void setFolderTabSession(const QByteArray &json);
+
   QString excludedCachePaths();
   void setExcludedCachePaths(QString paths);
   bool isPathExcludedFromCache(const QString &path);

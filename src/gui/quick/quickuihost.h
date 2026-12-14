@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 
+#include "components/foldertabs/tabmanager.h"
 #include "components/pageoverview/pagethumbnailcache.h"
 #include "components/pageoverview/pagethumbnailcontroller.h"
 #include "components/viewertoggles/appviewertogglestore.h"
@@ -137,6 +138,7 @@ private:
   FolderGridController mFolderGrid;
   AppFolderPeekLoader mFolderPeekLoader;
   FolderPeekController mFolderPeek;
+  TabManager mTabManager;
   FolderViewController mFolderView;
   QuickFolderViewActions mFolderViewActions;
   DialogCoordinator mDialogCoordinator;

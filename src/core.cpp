@@ -494,6 +494,10 @@ Core::Core(const UiPorts &ports)
           });
   connect(fileOpController.get(), &FileOpController::finished,
           clipboardController.get(), &ClipboardController::onFileOperationFinished);
+  connect(qGuiApp, &QGuiApplication::aboutToQuit, this, [this]() {
+    saveActiveTabScrollAndSelection();
+    ui.shell.persistTabSession();
+  });
 
   QVersionNumber lastVersion = settings->lastVersion();
   if (settings->firstRun())
@@ -576,6 +580,7 @@ void Core::onSettingsChanged() {
       lastThumbPanelStyle = newThumbPanelStyle;
 
       if (folderSortingChanged) {
+          folderViewPresenter.setFolderIconSortingMode(newFolderIconSortingMode);
           ui.shell.notifyFolderSortingChanged(newFolderIconSortingMode);
       }
   }
@@ -680,7 +685,7 @@ void Core::processRaiseWindowRequest(const QString &pathReceived) {
   if (m_resumeFromStandby) {
       m_resumeFromStandby = false;
       if (!pathReceived.isEmpty()) {
-          loadPath(pathReceived);
+          openExternalPath(pathReceived);
       } else if (!hasActiveState()) {
           loadDefaultPath();
       } else {
@@ -695,7 +700,7 @@ void Core::processRaiseWindowRequest(const QString &pathReceived) {
       }
   } else {
       if (!pathReceived.isEmpty()) {
-          loadPath(pathReceived);
+          openExternalPath(pathReceived);
       } else if (!hasActiveState()) {
           loadDefaultPath();
       }
@@ -818,6 +823,10 @@ void Core::connectUiEvents() {
   connect(events, &UiEvents::saveRequested, this, &Core::saveCurrentFile);
   connect(events, &UiEvents::clearThumbnailCacheRequested, this,
           &Core::onClearThumbnailCacheRequested);
+  connect(events, &UiEvents::tabLoadRequested, this,
+          &Core::onTabLoadRequested);
+  connect(events, &UiEvents::openDirectoryIndexInNewTabRequested, this,
+          &Core::onOpenDirectoryIndexInNewTabRequested);
   connect(events, &UiEvents::batchConversionRequested, this,
           &Core::showBatchConverter);
   connect(events, &UiEvents::batchAddRequested, this,
@@ -1016,6 +1025,26 @@ void Core::onModelLoaded() {
     // leaving the view on the first item.
     folderViewPresenter.selectAndFocus(pendingFolderViewSelectPath);
     pendingFolderViewSelectPath.clear();
+  }
+  if (mPendingTabRestore.has_value()) {
+    const PendingTabRestore restore = *mPendingTabRestore;
+    mPendingTabRestore.reset();
+    const std::optional<TabState> activeTab = ui.shell.activeTabState();
+    if (activeTab && activeTab->id == restore.tabId) {
+      const bool hasScrollRestore =
+          !restore.scrollAnchorPath.isEmpty() || restore.scrollFallbackY > 0.0;
+      if (!restore.selectedPaths.isEmpty()) {
+        if (hasScrollRestore)
+          folderViewPresenter.selectPathsWithoutFocus(restore.selectedPaths);
+        else
+          folderViewPresenter.selectAndFocus(restore.selectedPaths);
+      }
+      if (hasScrollRestore) {
+        const int anchorIdx =
+            folderViewPresenter.viewIndexForPath(restore.scrollAnchorPath);
+        ui.shell.restoreFolderViewScroll(anchorIdx, restore.scrollFallbackY);
+      }
+    }
   }
   // A subfolder or adjacent folder was activated in document mode: the async
   // directory scan has finished, so we can now load the first or last image
@@ -1366,8 +1395,14 @@ void Core::enableFolderView() {
           setDirectory(dirToLoad);
           blockHistory = false;
       }
+  } else if (model && model->directoryPath().isEmpty() && !state.hasActiveImage) {
+      if (ui.shell.hasRestoredTabs()) {
+          ui.shell.loadInitialRestoredTab();
+      } else {
+          loadDefaultPath();
+      }
   }
-  
+
   ui.viewMode.enableFolderView();
 }
 
@@ -1500,7 +1535,7 @@ void Core::onDropIn(const QList<QUrl> &urls, QObject *source) {
   if (source == this || urls.isEmpty())
     return;
   // try to open first file in the list
-  loadPath(urls.constFirst().toLocalFile());
+  openExternalPath(urls.constFirst().toLocalFile());
 }
 
 // drag'n'drop
@@ -2622,6 +2657,43 @@ bool Core::loadPath(QString path) {
   return success;
 }
 
+bool Core::openExternalPath(QString path) {
+  if (path.isEmpty())
+    return false;
+  if (path.startsWith("file://", Qt::CaseInsensitive))
+    path.remove(0, 7);
+
+  QFileInfo fileInfo(path);
+  if (!fileInfo.exists() || (!fileInfo.isDir() && !fileInfo.isFile())) {
+    ui.notifications.showError(tr("Could not open path: ") + path);
+    qDebug() << "Could not open path: " << path;
+    return false;
+  }
+
+  saveActiveTabScrollAndSelection();
+  const QString targetDir =
+      fileInfo.isDir() ? QDir(path).absolutePath() : fileInfo.absolutePath();
+
+  if (fileInfo.isDir()) {
+    ui.shell.activateOrOpenTabForPath(targetDir, true);
+    ui.viewMode.enableFolderView();
+    if (settings->rememberLastFolder())
+      settings->setLastFolder(targetDir);
+    const std::optional<TabState> activeTab = ui.shell.activeTabState();
+    return activeTab && !activeTab->hasError;
+  }
+
+  ui.shell.activateOrOpenTabForPath(targetDir, false);
+  if (const std::optional<TabState> activeTab = ui.shell.activeTabState())
+    applyActiveTabModelConfig(*activeTab);
+  mPendingTabRestore.reset();
+  const bool previousBlockHistory = blockHistory;
+  blockHistory = true;
+  const bool loaded = loadPath(fileInfo.absoluteFilePath());
+  blockHistory = previousBlockHistory;
+  return loaded;
+}
+
 bool Core::setDirectory(QString path) {
   if (model->directoryPath() != path) {
     if (!blockHistory && !model->directoryPath().isEmpty()) {
@@ -2636,6 +2708,7 @@ bool Core::setDirectory(QString path) {
       return false;
     }
     ui.shell.setDirectoryPath(path);
+    ui.shell.syncActiveTabNavigation(path, backHistory, forwardHistory);
     state.directoryPath = path;
   }
   return true;
@@ -2944,6 +3017,7 @@ void Core::onModelItemReady(std::shared_ptr<Image> img, const QString &path) {
 void Core::modelDelayLoad() {
   model->setDirectory(state.directoryPath);
   ui.shell.setDirectoryPath(state.directoryPath);
+  ui.shell.syncActiveTabNavigation(state.directoryPath, backHistory, forwardHistory);
   pendingModelImageSync = true;
 }
 
@@ -2972,6 +3046,7 @@ void Core::onModelSortingChanged(SortingMode mode) {
 
 void Core::onFolderSortingSelected(SortingMode mode) {
   settings->setFolderIconSortingMode(mode);
+  folderViewPresenter.setFolderIconSortingMode(mode);
   ui.shell.notifyFolderSortingChanged(mode);
   folderViewPresenter.reloadModel();
 }
@@ -3128,6 +3203,20 @@ bool Core::hasActiveState() const {
 }
 
 bool Core::loadDefaultPath() {
+    if (ui.shell.hasRestoredTabs()) {
+        if (settings->defaultViewMode() == MODE_FOLDERVIEW) {
+            ui.shell.loadInitialRestoredTab();
+            return ui.shell.activeTabState().has_value();
+        }
+        if (settings->rememberLastFolder() && !settings->lastFolder().isEmpty() && QFileInfo(settings->lastFolder()).exists()) {
+            const QString lastFolder = settings->lastFolder();
+            ui.shell.activateOrOpenTabForPath(lastFolder, false);
+            if (const std::optional<TabState> activeTab = ui.shell.activeTabState())
+                applyActiveTabModelConfig(*activeTab);
+            return loadPath(lastFolder);
+        }
+        return true;
+    }
     if (settings->rememberLastFolder() && !settings->lastFolder().isEmpty() && QFileInfo(settings->lastFolder()).exists()) {
         return loadPath(settings->lastFolder());
     } else if (settings->defaultViewMode() == MODE_FOLDERVIEW) {
@@ -3139,6 +3228,112 @@ bool Core::loadDefaultPath() {
         }
     }
     return true;
+}
+
+void Core::applyActiveTabModelConfig(const TabState &tab) {
+    backHistory = tab.backStack;
+    forwardHistory = tab.forwardStack;
+    ui.shell.applyTabViewState(tab);
+    folderViewPresenter.setFolderIconSortingMode(
+        static_cast<SortingMode>(tab.folderSortingMode));
+    if (model) {
+        model->setSortingMode(static_cast<SortingMode>(tab.sortingMode));
+        model->setFormatFilter(tab.formatFilter);
+        model->setNameFilter(tab.nameFilter);
+    }
+}
+
+void Core::saveActiveTabScrollAndSelection(quint64 tabId) {
+    if (!model)
+        return;
+    quint64 targetId = tabId;
+    if (targetId == 0) {
+        const std::optional<TabState> activeTab = ui.shell.activeTabState();
+        if (!activeTab || activeTab->hasError)
+            return;
+        targetId = activeTab->id;
+    }
+    if (targetId == 0)
+        return;
+    const QString anchorPath =
+        folderViewPresenter.pathAtViewIndex(ui.shell.folderViewFirstVisibleIndex());
+    const qreal fallbackY = ui.shell.folderViewScrollOffset();
+    const QStringList selectedPaths = folderViewPresenter.selectedPaths();
+    ui.shell.saveTabScrollAndSelection(targetId, anchorPath, fallbackY, selectedPaths);
+}
+
+void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
+    if (outgoingTabId != 0 && outgoingTabId != incomingTab.id) {
+        saveActiveTabScrollAndSelection(outgoingTabId);
+    }
+
+    stopSlideshow();
+    navigationThrottle.cancel();
+    navigationPreview.cancel();
+    pendingFolderViewSelectPath.clear();
+    m_pendingDocumentLoad = PendingDocumentLoad::None;
+    mPendingTabRestore.reset();
+
+    if (outgoingTabId != incomingTab.id) {
+        upscaler->reset();
+        aiResizeGeneration++;
+        clearAiResizeBusyUi();
+        ui.viewer.closeImage();
+        state.hasActiveImage = false;
+        state.currentFilePath.clear();
+        state.currentImg.reset();
+    }
+
+    backHistory = incomingTab.backStack;
+    forwardHistory = incomingTab.forwardStack;
+    ui.shell.applyTabViewState(incomingTab);
+    folderViewPresenter.setFolderIconSortingMode(
+        static_cast<SortingMode>(incomingTab.folderSortingMode));
+
+    if (incomingTab.hasError) {
+        model->setDirectory("");
+        state.directoryPath = incomingTab.path;
+        ui.shell.setDirectoryPath(nativeTabPath(incomingTab.path));
+        updateInfoString();
+        return;
+    }
+
+    const bool ok = model->setDirectoryWithConfig(
+        incomingTab.path, static_cast<SortingMode>(incomingTab.sortingMode),
+        incomingTab.formatFilter, incomingTab.nameFilter);
+    if (!ok) {
+        model->setDirectory("");
+        state.directoryPath = incomingTab.path;
+        ui.shell.setDirectoryPath(nativeTabPath(incomingTab.path));
+        ui.shell.setActiveTabError(
+            incomingTab.id, true,
+            tr("Could not load folder: %1").arg(nativeTabPath(incomingTab.path)));
+        updateInfoString();
+        return;
+    }
+
+    ui.shell.setActiveTabError(incomingTab.id, false, {});
+    state.directoryPath = incomingTab.path;
+    ui.shell.setDirectoryPath(nativeTabPath(incomingTab.path));
+    mPendingTabRestore = PendingTabRestore{
+        .tabId = incomingTab.id,
+        .scrollAnchorPath = incomingTab.scrollAnchorPath,
+        .scrollFallbackY = incomingTab.scrollFallbackY,
+        .selectedPaths = incomingTab.selectedPaths,
+    };
+    if (settings->rememberLastFolder())
+        settings->setLastFolder(incomingTab.path);
+    updateInfoString();
+}
+
+void Core::onOpenDirectoryIndexInNewTabRequested(int dirIndex) {
+    if (!model || dirIndex < 0 || dirIndex >= model->dirCount())
+        return;
+    const QString dirPath = model->dirPathAt(dirIndex);
+    if (dirPath.isEmpty())
+        return;
+    saveActiveTabScrollAndSelection();
+    ui.shell.openFolderInNewTab(dirPath);
 }
 
 void Core::onInitialPathFailed() {

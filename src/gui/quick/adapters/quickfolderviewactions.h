@@ -12,6 +12,7 @@ class FolderGridController;
 class FolderPeekController;
 class FolderViewController;
 class Settings;
+class TabManager;
 class UiEvents;
 
 // Everything the folder view works with. All referenced objects must
@@ -25,6 +26,7 @@ struct QuickFolderViewContext {
     Settings &settings;
     ActionManager &actions;
     FolderPeekController *peek = nullptr;
+    TabManager *tabManager = nullptr;
 };
 
 // Connects the Qt Quick folder view (FolderViewController with its
@@ -58,6 +60,7 @@ private:
     void createFolderTree();
     void forwardIntents();
     void forwardGridRequests();
+    void connectTabs(TabManager *tabManager);
     void storeLayout();
 
     FolderViewController &folderView;
@@ -66,5 +69,6 @@ private:
     UiEvents &events;
     Settings &settings;
     ActionManager &actions;
+    TabManager *mTabManager = nullptr;
     std::unique_ptr<FileSystemModelCustom> folderTree;
 };

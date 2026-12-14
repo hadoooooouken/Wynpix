@@ -214,6 +214,10 @@ public:
     [[nodiscard]] qreal viewOffset() const;
     // Visible extent (height in vertical views) of the view.
     [[nodiscard]] qreal viewExtent() const;
+    // First item intersecting the current visible viewport, or -1 if none.
+    [[nodiscard]] int firstVisibleIndex() const;
+    // Scroll offset aligning the row of index to the top of the viewport.
+    [[nodiscard]] qreal offsetForItem(int index) const;
     [[nodiscard]] bool canScrollBackward() const;
     [[nodiscard]] bool canScrollForward() const;
 

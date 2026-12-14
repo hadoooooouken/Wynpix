@@ -428,6 +428,14 @@ void BridgeTestFixture::switchTheme() {
   mThemeBridge.apply(testTheme(mDark));
 }
 
+void BridgeTestFixture::applyThemeVariant(int schemeId, const QColor &customAccent) {
+  ColorScheme scheme = ThemeStore::colorScheme(static_cast<ColorSchemes>(schemeId));
+  if (customAccent.isValid())
+    scheme.accent = customAccent;
+  mDark = schemeId != COLORS_LIGHT;
+  mThemeBridge.apply(buildThemeSnapshot(scheme, QGuiApplication::font(), kIconFontFamily));
+}
+
 void BridgeTestFixture::setShortcut(const QString &action,
                                     const QString &shortcut) {
   mDispatcher.setShortcut(action, shortcut);
@@ -828,6 +836,15 @@ void BridgeTestFixture::connectFolderView() {
           [this]() { mLastFolderRequest = u"batch"_s; });
   connect(&mFolderGrid, &FolderGridController::openSelectedRequested, this,
           [this]() { mLastFolderRequest = u"openSelected"_s; });
+  connect(&mFolderGrid, &FolderGridController::openDirectoryInNewTabRequested, this,
+          [this](int index) {
+            mLastFolderRequest = u"openInNewTab:%1"_s.arg(index);
+            if (mFolderTabManager && mTempTabDir) {
+              const QString target = mTempTabDir->filePath(u"sub_%1"_s.arg(index));
+              QDir().mkpath(target);
+              mFolderTabManager->openPathInNewTab(target);
+            }
+          });
   connect(&mFolderGrid, &FolderGridController::urlsDropped, this,
           [this](const QList<QUrl> &, QObject *, int index, Qt::DropAction action) {
             mLastFolderRequest = u"drop:%1:%2"_s.arg(index).arg(static_cast<int>(action));
@@ -836,6 +853,10 @@ void BridgeTestFixture::connectFolderView() {
 
 FolderViewController *BridgeTestFixture::folderView() {
   return &mFolderView;
+}
+
+TabManager *BridgeTestFixture::folderTabManager() {
+  return mFolderTabManager.get();
 }
 
 QString BridgeTestFixture::lastFolderRequest() const {
@@ -905,6 +926,50 @@ void BridgeTestFixture::setFolderScrollOptions(bool smoothScroll, bool unloadThu
 void BridgeTestFixture::setFolderExitButtonVisible(bool visible) {
   mSettings.folderView.standbyMode = visible;
   mFolderView.applySettings(mSettings);
+}
+
+TabManager *BridgeTestFixture::resetFolderTabManager(bool hideWhenSingleTab) {
+  mFolderView.setTabManager(nullptr);
+  mTempTabDir = std::make_unique<QTemporaryDir>();
+  const QString homePath = mTempTabDir->filePath(u"Home"_s);
+  QDir().mkpath(homePath);
+  mFolderTabManager = std::make_unique<TabManager>(homePath, hideWhenSingleTab, this);
+  connect(mFolderTabManager.get(), &TabManager::tabLoadRequested, this,
+          [this](quint64, const TabState &tab) {
+            const QFileInfo info(tab.path);
+            if (!info.exists() || !info.isDir()) {
+              mFolderTabManager->setTabError(
+                  tab.id, true,
+                  tr("Could not load folder: %1").arg(nativeTabPath(tab.path)));
+            } else {
+              mFolderTabManager->setTabError(tab.id, false, {});
+            }
+          });
+  mFolderTabManager->initializeWithPath(homePath);
+  mFolderView.setTabManager(mFolderTabManager.get());
+  emit folderTabManagerChanged();
+  return mFolderTabManager.get();
+}
+
+void BridgeTestFixture::clearFolderTabManager() {
+  mFolderView.setTabManager(nullptr);
+  mFolderTabManager.reset();
+  mTempTabDir.reset();
+  emit folderTabManagerChanged();
+}
+
+QString BridgeTestFixture::createTempFolder(const QString &relativePath) {
+  if (!mTempTabDir)
+    mTempTabDir = std::make_unique<QTemporaryDir>();
+  const QString fullPath = mTempTabDir->filePath(relativePath);
+  QDir().mkpath(fullPath);
+  return normalizeTabPath(fullPath);
+}
+
+bool BridgeTestFixture::removeTempFolder(const QString &relativePath) {
+  if (!mTempTabDir)
+    return false;
+  return QDir(mTempTabDir->filePath(relativePath)).removeRecursively();
 }
 
 void BridgeTestFixture::panelPointerMoved(QPointF position, int buttons) {

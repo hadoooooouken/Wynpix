@@ -44,6 +44,10 @@ public:
     void selectAndFocus(int index);
     void selectAndFocus(QString path);
     void selectAndFocus(const QList<QString> &paths);
+    void selectPathsWithoutFocus(const QList<QString> &paths);
+    [[nodiscard]] QString pathAtViewIndex(int absoluteIndex) const;
+    [[nodiscard]] int viewIndexForPath(const QString &path) const;
+    void setFolderIconSortingMode(SortingMode mode);
 
     void onFileRemoved(QString filePath, int index);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);

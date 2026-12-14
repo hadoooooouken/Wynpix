@@ -240,6 +240,14 @@ FocusScope {
         onContainsMouseChanged: root.updateHoveredIndex()
         onPressed: mouse => {
             root.forceActiveFocus(Qt.MouseFocusReason);
+            if (mouse.button === Qt.MiddleButton) {
+                const hitIndex = root.itemAt(mouse.x, mouse.y);
+                if (root.controller.isDirectoryItem(hitIndex)) {
+                    root.controller.openDirectoryInNewTab(hitIndex);
+                    mouse.accepted = true;
+                    return;
+                }
+            }
             if (isShortcutButton(mouse.button)) {
                 // Reject the press and defer dispatch so modal dialogs never
                 // swallow the release and leave pointerArea grabbed/pressed.
@@ -361,6 +369,14 @@ FocusScope {
             glyph: FluentIcons.OpenOnlySelected20
             enabled: folderMenu.hasSelection
             onTriggered: Qt.callLater(root.controller.openSelected)
+        }
+        MenuRow {
+            text: qsTr("Open in new tab")
+            glyph: FluentIcons.FolderAdd20
+            visible: root.controller.singleFolderSelected
+            enabled: root.controller.singleFolderSelected
+            height: visible ? implicitHeight : 0
+            onTriggered: Qt.callLater(root.controller.openSelectedFolderInNewTab)
         }
         MenuRow {
             text: qsTr("Add to Batch Converter")

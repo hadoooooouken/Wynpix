@@ -49,6 +49,8 @@ public:
                    QString *pathInTrash = nullptr);
 
     bool setDirectory(QString);
+    bool setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
+                                QStringList formatFilter, QString nameFilter);
     bool setFileList(const QStringList &filePaths);
 
     void unload(int index);

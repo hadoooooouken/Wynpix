@@ -60,6 +60,7 @@ class FolderGridController : public QObject {
     Q_PROPERTY(int zoomSliderMaximum READ zoomSliderMaximum CONSTANT FINAL)
     Q_PROPERTY(QRectF rubberBand READ rubberBand NOTIFY rubberBandChanged FINAL)
     Q_PROPERTY(int selectedImageCount READ selectedImageCount NOTIFY selectedImageCountChanged FINAL)
+    Q_PROPERTY(bool singleFolderSelected READ singleFolderSelected NOTIFY singleFolderSelectedChanged FINAL)
     // The images are laid out in the masonry layout.
     Q_PROPERTY(bool masonryEnabled READ masonryEnabled NOTIFY masonryEnabledChanged FINAL)
     // True when the masonry layout is settled (either cached sizes were known
@@ -108,6 +109,7 @@ public:
     // The rubber band in view coordinates; empty while none is dragged.
     [[nodiscard]] QRectF rubberBand() const;
     [[nodiscard]] int selectedImageCount() const;
+    [[nodiscard]] bool singleFolderSelected() const;
     [[nodiscard]] bool batchListPending() const;
     void setBatchListPending(bool pending);
     [[nodiscard]] bool canUndoTrash() const;
@@ -122,9 +124,15 @@ public:
     [[nodiscard]] MasonryTilesModel *tiles();
     // Lays the images out in the masonry layout, or in the uniform grid.
     void setMasonryEnabled(bool enabled);
+    // Applies per-tab visual settings without emitting persistence requests.
+    void applyTabViewState(int iconSize, bool masonryEnabled);
+    // Restores scroll position after a directory load (first by anchor item,
+    // falling back to fallbackY when the anchor is unavailable).
+    void restoreScrollPosition(int anchorIndex, qreal fallbackY);
 
     // --- configuration (Quick UI host) -----------------------------------
     void applySettings(const UiSettingsSnapshot &settings);
+    void applyGlobalSettings(const UiSettingsSnapshot &settings);
     void setLabelFont(const QFont &font);
     // Thumbnails are requested at the icon size times this ratio.
     void setDevicePixelRatio(qreal ratio);
@@ -173,6 +181,9 @@ public:
     Q_INVOKABLE void openSelected();
     Q_INVOKABLE void requestBatchConversion();
     Q_INVOKABLE void requestAddToBatch();
+    [[nodiscard]] Q_INVOKABLE bool isDirectoryItem(int index) const;
+    Q_INVOKABLE void openDirectoryInNewTab(int index);
+    Q_INVOKABLE void openSelectedFolderInNewTab();
     // Black or white, whichever reads on background (unselected labels).
     [[nodiscard]] Q_INVOKABLE static QColor labelTextColor(const QColor &background);
 
@@ -195,6 +206,7 @@ signals:
     void iconSizeChanged();
     void rubberBandChanged();
     void selectedImageCountChanged();
+    void singleFolderSelectedChanged();
     void batchListPendingChanged();
     void trashUndoStateChanged();
     void canPasteChanged();
@@ -211,6 +223,7 @@ signals:
     void dropMenuRequested(QPointF position);
     void dropMenuClosed();
     void openSelectedRequested();
+    void openDirectoryInNewTabRequested(int index);
     void batchConversionRequested();
     void batchAddRequested();
 
@@ -248,6 +261,7 @@ private:
     void onGraceTimeout();
     void setMasonryReady(bool ready);
     void resetMasonryReadiness();
+    void tryApplyPendingScrollRestore();
     [[nodiscard]] int initialCheckCount() const;
     [[nodiscard]] bool initialSizesKnown() const;
 
@@ -289,10 +303,16 @@ private:
         int index = -1;
     };
 
+    struct PendingScrollRestore {
+        int anchorIndex = -1;
+        qreal fallbackY = 0.0;
+    };
+
     bool mRubberBandActive = false;
     // Start of the rubber band in content coordinates.
     QPointF mRubberBandOrigin;
     QRectF mRubberBand;
     QList<int> mRubberBandStartSelection;
     std::optional<PendingDrop> mPendingDrop;
+    std::optional<PendingScrollRestore> mPendingScrollRestore;
 };

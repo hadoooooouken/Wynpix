@@ -226,9 +226,9 @@ DirectoryManager::DirectoryManager() :
     regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
     collator.setNumericMode(true);
 
-    readSettings();
+    mFormatFilter = settings->formatFilter();
+    rebuildRegex();
     setSortingMode(settings->sortingMode());
-    connect(settings, &Settings::settingsChanged, this, &DirectoryManager::readSettings);
 }
 
 DirectoryManager::~DirectoryManager() {
@@ -321,11 +321,6 @@ void DirectoryManager::stopFileWatcher() {
 // ####################### PUBLIC METHODS #######################
 // ##############################################################
 
-void DirectoryManager::readSettings() {
-    mFormatFilter = settings->formatFilter();
-    rebuildRegex();
-}
-
 void DirectoryManager::setFormatFilter(QStringList extensions) {
     mFormatFilter = extensions;
     rebuildRegex();
@@ -406,6 +401,14 @@ bool DirectoryManager::setDirectory(QString dirPath) {
     QThreadPool::globalInstance()->start(scanner);
 
     return true;
+}
+
+bool DirectoryManager::setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
+                                              QStringList formatFilter, QString nameFilter) {
+    mSortingMode = sortingMode;
+    setFormatFilter(std::move(formatFilter));
+    setNameFilter(std::move(nameFilter));
+    return setDirectory(std::move(dirPath));
 }
 
 bool DirectoryManager::setDirectoryRecursive(QString dirPath) {

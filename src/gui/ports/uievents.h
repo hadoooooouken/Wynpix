@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <QUrl>
 
+#include "components/foldertabs/tabstate.h"
 #include "settings_types.h"
 #include "utils/coloradjustments.h"
 
@@ -55,11 +56,13 @@ signals:
     void saveRequested();
     void saveAsRequested();
 
-    // Folder view configuration
+    // Folder view configuration and tabs
     void sortingSelected(SortingMode mode);
     void folderSortingSelected(SortingMode mode);
     void formatFilterSelected(QStringList extensions);
     void nameFilterSelected(QString nameFilter);
+    void tabLoadRequested(quint64 outgoingTabId, TabState incomingTab);
+    void openDirectoryIndexInNewTabRequested(int dirIndex);
 
     // Viewer
     // The visible area may need an AI upscale at the displayed size (device

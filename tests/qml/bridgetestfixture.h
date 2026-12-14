@@ -6,12 +6,14 @@
 #include <QPointF>
 #include <QQuickWindow>
 #include <QString>
+#include <QTemporaryDir>
 #include <QUrl>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
 
+#include "components/foldertabs/tabmanager.h"
 #include "fakesettingsstores.h"
 #include "gui/quick/bridges/actionbridge.h"
 #include "gui/quick/bridges/actiondispatcher.h"
@@ -87,6 +89,7 @@ class BridgeTestFixture : public QObject {
   Q_PROPERTY(CropController *crop READ crop CONSTANT FINAL)
   Q_PROPERTY(QString lastCropRequest READ lastCropRequest FINAL)
   Q_PROPERTY(FolderViewController *folderView READ folderView CONSTANT FINAL)
+  Q_PROPERTY(TabManager *folderTabManager READ folderTabManager NOTIFY folderTabManagerChanged FINAL)
   // The last request of the folder view: "sorting:<mode>",
   // "folderSorting:<mode>", "nameFilter:<text>", "formats:<extensions>",
   // "directory:<path>", "activated:<index>", "contextMenu", "batch",
@@ -144,6 +147,7 @@ public:
   [[nodiscard]] ContextMenuModel *contextMenu();
   [[nodiscard]] CropController *crop();
   [[nodiscard]] FolderViewController *folderView();
+  [[nodiscard]] TabManager *folderTabManager();
   [[nodiscard]] QString lastFolderRequest() const;
   [[nodiscard]] int folderThumbnailRequestCount() const;
   // The last crop request: "crop:x,y,w,h", "cropAndSave:x,y,w,h" or
@@ -163,6 +167,8 @@ public:
 
   // Switches between the application's dark and light theme.
   Q_INVOKABLE void switchTheme();
+  // Applies a ColorSchemes id (light/dark/black) with an optional custom accent.
+  Q_INVOKABLE void applyThemeVariant(int schemeId, const QColor &customAccent = QColor());
   // Rebinds action and refreshes the context menu shortcuts.
   Q_INVOKABLE void setShortcut(const QString &action, const QString &shortcut);
   // Shows a plain image of width x height pixels in the viewport, as a new
@@ -247,7 +253,15 @@ public:
   Q_INVOKABLE void selectFolderItem(int index);
   Q_INVOKABLE void setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails);
   Q_INVOKABLE void setFolderExitButtonVisible(bool visible);
+  Q_INVOKABLE TabManager *resetFolderTabManager(bool hideWhenSingleTab = false);
+  Q_INVOKABLE void clearFolderTabManager();
+  Q_INVOKABLE QString createTempFolder(const QString &relativePath);
+  Q_INVOKABLE bool removeTempFolder(const QString &relativePath);
 
+signals:
+  void folderTabManagerChanged();
+
+public:
   // Dialog requests as QuickDialogPort starts them (without waiting).
   Q_INVOKABLE bool requestConfirmation(const QString &title, const QString &message);
   // mode: a FileReplaceMode value.
@@ -322,6 +336,8 @@ private:
   ThumbnailListModel mFolderThumbnails;
   FolderGridController mFolderGrid;
   FolderViewController mFolderView;
+  std::unique_ptr<QTemporaryDir> mTempTabDir;
+  std::unique_ptr<TabManager> mFolderTabManager;
   std::unique_ptr<QFileSystemModel> mFolderTree;
   QList<ThumbnailItemRequest> mUnansweredFolderThumbnails;
   int mFolderThumbnailRequestCount = 0;

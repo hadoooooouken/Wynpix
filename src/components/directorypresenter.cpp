@@ -426,7 +426,7 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
     return;
   }
 
-  const SortingMode folderIconSort = settings->folderIconSortingMode();
+  const SortingMode folderIconSort = lastFolderIconSort;
   for (const ThumbnailItemRequest &req : requests) {
     const int i = req.index;
     const QSize targetSize = req.targetSize;
@@ -1053,6 +1053,48 @@ void DirectoryPresenter::selectAndFocus(int absoluteIndex) {
     return;
   view->select(absoluteIndex);
   view->focusOn(absoluteIndex);
+}
+
+void DirectoryPresenter::selectPathsWithoutFocus(const QList<QString> &paths) {
+  if (!model || !view || paths.isEmpty())
+    return;
+  QList<int> indices;
+  indices.reserve(paths.size());
+  for (const QString &path : paths) {
+    const int idx = viewIndexForPath(path);
+    if (idx >= 0)
+      indices.append(idx);
+  }
+  if (!indices.isEmpty())
+    view->select(indices);
+}
+
+QString DirectoryPresenter::pathAtViewIndex(int absoluteIndex) const {
+  if (!model || absoluteIndex < 0)
+    return {};
+  if (mShowDirs) {
+    if (absoluteIndex < model->dirCount())
+      return model->dirPathAt(absoluteIndex);
+    const int fileIndex = absoluteIndex - model->dirCount();
+    return fileIndex < model->fileCount() ? model->filePathAt(fileIndex) : QString();
+  }
+  return absoluteIndex < model->fileCount() ? model->filePathAt(absoluteIndex) : QString();
+}
+
+int DirectoryPresenter::viewIndexForPath(const QString &path) const {
+  if (!model || path.isEmpty())
+    return -1;
+  if (mShowDirs && model->containsDir(path))
+    return model->indexOfDir(path);
+  if (model->containsFile(path)) {
+    const int fileIndex = model->indexOfFile(path);
+    return mShowDirs ? (fileIndex + model->dirCount()) : fileIndex;
+  }
+  return -1;
+}
+
+void DirectoryPresenter::setFolderIconSortingMode(SortingMode mode) {
+  lastFolderIconSort = mode;
 }
 
 std::shared_ptr<Thumbnail>

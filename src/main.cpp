@@ -89,7 +89,7 @@ int runCore(QGuiApplication &app, const UiPorts &ports,
                      [&core](const QString &path) { core.raiseWindow(path); });
   }
 
-  const bool initialPathLoaded = !paths.isEmpty() ? core.loadPath(paths.constFirst())
+  const bool initialPathLoaded = !paths.isEmpty() ? core.openExternalPath(paths.constFirst())
                                                   : core.loadDefaultPath();
 
   core.showGui();

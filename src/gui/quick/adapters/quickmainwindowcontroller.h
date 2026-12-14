@@ -19,6 +19,7 @@ class OverlayCoordinator;
 class QQuickWindow;
 class QuickFolderViewActions;
 class Settings;
+class TabManager;
 class ThumbnailPanelController;
 class UiEvents;
 class ViewModeController;
@@ -35,6 +36,7 @@ struct QuickMainWindowContext {
     CropController &crop;
     FolderViewController &folderView;
     QuickFolderViewActions &folderViewActions;
+    TabManager &tabManager;
     ViewModeController &viewMode;
     UiEvents &events;
     Settings &settings;
@@ -104,6 +106,22 @@ public:
     void toggleCropPanel() override;
     void toggleFullscreenInfoBar() override;
     void toggleRenamePrompt(const QString &currentName) override;
+    [[nodiscard]] bool hasRestoredTabs() const override;
+    void loadInitialRestoredTab() override;
+    void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) override;
+    void openFolderInNewTab(const QString &dirPath) override;
+    [[nodiscard]] std::optional<TabState> activeTabState() const override;
+    void syncActiveTabNavigation(const QString &path, const QStringList &backStack,
+                                 const QStringList &forwardStack) override;
+    void setActiveTabError(quint64 tabId, bool hasError, const QString &message) override;
+    [[nodiscard]] int folderViewFirstVisibleIndex() const override;
+    [[nodiscard]] qreal folderViewScrollOffset() const override;
+    void saveTabScrollAndSelection(quint64 tabId, const QString &anchorPath,
+                                   qreal fallbackY,
+                                   const QStringList &selectedPaths) override;
+    void applyTabViewState(const TabState &tab) override;
+    void restoreFolderViewScroll(int anchorIndex, qreal fallbackY) override;
+    void persistTabSession() override;
 
 private:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -123,6 +141,7 @@ private:
     CropController &crop;
     FolderViewController &folderView;
     QuickFolderViewActions &folderViewActions;
+    TabManager &tabManager;
     ViewModeController &viewMode;
     UiEvents &events;
     Settings &settings;

@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include "appversion.h"
+#include "components/foldertabs/tabstate.h"
 #include "settings_types.h"
 #include "components/batchconverter/batchstaging.h"
 #include "components/directorymodel.h"
@@ -73,6 +74,7 @@ public:
 public slots:
     void updateInfoString();
     bool loadPath(QString);
+    bool openExternalPath(QString);
     void raiseWindow(const QString &pathReceived = QString());
     void suspendToStandby();
     void forceExit();
@@ -301,6 +303,8 @@ private slots:
     void onFileOpProgress(FileOpProgress progress);
     void onFileOpFinished(FileOpSummary summary);
     void onClearThumbnailCacheRequested();
+    void onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab);
+    void onOpenDirectoryIndexInNewTabRequested(int dirIndex);
 
 private:
     struct AiResizeOperation {
@@ -320,6 +324,16 @@ private:
     std::optional<AiResizeOperation> activeAiResizeOperation;
     bool aiResizeBusyUiActive = false;
     void clearAiResizeBusyUi();
+    void applyActiveTabModelConfig(const TabState &tab);
+    void saveActiveTabScrollAndSelection(quint64 tabId = 0);
+
+    struct PendingTabRestore {
+        quint64 tabId = 0;
+        QString scrollAnchorPath;
+        qreal scrollFallbackY = 0.0;
+        QStringList selectedPaths;
+    };
+    std::optional<PendingTabRestore> mPendingTabRestore;
 
     enum class FileIndexLoad {
         Sync,

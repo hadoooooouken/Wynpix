@@ -10,6 +10,7 @@
 #include <QScreen>
 
 #include "components/actionmanager/actionmanager.h"
+#include "components/foldertabs/tabmanager.h"
 #include "components/viewmode/viewmodecontroller.h"
 #include "gui/ports/uievents.h"
 #include "gui/quick/adapters/quickfolderviewactions.h"
@@ -97,6 +98,7 @@ QuickMainWindowController::QuickMainWindowController(
       crop(context.crop),
       folderView(context.folderView),
       folderViewActions(context.folderViewActions),
+      tabManager(context.tabManager),
       viewMode(context.viewMode),
       events(context.events),
       settings(context.settings),
@@ -339,6 +341,72 @@ void QuickMainWindowController::toggleFullscreenInfoBar() {
 
 void QuickMainWindowController::toggleRenamePrompt(const QString &currentName) {
     overlays.toggleRename(currentName);
+}
+
+bool QuickMainWindowController::hasRestoredTabs() const {
+    return tabManager.hasRestoredSession();
+}
+
+void QuickMainWindowController::loadInitialRestoredTab() {
+    tabManager.loadActiveTab();
+}
+
+void QuickMainWindowController::activateOrOpenTabForPath(const QString &dirPath,
+                                                         bool loadDirectory) {
+    tabManager.activateOrOpenExternalPath(dirPath, loadDirectory);
+}
+
+void QuickMainWindowController::openFolderInNewTab(const QString &dirPath) {
+    tabManager.openPathInNewTab(dirPath);
+}
+
+std::optional<TabState> QuickMainWindowController::activeTabState() const {
+    return tabManager.tabs()->activeTab();
+}
+
+void QuickMainWindowController::syncActiveTabNavigation(const QString &path,
+                                                          const QStringList &backStack,
+                                                          const QStringList &forwardStack) {
+    tabManager.updateActiveTabNavigation(path, backStack, forwardStack);
+}
+
+void QuickMainWindowController::setActiveTabError(quint64 tabId, bool hasError,
+                                                  const QString &message) {
+    tabManager.setTabError(tabId, hasError, message);
+}
+
+int QuickMainWindowController::folderViewFirstVisibleIndex() const {
+    return folderView.grid()->model()->firstVisibleIndex();
+}
+
+qreal QuickMainWindowController::folderViewScrollOffset() const {
+    return folderView.grid()->model()->viewOffset();
+}
+
+void QuickMainWindowController::saveTabScrollAndSelection(
+    quint64 tabId, const QString &anchorPath, qreal fallbackY,
+    const QStringList &selectedPaths) {
+    const int idx = tabManager.tabs()->indexOfId(tabId);
+    TabState *tab = tabManager.tabs()->mutableTabAt(idx);
+    if (!tab || tab->hasError)
+        return;
+    tab->scrollAnchorPath = normalizeTabPath(anchorPath);
+    tab->scrollFallbackY = std::max<qreal>(0.0, fallbackY);
+    tab->selectedPaths = selectedPaths;
+}
+
+void QuickMainWindowController::applyTabViewState(const TabState &tab) {
+    folderView.applyTabState(tab);
+}
+
+void QuickMainWindowController::restoreFolderViewScroll(int anchorIndex,
+                                                          qreal fallbackY) {
+    folderView.grid()->restoreScrollPosition(anchorIndex, fallbackY);
+}
+
+void QuickMainWindowController::persistTabSession() {
+    settings.setFolderTabSession(tabManager.exportSession().toJson());
+    settings.sync();
 }
 
 //------------------------------------------------------------------------------

@@ -47,6 +47,7 @@ qt_add_executable(wynpix_tests
     tst_fileoperations.cpp
     tst_trashundo.cpp
     tst_clipboard.cpp
+    tst_foldertabs.cpp
     tst_pageoverview.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h

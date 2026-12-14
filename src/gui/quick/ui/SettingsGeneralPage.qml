@@ -79,6 +79,11 @@ SettingsPage {
                 visible: smoothScrollBox.hovered
             }
         }
+        CheckBox {
+            text: qsTr("Hide tab bar when only one tab is open")
+            checked: root.editor.general.hideTabBarWhenSingle
+            onToggled: root.editor.general.hideTabBarWhenSingle = checked
+        }
         RowLayout {
             spacing: StyleConstants.dialogSpacing
 

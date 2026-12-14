@@ -37,6 +37,10 @@ FolderGridController::FolderGridController(ThumbnailListModel &model,
             &FolderGridController::updateSelectedImageCount);
     connect(&mModel, &ThumbnailListModel::dirCountChanged, this,
             &FolderGridController::updateSelectedImageCount);
+    connect(&mModel, &ThumbnailListModel::selectionChanged, this,
+            &FolderGridController::singleFolderSelectedChanged);
+    connect(&mModel, &ThumbnailListModel::dirCountChanged, this,
+            &FolderGridController::singleFolderSelectedChanged);
     // When a directory is populated / reset, determine initial masonry readiness.
     connect(&mModel, &QAbstractItemModel::modelReset, this,
             &FolderGridController::onModelReset);
@@ -88,6 +92,11 @@ QRectF FolderGridController::rubberBand() const {
 
 int FolderGridController::selectedImageCount() const {
     return mSelectedImageCount;
+}
+
+bool FolderGridController::singleFolderSelected() const {
+    const QList<int> selection = mModel.selection();
+    return selection.size() == 1 && isDirectoryItem(selection.constFirst());
 }
 
 bool FolderGridController::batchListPending() const {
@@ -181,6 +190,58 @@ void FolderGridController::applySettings(const UiSettingsSnapshot &settings) {
     updateLayout();
 }
 
+void FolderGridController::applyGlobalSettings(const UiSettingsSnapshot &settings) {
+    mFolderView = settings.folderView;
+    mFolderView.masonry = mMasonry;
+    mPanel = settings.panel;
+    mViewer = settings.viewer;
+    updateLayout();
+}
+
+void FolderGridController::applyTabViewState(int iconSize, bool masonryEnabled) {
+    mPendingScrollRestore.reset();
+    const int boundedSize = boundedFolderIconSize(iconSize);
+    bool changed = false;
+    if (boundedSize != mIconSize) {
+        mIconSize = boundedSize;
+        emit iconSizeChanged();
+        changed = true;
+    }
+    if (masonryEnabled != mMasonry) {
+        mMasonry = masonryEnabled;
+        mFolderView.masonry = masonryEnabled;
+        mModel.setImageSizesWanted(masonryEnabled);
+        resetColumnMemory();
+        resetMasonryReadiness();
+        emit masonryEnabledChanged();
+        changed = true;
+    }
+    if (changed)
+        updateLayout();
+}
+
+void FolderGridController::restoreScrollPosition(int anchorIndex, qreal fallbackY) {
+    mPendingScrollRestore = PendingScrollRestore{
+        .anchorIndex = anchorIndex,
+        .fallbackY = std::max<qreal>(0.0, fallbackY),
+    };
+    tryApplyPendingScrollRestore();
+}
+
+void FolderGridController::tryApplyPendingScrollRestore() {
+    if (!mPendingScrollRestore.has_value())
+        return;
+    if (mViewWidth <= 0 || (mMasonry && !masonryReady()))
+        return;
+
+    const PendingScrollRestore pending = *mPendingScrollRestore;
+    mPendingScrollRestore.reset();
+    const qreal target =
+        checkRange(pending.anchorIndex) ? mModel.offsetForItem(pending.anchorIndex)
+                                        : pending.fallbackY;
+    mModel.restoreOffset(target);
+}
+
 void FolderGridController::setLabelFont(const QFont &font) {
     mLabelFont = font;
     updateLayout();
@@ -201,6 +262,7 @@ void FolderGridController::setViewWidth(qreal width) {
         return;
     mViewWidth = viewWidth;
     updateLayout();
+    tryApplyPendingScrollRestore();
 }
 
 void FolderGridController::setIconSize(int size) {
@@ -350,6 +412,7 @@ void FolderGridController::resetMasonryReadiness() {
 }
 
 void FolderGridController::onModelReset() {
+    mPendingScrollRestore.reset();
     cancelPendingDrop();
     resetMasonryReadiness();
     updateLayout();
@@ -389,6 +452,8 @@ void FolderGridController::setMasonryReady(bool ready) {
         return;
     mMasonryReady = ready;
     emit masonryReadyChanged();
+    if (ready)
+        tryApplyPendingScrollRestore();
 }
 
 // The grid requests thumbnails for the image area times the device pixel
@@ -451,6 +516,7 @@ void FolderGridController::updateSelectedImageCount() {
 // Pointer
 
 void FolderGridController::press(int index, int button, int modifiers, QPointF position) {
+    mPendingScrollRestore.reset();
     mNavigationX = -1.0;
     mModel.press(index, button, modifiers, position);
     const auto mouseButton = static_cast<Qt::MouseButton>(button);
@@ -500,6 +566,7 @@ int FolderGridController::masonryItemAt(qreal x, qreal contentY) const {
 
 // FolderGridView::wheelEvent().
 void FolderGridController::wheel(QPoint angleDelta, QPoint pixelDelta, int modifiers) {
+    mPendingScrollRestore.reset();
     if (!(Qt::KeyboardModifiers::fromInt(modifiers) & Qt::ControlModifier)) {
         mModel.wheelScrolled(angleDelta, pixelDelta);
         return;
@@ -651,6 +718,7 @@ void FolderGridController::moveByRows(int rows) {
 }
 
 void FolderGridController::selectOrExtend(int index) {
+    mPendingScrollRestore.reset();
     if (mModel.rangeSelectionActive())
         mModel.selectRangeTo(index);
     else
@@ -865,4 +933,19 @@ void FolderGridController::requestBatchConversion() {
 
 void FolderGridController::requestAddToBatch() {
     emit batchAddRequested();
+}
+
+bool FolderGridController::isDirectoryItem(int index) const {
+    return checkRange(index) && index < mModel.dirCount();
+}
+
+void FolderGridController::openDirectoryInNewTab(int index) {
+    if (isDirectoryItem(index))
+        emit openDirectoryInNewTabRequested(index);
+}
+
+void FolderGridController::openSelectedFolderInNewTab() {
+    const QList<int> selection = mModel.selection();
+    if (selection.size() == 1 && isDirectoryItem(selection.constFirst()))
+        emit openDirectoryInNewTabRequested(selection.constFirst());
 }

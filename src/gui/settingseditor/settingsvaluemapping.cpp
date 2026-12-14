@@ -69,6 +69,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.showHiddenFiles = s.showHiddenFiles();
     general.slideshowIntervalMs = s.slideshowInterval();
     general.loopSlideshow = s.loopSlideshow();
+    general.hideTabBarWhenSingle = s.hideTabBarWhenSingle();
 
     ViewSettings &view = v.view;
     view.imageFitMode = s.imageFitMode();
@@ -181,6 +182,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setShowHiddenFiles(general.showHiddenFiles);
     s.setSlideshowInterval(general.slideshowIntervalMs);
     s.setLoopSlideshow(general.loopSlideshow);
+    s.setHideTabBarWhenSingle(general.hideTabBarWhenSingle);
 }
 
 void SettingsValueMapping::storeView(const ViewSettings &view) {

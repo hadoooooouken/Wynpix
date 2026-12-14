@@ -20,7 +20,7 @@ enum ActionType {
 class ActionManager : public QObject {
     Q_OBJECT
 public:
-    static constexpr int kCurrentShortcutsVersion = 9;
+    static constexpr int kCurrentShortcutsVersion = 10;
 
     explicit ActionManager(QObject *parent = nullptr);
     static ActionManager* getInstance();
@@ -149,6 +149,19 @@ signals:
     void folderSelectAll();
     void folderBack();
     void folderForward();
+    void folderNewTab();
+    void folderCloseTab();
+    void folderNextTab();
+    void folderPrevTab();
+    void folderTab1();
+    void folderTab2();
+    void folderTab3();
+    void folderTab4();
+    void folderTab5();
+    void folderTab6();
+    void folderTab7();
+    void folderTab8();
+    void folderTab9();
     void folderToggleFullscreen();
     void folderMoveLeft();
     void folderMoveRight();

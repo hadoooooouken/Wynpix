@@ -249,6 +249,13 @@ bool DirectoryModel::setDirectory(QString path) {
     return dirManager.setDirectory(path);
 }
 
+bool DirectoryModel::setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
+                                          QStringList formatFilter, QString nameFilter) {
+    cache.clear();
+    return dirManager.setDirectoryWithConfig(
+        std::move(dirPath), sortingMode, std::move(formatFilter), std::move(nameFilter));
+}
+
 bool DirectoryModel::setFileList(const QStringList &filePaths) {
     cache.clear();
     return dirManager.setFileList(filePaths);
