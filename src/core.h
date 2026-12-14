@@ -21,6 +21,7 @@
 #include "utils/coloradjustments.h"
 #include "utils/randomizer.h"
 
+class ClipboardController;
 class ColdStartWindowController;
 class ImageStatic;
 class TrashUndoController;
@@ -247,6 +248,7 @@ private slots:
     void reloadImage(QString fileName);
     void copyFileClipboard();
     void copyPathClipboard();
+    void pasteFromClipboard();
     void openFromClipboard();
     void renameCurrentSelection(QString newName);
     void sortBy(SortingMode mode);
@@ -312,6 +314,7 @@ private:
     std::unique_ptr<class WallpaperController> wallpaperController;
     std::unique_ptr<class MimePayloadManager> mimePayloadManager;
     std::unique_ptr<class FileOpController> fileOpController;
+    std::unique_ptr<ClipboardController> clipboardController;
     std::unique_ptr<class ImagePreparer> imagePreparer;
     int aiResizeGeneration = 0;
     std::optional<AiResizeOperation> activeAiResizeOperation;

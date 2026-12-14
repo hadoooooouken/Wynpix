@@ -11,6 +11,7 @@ struct FileOpTransferCallbacks {
     std::function<FileOpResult(const QString &destFileName, bool force)> transfer;
     std::function<FileReplaceDecision(const FileReplaceRequest &request)> resolveConflict;
     std::function<bool()> isCancelled;
+    QString initialTargetFileName;
 };
 
 struct DirOverFileResolution {
@@ -18,6 +19,13 @@ struct DirOverFileResolution {
     bool replaceExistingFile = false;
     QString targetDirName;
 };
+
+// Returns a unique target name in destDirectory when sourcePath is already
+// inside destDirectory (same parent folder), or an empty string otherwise.
+[[nodiscard]] QString resolveSameDirectoryCopyName(
+    const QString &sourcePath,
+    const QString &destDirectory,
+    TargetEntryKind kind);
 
 // Runs a single-file copy or move with interactive conflict resolution,
 // bounded KeepBoth auto-rename retries, and cancellation checks.

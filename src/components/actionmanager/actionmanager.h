@@ -20,7 +20,7 @@ enum ActionType {
 class ActionManager : public QObject {
     Q_OBJECT
 public:
-    static constexpr int kCurrentShortcutsVersion = 7;
+    static constexpr int kCurrentShortcutsVersion = 8;
 
     explicit ActionManager(QObject *parent = nullptr);
     static ActionManager* getInstance();
@@ -134,6 +134,7 @@ signals:
     void print();
     void toggleFullscreenInfoBar();
     void pasteFile();
+    void openFromClipboard();
     void togglePanorama();
     void colorAdjustments();
     void casSettings();

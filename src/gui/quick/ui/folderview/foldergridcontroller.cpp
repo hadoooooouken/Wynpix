@@ -1,11 +1,16 @@
 #include "foldergridcontroller.h"
 
+#include <QClipboard>
 #include <QDebug>
 #include <QFontMetrics>
+#include <QGuiApplication>
+#include <QMimeData>
 #include <QtGlobal>
 
 #include <algorithm>
 #include <cmath>
+
+#include "utils/clipboardpayload.h"
 
 FolderGridController::FolderGridController(ThumbnailListModel &model,
                                            const UiSettingsSnapshot &settings, QObject *parent)
@@ -111,6 +116,23 @@ void FolderGridController::setTrashUndoState(bool canUndo, int batchSize) {
     mCanUndoTrash = canUndo;
     mUndoTrashCount = normalizedCount;
     emit trashUndoStateChanged();
+}
+
+bool FolderGridController::canPaste() const {
+    return mCanPaste;
+}
+
+void FolderGridController::updatePasteAvailability(const QMimeData *mimeData) {
+    const bool available = inspectClipboardMimeData(mimeData).canPaste();
+    if (mCanPaste == available)
+        return;
+    mCanPaste = available;
+    emit canPasteChanged();
+}
+
+void FolderGridController::refreshPasteAvailability() {
+    const QClipboard *clipboard = QGuiApplication::clipboard();
+    updatePasteAvailability(clipboard ? clipboard->mimeData() : nullptr);
 }
 
 bool FolderGridController::masonryEnabled() const {

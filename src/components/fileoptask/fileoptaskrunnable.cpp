@@ -207,8 +207,11 @@ void FileOperationTask::run() {
     }
 
     FileOpSummary summary;
+    summary.requestId = request.requestId;
     summary.cancelled = overwriteFiles.cancels() || isCancelled();
     summary.filesProcessed = filesProcessed;
+    summary.dirsProcessed = dirsProcessed;
+    summary.errorCount = errorCount;
     summary.isMove = request.isMove;
     notifier.reportFinished(std::move(summary));
 }
@@ -224,14 +227,27 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
 
     QFileInfo srcFi(path);
     if (srcFi.isDir() && isDestinationInsideSource(path, destDirectory)) {
+        ++errorCount;
         notifier.reportError(QCoreApplication::translate(
             "FileOperationTask",
             "Cannot copy a directory into itself or a subdirectory of itself."));
         return;
     }
+    const bool sameParentDir = isSameDirectoryPath(srcFi.absolutePath(), destDirectory);
     // SINGLE FILE COPY
     // ===========================================================================
     if (!srcFi.isDir()) {
+        QString initialTargetName;
+        if (sameParentDir) {
+            initialTargetName = resolveSameDirectoryCopyName(
+                path, destDirectory, TargetEntryKind::File);
+            if (initialTargetName.isEmpty()) {
+                ++errorCount;
+                notifier.reportError(QCoreApplication::translate(
+                    "FileOperationTask", "Could not generate a unique copy name."));
+                return;
+            }
+        }
         const FileOpResult result = transferSingleFileWithConflictResolution(
             path, destDirectory, overwriteFiles,
             {
@@ -244,12 +260,14 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
                     return requestReplaceDecision(req);
                 },
                 .isCancelled = [this]() { return isCancelled(); },
+                .initialTargetFileName = initialTargetName,
             });
         if (isCancelled())
             return;
         if (result != FileOpResult::SUCCESS &&
             result != FileOpResult::NOTHING_TO_DO &&
             result != FileOpResult::DESTINATION_FILE_EXISTS) {
+            ++errorCount;
             QString errorText = FileOperations::decodeResult(result);
             notifier.reportError(errorText);
             qDebug() << errorText;
@@ -263,7 +281,18 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
     // DIR COPY (RECURSIVE)
     // =======================================================================
     QDir srcDir(srcFi.absoluteFilePath());
-    QFileInfo dstFi(destDirectory + "/" + srcFi.fileName());
+    QString targetDirName = srcFi.fileName();
+    if (sameParentDir) {
+        targetDirName = resolveSameDirectoryCopyName(
+            path, destDirectory, TargetEntryKind::Directory);
+        if (targetDirName.isEmpty()) {
+            ++errorCount;
+            notifier.reportError(QCoreApplication::translate(
+                "FileOperationTask", "Could not generate a unique directory copy name."));
+            return;
+        }
+    }
+    QFileInfo dstFi(QDir(destDirectory).filePath(targetDirName));
     QDir dstDir(dstFi.absoluteFilePath());
     if (dstFi.exists() && !dstFi.isDir()) { // overwriting file with a folder
         const DirOverFileResolution resolution = resolveDirOverFileCollision(
@@ -278,6 +307,7 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
             FileOpResult result;
             FileOperations::removeFile(dstFi.absoluteFilePath(), result);
             if (result != FileOpResult::SUCCESS) {
+                ++errorCount;
                 QString errorText = FileOperations::decodeResult(result);
                 notifier.reportError(errorText);
                 qDebug() << errorText;
@@ -285,6 +315,7 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
             }
         }
         if (!dstDir.mkpath(".")) {
+            ++errorCount;
             QString dirPath = dstDir.absolutePath();
             notifier.reportError(QCoreApplication::translate(
                 "FileOperationTask", "Could not create directory ") + dirPath);
@@ -292,12 +323,14 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
             return;
         }
     } else if (!dstDir.mkpath(".")) {
+        ++errorCount;
         QString dirPath = dstDir.absolutePath();
         notifier.reportError(QCoreApplication::translate(
             "FileOperationTask", "Could not create directory ") + dirPath);
         qDebug() << "Could not create directory " << dirPath;
         return;
     }
+    ++dirsProcessed;
     // copy all contents
     QStringList entryList =
         srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot |
@@ -323,7 +356,10 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
         return;
 
     QFileInfo srcFi(path);
+    if (isSameDirectoryPath(srcFi.absolutePath(), destDirectory))
+        return;
     if (srcFi.isDir() && isDestinationInsideSource(path, destDirectory)) {
+        ++errorCount;
         notifier.reportError(QCoreApplication::translate(
             "FileOperationTask",
             "Cannot move a directory into itself or a subdirectory of itself."));
@@ -348,6 +384,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
         if (result != FileOpResult::SUCCESS &&
             result != FileOpResult::NOTHING_TO_DO &&
             result != FileOpResult::DESTINATION_FILE_EXISTS) {
+            ++errorCount;
             QString errorText = FileOperations::decodeResult(result);
             notifier.reportError(errorText);
             qDebug() << errorText;
@@ -376,6 +413,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
             FileOpResult result;
             FileOperations::removeFile(dstFi.absoluteFilePath(), result);
             if (result != FileOpResult::SUCCESS) {
+                ++errorCount;
                 QString errorText = FileOperations::decodeResult(result);
                 notifier.reportError(errorText);
                 qDebug() << errorText;
@@ -383,6 +421,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
             }
         }
         if (!dstDir.mkpath(".")) {
+            ++errorCount;
             QString dirPath = dstDir.absolutePath();
             notifier.reportError(QCoreApplication::translate(
                 "FileOperationTask", "Could not create directory ") + dirPath);
@@ -390,6 +429,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
             return;
         }
     } else if (!dstDir.mkpath(".")) {
+        ++errorCount;
         QString dirPath = dstDir.absolutePath();
         notifier.reportError(QCoreApplication::translate(
             "FileOperationTask", "Could not create directory ") + dirPath);
@@ -418,8 +458,11 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
     if (isCancelled())
         return;
     if (dirRmRes != FileOpResult::SUCCESS) {
+        ++errorCount;
         QString errorText = FileOperations::decodeResult(dirRmRes);
         notifier.reportError(errorText);
         qDebug() << errorText;
+    } else {
+        ++dirsProcessed;
     }
 }

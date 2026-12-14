@@ -23,6 +23,7 @@
 #include <QThreadPool>
 #include <QTimer>
 #include "components/actionmanager/actionmanager.h"
+#include "components/clipboard/clipboardcontroller.h"
 #include "components/fileoptask/fileopcontroller.h"
 #include "components/upscaler/upscaledecision.h"
 #include "components/upscaler/upscaler.h"
@@ -444,6 +445,56 @@ Core::Core(const UiPorts &ports)
   connect(fileOpController.get(), &FileOpController::operationFailed, this,
           [this](const QString &message) { ui.notifications.showError(message); });
 
+  clipboardController = std::make_unique<ClipboardController>(
+      ClipboardTransferBackend{
+          .startCopy =
+              [this](QList<QString> paths, QString destDirectory) {
+                return fileOpController
+                           ? fileOpController->startCopy(std::move(paths),
+                                                         std::move(destDirectory))
+                           : quint64(0);
+              },
+          .startMove =
+              [this](QList<QString> paths, QString destDirectory) {
+                return fileOpController
+                           ? fileOpController->startMove(std::move(paths),
+                                                         std::move(destDirectory))
+                           : quint64(0);
+              },
+          .registerCreatedFile =
+              [this](const QString &filePath) {
+                if (model && !model->containsFile(filePath))
+                  model->insertFile(filePath);
+              },
+          .createImagePayload =
+              [this](const std::shared_ptr<Image> &image) {
+                return mimePayloadManager
+                           ? mimePayloadManager->createPayload(
+                                 {image, MimePayloadTarget::Clipboard})
+                           : MimePayloadResult{MimePayloadError::ImageUnavailable,
+                                               nullptr};
+              },
+      },
+      nullptr, this);
+  connect(clipboardController.get(), &ClipboardController::notificationRequested,
+          this, [this](const NotificationRequest &request) {
+            ui.notifications.showNotification(request);
+          });
+  connect(clipboardController.get(), &ClipboardController::imagePayloadFailed,
+          this, [this](MimePayloadError error) {
+            ui.notifications.showError(mimePayloadFailureMessage(error));
+          });
+  connect(clipboardController.get(), &ClipboardController::imageSaveFailed,
+          this, [this](const ImageSaveResult &result) {
+            ui.notifications.showError(imageSaveFailureMessage(result));
+          });
+  connect(clipboardController.get(), &ClipboardController::imageSaveBackupRetained,
+          this, [this](const ImageSaveResult &result) {
+            ui.notifications.showWarning(retainedBackupWarningMessage(result));
+          });
+  connect(fileOpController.get(), &FileOpController::finished,
+          clipboardController.get(), &ClipboardController::onFileOperationFinished);
+
   QVersionNumber lastVersion = settings->lastVersion();
   if (settings->firstRun())
     onFirstRun();
@@ -856,6 +907,8 @@ void Core::initActions() {
   connect(actionManager, &ActionManager::toggleFullscreenInfoBar, this,
           &Core::toggleFullscreenInfoBar);
   connect(actionManager, &ActionManager::pasteFile, this,
+          &Core::pasteFromClipboard);
+  connect(actionManager, &ActionManager::openFromClipboard, this,
           &Core::openFromClipboard);
 }
 
@@ -1344,31 +1397,30 @@ void Core::toggleFolderView() {
 }
 
 void Core::copyFileClipboard() {
-  if (model->isEmpty())
+  if (!model || model->isEmpty())
     return;
-  withPreparedImages({selectedPath()},
-                     [this](const QString &, const std::shared_ptr<Image> &image) {
-                       copyImageToClipboard(image);
-                     });
+  const QList<QString> selection = currentSelection();
+  if (selection.isEmpty())
+    return;
+  if (selection.size() == 1 && !QFileInfo(selection.constFirst()).isDir()) {
+    withPreparedImages({selection.constFirst()},
+                       [this](const QString &preparedPath,
+                              const std::shared_ptr<Image> &image) {
+                         if (image) {
+                           copyImageToClipboard(image);
+                         } else if (clipboardController) {
+                           clipboardController->copyPathsToClipboard({preparedPath});
+                         }
+                       });
+    return;
+  }
+  if (clipboardController)
+    clipboardController->copyPathsToClipboard(selection);
 }
 
 void Core::copyImageToClipboard(const std::shared_ptr<Image> &image) {
-  MimePayloadResult payloadResult = mimePayloadManager->createPayload(
-      {image, MimePayloadTarget::Clipboard});
-  if (!payloadResult.succeeded()) {
-    ui.notifications.showError(mimePayloadFailureMessage(payloadResult.error));
-    return;
-  }
-
-  QMimeData *mimeData = payloadResult.mimeData.release();
-
-  // mimeData->text() should already contain an url
-  QByteArray gnomeFormat =
-      QByteArray("copy\n").append(QUrl(mimeData->text()).toEncoded());
-  mimeData->setData("x-special/gnome-copied-files", gnomeFormat);
-
-  QGuiApplication::clipboard()->setMimeData(mimeData);
-  ui.notifications.showMessage(tr("File copied"));
+  if (clipboardController)
+    clipboardController->copyImageToClipboard(image);
 }
 
 void Core::copyPathClipboard() {
@@ -1376,6 +1428,13 @@ void Core::copyPathClipboard() {
     return;
   QGuiApplication::clipboard()->setText(selectedPath());
   ui.notifications.showMessage(tr("Path copied"));
+}
+
+void Core::pasteFromClipboard() {
+  if (!clipboardController)
+    return;
+  const QString destDir = model ? model->directoryPath() : QString();
+  clipboardController->pasteIntoDirectory(destDir, settings->pngSaveQuality() * 10);
 }
 
 // open from clipboard
@@ -1640,13 +1699,24 @@ void Core::onFileOpProgress(FileOpProgress progress) {
 }
 
 void Core::onFileOpFinished(FileOpSummary summary) {
-  if (summary.cancelled || summary.filesProcessed == 0) {
+  if (summary.cancelled ||
+      (summary.itemsProcessed() == 0 && summary.errorCount == 0)) {
     ui.notifications.hideNotifications();
     return;
   }
-  ui.notifications.showSuccess(summary.isMove
-                              ? tr("Moved %n file(s)", "", summary.filesProcessed)
-                              : tr("Copied %n file(s)", "", summary.filesProcessed));
+  if (summary.itemsProcessed() == 0)
+    return;
+  if (summary.filesProcessed > 0) {
+    ui.notifications.showSuccess(
+        summary.isMove
+            ? tr("Moved %n file(s)", "", summary.filesProcessed)
+            : tr("Copied %n file(s)", "", summary.filesProcessed));
+    return;
+  }
+  ui.notifications.showSuccess(
+      summary.isMove
+          ? tr("Moved %n folder(s)", "", summary.dirsProcessed)
+          : tr("Copied %n folder(s)", "", summary.dirsProcessed));
 }
 
 // -----------------------------------------------------------------------------------

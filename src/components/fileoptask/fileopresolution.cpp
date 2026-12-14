@@ -3,9 +3,20 @@
 #include <QDir>
 #include <QFileInfo>
 
+#include "utils/filenamevalidation.h"
+
 namespace {
 constexpr int kMaxAutoRenameAttempts = 2;
 } // namespace
+
+QString resolveSameDirectoryCopyName(const QString &sourcePath,
+                                     const QString &destDirectory,
+                                     TargetEntryKind kind) {
+    const QFileInfo srcFi(sourcePath);
+    if (!isSameDirectoryPath(srcFi.absolutePath(), destDirectory))
+        return {};
+    return FileOperations::uniqueTargetFileName(destDirectory, srcFi.fileName(), kind);
+}
 
 FileOpResult transferSingleFileWithConflictResolution(
     const QString &sourcePath,
@@ -16,10 +27,11 @@ FileOpResult transferSingleFileWithConflictResolution(
         return FileOpResult::NOTHING_TO_DO;
 
     const QFileInfo srcFi(sourcePath);
+    QString targetFileName = callbacks.initialTargetFileName;
     const bool rememberReplaceAll =
+        targetFileName.isEmpty() &&
         rememberedDecision.applyToAll &&
         rememberedDecision.action == FileReplaceAction::Replace;
-    QString targetFileName;
     FileOpResult result = callbacks.transfer(targetFileName, rememberReplaceAll);
     if (callbacks.isCancelled && callbacks.isCancelled())
         return FileOpResult::NOTHING_TO_DO;

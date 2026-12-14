@@ -46,6 +46,7 @@ qt_add_executable(wynpix_tests
     tst_comfyjsonsanitizer.cpp
     tst_fileoperations.cpp
     tst_trashundo.cpp
+    tst_clipboard.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
@@ -96,6 +97,8 @@ qt_add_executable(wynpix_tests
     # TrashUndoController and RecycleBinStaThread (tst_trashundo.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/components/trashundo/trashundocontroller.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/winrecyclebin.cpp"
+    # ClipboardController (tst_clipboard.cpp).
+    "${WYNPIX_APP_SOURCE_DIR}/components/clipboard/clipboardcontroller.cpp"
     # ImageSizeProvider and DocumentInfo format/header sizing (tst_folderview.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/components/imagesizeprovider.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/documentinfo.cpp"

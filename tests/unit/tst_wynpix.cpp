@@ -27,6 +27,7 @@ private slots:
   void actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits();
   void actionManager_actionFor_fallsBackFromANumpadKey();
   void actionManager_mergeMissingDefaults_keepsEnterFullscreenInTheViewer();
+  void actionManager_mergeMissingDefaults_addsOpenFromClipboardOnCtrlShiftV();
   void inputMap_mainKeyShortcut_data();
   void inputMap_mainKeyShortcut();
   void shortcutBuilder_namesANumpadKeyByNumLock_data();
@@ -265,6 +266,20 @@ void WynpixTests::actionManager_mergeMissingDefaults_keepsEnterFullscreenInTheVi
   QCOMPARE(ShortcutRules::actionFor(userShortcuts, "Enter", false), QString("toggleFullscreen"));
   QCOMPARE(ShortcutRules::actionFor(userShortcuts, "Enter", true), QString("folderOpenSelected"));
   QCOMPARE(ShortcutRules::actionFor(userShortcuts, "F", true), QString("folderToggleFullscreen"));
+}
+
+void WynpixTests::actionManager_mergeMissingDefaults_addsOpenFromClipboardOnCtrlShiftV() {
+  const ShortcutMap defaults = {
+      {"Ctrl+V", "pasteFile"},
+      {"Ctrl+Shift+V", "openFromClipboard"}
+  };
+  ShortcutMap userShortcuts = {
+      {"Ctrl+V", "pasteFile"}
+  };
+
+  QVERIFY(ShortcutRules::mergeMissingDefaults(defaults, userShortcuts));
+  QCOMPARE(userShortcuts.value("Ctrl+V"), QString("pasteFile"));
+  QCOMPARE(userShortcuts.value("Ctrl+Shift+V"), QString("openFromClipboard"));
 }
 
 void WynpixTests::inputMap_mainKeyShortcut_data() {

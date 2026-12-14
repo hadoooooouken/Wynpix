@@ -38,10 +38,14 @@ target_sources(wynpix PRIVATE
     fileoptask/fileopcontroller.cpp
     fileoptask/fileopresolution.cpp
     fileoptask/fileoptaskrunnable.cpp
+    fileoptask/fileoptypes.h
 
     trashundo/trashundocontroller.cpp
     trashundo/trashundocontroller.h
     trashundo/trashundotypes.h
+
+    clipboard/clipboardcontroller.cpp
+    clipboard/clipboardcontroller.h
 
     batchconverter/batchconverter.cpp
 

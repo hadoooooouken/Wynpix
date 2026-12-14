@@ -89,5 +89,6 @@ int main(int argc, char **argv) {
   status |= runComfyJsonSanitizerTests(argc, argv);
   status |= runFileOperationsTests(argc, argv);
   status |= runTrashUndoTests(argc, argv);
+  status |= runClipboardTests(argc, argv);
   return status;
 }

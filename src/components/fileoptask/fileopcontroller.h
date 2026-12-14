@@ -24,8 +24,8 @@ public:
                      QObject *parent = nullptr);
     ~FileOpController() override;
 
-    void startCopy(QList<QString> paths, QString destDirectory);
-    void startMove(QList<QString> paths, QString destDirectory);
+    quint64 startCopy(QList<QString> paths, QString destDirectory);
+    quint64 startMove(QList<QString> paths, QString destDirectory);
 
     // Asks the person how to resolve a name collision. GUI thread only;
     // FileOperationTask reaches it through a cancellable queued call.
@@ -40,12 +40,13 @@ signals:
     void operationFailed(QString message);
 
 private:
-    void submit(FileOpRequest request);
+    quint64 submit(FileOpRequest request);
 
     QPointer<DirectoryModel> model;
     IDialogPort &dialogs;
     std::unique_ptr<QThreadPool> pool;
     FileOpTaskNotifier notifier;
+    quint64 nextRequestId = 1;
     // Flipped to true only when FileOpController is destroyed, so any
     // in-flight FileOperationTask unwinds instead of dragging out app
     // shutdown. Submitted requests otherwise always run to completion; the

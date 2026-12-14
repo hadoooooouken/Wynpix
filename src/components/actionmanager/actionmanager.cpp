@@ -102,6 +102,9 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert(InputMap::keyNameShift() + "+F",
                                  "toggleFullscreenInfoBar");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+V", "pasteFile");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+" +
+                                     InputMap::keyNameShift() + "+V",
+                                 "openFromClipboard");
   actionManager->defaults.insert("P", "openSettings");
   actionManager->defaults.insert("N", "toggleScalingFilter");
   actionManager->defaults.insert(InputMap::keyNameShift() + "+N", "cycleScalingFilter");

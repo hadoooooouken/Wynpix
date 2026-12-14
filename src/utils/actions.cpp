@@ -189,7 +189,8 @@ void Actions::init() {
   add(u"lockView"_s, QT_TRANSLATE_NOOP("Actions", "Lock view"), ActionCategory::Viewer, ActionGroup::View);
   add(u"print"_s, QT_TRANSLATE_NOOP("Actions", "Print"), ActionCategory::Common, ActionGroup::File);
   add(u"toggleFullscreenInfoBar"_s, QT_TRANSLATE_NOOP("Actions", "Toggle fullscreen info bar"), ActionCategory::Viewer, ActionGroup::View);
-  add(u"pasteFile"_s, QT_TRANSLATE_NOOP("Actions", "Open from clipboard"), ActionCategory::Common, ActionGroup::Clipboard);
+  add(u"pasteFile"_s, QT_TRANSLATE_NOOP("Actions", "Paste"), ActionCategory::Common, ActionGroup::Clipboard);
+  add(u"openFromClipboard"_s, QT_TRANSLATE_NOOP("Actions", "Open from clipboard"), ActionCategory::Common, ActionGroup::Clipboard);
   add(u"togglePanorama"_s, QT_TRANSLATE_NOOP("Actions", "Panorama mode"), ActionCategory::Viewer, ActionGroup::View);
   add(u"colorAdjustments"_s, QT_TRANSLATE_NOOP("Actions", "Color adjustments"), ActionCategory::Viewer, ActionGroup::Editing);
   add(u"casSettings"_s, QT_TRANSLATE_NOOP("Actions", "CAS settings"), ActionCategory::Viewer, ActionGroup::View);

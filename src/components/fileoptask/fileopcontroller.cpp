@@ -37,29 +37,32 @@ FileOpController::~FileOpController() {
     pool->waitForDone();
 }
 
-void FileOpController::startCopy(QList<QString> paths, QString destDirectory) {
+quint64 FileOpController::startCopy(QList<QString> paths, QString destDirectory) {
     FileOpRequest request;
     request.paths = std::move(paths);
     request.destDirectory = std::move(destDirectory);
     request.isMove = false;
-    submit(std::move(request));
+    return submit(std::move(request));
 }
 
-void FileOpController::startMove(QList<QString> paths, QString destDirectory) {
+quint64 FileOpController::startMove(QList<QString> paths, QString destDirectory) {
     FileOpRequest request;
     request.paths = std::move(paths);
     request.destDirectory = std::move(destDirectory);
     request.isMove = true;
-    submit(std::move(request));
+    return submit(std::move(request));
 }
 
 FileReplaceDecision FileOpController::resolveFileReplace(const FileReplaceRequest &request) {
     return dialogs.resolveFileReplace(request);
 }
 
-void FileOpController::submit(FileOpRequest request) {
+quint64 FileOpController::submit(FileOpRequest request) {
     if (request.paths.isEmpty())
-        return;
+        return 0;
+    const quint64 requestId = nextRequestId++;
+    request.requestId = requestId;
     auto *task = new FileOperationTask(std::move(request), model, this, notifier, cancelled);
     pool->start(task);
+    return requestId;
 }

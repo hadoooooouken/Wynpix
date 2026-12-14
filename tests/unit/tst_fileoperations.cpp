@@ -266,6 +266,54 @@ private slots:
                  FileOpResult::NOTHING_TO_DO);
         QCOMPARE(cancelledTransferCalls, 0);
     }
+
+    void sameDirectoryCopyCreatesUniqueCopyWithoutSelfOverwrite() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString dir = root.filePath(u"pics"_s);
+        QVERIFY(QDir().mkpath(dir));
+        const QString srcFile = QDir(dir).filePath(u"photo.jpg"_s);
+        QVERIFY(writeBytes(srcFile, "original-photo"));
+
+        const QString targetName =
+            resolveSameDirectoryCopyName(srcFile, dir, TargetEntryKind::File);
+        QCOMPARE(targetName, u"photo (2).jpg"_s);
+
+        // Even with remembered Replace/applyToAll, initialTargetFileName keeps
+        // the source untouched and creates the numbered copy without prompting.
+        FileReplaceDecision remembered{
+            .action = FileReplaceAction::Replace,
+            .applyToAll = true,
+        };
+        int promptCount = 0;
+        const FileOpResult res = transferSingleFileWithConflictResolution(
+            srcFile, dir, remembered,
+            {
+                .transfer = [&](const QString &destFileName, bool force) {
+                    FileOpResult r;
+                    FileOperations::copyFileTo(srcFile, dir, destFileName, force, r);
+                    return r;
+                },
+                .resolveConflict = [&](const FileReplaceRequest &) {
+                    ++promptCount;
+                    return FileReplaceDecision{.action = FileReplaceAction::Cancel};
+                },
+                .isCancelled = []() { return false; },
+                .initialTargetFileName = targetName,
+            });
+
+        QCOMPARE(res, FileOpResult::SUCCESS);
+        QCOMPARE(promptCount, 0);
+        QCOMPARE(readBytes(srcFile), QByteArray("original-photo"));
+        QCOMPARE(readBytes(QDir(dir).filePath(u"photo (2).jpg"_s)),
+                 QByteArray("original-photo"));
+
+        const QString subDir = QDir(dir).filePath(u"album"_s);
+        QVERIFY(QDir().mkpath(subDir));
+        QCOMPARE(resolveSameDirectoryCopyName(subDir, dir, TargetEntryKind::Directory),
+                 u"album (2)"_s);
+        QVERIFY(resolveSameDirectoryCopyName(srcFile, root.path(), TargetEntryKind::File).isEmpty());
+    }
 };
 
 int runFileOperationsTests(int argc, char **argv) {

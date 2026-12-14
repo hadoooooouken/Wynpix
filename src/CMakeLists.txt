@@ -99,6 +99,8 @@ add_library(wynpix_viewcomponents STATIC
     utils/decodebudget.h
     utils/decodecontext.h
     # File name validation, path normalization and unique copy-name rules.
+    utils/clipboardpayload.cpp
+    utils/clipboardpayload.h
     utils/filenamevalidation.cpp
     utils/filenamevalidation.h
     # Format categories of the folder view's format filter.

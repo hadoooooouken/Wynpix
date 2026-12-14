@@ -39,6 +39,8 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::ArrowUndo20,                   0xF199 }, // ic_fluent_arrow_undo_20_regular <- Undo delete
         { FluentIcon::ChevronDown20,                 0xF2A3 }, // ic_fluent_chevron_down_20_regular <- Expand More actions
         { FluentIcon::ChevronUp20,                   0xF2B6 }, // ic_fluent_chevron_up_20_regular <- Collapse More actions
+        { FluentIcon::ClipboardPaste20,              0xF2D5 }, // ic_fluent_clipboard_paste_20_regular <- Paste from clipboard
+        { FluentIcon::Copy20,                        0xF32B }, // ic_fluent_copy_20_regular <- Copy to clipboard
         { FluentIcon::Crop20,                        0xE42B }, // ic_fluent_crop_20_regular <- Crop action
         { FluentIcon::FlipHorizontal20,             0xF02A1 }, // ic_fluent_arrow_bidirectional_left_right_20_regular <- Flip horizontally
         { FluentIcon::FlipVertical20,                0xE084 }, // ic_fluent_arrow_bidirectional_up_down_20_regular <- Flip vertically
