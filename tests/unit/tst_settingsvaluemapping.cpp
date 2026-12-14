@@ -60,7 +60,8 @@ ValueSet valueSetA() {
                .showHiddenFiles = true,
                .slideshowIntervalMs = 4500,
                .loopSlideshow = true,
-               .hideTabBarWhenSingle = true};
+               .hideTabBarWhenSingle = true,
+               .openTabsInBackground = true};
   v.view = {.imageFitMode = FIT_WIDTH,
             .keepFitMode = true,
             .focusPoint = FOCUS_CENTER,
@@ -168,6 +169,7 @@ ValueSet valueSetA() {
       {u"slideshowInterval"_s, 4500},
       {u"loopSlideshow"_s, true},
       {u"hideTabBarWhenSingle"_s, true},
+      {u"openTabsInBackground"_s, true},
       {u"defaultFitMode"_s, int(FIT_WIDTH)},
       {u"keepFitMode"_s, true},
       {u"focusPointIn1to1Mode"_s, int(FOCUS_CENTER)},
@@ -243,7 +245,8 @@ ValueSet valueSetB() {
                .showHiddenFiles = false,
                .slideshowIntervalMs = 12000,
                .loopSlideshow = false,
-               .hideTabBarWhenSingle = false};
+               .hideTabBarWhenSingle = false,
+               .openTabsInBackground = false};
   v.view = {.imageFitMode = FIT_HEIGHT,
             .keepFitMode = false,
             .focusPoint = FOCUS_CURSOR,
@@ -348,6 +351,7 @@ ValueSet valueSetB() {
       {u"slideshowInterval"_s, 12000},
       {u"loopSlideshow"_s, false},
       {u"hideTabBarWhenSingle"_s, false},
+      {u"openTabsInBackground"_s, false},
       {u"defaultFitMode"_s, int(FIT_HEIGHT)},
       {u"keepFitMode"_s, false},
       {u"focusPointIn1to1Mode"_s, int(FOCUS_CURSOR)},

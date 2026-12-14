@@ -365,18 +365,18 @@ FocusScope {
         onAboutToShow: root.controller.refreshPasteAvailability()
 
         MenuRow {
-            text: qsTr("Open only selected")
-            glyph: FluentIcons.OpenOnlySelected20
-            enabled: folderMenu.hasSelection
-            onTriggered: Qt.callLater(root.controller.openSelected)
-        }
-        MenuRow {
             text: qsTr("Open in new tab")
             glyph: FluentIcons.FolderAdd20
             visible: root.controller.singleFolderSelected
             enabled: root.controller.singleFolderSelected
             height: visible ? implicitHeight : 0
             onTriggered: Qt.callLater(root.controller.openSelectedFolderInNewTab)
+        }
+        MenuRow {
+            text: qsTr("Open only selected")
+            glyph: FluentIcons.OpenOnlySelected20
+            enabled: folderMenu.hasSelection
+            onTriggered: Qt.callLater(root.controller.openSelected)
         }
         MenuRow {
             text: qsTr("Add to Batch Converter")

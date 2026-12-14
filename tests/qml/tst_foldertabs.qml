@@ -421,11 +421,18 @@ Item {
             verify(!cb.checked);
             mouseClick(cb);
             tryVerify(() => cb.checked);
+            const bgCb = findByTypeAndText(dlg.contentItem, "CheckBox",
+                                           qsTr("Open new tabs in background"));
+            verify(bgCb !== null && bgCb.width > 0 && bgCb.height > 0);
+            verify(bgCb.checked);
+            mouseClick(bgCb);
+            tryVerify(() => !bgCb.checked);
             const okBtn = findByTypeAndText(dlg.contentItem, "Button",
                                             qsTranslate("SettingsDialog", "OK"));
             verify(okBtn !== null);
             mouseClick(okBtn);
             tryVerify(() => Fixture.storedSetting("general", "hideTabBarWhenSingle") === true);
+            tryVerify(() => Fixture.storedSetting("general", "openTabsInBackground") === false);
             Fixture.closeSettings();
             dlg.destroy();
         }

@@ -37,10 +37,10 @@ Rectangle {
     readonly property int autoScrollMaxStepPx: 12
     readonly property int autoScrollIntervalMs: 16
     readonly property int reorderAnimationDurationMs: 120
-    readonly property int allTabsPopupWidth: 320
-    readonly property int allTabsPopupMinWidth: 220
+    readonly property int allTabsPopupMinWidth: 140
+    readonly property int allTabsPopupMaxWidth: 420
     readonly property int allTabsPopupMaxHeight: 360
-    readonly property int allTabsRowHeight: 42
+    readonly property int allTabsRowHeight: Theme.metrics.contextMenuItemHeight
     readonly property int allTabsRowHorizontalPadding: 8
     readonly property int errorBadgeSize: 14
 
@@ -588,10 +588,12 @@ Rectangle {
                 toolTip: qsTr("All tabs")
                 accessibleName: qsTr("All tabs")
                 onClicked: {
-                    if (allTabsPopup.opened)
+                    if (allTabsPopup.opened) {
                         allTabsPopup.close();
-                    else
+                    } else {
+                        allTabsPopup.updatePreferredWidth();
                         allTabsPopup.open();
+                    }
                 }
             }
         }
@@ -606,28 +608,82 @@ Rectangle {
         color: Theme.tokens.strokeSubtle
     }
 
+    FontMetrics {
+        id: allTabsTitleMetrics
+
+        font: Theme.fonts.bodyStrong
+    }
+
+    Connections {
+        target: root.tabManager ? root.tabManager.tabs : null
+
+        function onCountChanged() {
+            if (allTabsPopup.opened)
+                allTabsPopup.updatePreferredWidth();
+        }
+
+        function onDataChanged() {
+            if (allTabsPopup.opened)
+                allTabsPopup.updatePreferredWidth();
+        }
+
+        function onModelReset() {
+            if (allTabsPopup.opened)
+                allTabsPopup.updatePreferredWidth();
+        }
+    }
+
     // Floating list of all open tabs aligned to the "All tabs" button.
     Popup {
         id: allTabsPopup
+
+        property int measuredContentWidth: 0
 
         readonly property int maxVisibleHeight: {
             const limit = root.allTabsPopupMaxHeight + topPadding + bottomPadding;
             if (!root.Window.window)
                 return limit;
-            const available = root.Window.window.height - root.height - StyleConstants.comboPopupGap
+            const available = root.Window.window.height - root.height - StyleConstants.toolButtonVerticalInset
                             - StyleConstants.popupShadowMargin;
             return Math.max(root.allTabsRowHeight + topPadding + bottomPadding,
                             Math.min(limit, available));
         }
 
+        readonly property int availableMaxWidth: Math.max(
+            root.allTabsPopupMinWidth,
+            root.width - StyleConstants.topBarRightMargin * 2 - StyleConstants.popupShadowMargin * 2)
+
+        function updatePreferredWidth(): void {
+            const tabs = root.tabManager ? root.tabManager.tabs : null;
+            if (!tabs) {
+                measuredContentWidth = 0;
+                return;
+            }
+            let maxTitleWidth = 0;
+            let anyError = false;
+            const total = tabs.count;
+            for (let i = 0; i < total; ++i) {
+                maxTitleWidth = Math.max(maxTitleWidth,
+                                         Math.ceil(allTabsTitleMetrics.advanceWidth(tabs.titleAt(i))));
+                if (tabs.hasErrorAt(i))
+                    anyError = true;
+            }
+            const errorExtra = anyError ? (root.errorBadgeSize + root.tabContentSpacing) : 0;
+            const needsScroll = (total * root.allTabsRowHeight) > (maxVisibleHeight - topPadding - bottomPadding);
+            const scrollExtra = needsScroll ? StyleConstants.scrollBarThickness : 0;
+            measuredContentWidth = leftPadding + rightPadding
+                                 + root.allTabsRowHorizontalPadding * 2
+                                 + errorExtra + maxTitleWidth + scrollExtra;
+        }
+
         objectName: "allTabsPopup"
         parent: allTabsButton
-        x: Math.max(StyleConstants.topBarLeftMargin - allTabsButton.mapToItem(root, 0, 0).x,
+        x: Math.max(StyleConstants.topBarLeftMargin - allTabsButton.x,
                     allTabsButton.width - width)
-        y: root.height - allTabsButton.mapToItem(root, 0, 0).y + StyleConstants.comboPopupGap
-        width: Math.min(root.allTabsPopupWidth,
-                        Math.max(root.allTabsPopupMinWidth,
-                                 root.width - StyleConstants.topBarRightMargin * 2 - StyleConstants.popupShadowMargin * 2))
+        y: root.height - allTabsButton.y + StyleConstants.toolButtonVerticalInset
+        width: Math.min(availableMaxWidth,
+                        Math.min(root.allTabsPopupMaxWidth,
+                                 Math.max(root.allTabsPopupMinWidth, measuredContentWidth)))
         height: Math.min(allTabsList.contentHeight + topPadding + bottomPadding, maxVisibleHeight)
         popupType: T.Popup.Item
         padding: StyleConstants.popupListPadding
@@ -640,6 +696,7 @@ Rectangle {
         closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
 
         onOpened: {
+            updatePreferredWidth();
             allTabsList.currentIndex = root.activeIndex;
             if (root.activeIndex >= 0 && root.activeIndex < allTabsList.count)
                 allTabsList.positionViewAtIndex(root.activeIndex, ListView.Contain);
@@ -699,7 +756,6 @@ Rectangle {
 
                 required property int index
                 required property var tabId
-                required property string path
                 required property string title
                 required property bool isActive
                 required property bool hasError
@@ -712,6 +768,8 @@ Rectangle {
 
                 RowBackground {
                     anchors.fill: parent
+                    anchors.topMargin: StyleConstants.rowFillInset
+                    anchors.bottomMargin: StyleConstants.rowFillInset
                     selected: popupRow.isActive
                     hovered: popupRowArea.containsMouse || popupRow.index === allTabsList.currentIndex
                     pressed: popupRowArea.pressed
@@ -730,27 +788,13 @@ Rectangle {
                         color: Theme.tokens.statusError
                     }
 
-                    ColumnLayout {
+                    Label {
                         Layout.fillWidth: true
-                        spacing: 1
-
-                        Label {
-                            Layout.fillWidth: true
-                            text: popupRow.title
-                            font: popupRow.isActive ? Theme.fonts.bodyStrong : Theme.fonts.body
-                            color: Theme.tokens.textPrimary
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                        }
-
-                        Label {
-                            Layout.fillWidth: true
-                            text: popupRow.path
-                            font: Theme.fonts.caption
-                            color: Theme.tokens.textSecondary
-                            elide: Text.ElideMiddle
-                            textFormat: Text.PlainText
-                        }
+                        text: popupRow.title
+                        font: popupRow.isActive ? Theme.fonts.bodyStrong : Theme.fonts.body
+                        color: Theme.tokens.textPrimary
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
                     }
                 }
 
@@ -786,6 +830,7 @@ Rectangle {
         MenuItem {
             hasGlyph: true
             glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
             text: qsTr("Close")
             onTriggered: {
                 if (root.tabManager)
@@ -794,7 +839,8 @@ Rectangle {
         }
         MenuItem {
             hasGlyph: true
-            glyph: FluentIcons.Dismiss20
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
             text: qsTr("Close other tabs")
             enabled: root.tabCount > 1
             onTriggered: {
@@ -804,7 +850,19 @@ Rectangle {
         }
         MenuItem {
             hasGlyph: true
-            glyph: FluentIcons.Dismiss20
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
+            text: qsTr("Close tabs to the left")
+            enabled: root.contextMenuTabIndex > 0
+            onTriggered: {
+                if (root.tabManager)
+                    root.tabManager.closeTabsToLeft(root.contextMenuTabIndex);
+            }
+        }
+        MenuItem {
+            hasGlyph: true
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
             text: qsTr("Close tabs to the right")
             enabled: root.contextMenuTabIndex >= 0 && root.contextMenuTabIndex < root.tabCount - 1
             onTriggered: {

@@ -47,6 +47,8 @@ public:
     [[nodiscard]] std::optional<TabState> activeTab() const;
     [[nodiscard]] TabState *mutableTabAt(int index);
     [[nodiscard]] TabState *mutableActiveTab();
+    [[nodiscard]] Q_INVOKABLE QString titleAt(int index) const;
+    [[nodiscard]] Q_INVOKABLE bool hasErrorAt(int index) const;
 
     [[nodiscard]] int indexOfId(quint64 tabId) const;
     [[nodiscard]] int indexOfPath(const QString &path) const;
@@ -55,6 +57,7 @@ public:
     int insertTab(int index, TabState tab);
     bool removeTab(int index);
     bool removeTabsExcept(int keepIndex);
+    bool removeTabsToLeft(int index);
     bool removeTabsToRight(int index);
     bool moveTab(int fromIndex, int toIndex);
 

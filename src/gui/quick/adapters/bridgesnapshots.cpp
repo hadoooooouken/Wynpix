@@ -72,6 +72,7 @@ UiSettingsSnapshot BridgeSnapshots::readUiSettings(Settings &settings) {
               .masonry = settings.folderViewMasonry(),
               .standbyMode = settings.standbyMode(),
               .hideTabBarWhenSingle = settings.hideTabBarWhenSingle(),
+              .openTabsInBackground = settings.openTabsInBackground(),
           },
       .overlays =
           {

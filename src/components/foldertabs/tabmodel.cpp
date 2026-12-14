@@ -26,7 +26,7 @@ QVariant TabModel::data(const QModelIndex &index, int role) const {
     case PathRole:
         return nativeTabPath(tab.path);
     case TitleRole:
-        return row < mTitles.size() ? mTitles.at(row) : tabBaseName(tab.path);
+        return titleAt(row);
     case FullNameRole:
         return tabBaseName(tab.path);
     case TooltipRole:
@@ -34,7 +34,7 @@ QVariant TabModel::data(const QModelIndex &index, int role) const {
     case ActiveRole:
         return row == mActiveIndex;
     case HasErrorRole:
-        return tab.hasError;
+        return hasErrorAt(row);
     case ErrorMessageRole:
         return tab.errorMessage;
     default:
@@ -95,6 +95,16 @@ TabState *TabModel::mutableActiveTab() {
     return mutableTabAt(mActiveIndex);
 }
 
+QString TabModel::titleAt(int index) const {
+    if (!isValidIndex(index))
+        return {};
+    return index < mTitles.size() ? mTitles.at(index) : tabBaseName(mTabs.at(index).path);
+}
+
+bool TabModel::hasErrorAt(int index) const {
+    return isValidIndex(index) && mTabs.at(index).hasError;
+}
+
 int TabModel::indexOfId(quint64 tabId) const {
     if (tabId == 0)
         return -1;
@@ -132,6 +142,7 @@ void TabModel::setTabs(QList<TabState> tabs, int activeIndex) {
 
 int TabModel::insertTab(int index, TabState tab) {
     const int insertPos = std::clamp(index, 0, static_cast<int>(mTabs.size()));
+    const int previousActive = mActiveIndex;
     beginInsertRows(QModelIndex(), insertPos, insertPos);
     mTabs.insert(insertPos, std::move(tab));
     if (mActiveIndex >= insertPos)
@@ -140,7 +151,7 @@ int TabModel::insertTab(int index, TabState tab) {
 
     refreshDisplayTitles();
     emit countChanged();
-    if (mActiveIndex >= 0)
+    if (mActiveIndex != previousActive)
         emit activeIndexChanged();
     return insertPos;
 }
@@ -180,6 +191,31 @@ bool TabModel::removeTabsExcept(int keepIndex) {
 
     const TabState kept = mTabs.at(keepIndex);
     setTabs({kept}, 0);
+    return true;
+}
+
+bool TabModel::removeTabsToLeft(int index) {
+    if (!isValidIndex(index) || index <= 0)
+        return false;
+
+    const int lastToRemove = index - 1;
+    const int previousActive = mActiveIndex;
+    beginRemoveRows(QModelIndex(), 0, lastToRemove);
+    mTabs.remove(0, index);
+    if (mActiveIndex >= index) {
+        mActiveIndex -= index;
+    } else if (mActiveIndex >= 0) {
+        mActiveIndex = 0;
+    }
+    endRemoveRows();
+
+    refreshDisplayTitles();
+    emit countChanged();
+    if (mActiveIndex != previousActive || (previousActive >= 0 && previousActive < index)) {
+        if (isValidIndex(mActiveIndex))
+            notifyTabDataChanged(mActiveIndex, {ActiveRole});
+        emit activeIndexChanged();
+    }
     return true;
 }
 

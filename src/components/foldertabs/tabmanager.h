@@ -20,6 +20,7 @@ class TabManager final : public QObject {
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
     Q_PROPERTY(int activeIndex READ activeIndex NOTIFY activeIndexChanged FINAL)
     Q_PROPERTY(bool hideWhenSingleTab READ hideWhenSingleTab WRITE setHideWhenSingleTab NOTIFY hideWhenSingleTabChanged FINAL)
+    Q_PROPERTY(bool openTabsInBackground READ openTabsInBackground WRITE setOpenTabsInBackground NOTIFY openTabsInBackgroundChanged FINAL)
     Q_PROPERTY(bool tabBarVisible READ tabBarVisible NOTIFY tabBarVisibleChanged FINAL)
     Q_PROPERTY(bool activeTabHasError READ activeTabHasError NOTIFY activeTabErrorChanged FINAL)
     Q_PROPERTY(QString activeTabPath READ activeTabPath NOTIFY activeTabChanged FINAL)
@@ -40,6 +41,7 @@ public:
     [[nodiscard]] int activeIndex() const;
     [[nodiscard]] quint64 activeTabId() const;
     [[nodiscard]] bool hideWhenSingleTab() const;
+    [[nodiscard]] bool openTabsInBackground() const;
     [[nodiscard]] bool tabBarVisible() const;
     [[nodiscard]] bool activeTabHasError() const;
     [[nodiscard]] QString activeTabPath() const;
@@ -50,6 +52,7 @@ public:
 
     void setDefaultHomePath(const QString &path);
     void setHideWhenSingleTab(bool hide);
+    void setOpenTabsInBackground(bool background);
     void setSearchQuery(const QString &query);
     void setViewDefaults(const TabViewDefaults &defaults);
     void setSnapshotProvider(SnapshotProvider provider);
@@ -101,6 +104,7 @@ public:
     Q_INVOKABLE void closeTab(int index);
     Q_INVOKABLE void closeActiveTab();
     Q_INVOKABLE void closeOtherTabs(int index);
+    Q_INVOKABLE void closeTabsToLeft(int index);
     Q_INVOKABLE void closeTabsToRight(int index);
 
     Q_INVOKABLE bool moveTab(int fromIndex, int toIndex);
@@ -111,6 +115,7 @@ signals:
     void countChanged();
     void activeIndexChanged();
     void hideWhenSingleTabChanged();
+    void openTabsInBackgroundChanged();
     void tabBarVisibleChanged();
     void activeTabChanged();
     void activeTabErrorChanged();
@@ -136,5 +141,6 @@ private:
     quint64 mNextId = 1;
     quint64 mLastLoadedTabId = 0;
     bool mHideWhenSingleTab = false;
+    bool mOpenTabsInBackground = false;
     bool mRestoredSession = false;
 };

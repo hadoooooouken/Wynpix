@@ -159,6 +159,7 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
       mShortcutStore(actionManager, scriptManager),
       mSettingsEditor(mSettingsStore, mShortcutStore),
       mSettingsDialog(mSettingsEditor) {
+  mTabManager.setOpenTabsInBackground(settings.openTabsInBackground());
   // settingsChanged also announces theme switches and shortcut edits; each
   // receiver acts only on what actually changed.
   QObject::connect(&settings, &Settings::settingsChanged, &mThemeBridge,
@@ -364,6 +365,7 @@ void QuickUiHost::onSettingsChanged() {
   mCrop.applySettings(snapshot);
   mFolderPeek.applySettings(snapshot);
   mTabManager.setHideWhenSingleTab(snapshot.folderView.hideTabBarWhenSingle);
+  mTabManager.setOpenTabsInBackground(snapshot.folderView.openTabsInBackground);
   mTabManager.setViewDefaults({
       .sortingMode = static_cast<int>(mSettings.sortingMode()),
       .folderSortingMode = static_cast<int>(mSettings.folderIconSortingMode()),

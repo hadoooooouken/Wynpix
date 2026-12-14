@@ -46,6 +46,7 @@ private slots:
     void settings_persistsTabSessionAndSingleTabBarOption();
     void shortcutRules_folderTabShortcutsPreserveViewerCtrlW();
     void tabManager_activateFirstFilteredAndExternalBackStackIsolation();
+    void tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad();
     void folderGridController_applyGlobalSettingsPreservesPerTabView();
 };
 
@@ -163,7 +164,7 @@ void FolderTabsTests::tabManager_createSwitchAndCloseBehavior() {
     QCOMPARE(manager.count(), 1);
     QCOMPARE(manager.activeTabId(), homeTabId);
 
-    // Close others and close tabs to the right.
+    // Close others, close tabs to the left, and close tabs to the right.
     manager.initializeWithPath(dirA);
     manager.openPathInNewTab(dirB);
     manager.openPathInNewTab(dirC);
@@ -172,6 +173,30 @@ void FolderTabsTests::tabManager_createSwitchAndCloseBehavior() {
     QCOMPARE(manager.count(), 1);
     QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(dirA));
 
+    manager.openPathInNewTab(dirB);
+    manager.openPathInNewTab(dirC);
+    QCOMPARE(manager.count(), 3);
+    const quint64 gammaId = manager.tabs()->tabAt(2)->id;
+    QSignalSpy leftLoadSpy(&manager, &TabManager::tabLoadRequested);
+    manager.closeTabsToLeft(1);
+    QCOMPARE(manager.count(), 2);
+    QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(dirB));
+    QCOMPARE(manager.tabs()->tabAt(1)->path, normalizeTabPath(dirC));
+    QCOMPARE(manager.activeIndex(), 1);
+    QCOMPARE(manager.activeTabId(), gammaId);
+    QCOMPARE(leftLoadSpy.count(), 0);
+
+    // Closing tabs to the left of an inactive tab when active was on the left activates the surviving leftmost tab.
+    manager.activateTab(0);
+    leftLoadSpy.clear();
+    manager.closeTabsToLeft(1);
+    QCOMPARE(manager.count(), 1);
+    QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(dirC));
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(manager.activeTabId(), gammaId);
+    QCOMPARE(leftLoadSpy.count(), 1);
+
+    manager.initializeWithPath(dirA);
     manager.openPathInNewTab(dirB);
     manager.openPathInNewTab(dirC);
     manager.closeOtherTabs(1);
@@ -487,10 +512,15 @@ void FolderTabsTests::settings_persistsTabSessionAndSingleTabBarOption() {
     QVERIFY(s != nullptr);
 
     const bool oldHide = s->hideTabBarWhenSingle();
+    const bool oldOpenInBackground = s->openTabsInBackground();
     const QByteArray oldSession = s->folderTabSession();
 
     s->setHideTabBarWhenSingle(true);
     QCOMPARE(s->hideTabBarWhenSingle(), true);
+    s->setOpenTabsInBackground(false);
+    QCOMPARE(s->openTabsInBackground(), false);
+    s->setOpenTabsInBackground(true);
+    QCOMPARE(s->openTabsInBackground(), true);
 
     TabSessionData session;
     session.tabs = {TabState{.id = 1, .path = u"C:/TempA"_s},
@@ -502,6 +532,7 @@ void FolderTabsTests::settings_persistsTabSessionAndSingleTabBarOption() {
 
     // Restore prior test settings state.
     s->setHideTabBarWhenSingle(oldHide);
+    s->setOpenTabsInBackground(oldOpenInBackground);
     s->setFolderTabSession(oldSession);
 }
 
@@ -571,6 +602,54 @@ void FolderTabsTests::tabManager_activateFirstFilteredAndExternalBackStackIsolat
     QCOMPARE(idxD, 2);
     QVERIFY(manager.tabs()->tabAt(idxD)->backStack.isEmpty());
     QCOMPARE(manager.tabs()->tabAt(0)->backStack, QStringList({prevA}));
+}
+
+void FolderTabsTests::tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad() {
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString dirA = temp.filePath(u"Alpha"_s);
+    const QString dirB = temp.filePath(u"Beta"_s);
+    const QString dirC = temp.filePath(u"Gamma"_s);
+    QVERIFY(QDir().mkpath(dirA));
+    QVERIFY(QDir().mkpath(dirB));
+    QVERIFY(QDir().mkpath(dirC));
+
+    TabManager manager(dirA);
+    manager.initializeWithPath(dirA);
+    manager.setOpenTabsInBackground(true);
+    QCOMPARE(manager.openTabsInBackground(), true);
+
+    QSignalSpy loadSpy(&manager, &TabManager::tabLoadRequested);
+    QSignalSpy activeChangedSpy(&manager, &TabManager::activeIndexChanged);
+    QSignalSpy scrollSpy(&manager, &TabManager::scrollToTabRequested);
+    QSignalSpy sessionSpy(&manager, &TabManager::sessionChanged);
+
+    const quint64 activeIdBefore = manager.activeTabId();
+    const int idxB = manager.openPathInNewTab(dirB);
+    QCOMPARE(idxB, 1);
+    QCOMPARE(manager.count(), 2);
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(manager.activeTabId(), activeIdBefore);
+    QCOMPARE(manager.activeTabPath(), QDir::toNativeSeparators(dirA));
+    QCOMPARE(loadSpy.count(), 0);
+    QCOMPARE(activeChangedSpy.count(), 0);
+    QCOMPARE(scrollSpy.count(), 1);
+    QCOMPARE(scrollSpy.at(0).at(0).toInt(), 1);
+    QCOMPARE(sessionSpy.count(), 1);
+
+    // Deduplicating an existing inactive tab in background mode keeps focus on active tab.
+    const int dedupIdx = manager.openPathInNewTab(dirB);
+    QCOMPARE(dedupIdx, 1);
+    QCOMPARE(manager.count(), 2);
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(loadSpy.count(), 0);
+
+    // Explicit Ctrl+T / '+' creation still switches to the new tab.
+    const int idxC = manager.createNewTab();
+    QCOMPARE(idxC, 1);
+    QCOMPARE(manager.count(), 3);
+    QCOMPARE(manager.activeIndex(), 1);
+    QCOMPARE(loadSpy.count(), 1);
 }
 
 void FolderTabsTests::folderGridController_applyGlobalSettingsPreservesPerTabView() {

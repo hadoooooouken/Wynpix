@@ -16,6 +16,7 @@ T.MenuItem {
     property bool hasGlyph: false
     property int glyph
     property int glyphSize: Theme.standardIconSize
+    property int glyphSlotWidth: Theme.standardIconSize
     property color glyphColor: Theme.tokens.iconDefault
     property color labelColor: Theme.tokens.textPrimary
 
@@ -40,7 +41,8 @@ T.MenuItem {
                                                  ? control.indicator.width + control.spacing : 0
         readonly property real arrowPadding: control.subMenu && control.arrow
                                              ? control.arrow.width + control.spacing : 0
-        readonly property real glyphPadding: control.hasGlyph ? glyphIcon.width + control.spacing : 0
+        readonly property real glyphSlot: Math.max(control.glyphSize, control.glyphSlotWidth)
+        readonly property real glyphPadding: control.hasGlyph ? glyphSlot + control.spacing : 0
         readonly property string shortcutText: control.shortcutText
         readonly property color secondaryColor: Color.transparent(Theme.tokens.textSecondary,
                                                                   StyleConstants.secondaryTextOpacity)
@@ -56,7 +58,7 @@ T.MenuItem {
             id: glyphIcon
 
             anchors.left: parent.left
-            anchors.leftMargin: content.indicatorPadding
+            anchors.leftMargin: content.indicatorPadding + (content.glyphSlot - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             visible: control.hasGlyph
             icon: control.glyph

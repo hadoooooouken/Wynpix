@@ -1580,6 +1580,14 @@ void Settings::setHideTabBarWhenSingle(bool mode) {
   settings->settingsConf->setValue("hideTabBarWhenSingle", mode);
 }
 
+bool Settings::openTabsInBackground() {
+  return settings->settingsConf->value("openTabsInBackground", true).toBool();
+}
+
+void Settings::setOpenTabsInBackground(bool mode) {
+  settings->settingsConf->setValue("openTabsInBackground", mode);
+}
+
 QByteArray Settings::folderTabSession() {
   return settings->stateConf->value("folderTabSession").toByteArray();
 }

@@ -70,6 +70,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.slideshowIntervalMs = s.slideshowInterval();
     general.loopSlideshow = s.loopSlideshow();
     general.hideTabBarWhenSingle = s.hideTabBarWhenSingle();
+    general.openTabsInBackground = s.openTabsInBackground();
 
     ViewSettings &view = v.view;
     view.imageFitMode = s.imageFitMode();
@@ -183,6 +184,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setSlideshowInterval(general.slideshowIntervalMs);
     s.setLoopSlideshow(general.loopSlideshow);
     s.setHideTabBarWhenSingle(general.hideTabBarWhenSingle);
+    s.setOpenTabsInBackground(general.openTabsInBackground);
 }
 
 void SettingsValueMapping::storeView(const ViewSettings &view) {

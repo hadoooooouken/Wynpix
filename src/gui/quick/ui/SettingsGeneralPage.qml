@@ -84,6 +84,11 @@ SettingsPage {
             checked: root.editor.general.hideTabBarWhenSingle
             onToggled: root.editor.general.hideTabBarWhenSingle = checked
         }
+        CheckBox {
+            text: qsTr("Open new tabs in background")
+            checked: root.editor.general.openTabsInBackground
+            onToggled: root.editor.general.openTabsInBackground = checked
+        }
         RowLayout {
             spacing: StyleConstants.dialogSpacing
 

@@ -85,6 +85,7 @@ struct FolderViewSettings {
   // to standby.
   bool standbyMode{};
   bool hideTabBarWhenSingle{};
+  bool openTabsInBackground = true;
 
   friend bool operator==(const FolderViewSettings &,
                          const FolderViewSettings &) = default;

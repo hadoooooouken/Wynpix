@@ -360,6 +360,8 @@ public:
 
   bool hideTabBarWhenSingle();
   void setHideTabBarWhenSingle(bool mode);
+  bool openTabsInBackground();
+  void setOpenTabsInBackground(bool mode);
   QByteArray folderTabSession();
   void setFolderTabSession(const QByteArray &json);
 

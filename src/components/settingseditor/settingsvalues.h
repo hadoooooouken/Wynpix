@@ -37,6 +37,7 @@ struct GeneralSettings {
     Q_PROPERTY(int slideshowIntervalMs MEMBER slideshowIntervalMs FINAL)
     Q_PROPERTY(bool loopSlideshow MEMBER loopSlideshow FINAL)
     Q_PROPERTY(bool hideTabBarWhenSingle MEMBER hideTabBarWhenSingle FINAL)
+    Q_PROPERTY(bool openTabsInBackground MEMBER openTabsInBackground FINAL)
 
 public:
     // Language code ("en_US") or "system".
@@ -56,6 +57,7 @@ public:
     int slideshowIntervalMs = 0;
     bool loopSlideshow = false;
     bool hideTabBarWhenSingle = false;
+    bool openTabsInBackground = true;
 
     friend bool operator==(const GeneralSettings &, const GeneralSettings &) = default;
 };

@@ -85,6 +85,10 @@ bool TabManager::hideWhenSingleTab() const {
     return mHideWhenSingleTab;
 }
 
+bool TabManager::openTabsInBackground() const {
+    return mOpenTabsInBackground;
+}
+
 bool TabManager::tabBarVisible() const {
     return !mHideWhenSingleTab || mModel.count() > 1;
 }
@@ -126,6 +130,13 @@ void TabManager::setHideWhenSingleTab(bool hide) {
     mHideWhenSingleTab = hide;
     emit hideWhenSingleTabChanged();
     emit tabBarVisibleChanged();
+}
+
+void TabManager::setOpenTabsInBackground(bool background) {
+    if (mOpenTabsInBackground == background)
+        return;
+    mOpenTabsInBackground = background;
+    emit openTabsInBackgroundChanged();
 }
 
 void TabManager::setSearchQuery(const QString &query) {
@@ -399,7 +410,7 @@ int TabManager::openPathInNewTab(const QString &path) {
 
     const int existing = mModel.indexOfPath(normalized);
     if (existing >= 0) {
-        if (existing != mModel.activeIndex())
+        if (!mOpenTabsInBackground && existing != mModel.activeIndex())
             switchActiveToIndex(existing, true);
         emit scrollToTabRequested(existing);
         return existing;
@@ -415,11 +426,16 @@ int TabManager::openPathInNewTab(const QString &path) {
         newTab.masonryEnabled = current->masonryEnabled;
     }
 
+    const bool activateNewTab = !mOpenTabsInBackground || mModel.isEmpty();
     const int insertAt = mModel.isEmpty() ? 0 : mModel.activeIndex() + 1;
     const int insertedIndex = mModel.insertTab(insertAt, std::move(newTab));
-    mModel.setActiveIndex(insertedIndex);
-    emit scrollToTabRequested(insertedIndex);
-    emitActiveTabLoad();
+    if (activateNewTab) {
+        mModel.setActiveIndex(insertedIndex);
+        emit scrollToTabRequested(insertedIndex);
+        emitActiveTabLoad();
+    } else {
+        emit scrollToTabRequested(insertedIndex);
+    }
     emit sessionChanged();
     return insertedIndex;
 }
@@ -500,6 +516,19 @@ void TabManager::closeOtherTabs(int index) {
         return;
 
     if (kept->id != previousActiveId)
+        emitActiveTabLoad();
+    emit sessionChanged();
+}
+
+void TabManager::closeTabsToLeft(int index) {
+    if (!mModel.isValidIndex(index) || index <= 0)
+        return;
+
+    const quint64 previousActiveId = activeTabId();
+    if (!mModel.removeTabsToLeft(index))
+        return;
+
+    if (activeTabId() != previousActiveId)
         emitActiveTabLoad();
     emit sessionChanged();
 }
