@@ -22,8 +22,9 @@ Item {
     TestCase {
         id: testCase
 
-        readonly property int expectedTabBarMinHeight: 32
-        readonly property int expectedTabBarMaxHeight: 36
+        readonly property int expectedTabBarMinHeight: 36
+        readonly property int expectedTabBarMaxHeight: 38
+        readonly property int expectedTabHeight: Theme.metrics.topPanelHeight - StyleConstants.toolButtonVerticalInset * 2
         readonly property int overflowTabCount: 28
         readonly property int lightSchemeId: 0
         readonly property int darkSchemeId: 1
@@ -103,6 +104,8 @@ Item {
             verify(tabBar !== null);
             verify(tabBar.visible);
             verify(tabBar.height >= expectedTabBarMinHeight && tabBar.height <= expectedTabBarMaxHeight);
+            compare(tabBar.height, Theme.metrics.topPanelHeight);
+            compare(tabBar.tabHeight, expectedTabHeight);
             compare(tabBar.width, view.width);
             compare(tabBar.y, 0);
 
@@ -145,11 +148,11 @@ Item {
             verify(rightBtn !== null && rightBtn.visible);
             verify(allBtn !== null && allBtn.visible);
 
-            // Open all-tabs menu, check right-aligned popup position, filter and press Return.
+            // Open all-tabs popup, verify full tab list without search field and visible background.
             let popup = null;
             for (let i = 0; i < tabBar.resources.length; ++i) {
                 const res = tabBar.resources[i];
-                if (res && res.toString().startsWith("QQuickPopup")) {
+                if (res && res.objectName === "allTabsPopup") {
                     popup = res;
                     break;
                 }
@@ -157,19 +160,20 @@ Item {
             verify(popup !== null);
             mouseClick(allBtn);
             tryVerify(() => popup.opened);
-            const expectedX = Math.max(StyleConstants.topBarLeftMargin,
-                                       allBtn.mapToItem(tabBar, allBtn.width, 0).x - popup.width);
-            verify(Math.abs(popup.x - expectedX) < 1.5);
+            verify(popup.height > 0 && popup.width > 0);
+            verify(popup.background !== null && popup.background.height >= popup.height);
+            verify(findByType(popup.contentItem, "SearchField") === null);
 
-            const searchField = findByType(popup.contentItem, "SearchField");
-            verify(searchField !== null);
-            searchField.forceActiveFocus(Qt.PopupFocusReason);
-            searchField.text = "Gallery_14";
+            const allList = popup.contentItem;
+            verify(allList !== null);
+            compare(allList.count, manager.count);
+            allList.positionViewAtIndex(0, ListView.Beginning);
             waitForRendering(view);
-            compare(manager.filteredTabs.rowCount(), 1);
-            keyClick(Qt.Key_Return);
+            const firstRow = allList.itemAtIndex(0);
+            verify(firstRow !== null);
+            mouseClick(firstRow);
             tryVerify(() => !popup.opened);
-            verify(manager.activeTabPath.endsWith("Gallery_14"));
+            compare(manager.activeIndex, 0);
         }
 
         function test_keyboardArrowNavigationAcrossTabs() {
@@ -340,6 +344,66 @@ Item {
             waitForRendering(view);
             compare(tabBar.width, view.width);
             verify(tabBar.height >= expectedTabBarMinHeight && tabBar.height <= expectedTabBarMaxHeight);
+
+            // Short tab tooltip stays hidden when hovered; truncated long tab tooltip shows.
+            const tabList = findByType(tabBar, "QQuickListView");
+            verify(tabList !== null);
+            const shortTab = tabList.itemAtIndex(0);
+            const longTab = tabList.itemAtIndex(1);
+            verify(shortTab !== null && longTab !== null);
+            const shortVisual = findByType(shortTab, "TabVisual");
+            const longVisual = findByType(longTab, "TabVisual");
+            verify(shortVisual !== null && longVisual !== null);
+            verify(!shortVisual.truncated);
+            verify(longVisual.truncated);
+
+            const findTabTip = tab => {
+                const slide = tab.children[0];
+                for (let i = 0; i < slide.resources.length; ++i) {
+                    const r = slide.resources[i];
+                    if (r && r.toString().startsWith("ToolTip"))
+                        return r;
+                }
+                return null;
+            };
+            const tooltipWaitMs = Math.max(1000, Application.styleHints.toolTipWakeUpDelayAsMSec + 500);
+            const shortPt = shortTab.mapToItem(view, shortTab.width * 0.3, shortTab.height * 0.5);
+            mouseMove(view, shortPt.x, shortPt.y);
+            tryVerify(() => tabBar.hoveredIndex === 0);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            const shortTip = findTabTip(shortTab);
+            verify(shortTip !== null && !shortTip.visible);
+
+            const longPt = longTab.mapToItem(view, longTab.width * 0.3, longTab.height * 0.5);
+            mouseMove(view, longPt.x, longPt.y);
+            tryVerify(() => tabBar.hoveredIndex === 1);
+            const longTip = findTabTip(longTab);
+            verify(longTip !== null);
+            tryVerify(() => longTip.visible, tooltipWaitMs);
+
+            // Hovering tab 1 hides tab 0's right divider so no extra line shows to the left of tab 1.
+            manager.openPathInNewTab(Fixture.createTempFolder("Third"));
+            waitForRendering(view);
+            const tab0 = tabList.itemAtIndex(0);
+            const tab1 = tabList.itemAtIndex(1);
+            verify(tab0 !== null && tab1 !== null);
+            let tab0Divider = null;
+            const slide0 = tab0.children[0];
+            for (let i = 0; i < slide0.children.length; ++i) {
+                const c = slide0.children[i];
+                if (c && c.width === tabBar.separatorWidth) {
+                    tab0Divider = c;
+                    break;
+                }
+            }
+            verify(tab0Divider !== null);
+            mouseMove(view, 0, view.height * 0.5);
+            tryVerify(() => tabBar.hoveredIndex === -1);
+            verify(tab0Divider.visible);
+            const tab1Pt = tab1.mapToItem(view, tab1.width * 0.3, tab1.height * 0.5);
+            mouseMove(view, tab1Pt.x, tab1Pt.y);
+            tryVerify(() => tabBar.hoveredIndex === 1);
+            verify(!tab0Divider.visible);
 
             Fixture.resetSettingsStores();
             const component = Qt.createComponent("wynpix.ui", "SettingsDialog");

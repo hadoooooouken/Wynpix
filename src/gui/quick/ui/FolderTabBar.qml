@@ -16,14 +16,14 @@ Rectangle {
     required property TabManager tabManager
     property Item returnFocusTarget: null
 
-    readonly property int barHeight: 34
-    readonly property int tabVerticalPadding: 3
+    readonly property int barHeight: Theme.metrics.topPanelHeight
+    readonly property int tabVerticalPadding: StyleConstants.toolButtonVerticalInset
     readonly property int tabHeight: barHeight - tabVerticalPadding * 2
     readonly property int minTabWidth: 116
     readonly property int maxTabWidth: 220
     readonly property int tabSpacing: 2
     readonly property int closeButtonSize: 18
-    readonly property int actionButtonSize: 26
+    readonly property int actionButtonSize: tabHeight
     readonly property int tabHorizontalPadding: 8
     readonly property int tabContentSpacing: 6
     readonly property int accentIndicatorHeight: 2
@@ -38,6 +38,7 @@ Rectangle {
     readonly property int autoScrollIntervalMs: 16
     readonly property int reorderAnimationDurationMs: 120
     readonly property int allTabsPopupWidth: 320
+    readonly property int allTabsPopupMinWidth: 220
     readonly property int allTabsPopupMaxHeight: 360
     readonly property int allTabsRowHeight: 42
     readonly property int allTabsRowHorizontalPadding: 8
@@ -59,7 +60,8 @@ Rectangle {
                                         ? Math.max(minTabWidth, Math.min(maxTabWidth, Math.floor((availableStripNoScroll - tabCount * tabSpacing) / tabCount)))
                                         : minTabWidth)
 
-    // Drag-to-reorder state (kept in tabList viewport coordinates).
+    // Hover and drag-to-reorder state (kept in tabList viewport coordinates).
+    property int hoveredIndex: -1
     property bool dragging: false
     property int dragSourceIndex: -1
     property int dragTargetIndex: -1
@@ -267,6 +269,21 @@ Rectangle {
                         required property string errorMessage
 
                         readonly property bool isDraggedItem: root.dragging && root.dragSourceIndex === index
+                        readonly property bool tabHovered: tabMouseArea.containsMouse || closeButton.hovered
+                        onTabHoveredChanged: {
+                            if (tabHovered)
+                                root.hoveredIndex = index;
+                            else if (root.hoveredIndex === index)
+                                root.hoveredIndex = -1;
+                        }
+                        onIndexChanged: {
+                            if (tabHovered)
+                                root.hoveredIndex = index;
+                        }
+                        Component.onDestruction: {
+                            if (root.hoveredIndex === index)
+                                root.hoveredIndex = -1;
+                        }
                         readonly property real reorderShift: {
                             if (!root.dragging || root.dragSourceIndex < 0 || root.dragTargetIndex < 0)
                                 return 0;
@@ -340,11 +357,13 @@ Rectangle {
                             height: parent.height
 
                             TabVisual {
+                                id: tabVisualItem
+
                                 anchors.fill: parent
                                 title: tabDelegate.title
                                 isActive: tabDelegate.isActive
                                 hasError: tabDelegate.hasError
-                                hovered: tabMouseArea.containsMouse || closeButton.hovered
+                                hovered: tabDelegate.tabHovered
                                 pressed: tabMouseArea.pressed
                                 keyboardFocused: tabDelegate.activeFocus
                             }
@@ -357,8 +376,10 @@ Rectangle {
                                 height: Math.max(0, parent.height - root.separatorVerticalInset * 2)
                                 visible: !tabDelegate.isActive
                                          && !tabMouseArea.containsMouse
+                                         && !closeButton.hovered
                                          && tabDelegate.index < root.tabCount - 1
                                          && (tabDelegate.index + 1) !== root.activeIndex
+                                         && (tabDelegate.index + 1) !== root.hoveredIndex
                                 color: Theme.tokens.strokeSubtle
                             }
 
@@ -441,7 +462,10 @@ Rectangle {
                             }
 
                             ToolTip {
-                                visible: tabMouseArea.containsMouse && !closeButton.hovered && !root.dragging
+                                visible: tabMouseArea.containsMouse
+                                         && !closeButton.hovered
+                                         && !root.dragging
+                                         && (tabVisualItem.truncated || tabDelegate.hasError)
                                          && tabDelegate.tooltip.length > 0
                                 text: tabDelegate.tooltip
                             }
@@ -582,155 +606,165 @@ Rectangle {
         color: Theme.tokens.strokeSubtle
     }
 
-    // Floating all-tabs popup with live search over title and native path.
-    T.Popup {
+    // Floating list of all open tabs aligned to the "All tabs" button.
+    Popup {
         id: allTabsPopup
 
-        x: Math.max(StyleConstants.topBarLeftMargin,
-                    allTabsButton.mapToItem(root, allTabsButton.width, 0).x - width)
-        y: root.height + 2
-        width: Math.min(root.allTabsPopupWidth, Math.max(220, root.width - StyleConstants.topBarRightMargin * 2))
+        readonly property int maxVisibleHeight: {
+            const limit = root.allTabsPopupMaxHeight + topPadding + bottomPadding;
+            if (!root.Window.window)
+                return limit;
+            const available = root.Window.window.height - root.height - StyleConstants.comboPopupGap
+                            - StyleConstants.popupShadowMargin;
+            return Math.max(root.allTabsRowHeight + topPadding + bottomPadding,
+                            Math.min(limit, available));
+        }
+
+        objectName: "allTabsPopup"
+        parent: allTabsButton
+        x: Math.max(StyleConstants.topBarLeftMargin - allTabsButton.mapToItem(root, 0, 0).x,
+                    allTabsButton.width - width)
+        y: root.height - allTabsButton.mapToItem(root, 0, 0).y + StyleConstants.comboPopupGap
+        width: Math.min(root.allTabsPopupWidth,
+                        Math.max(root.allTabsPopupMinWidth,
+                                 root.width - StyleConstants.topBarRightMargin * 2 - StyleConstants.popupShadowMargin * 2))
+        height: Math.min(allTabsList.contentHeight + topPadding + bottomPadding, maxVisibleHeight)
+        popupType: T.Popup.Item
         padding: StyleConstants.popupListPadding
+        topInset: -StyleConstants.popupShadowMargin
+        bottomInset: -StyleConstants.popupShadowMargin
+        leftInset: -StyleConstants.popupShadowMargin
+        rightInset: -StyleConstants.popupShadowMargin
         modal: false
         focus: true
-        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
+        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
 
         onOpened: {
-            if (root.tabManager)
-                root.tabManager.searchQuery = "";
-            allTabsSearchField.forceActiveFocus(Qt.PopupFocusReason);
-        }
-        onClosed: {
-            if (root.tabManager)
-                root.tabManager.searchQuery = "";
+            allTabsList.currentIndex = root.activeIndex;
+            if (root.activeIndex >= 0 && root.activeIndex < allTabsList.count)
+                allTabsList.positionViewAtIndex(root.activeIndex, ListView.Contain);
+            allTabsList.forceActiveFocus(Qt.PopupFocusReason);
         }
 
-        background: PopupBackground {
-            radius: Theme.metrics.contextMenuBorderRadius
+        background: Item {
+            PopupBackground {
+                anchors.fill: parent
+                anchors.leftMargin: -allTabsPopup.leftInset
+                anchors.rightMargin: -allTabsPopup.rightInset
+                anchors.topMargin: -allTabsPopup.topInset
+                anchors.bottomMargin: -allTabsPopup.bottomInset
+                radius: Theme.metrics.contextMenuBorderRadius
+            }
         }
 
-        contentItem: ColumnLayout {
-            spacing: StyleConstants.dialogSpacing
+        contentItem: ListView {
+            id: allTabsList
 
-            SearchField {
-                id: allTabsSearchField
+            implicitHeight: contentHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: 0
+            model: root.tabManager ? root.tabManager.tabs : null
 
-                function activateFirstMatchAndClose(): void {
-                    if (root.tabManager && allTabsList.count > 0) {
-                        root.tabManager.activateFirstFilteredTab();
+            T.ScrollBar.vertical: ScrollBar {}
+
+            DialogWheelScroller {
+                flickable: allTabsList
+            }
+
+            Keys.onEscapePressed: event => {
+                allTabsPopup.close();
+                event.accepted = true;
+            }
+            Keys.onUpPressed: event => {
+                if (allTabsList.count > 0)
+                    allTabsList.currentIndex = Math.max(0, allTabsList.currentIndex - 1);
+                event.accepted = true;
+            }
+            Keys.onDownPressed: event => {
+                if (allTabsList.count > 0)
+                    allTabsList.currentIndex = Math.min(allTabsList.count - 1, allTabsList.currentIndex + 1);
+                event.accepted = true;
+            }
+            Keys.onReturnPressed: event => {
+                if (root.tabManager && allTabsList.currentIndex >= 0) {
+                    root.tabManager.activateTab(allTabsList.currentIndex);
+                    allTabsPopup.close();
+                }
+                event.accepted = true;
+            }
+
+            delegate: Item {
+                id: popupRow
+
+                required property int index
+                required property var tabId
+                required property string path
+                required property string title
+                required property bool isActive
+                required property bool hasError
+
+                width: ListView.view
+                       ? ListView.view.width - (ListView.view.visibleArea.heightRatio < 1.0
+                                                ? StyleConstants.scrollBarThickness : 0)
+                       : 0
+                height: root.allTabsRowHeight
+
+                RowBackground {
+                    anchors.fill: parent
+                    selected: popupRow.isActive
+                    hovered: popupRowArea.containsMouse || popupRow.index === allTabsList.currentIndex
+                    pressed: popupRowArea.pressed
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: root.allTabsRowHorizontalPadding
+                    anchors.rightMargin: root.allTabsRowHorizontalPadding
+                    spacing: root.tabContentSpacing
+
+                    IconGlyph {
+                        visible: popupRow.hasError
+                        icon: FluentIcons.ErrorCircle20
+                        size: root.errorBadgeSize
+                        color: Theme.tokens.statusError
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 1
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: popupRow.title
+                            font: popupRow.isActive ? Theme.fonts.bodyStrong : Theme.fonts.body
+                            color: Theme.tokens.textPrimary
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                        }
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: popupRow.path
+                            font: Theme.fonts.caption
+                            color: Theme.tokens.textSecondary
+                            elide: Text.ElideMiddle
+                            textFormat: Text.PlainText
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: popupRowArea
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        if (root.tabManager)
+                            root.tabManager.activateTabById(popupRow.tabId);
                         allTabsPopup.close();
                     }
                 }
-
-                Layout.fillWidth: true
-                placeholderText: qsTr("Search tabs")
-                text: root.tabManager ? root.tabManager.searchQuery : ""
-                onTextChanged: {
-                    if (root.tabManager)
-                        root.tabManager.searchQuery = text;
-                }
-                Keys.onReturnPressed: event => {
-                    activateFirstMatchAndClose();
-                    event.accepted = true;
-                }
-                Keys.onEnterPressed: event => {
-                    activateFirstMatchAndClose();
-                    event.accepted = true;
-                }
-                Keys.onEscapePressed: event => {
-                    allTabsPopup.close();
-                    event.accepted = true;
-                }
-            }
-
-            ListView {
-                id: allTabsList
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(contentHeight, root.allTabsPopupMaxHeight)
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: root.tabManager ? root.tabManager.filteredTabs : null
-
-                T.ScrollBar.vertical: ScrollBar {}
-
-                delegate: Item {
-                    id: popupRow
-
-                    required property var tabId
-                    required property string path
-                    required property string title
-                    required property bool isActive
-                    required property bool hasError
-
-                    width: ListView.view ? ListView.view.width : 0
-                    height: root.allTabsRowHeight
-
-                    RowBackground {
-                        anchors.fill: parent
-                        selected: popupRow.isActive
-                        hovered: popupRowArea.containsMouse
-                        pressed: popupRowArea.pressed
-                    }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: root.allTabsRowHorizontalPadding
-                        anchors.rightMargin: root.allTabsRowHorizontalPadding
-                        spacing: root.tabContentSpacing
-
-                        IconGlyph {
-                            visible: popupRow.hasError
-                            icon: FluentIcons.ErrorCircle20
-                            size: root.errorBadgeSize
-                            color: Theme.tokens.statusError
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 1
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: popupRow.title
-                                font: popupRow.isActive ? Theme.fonts.bodyStrong : Theme.fonts.body
-                                color: Theme.tokens.textPrimary
-                                elide: Text.ElideRight
-                                textFormat: Text.PlainText
-                            }
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: popupRow.path
-                                font: Theme.fonts.caption
-                                color: Theme.tokens.textSecondary
-                                elide: Text.ElideMiddle
-                                textFormat: Text.PlainText
-                            }
-                        }
-                    }
-
-                    MouseArea {
-                        id: popupRowArea
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        onClicked: {
-                            if (root.tabManager)
-                                root.tabManager.activateTabById(popupRow.tabId);
-                            allTabsPopup.close();
-                        }
-                    }
-                }
-            }
-
-            Label {
-                Layout.fillWidth: true
-                Layout.margins: StyleConstants.dialogSpacing
-                visible: allTabsList.count === 0
-                horizontalAlignment: Text.AlignHCenter
-                text: qsTr("No matching tabs")
-                color: Theme.tokens.textSecondary
             }
         }
     }
@@ -808,6 +842,7 @@ Rectangle {
         required property bool hovered
         required property bool pressed
         required property bool keyboardFocused
+        readonly property bool truncated: titleLabel.truncated
 
         Rectangle {
             anchors.fill: parent
@@ -847,6 +882,8 @@ Rectangle {
             }
 
             Label {
+                id: titleLabel
+
                 Layout.fillWidth: true
                 text: tabVisual.title
                 textFormat: Text.PlainText

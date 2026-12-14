@@ -84,6 +84,16 @@ void FolderTabsTests::tabState_disambiguatesDuplicateNamesMinimally() {
     sameOnly.append(TabState{.id = 1, .path = u"D:/Alpha/Exports"_s});
     sameOnly.append(TabState{.id = 2, .path = u"D:/Alpha/Exports"_s});
     QCOMPARE(computeTabDisplayTitles(sameOnly), QStringList({u"Exports"_s, u"Exports"_s}));
+
+    // Tooltip formats native path without duplicating folder name, appending error reason if broken.
+    TabModel model;
+    model.setTabs({
+        TabState{.id = 1, .path = u"D:/Work/Exports"_s},
+        TabState{.id = 2, .path = u"E:/Missing"_s, .hasError = true, .errorMessage = u"Not found"_s},
+    }, 0);
+    QCOMPARE(model.data(model.index(0), TabModel::TooltipRole).toString(), u"D:\\Work\\Exports"_s);
+    QCOMPARE(model.data(model.index(1), TabModel::TooltipRole).toString(),
+             u"E:\\Missing\nNot found"_s);
 }
 
 void FolderTabsTests::tabManager_createSwitchAndCloseBehavior() {

@@ -291,17 +291,14 @@ QString TabModel::tooltipFor(int index) const {
     if (!isValidIndex(index))
         return {};
     const TabState &tab = mTabs.at(index);
-    const QString name = tabBaseName(tab.path);
     const QString native = nativeTabPath(tab.path);
     if (tab.hasError) {
         const QString reason = tab.errorMessage.isEmpty()
             ? QCoreApplication::translate(kTabTranslationContext, "Folder is unavailable")
             : tab.errorMessage;
-        return QStringLiteral("%1\n%2\n%3").arg(name, native, reason);
+        return native.isEmpty() ? reason : QStringLiteral("%1\n%2").arg(native, reason);
     }
-    if (name.isEmpty() || name == native)
-        return native;
-    return QStringLiteral("%1\n%2").arg(name, native);
+    return native;
 }
 
 //------------------------------------------------------------------------------
