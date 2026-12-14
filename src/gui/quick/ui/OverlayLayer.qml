@@ -11,7 +11,11 @@ FocusScope {
     id: overlays
 
     required property OverlayCoordinator coordinator
+    property int leftInset: 0
+    property int topInset: 0
+    property int rightInset: 0
     property int bottomInset: 0
+    property bool topLeftFloatingPanelVisible: false
     property bool bottomFloatingPanelVisible: false
 
     Loader {
@@ -20,6 +24,10 @@ FocusScope {
         asynchronous: true
         sourceComponent: FullscreenInfoOverlay {
             chrome: overlays.coordinator.fullscreenChrome
+            leftInset: overlays.leftInset
+            topInset: overlays.topInset
+            rightInset: overlays.rightInset
+            topLeftFloatingPanelVisible: overlays.topLeftFloatingPanelVisible
         }
     }
 

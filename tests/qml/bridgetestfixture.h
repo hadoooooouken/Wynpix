@@ -189,6 +189,8 @@ public:
   Q_INVOKABLE void toggleColorAdjustments();
   Q_INVOKABLE void toggleCasSettings();
   Q_INVOKABLE void setSaveConfirmVisible(bool visible);
+  Q_INVOKABLE void setInfoBarFullscreen(bool enabled);
+  Q_INVOKABLE void setInfoBarFileName(const QString &fileName);
   Q_INVOKABLE void showMessage(const QString &text);
   Q_INVOKABLE void showActionMessage(const QString &text,
                                      const QString &actionLabel,

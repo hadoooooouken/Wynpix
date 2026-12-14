@@ -13,10 +13,10 @@ TestCase {
     readonly property real opaque: 1.0
     readonly property real alphaTolerance: 0.01
 
-    function createWindow() {
+    function createWindow(extraProps) {
         const component = Qt.createComponent("wynpix.ui", "Main");
         compare(component.status, Component.Ready, component.errorString());
-        const window = createTemporaryObject(component, testCase, {
+        const props = Object.assign({
             viewportController: Fixture.viewportController,
             windowShell: Fixture.windowShell,
             overlays: Fixture.overlays,
@@ -26,7 +26,8 @@ TestCase {
             folderView: Fixture.folderView,
             dialogs: Fixture.dialogs,
             settingsDialog: Fixture.settingsDialog
-        });
+        }, extraProps || {});
+        const window = createTemporaryObject(component, testCase, props);
         verify(window !== null, "wynpix.ui/Main could not be instantiated");
         return window;
     }
@@ -46,7 +47,22 @@ TestCase {
         return findType(window.contentItem, typeName);
     }
 
+    function findObject(item, objectName) {
+        if (item.objectName === objectName)
+            return item;
+        for (let i = 0; i < item.children.length; ++i) {
+            const found = findObject(item.children[i], objectName);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
     function cleanup() {
+        if (Fixture.crop.active)
+            Fixture.crop.cancel();
+        Fixture.setInfoBarFullscreen(false);
+        Fixture.setInfoBarFileName("");
         Fixture.setFolderViewActive(false);
         Fixture.setFullscreen(false);
         Fixture.setOpaqueFullscreenBackground(false);
@@ -251,5 +267,118 @@ TestCase {
         Fixture.setPanelWindowSize(window.width, window.height);
         compare(viewport.width, window.width - Fixture.thumbnailPanel.layout.panelExtent);
         compare(viewport.sidePanelLeftInset, 0);
+    }
+
+    function test_fullscreenInfoBarAvoidsPinnedLeftAndTopPanels() {
+        Fixture.setInfoBarFullscreen(true);
+        Fixture.setFullscreen(true);
+        Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Left, false);
+        const window = createWindow();
+        Fixture.setPanelWindowSize(window.width, window.height);
+        const overlays = childOfType(window, "OverlayLayer");
+        const mainPanel = childOfType(window, "MainPanel");
+        verify(overlays !== null && mainPanel !== null, "missing OverlayLayer or MainPanel");
+        tryVerify(() => childOfType(window, "FullscreenInfoOverlay") !== null);
+        const infoOverlay = childOfType(window, "FullscreenInfoOverlay");
+        const infoBar = findObject(infoOverlay, "fullscreenInfoBar");
+        verify(infoBar !== null, "no fullscreenInfoBar in FullscreenInfoOverlay");
+
+        compare(overlays.leftInset, mainPanel.extent);
+        compare(overlays.topInset, 0);
+        compare(infoBar.x, mainPanel.extent);
+        compare(infoBar.y, 0);
+
+        Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Top, false);
+        compare(overlays.leftInset, 0);
+        compare(overlays.topInset, mainPanel.extent);
+        compare(infoBar.x, 0);
+        compare(infoBar.y, mainPanel.extent);
+
+        Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Bottom, false);
+        compare(overlays.leftInset, 0);
+        compare(overlays.topInset, 0);
+        compare(infoBar.x, 0);
+        compare(infoBar.y, 0);
+    }
+
+    function test_fullscreenInfoBarClampsToPinnedRightPanelAndCropSidePanel() {
+        Fixture.setInfoBarFullscreen(true);
+        Fixture.setInfoBarFileName("very_long_filename_to_verify_fullscreen_info_bar_width_clamping_against_right_panels.png");
+        Fixture.setFullscreen(true);
+        Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Right, false);
+        const window = createWindow({ width: 800, height: 600 });
+        window.visible = true;
+        verify(waitForRendering(window.contentItem));
+        Fixture.setPanelWindowSize(window.width, window.height);
+        const overlays = childOfType(window, "OverlayLayer");
+        const mainPanel = childOfType(window, "MainPanel");
+        const sidePanel = childOfType(window, "SidePanel");
+        verify(overlays !== null && mainPanel !== null && sidePanel !== null,
+               "missing OverlayLayer, MainPanel, or SidePanel");
+        tryCompare(overlays, "width", 800);
+        tryVerify(() => childOfType(window, "FullscreenInfoOverlay") !== null);
+        const infoOverlay = childOfType(window, "FullscreenInfoOverlay");
+        const infoBar = findObject(infoOverlay, "fullscreenInfoBar");
+        verify(infoBar !== null, "no fullscreenInfoBar in FullscreenInfoOverlay");
+
+        compare(overlays.rightInset, mainPanel.extent);
+
+        Fixture.showTestImage(64, 64);
+        Fixture.toggleCrop(Qt.size(1920, 1080));
+        verify(sidePanel.visible);
+        compare(overlays.rightInset, mainPanel.extent + sidePanel.width);
+        compare(infoBar.width, window.width - overlays.rightInset);
+        verify(infoBar.clip);
+
+        Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Left, false);
+        compare(overlays.leftInset, mainPanel.extent);
+        compare(overlays.rightInset, sidePanel.width);
+        compare(infoBar.x, mainPanel.extent);
+        compare(infoBar.width, window.width - overlays.leftInset - overlays.rightInset);
+
+        Fixture.crop.cancel();
+        compare(overlays.rightInset, 0);
+        compare(infoBar.width, infoOverlay.maximumWidth);
+    }
+
+    function test_floatingTopLeftPanelHidesFullscreenInfoBar() {
+        Fixture.setInfoBarFullscreen(true);
+        Fixture.setFullscreen(true);
+        Fixture.configureThumbnailPanel(false, SettingsEnums.PanelPosition.Left, false);
+        const window = createWindow();
+        Fixture.setPanelWindowSize(window.width, window.height);
+        const overlays = childOfType(window, "OverlayLayer");
+        const mainPanel = childOfType(window, "MainPanel");
+        verify(overlays !== null && mainPanel !== null, "missing OverlayLayer or MainPanel");
+        Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
+        tryCompare(overlays, "topLeftFloatingPanelVisible", false);
+        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        tryVerify(() => childOfType(window, "FullscreenInfoOverlay") !== null);
+        const infoOverlay = childOfType(window, "FullscreenInfoOverlay");
+        const infoBar = findObject(infoOverlay, "fullscreenInfoBar");
+        verify(infoBar !== null, "no fullscreenInfoBar in FullscreenInfoOverlay");
+        compare(overlays.topLeftFloatingPanelVisible, false);
+        tryCompare(infoBar, "opacity", 1);
+
+        Fixture.panelPointerMoved(Qt.point(2, window.height / 2), Qt.NoButton);
+        verify(mainPanel.visible, "left floating panel not visible on hover");
+        compare(overlays.topLeftFloatingPanelVisible, true);
+        tryCompare(infoBar, "opacity", 0);
+
+        Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
+        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        tryCompare(overlays, "topLeftFloatingPanelVisible", false);
+        tryCompare(infoBar, "opacity", 1);
+
+        Fixture.configureThumbnailPanel(false, SettingsEnums.PanelPosition.Top, false);
+        Fixture.panelPointerMoved(Qt.point(window.width / 2, 2), Qt.NoButton);
+        verify(mainPanel.visible, "top floating panel not visible on hover");
+        compare(overlays.topLeftFloatingPanelVisible, true);
+        tryCompare(infoBar, "opacity", 0);
+
+        Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
+        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        tryCompare(overlays, "topLeftFloatingPanelVisible", false);
+        tryCompare(infoBar, "opacity", 1);
     }
 }

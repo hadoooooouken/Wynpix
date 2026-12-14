@@ -928,6 +928,25 @@ void BridgeTestFixture::setSaveConfirmVisible(bool visible) {
   mOverlays.setSaveConfirmVisible(visible);
 }
 
+void BridgeTestFixture::setInfoBarFullscreen(bool enabled) {
+  mSettings.overlays.infoBarFullscreen = enabled;
+  mOverlays.applySettings(mSettings);
+}
+
+void BridgeTestFixture::setInfoBarFileName(const QString &fileName) {
+  ShellFileInfo info;
+  if (!fileName.isEmpty()) {
+    info.index = 0;
+    info.fileCount = 1;
+    info.fileName = fileName;
+    info.imageSize = QSize(1920, 1080);
+    info.fileSize = 1024 * 1024;
+    info.format = u"png"_s;
+    info.colorProfile = u"sRGB"_s;
+  }
+  mOverlays.setFileInfo(info);
+}
+
 void BridgeTestFixture::showMessage(const QString &text) {
   mOverlays.messages()->showMessage(text);
 }

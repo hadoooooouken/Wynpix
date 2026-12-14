@@ -147,7 +147,11 @@ ApplicationWindow {
         anchors.fill: parent
         coordinator: root.overlays
         focus: root.overlays.keyboardOverlayOpen
+        leftInset: !root.windowShell.folderViewActive ? mainPanel.dockedLeft : 0
+        topInset: !root.windowShell.folderViewActive ? mainPanel.dockedTop : 0
+        rightInset: (!root.windowShell.folderViewActive ? mainPanel.dockedRight : 0) + (sidePanel.visible ? sidePanel.width : 0)
         bottomInset: !root.windowShell.folderViewActive ? mainPanel.dockedBottom : 0
+        topLeftFloatingPanelVisible: !root.windowShell.folderViewActive && !mainPanel.controller.docked && (mainPanel.atLeft || mainPanel.atTop) && mainPanel.visible
         bottomFloatingPanelVisible: !root.windowShell.folderViewActive && !mainPanel.controller.docked && mainPanel.atBottom && mainPanel.visible
     }
 
