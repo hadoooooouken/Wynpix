@@ -187,6 +187,13 @@ public:
   // events the platform sends. Returns whether the drop was accepted.
   Q_INVOKABLE bool dropExternalFile(QQuickWindow *window, QPointF position,
                                     const QUrl &url);
+  Q_INVOKABLE bool dragEnterExternalUrls(QQuickWindow *window, QPointF position,
+                                         const QList<QUrl> &urls, int modifiers = 0);
+  Q_INVOKABLE bool dragMoveExternalUrls(QQuickWindow *window, QPointF position,
+                                        const QList<QUrl> &urls, int modifiers = 0);
+  Q_INVOKABLE void dragLeaveExternal(QQuickWindow *window);
+  Q_INVOKABLE bool dropExternalUrls(QQuickWindow *window, QPointF position,
+                                    const QList<QUrl> &urls, int modifiers = 0);
   // Forgets the input the dispatcher recorded.
   Q_INVOKABLE void clearInputLog();
 
@@ -253,9 +260,11 @@ public:
   Q_INVOKABLE void selectFolderItem(int index);
   Q_INVOKABLE void setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails);
   Q_INVOKABLE void setFolderExitButtonVisible(bool visible);
+  Q_INVOKABLE void setFolderDropAction(int action);
   Q_INVOKABLE TabManager *resetFolderTabManager(bool hideWhenSingleTab = false);
   Q_INVOKABLE void clearFolderTabManager();
   Q_INVOKABLE QString createTempFolder(const QString &relativePath);
+  Q_INVOKABLE QString createTempFile(const QString &relativePath);
   Q_INVOKABLE bool removeTempFolder(const QString &relativePath);
 
 signals:

@@ -4,9 +4,12 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemModel>
+#include <QGuiApplication>
 #include <QScopeGuard>
 
 #include <utility>
+
+#include "components/foldertabs/tabdropvalidation.h"
 
 namespace {
 constexpr int kFirstSortingMode = static_cast<int>(SettingsEnums::SortingMode::Name);
@@ -29,6 +32,12 @@ bool isFolder(const QFileInfo &info) {
         return true;
     return info.isSymLink() && QFileInfo(info.symLinkTarget()).isDir();
 }
+
+Qt::KeyboardModifiers effectiveDropModifiers(int modifiers) {
+    if (modifiers >= 0)
+        return Qt::KeyboardModifiers::fromInt(modifiers);
+    return QGuiApplication::queryKeyboardModifiers();
+}
 } // namespace
 
 FolderViewController::FolderViewController(FolderGridController &grid,
@@ -43,8 +52,10 @@ FolderViewController::FolderViewController(FolderGridController &grid,
             &FolderViewController::bookmarksRequested);
     connect(&mFormatFilter, &FormatFilterModel::filterSelected, this,
             &FolderViewController::formatFilterSelected);
-    connect(&mGrid, &FolderGridController::dropMenuRequested, this,
-            [this]() { cancelPendingDrop(); });
+    connect(&mGrid, &FolderGridController::dropMenuRequested, this, [this]() {
+        cancelPendingDrop();
+        cancelPendingTabDrop();
+    });
     mNameFilterTimer.setSingleShot(true);
     mNameFilterTimer.setInterval(kNameFilterDelayMs);
     connect(&mNameFilterTimer, &QTimer::timeout, this,
@@ -76,7 +87,19 @@ TabManager *FolderViewController::tabManager() const {
 void FolderViewController::setTabManager(TabManager *tabManager) {
     if (mTabManager == tabManager)
         return;
+    if (mTabManager)
+        disconnect(mTabManager->tabs(), nullptr, this, nullptr);
+    cancelPendingTabDrop();
     mTabManager = tabManager;
+    if (mTabManager) {
+        TabModel *tabs = mTabManager->tabs();
+        connect(tabs, &QAbstractItemModel::rowsRemoved, this,
+                &FolderViewController::validatePendingTabDrop);
+        connect(tabs, &QAbstractItemModel::modelReset, this,
+                &FolderViewController::validatePendingTabDrop);
+        connect(tabs, &QAbstractItemModel::dataChanged, this,
+                &FolderViewController::validatePendingTabDrop);
+    }
     emit tabManagerChanged();
 }
 
@@ -222,6 +245,7 @@ void FolderViewController::setActive(bool active) {
         if (mPeek)
             mPeek->close();
         cancelPendingDrop();
+        cancelPendingTabDrop();
         mGrid.cancelPendingDrop();
         mGrid.focusLost();
         return;
@@ -466,7 +490,7 @@ void FolderViewController::openBookmark(const QString &path) {
 
 void FolderViewController::openBookmarkInNewTab(const QString &path) {
     if (!path.isEmpty())
-        emit openDirectoryInNewTabRequested(path);
+        emit openDirectoryInNewTabRequested(path, false, -1);
 }
 
 void FolderViewController::openFolder(const QModelIndex &index) {
@@ -478,7 +502,7 @@ void FolderViewController::openFolder(const QModelIndex &index) {
 void FolderViewController::openFolderInNewTab(const QModelIndex &index) {
     const QString path = folderPathForIndex(index);
     if (!path.isEmpty())
-        emit openDirectoryInNewTabRequested(path);
+        emit openDirectoryInNewTabRequested(path, false, -1);
 }
 
 void FolderViewController::listFolder(const QModelIndex &index) {
@@ -550,6 +574,7 @@ bool FolderViewController::requestDropOnBookmark(const QList<QUrl> &urls, const 
 void FolderViewController::dispatchDrop(QList<QString> paths, QString destination,
                                         QPointF position) {
     mGrid.cancelPendingDrop();
+    cancelPendingTabDrop();
     if (mDropAction == SettingsEnums::FolderDropAction::Copy) {
         cancelPendingDrop();
         requestTransfer(paths, destination, Qt::CopyAction);
@@ -580,6 +605,148 @@ void FolderViewController::cancelPendingDrop() {
         return;
     mPendingDrop.reset();
     emit dropMenuClosed();
+}
+
+bool FolderViewController::canDropOnTab(int index, const QList<QUrl> &urls) const {
+    return mTabManager && mTabManager->canDropOnTab(index, urls);
+}
+
+int FolderViewController::resolvedTabDropCursorAction(int index, const QList<QUrl> &urls,
+                                                      int supportedActions,
+                                                      int modifiers) const {
+    if (!mTabManager || !mTabManager->canDropOnTab(index, urls))
+        return static_cast<int>(Qt::IgnoreAction);
+
+    const ResolvedTabDropAction resolved = resolveTabDropAction(
+        static_cast<FolderDropAction>(mDropAction), effectiveDropModifiers(modifiers));
+    const Qt::DropAction desired =
+        (resolved == ResolvedTabDropAction::Move) ? Qt::MoveAction : Qt::CopyAction;
+    const Qt::DropActions supported = Qt::DropActions::fromInt(supportedActions);
+    if (supported.testFlag(desired))
+        return static_cast<int>(desired);
+    if (supported.testFlag(Qt::CopyAction))
+        return static_cast<int>(Qt::CopyAction);
+    if (supported.testFlag(Qt::MoveAction))
+        return static_cast<int>(Qt::MoveAction);
+    return static_cast<int>(Qt::IgnoreAction);
+}
+
+bool FolderViewController::canDropFoldersOnNewTab(const QList<QUrl> &urls) const {
+    return mTabManager && mTabManager->canDropFoldersOnStrip(urls);
+}
+
+bool FolderViewController::requestDropOnTab(int index, const QList<QUrl> &urls, QPointF position,
+                                            int modifiers) {
+    if (!mTabManager)
+        return false;
+    const TabDropValidationResult validation = mTabManager->validateDropOnTab(index, urls);
+    if (!validation.valid)
+        return false;
+
+    const std::optional<TabState> targetTab = mTabManager->tabs()->tabAt(index);
+    if (!targetTab)
+        return false;
+
+    mGrid.cancelPendingDrop();
+    cancelPendingDrop();
+
+    const ResolvedTabDropAction action = resolveTabDropAction(
+        static_cast<FolderDropAction>(mDropAction), effectiveDropModifiers(modifiers));
+    if (action == ResolvedTabDropAction::Copy) {
+        cancelPendingTabDrop();
+        requestTransfer(validation.transferPaths, validation.destinationDir, Qt::CopyAction);
+        return true;
+    }
+    if (action == ResolvedTabDropAction::Move) {
+        cancelPendingTabDrop();
+        requestTransfer(validation.transferPaths, validation.destinationDir, Qt::MoveAction);
+        return true;
+    }
+
+    const StripDropValidationResult folderValidation = mTabManager->validateDropOnStrip(urls);
+    mPendingTabDrop = PendingTabDrop{
+        .tabId = targetTab->id,
+        .paths = validation.transferPaths,
+        .destination = validation.destinationDir,
+        .folderPaths = folderValidation.valid ? folderValidation.folderPaths : QStringList{},
+    };
+    emit tabDropMenuRequested(position, folderValidation.valid);
+    return true;
+}
+
+std::optional<FolderViewController::ValidatedPendingTabDrop>
+FolderViewController::takeValidPendingTabDrop() {
+    if (!mPendingTabDrop)
+        return std::nullopt;
+    PendingTabDrop pending = std::move(*mPendingTabDrop);
+    mPendingTabDrop.reset();
+
+    if (!mTabManager)
+        return std::nullopt;
+    const int tabIndex = mTabManager->tabs()->indexOfId(pending.tabId);
+    const std::optional<TabState> tab = mTabManager->tabs()->tabAt(tabIndex);
+    if (!tab || tab->hasError || tabPathKey(tab->path) != tabPathKey(pending.destination))
+        return std::nullopt;
+    return ValidatedPendingTabDrop{std::move(pending), tabIndex};
+}
+
+void FolderViewController::completePendingTabDrop(int action) {
+    const std::optional<ValidatedPendingTabDrop> pending = takeValidPendingTabDrop();
+    if (!pending)
+        return;
+
+    requestTransfer(pending->drop.paths, pending->drop.destination,
+                    static_cast<Qt::DropAction>(action));
+}
+
+void FolderViewController::completePendingTabDropOpenInNewTab() {
+    const std::optional<ValidatedPendingTabDrop> pending = takeValidPendingTabDrop();
+    if (!pending || pending->drop.folderPaths.isEmpty())
+        return;
+
+    int nextInsertIndex = pending->tabIndex + 1;
+    for (const QString &folderPath : pending->drop.folderPaths) {
+        const int countBefore = mTabManager->count();
+        const bool alreadyOpen =
+            mTabManager->tabs()->indexOfPath(normalizeTabPath(folderPath)) >= 0;
+        emit openDirectoryInNewTabRequested(folderPath, false, nextInsertIndex);
+        if (mTabManager->count() > countBefore || !alreadyOpen)
+            ++nextInsertIndex;
+    }
+}
+
+void FolderViewController::cancelPendingTabDrop() {
+    if (!mPendingTabDrop)
+        return;
+    mPendingTabDrop.reset();
+    emit tabDropMenuClosed();
+}
+
+void FolderViewController::validatePendingTabDrop() {
+    if (!mPendingTabDrop)
+        return;
+    if (!mTabManager) {
+        cancelPendingTabDrop();
+        return;
+    }
+    const int tabIndex = mTabManager->tabs()->indexOfId(mPendingTabDrop->tabId);
+    const std::optional<TabState> tab = mTabManager->tabs()->tabAt(tabIndex);
+    if (!tab || tab->hasError ||
+        tabPathKey(tab->path) != tabPathKey(mPendingTabDrop->destination)) {
+        cancelPendingTabDrop();
+    }
+}
+
+bool FolderViewController::requestDropFoldersOnNewTab(const QList<QUrl> &urls) {
+    if (!mTabManager)
+        return false;
+    const StripDropValidationResult validation = mTabManager->validateDropOnStrip(urls);
+    if (!validation.valid)
+        return false;
+
+    for (const QString &folderPath : validation.folderPaths)
+        emit openDirectoryInNewTabRequested(folderPath, true, -1);
+    return true;
 }
 
 bool FolderViewController::dropFoldersOnBookmarks(const QList<QUrl> &urls) {

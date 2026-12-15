@@ -54,6 +54,8 @@ add_library(wynpix_viewcomponents STATIC
     components/copytargets/copytargetlist.cpp
     components/copytargets/copytargetlist.h
     # Folder view tab state, model and manager.
+    components/foldertabs/tabdropvalidation.cpp
+    components/foldertabs/tabdropvalidation.h
     components/foldertabs/tabmanager.cpp
     components/foldertabs/tabmanager.h
     components/foldertabs/tabmodel.cpp

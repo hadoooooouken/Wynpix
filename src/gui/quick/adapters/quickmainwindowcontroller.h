@@ -109,7 +109,8 @@ public:
     [[nodiscard]] bool hasRestoredTabs() const override;
     void loadInitialRestoredTab() override;
     void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) override;
-    void openFolderInNewTab(const QString &dirPath) override;
+    void openFolderInNewTab(const QString &dirPath, bool appendToEnd = false,
+                            int insertIndex = -1) override;
     [[nodiscard]] std::optional<TabState> activeTabState() const override;
     void syncActiveTabNavigation(const QString &path, const QStringList &backStack,
                                  const QStringList &forwardStack) override;

@@ -14,6 +14,7 @@ Rectangle {
     id: root
 
     required property TabManager tabManager
+    property FolderViewController folderViewController: null
     property Item returnFocusTarget: null
 
     readonly property int barHeight: Theme.metrics.topPanelHeight
@@ -77,6 +78,19 @@ Rectangle {
     property int contextMenuTabIndex: -1
     property point contextMenuPosition
     property bool contextMenuCreated: false
+
+    // URL drag-and-drop state.
+    property int dropTargetIndex: -1
+    property bool dropTargetNewTab: false
+    property bool dropTargetEmptyStrip: false
+    property bool urlDragActive: false
+    property int urlDragSourceIndex: -1
+    property real urlDragXInList: 0
+    property real urlDragYInList: 0
+    property var activeDragUrls: []
+    property bool dropMenuCreated: false
+    property point dropMenuPosition
+    property bool dropMenuCanOpenInNewTab: false
 
     function clampContentX(value: real): real {
         const maxX = Math.max(0, tabList.contentWidth - tabList.width);
@@ -160,10 +174,278 @@ Rectangle {
             contextMenuCreated = true;
     }
 
+    function clearTabStripDropState(): void {
+        if (urlDragSourceIndex < 0) {
+            urlDragActive = false;
+            activeDragUrls = [];
+        }
+        dropTargetIndex = -1;
+        if (tabList.count === 0)
+            dropTargetNewTab = false;
+    }
+
+    function clearTabDropAreaState(tabIndex: int): void {
+        if (dropTargetIndex === tabIndex)
+            dropTargetIndex = -1;
+        if (urlDragSourceIndex === tabIndex) {
+            dropTargetIndex = -1;
+            urlDragActive = false;
+            urlDragSourceIndex = -1;
+            activeDragUrls = [];
+        }
+    }
+
+    function clearUrlDropState(): void {
+        urlDragActive = false;
+        urlDragSourceIndex = -1;
+        dropTargetIndex = -1;
+        dropTargetNewTab = false;
+        dropTargetEmptyStrip = false;
+        activeDragUrls = [];
+    }
+
+    function canOpenDroppedFolders(urls: var): bool {
+        if (!urls || urls.length === 0)
+            return false;
+        return root.folderViewController
+               ? root.folderViewController.canDropFoldersOnNewTab(urls)
+               : (root.tabManager ? root.tabManager.canDropFoldersOnStrip(urls) : false);
+    }
+
+    function openDroppedFolders(urls: var): bool {
+        if (!urls || urls.length === 0)
+            return false;
+        return root.folderViewController
+               ? root.folderViewController.requestDropFoldersOnNewTab(urls)
+               : (root.tabManager ? (root.tabManager.openDroppedFoldersInNewTabs(urls) > 0) : false);
+    }
+
+    function resolveDropHit(xInDropArea: real, yInDropArea: real): var {
+        const ptInList = tabBarDropArea.mapToItem(tabList, xInDropArea, yInDropArea);
+        if (ptInList.x >= 0 && ptInList.x < tabList.width
+                && yInDropArea >= 0 && yInDropArea < tabBarDropArea.height) {
+            const clampedY = Math.max(0, Math.min(Math.max(0, tabList.height - 1), ptInList.y));
+            let hitTab = tabList.indexAt(ptInList.x + tabList.contentX,
+                                         clampedY + tabList.contentY);
+            if (hitTab < 0 && tabList.count > 0) {
+                const contentX = ptInList.x + tabList.contentX;
+                const step = root.tabWidth + root.tabSpacing;
+                if (step > 0 && contentX >= 0
+                        && (contentX < tabList.contentWidth || !root.overflowing)) {
+                    hitTab = Math.min(tabList.count - 1, Math.floor(contentX / step));
+                }
+            }
+            if (hitTab >= 0)
+                return { kind: "tab", index: hitTab };
+            if (tabList.count === 0)
+                return { kind: "newTab", index: -1 };
+            return { kind: "none", index: -1 };
+        }
+        return { kind: "none", index: -1 };
+    }
+
+    function applyTabDropTarget(tabIndex: int, urls: var, dragEvent: var): bool {
+        const canDrop = root.folderViewController
+                        ? root.folderViewController.canDropOnTab(tabIndex, urls)
+                        : (root.tabManager ? root.tabManager.canDropOnTab(tabIndex, urls) : false);
+        if (!canDrop)
+            return false;
+        root.dropTargetIndex = tabIndex;
+        root.dropTargetNewTab = false;
+        root.dropTargetEmptyStrip = false;
+        if (dragEvent) {
+            dragEvent.accepted = true;
+            if (root.folderViewController) {
+                const cursorAct = root.folderViewController.resolvedTabDropCursorAction(
+                    tabIndex, urls, dragEvent.supportedActions);
+                if (cursorAct !== Qt.IgnoreAction)
+                    dragEvent.action = cursorAct;
+            }
+        }
+        return true;
+    }
+
+    function updateTabStripAutoScroll(ptInList: point, urls: var,
+                                      sourceIndex: int, accepted: bool): void {
+        const inStripBand = ptInList.y >= 0 && ptInList.y <= tabList.height;
+        const leftSlack = scrollLeftButton.visible ? scrollLeftButton.width : 0;
+        const rightSlack = scrollRightButton.visible ? scrollRightButton.width : 0;
+        const nearStripX = ptInList.x >= -leftSlack && ptInList.x <= tabList.width + rightSlack;
+        if (accepted && root.overflowing && inStripBand && nearStripX) {
+            urlDragSourceIndex = sourceIndex;
+            urlDragXInList = ptInList.x;
+            urlDragYInList = Math.max(0, Math.min(Math.max(0, tabList.height - 1), ptInList.y));
+            activeDragUrls = urls;
+            urlDragActive = true;
+        } else if (urlDragSourceIndex === sourceIndex) {
+            urlDragActive = false;
+            urlDragSourceIndex = -1;
+        }
+    }
+
+    function updateUrlDropTargetAt(xInDropArea: real, yInDropArea: real,
+                                   urls: var, dragEvent: var): void {
+        const hit = resolveDropHit(xInDropArea, yInDropArea);
+        if (hit.kind === "tab") {
+            if (applyTabDropTarget(hit.index, urls, dragEvent))
+                return;
+        } else if (hit.kind === "newTab" || hit.kind === "emptyStrip") {
+            if (canOpenDroppedFolders(urls)) {
+                root.dropTargetIndex = -1;
+                root.dropTargetNewTab = (hit.kind === "newTab");
+                root.dropTargetEmptyStrip = (hit.kind === "emptyStrip");
+                if (dragEvent) {
+                    dragEvent.accepted = true;
+                    dragEvent.action = (dragEvent.supportedActions & Qt.CopyAction)
+                                       ? Qt.CopyAction
+                                       : dragEvent.proposedAction;
+                }
+                return;
+            }
+        }
+        root.dropTargetIndex = -1;
+        root.dropTargetNewTab = false;
+        root.dropTargetEmptyStrip = false;
+        if (dragEvent)
+            dragEvent.accepted = false;
+    }
+
+    function evaluateTabDropDrag(tabIndex: int, dropAreaItem: Item, drag: var): void {
+        if (root.dragging || !root.visible || !drag.hasUrls || !root.tabManager) {
+            clearTabDropAreaState(tabIndex);
+            drag.accepted = false;
+            return;
+        }
+        const accepted = applyTabDropTarget(tabIndex, drag.urls, drag);
+        if (!accepted) {
+            if (root.dropTargetIndex === tabIndex)
+                root.dropTargetIndex = -1;
+            drag.accepted = false;
+        }
+        const ptInList = dropAreaItem.mapToItem(tabList, drag.x, drag.y);
+        updateTabStripAutoScroll(ptInList, drag.urls, tabIndex, accepted);
+    }
+
+    function handleTabDropAreaDrop(tabIndex: int, dropAreaItem: Item, drop: var): void {
+        if (root.dragging || !root.visible || !drop.hasUrls || !root.tabManager || !root.folderViewController) {
+            clearUrlDropState();
+            drop.accepted = false;
+            return;
+        }
+        const dropUrls = drop.urls;
+        const dropPos = dropAreaItem.mapToItem(root, drop.x, drop.y);
+        clearUrlDropState();
+        if (root.folderViewController.requestDropOnTab(tabIndex, dropUrls, dropPos))
+            drop.accept(Qt.CopyAction);
+        else
+            drop.accepted = false;
+    }
+
+    function evaluateStripFolderDrag(drag: var, isNewTabTarget: bool): void {
+        if (root.dragging || !root.visible || !drag.hasUrls || !root.tabManager) {
+            clearUrlDropState();
+            drag.accepted = false;
+            return;
+        }
+        if (canOpenDroppedFolders(drag.urls)) {
+            root.urlDragActive = false;
+            root.urlDragSourceIndex = -1;
+            root.dropTargetIndex = -1;
+            root.dropTargetNewTab = isNewTabTarget;
+            root.dropTargetEmptyStrip = !isNewTabTarget;
+            drag.accepted = true;
+            drag.action = (drag.supportedActions & Qt.CopyAction)
+                          ? Qt.CopyAction
+                          : drag.proposedAction;
+        } else {
+            if (isNewTabTarget)
+                root.dropTargetNewTab = false;
+            else
+                root.dropTargetEmptyStrip = false;
+            drag.accepted = false;
+        }
+    }
+
+    function handleStripFolderDrop(drop: var): void {
+        if (root.dragging || !root.visible || !drop.hasUrls || !root.tabManager) {
+            clearUrlDropState();
+            drop.accepted = false;
+            return;
+        }
+        const dropUrls = drop.urls;
+        clearUrlDropState();
+        if (openDroppedFolders(dropUrls))
+            drop.accept(Qt.CopyAction);
+        else
+            drop.accepted = false;
+    }
+
+    function evaluateUrlDrag(drag: var): void {
+        if (root.dragging || !root.visible || !drag.hasUrls || !root.tabManager) {
+            clearUrlDropState();
+            drag.accepted = false;
+            return;
+        }
+        updateUrlDropTargetAt(drag.x, drag.y, drag.urls, drag);
+        const ptInList = tabBarDropArea.mapToItem(tabList, drag.x, drag.y);
+        updateTabStripAutoScroll(ptInList, drag.urls, -1, drag.accepted);
+    }
+
+    function refreshUrlDropTargetAfterScroll(): void {
+        if (!urlDragActive || !activeDragUrls || activeDragUrls.length === 0)
+            return;
+        const ptInDropArea = tabList.mapToItem(tabBarDropArea, urlDragXInList, urlDragYInList);
+        updateUrlDropTargetAt(ptInDropArea.x, ptInDropArea.y, activeDragUrls, null);
+    }
+
+    function handleUrlDrop(drop: var): void {
+        if (root.dragging || !root.visible || !drop.hasUrls || !root.tabManager) {
+            clearUrlDropState();
+            drop.accepted = false;
+            return;
+        }
+        const hit = resolveDropHit(drop.x, drop.y);
+        const dropUrls = drop.urls;
+        const dropPos = tabBarDropArea.mapToItem(root, drop.x, drop.y);
+        clearUrlDropState();
+
+        if (hit.kind === "tab") {
+            if (!root.folderViewController) {
+                drop.accepted = false;
+                return;
+            }
+            if (root.folderViewController.requestDropOnTab(hit.index, dropUrls, dropPos))
+                drop.accept(Qt.CopyAction);
+            else
+                drop.accepted = false;
+            return;
+        }
+        if (hit.kind === "newTab" || hit.kind === "emptyStrip") {
+            if (openDroppedFolders(dropUrls))
+                drop.accept(Qt.CopyAction);
+            else
+                drop.accepted = false;
+            return;
+        }
+        drop.accepted = false;
+    }
+
     implicitHeight: barHeight
     height: visible ? barHeight : 0
     color: Theme.tokens.surfaceBar
     clip: true
+    onVisibleChanged: {
+        if (!visible) {
+            clearUrlDropState();
+            if (folderViewController)
+                folderViewController.cancelPendingTabDrop();
+        }
+    }
+    onDraggingChanged: {
+        if (dragging)
+            clearUrlDropState();
+    }
+    Component.onDestruction: clearUrlDropState()
 
     Accessible.role: Accessible.PageTabList
     Accessible.name: qsTr("Folder tabs")
@@ -180,26 +462,52 @@ Rectangle {
         }
     }
 
+    Connections {
+        target: root.folderViewController
+
+        function onTabDropMenuRequested(position: point, canOpenInNewTab: bool) {
+            root.dropMenuPosition = position;
+            root.dropMenuCanOpenInNewTab = canOpenInNewTab;
+            const menu = tabDropMenuLoader.item as TabDropActionMenu;
+            if (menu)
+                menu.openAt(position, canOpenInNewTab);
+            else
+                root.dropMenuCreated = true;
+        }
+
+        function onTabDropMenuClosed() {
+            const menu = tabDropMenuLoader.item as TabDropActionMenu;
+            if (menu)
+                menu.close();
+        }
+    }
+
     Timer {
         id: autoScrollTimer
 
         interval: root.autoScrollIntervalMs
         repeat: true
-        running: root.dragging && root.overflowing
+        running: root.overflowing && (root.dragging || root.urlDragActive)
         onTriggered: {
-            const x = root.dragPointerXInList;
+            const x = root.dragging ? root.dragPointerXInList : root.urlDragXInList;
             const maxX = Math.max(0, tabList.contentWidth - tabList.width);
             if (x < root.autoScrollEdgePx && tabList.contentX > 0) {
                 const ratio = Math.max(0, Math.min(1, (root.autoScrollEdgePx - x) / root.autoScrollEdgePx));
                 const step = root.autoScrollMinStepPx + ratio * (root.autoScrollMaxStepPx - root.autoScrollMinStepPx);
                 tabList.contentX = Math.max(0, tabList.contentX - step);
-                root.dragTargetIndex = root.computeDragTarget(x);
+                if (root.dragging)
+                    root.dragTargetIndex = root.computeDragTarget(x);
+                else
+                    root.refreshUrlDropTargetAfterScroll();
             } else if (x > tabList.width - root.autoScrollEdgePx && tabList.contentX < maxX) {
                 const dist = x - (tabList.width - root.autoScrollEdgePx);
                 const ratio = Math.max(0, Math.min(1, dist / root.autoScrollEdgePx));
                 const step = root.autoScrollMinStepPx + ratio * (root.autoScrollMaxStepPx - root.autoScrollMinStepPx);
                 tabList.contentX = Math.min(maxX, tabList.contentX + step);
-                root.dragTargetIndex = root.computeDragTarget(x);
+                if (root.dragging)
+                    root.dragTargetIndex = root.computeDragTarget(x);
+                else
+                    root.refreshUrlDropTargetAfterScroll();
             }
         }
     }
@@ -216,6 +524,8 @@ Rectangle {
         }
 
         RowLayout {
+            id: tabRowLayout
+
             anchors.fill: parent
             anchors.leftMargin: StyleConstants.topBarLeftMargin
             anchors.rightMargin: StyleConstants.topBarRightMargin
@@ -246,8 +556,6 @@ Rectangle {
                     id: tabList
 
                     anchors.fill: parent
-                    anchors.topMargin: root.tabVerticalPadding
-                    anchors.bottomMargin: root.tabVerticalPadding
                     orientation: ListView.Horizontal
                     spacing: root.tabSpacing
                     interactive: false
@@ -309,7 +617,7 @@ Rectangle {
                         }
 
                         width: root.tabWidth
-                        height: root.tabHeight
+                        height: root.barHeight
                         opacity: isDraggedItem ? 0.0 : 1.0
                         activeFocusOnTab: true
 
@@ -352,9 +660,9 @@ Rectangle {
                             id: tabSlideContainer
 
                             x: tabDelegate.animatedShift
-                            y: 0
+                            y: root.tabVerticalPadding
                             width: parent.width
-                            height: parent.height
+                            height: root.tabHeight
 
                             TabVisual {
                                 id: tabVisualItem
@@ -366,6 +674,7 @@ Rectangle {
                                 hovered: tabDelegate.tabHovered
                                 pressed: tabMouseArea.pressed
                                 keyboardFocused: tabDelegate.activeFocus
+                                dropTarget: !root.dragging && root.dropTargetIndex === tabDelegate.index
                             }
 
                             // Subtle divider on the right edge of inactive tabs.
@@ -377,6 +686,8 @@ Rectangle {
                                 visible: !tabDelegate.isActive
                                          && !tabMouseArea.containsMouse
                                          && !closeButton.hovered
+                                         && tabDelegate.index !== root.dropTargetIndex
+                                         && (tabDelegate.index + 1) !== root.dropTargetIndex
                                          && tabDelegate.index < root.tabCount - 1
                                          && (tabDelegate.index + 1) !== root.activeIndex
                                          && (tabDelegate.index + 1) !== root.hoveredIndex
@@ -509,6 +820,25 @@ Rectangle {
                                 }
                             }
                         }
+
+                        DropArea {
+                            id: tabDropArea
+
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            x: 0
+                            width: parent.width
+                                   + (tabDelegate.index < root.tabCount - 1 ? root.tabSpacing : 0)
+                            enabled: !root.dragging && root.visible
+                            onEntered: drag => root.evaluateTabDropDrag(tabDelegate.index, tabDropArea, drag)
+                            onPositionChanged: drag => root.evaluateTabDropDrag(tabDelegate.index, tabDropArea, drag)
+                            onExited: root.clearTabDropAreaState(tabDelegate.index)
+                            onContainsDragChanged: {
+                                if (!containsDrag)
+                                    root.clearTabDropAreaState(tabDelegate.index);
+                            }
+                            onDropped: drop => root.handleTabDropAreaDrop(tabDelegate.index, tabDropArea, drop)
+                        }
                     }
                 }
 
@@ -570,6 +900,7 @@ Rectangle {
                 glyphSize: Theme.compactIconSize
                 toolTip: qsTr("New tab")
                 accessibleName: qsTr("New tab")
+                dropTarget: !root.dragging && root.dropTargetNewTab
                 onClicked: {
                     if (root.tabManager)
                         root.tabManager.createNewTab();
@@ -577,7 +908,25 @@ Rectangle {
             }
 
             Item {
+                id: emptyStripArea
+
                 Layout.fillWidth: !root.overflowing
+                Layout.fillHeight: true
+                visible: !root.overflowing
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.topMargin: root.tabVerticalPadding
+                    anchors.bottomMargin: root.tabVerticalPadding
+                    width: Math.min(parent.width, root.minTabWidth)
+                    visible: !root.dragging && root.dropTargetEmptyStrip && width > 0
+                    radius: StyleConstants.controlRadius
+                    color: Theme.tokens.fillHover
+                    border.width: StyleConstants.fieldBorderWidth
+                    border.color: Theme.tokens.accent
+                }
             }
 
             BarIconButton {
@@ -596,6 +945,68 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        DropArea {
+            id: tabBarDropArea
+
+            anchors.left: parent.left
+            anchors.right: newTabDropArea.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            z: -1
+            enabled: !root.dragging && root.visible
+            onEntered: drag => root.evaluateUrlDrag(drag)
+            onPositionChanged: drag => root.evaluateUrlDrag(drag)
+            onExited: root.clearTabStripDropState()
+            onContainsDragChanged: {
+                if (!containsDrag)
+                    root.clearTabStripDropState();
+            }
+            onDropped: drop => root.handleUrlDrop(drop)
+        }
+
+        DropArea {
+            id: newTabDropArea
+
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            x: tabRowLayout.x + newTabButton.x - root.buttonSpacing
+            width: newTabButton.width + root.buttonSpacing * 2
+            enabled: !root.dragging && root.visible
+            onEntered: drag => root.evaluateStripFolderDrag(drag, true)
+            onPositionChanged: drag => root.evaluateStripFolderDrag(drag, true)
+            onExited: {
+                if (root.dropTargetNewTab)
+                    root.dropTargetNewTab = false;
+            }
+            onContainsDragChanged: {
+                if (!containsDrag && root.dropTargetNewTab)
+                    root.dropTargetNewTab = false;
+            }
+            onDropped: drop => root.handleStripFolderDrop(drop)
+        }
+
+        DropArea {
+            id: emptyStripDropArea
+
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            x: tabRowLayout.x + emptyStripArea.x
+            width: emptyStripArea.width
+            enabled: !root.dragging && root.visible
+                     && emptyStripArea.visible && emptyStripArea.width > 0
+            onEntered: drag => root.evaluateStripFolderDrag(drag, false)
+            onPositionChanged: drag => root.evaluateStripFolderDrag(drag, false)
+            onExited: {
+                if (root.dropTargetEmptyStrip)
+                    root.dropTargetEmptyStrip = false;
+            }
+            onContainsDragChanged: {
+                if (!containsDrag && root.dropTargetEmptyStrip)
+                    root.dropTargetEmptyStrip = false;
+            }
+            onDropped: drop => root.handleStripFolderDrop(drop)
         }
     }
 
@@ -618,6 +1029,7 @@ Rectangle {
         target: root.tabManager ? root.tabManager.tabs : null
 
         function onCountChanged() {
+            root.clearUrlDropState();
             if (allTabsPopup.opened)
                 allTabsPopup.updatePreferredWidth();
         }
@@ -628,8 +1040,17 @@ Rectangle {
         }
 
         function onModelReset() {
+            root.clearUrlDropState();
             if (allTabsPopup.opened)
                 allTabsPopup.updatePreferredWidth();
+        }
+
+        function onRowsRemoved() {
+            root.clearUrlDropState();
+        }
+
+        function onRowsMoved() {
+            root.clearUrlDropState();
         }
     }
 
@@ -821,6 +1242,110 @@ Rectangle {
         onLoaded: (item as TabContextMenu).popup(root, root.contextMenuPosition)
     }
 
+    Loader {
+        id: tabDropMenuLoader
+
+        active: root.dropMenuCreated
+        sourceComponent: TabDropActionMenu {}
+        onLoaded: (item as TabDropActionMenu).openAt(root.dropMenuPosition,
+                                                      root.dropMenuCanOpenInNewTab)
+    }
+
+    component TabDropActionMenu: Menu {
+        id: tabDropMenu
+
+        property int sessionId: 0
+        property bool actionChosen: false
+        property bool canOpenInNewTab: false
+
+        function openAt(position: point, openInNewTabEnabled: bool): void {
+            ++sessionId;
+            actionChosen = false;
+            canOpenInNewTab = openInNewTabEnabled;
+            popup(root, position);
+        }
+
+        popupType: T.Popup.Item
+        width: Math.ceil(Math.max(moveHereItem.implicitWidth,
+                                  copyHereItem.implicitWidth,
+                                  openInNewTabItem.visible ? openInNewTabItem.implicitWidth : 0,
+                                  cancelDropItem.implicitWidth))
+               + leftPadding + rightPadding
+
+        onOpened: currentIndex = -1
+        onClosed: {
+            const closedSession = sessionId;
+            Qt.callLater(() => {
+                if (tabDropMenu.sessionId === closedSession
+                        && !tabDropMenu.actionChosen
+                        && root.folderViewController) {
+                    root.folderViewController.cancelPendingTabDrop();
+                }
+            });
+        }
+
+        TabDropMenuRow {
+            id: openInNewTabItem
+
+            text: qsTr("Open in new tab")
+            glyph: FluentIcons.FolderAdd20
+            visible: tabDropMenu.canOpenInNewTab
+            enabled: visible
+            height: visible ? implicitHeight : 0
+            onTriggered: {
+                tabDropMenu.actionChosen = true;
+                if (root.folderViewController)
+                    root.folderViewController.completePendingTabDropOpenInNewTab();
+            }
+        }
+
+        TabDropMenuRow {
+            id: moveHereItem
+
+            text: qsTr("Move here")
+            glyph: FluentIcons.Move20
+            onTriggered: {
+                tabDropMenu.actionChosen = true;
+                if (root.folderViewController)
+                    root.folderViewController.completePendingTabDrop(Qt.MoveAction);
+            }
+        }
+
+        TabDropMenuRow {
+            id: copyHereItem
+
+            text: qsTr("Copy here")
+            glyph: FluentIcons.CopyAdd20
+            onTriggered: {
+                tabDropMenu.actionChosen = true;
+                if (root.folderViewController)
+                    root.folderViewController.completePendingTabDrop(Qt.CopyAction);
+            }
+        }
+
+        TabDropMenuRow {
+            id: cancelDropItem
+
+            text: qsTr("Cancel")
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
+            onTriggered: {
+                tabDropMenu.actionChosen = true;
+                if (root.folderViewController)
+                    root.folderViewController.cancelPendingTabDrop();
+            }
+        }
+    }
+
+    component TabDropMenuRow: MenuItem {
+        hasGlyph: true
+        shortcutText: ""
+        onHoveredChanged: {
+            if (!hovered && highlighted && menu)
+                menu.currentIndex = -1;
+        }
+    }
+
     component TabContextMenu: Menu {
         id: tabMenu
 
@@ -900,16 +1425,18 @@ Rectangle {
         required property bool hovered
         required property bool pressed
         required property bool keyboardFocused
+        property bool dropTarget: false
         readonly property bool truncated: titleLabel.truncated
 
         Rectangle {
             anchors.fill: parent
             radius: StyleConstants.controlRadius
             color: tabVisual.pressed ? Theme.tokens.fillPressed
+                 : tabVisual.dropTarget ? (tabVisual.isActive ? Theme.tokens.rowSelected : Theme.tokens.fillHover)
                  : tabVisual.isActive ? Theme.tokens.rowSelected
                  : tabVisual.hovered ? Theme.tokens.fillHover
                  : "transparent"
-            border.width: tabVisual.keyboardFocused ? StyleConstants.fieldBorderWidth : 0
+            border.width: (tabVisual.keyboardFocused || tabVisual.dropTarget) ? StyleConstants.fieldBorderWidth : 0
             border.color: Theme.tokens.accent
         }
 
@@ -961,6 +1488,7 @@ Rectangle {
         property real glyphRotation: 0
         property string toolTip
         property string accessibleName
+        property bool dropTarget: false
 
         Layout.preferredWidth: root.actionButtonSize
         Layout.preferredHeight: root.actionButtonSize
@@ -980,8 +1508,10 @@ Rectangle {
             radius: StyleConstants.controlRadius
             color: !barButton.enabled ? "transparent"
                  : barButton.down ? Theme.tokens.fillPressed
-                 : barButton.hovered ? Theme.tokens.fillHover
+                 : (barButton.hovered || barButton.dropTarget) ? Theme.tokens.fillHover
                  : "transparent"
+            border.width: barButton.dropTarget ? StyleConstants.fieldBorderWidth : 0
+            border.color: Theme.tokens.accent
         }
 
         contentItem: IconGlyph {

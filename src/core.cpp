@@ -3331,14 +3331,15 @@ void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
 void Core::onOpenDirectoryIndexInNewTabRequested(int dirIndex) {
     if (!model || dirIndex < 0 || dirIndex >= model->dirCount())
         return;
-    onOpenFolderInNewTabRequested(model->dirPathAt(dirIndex));
+    onOpenFolderInNewTabRequested(model->dirPathAt(dirIndex), false, -1);
 }
 
-void Core::onOpenFolderInNewTabRequested(const QString &dirPath) {
+void Core::onOpenFolderInNewTabRequested(const QString &dirPath, bool appendToEnd,
+                                         int insertIndex) {
     if (dirPath.isEmpty())
         return;
     saveActiveTabScrollAndSelection();
-    ui.shell.openFolderInNewTab(dirPath);
+    ui.shell.openFolderInNewTab(dirPath, appendToEnd, insertIndex);
 }
 
 void Core::onInitialPathFailed() {

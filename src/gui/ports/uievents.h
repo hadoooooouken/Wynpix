@@ -63,7 +63,7 @@ signals:
     void nameFilterSelected(QString nameFilter);
     void tabLoadRequested(quint64 outgoingTabId, TabState incomingTab);
     void openDirectoryIndexInNewTabRequested(int dirIndex);
-    void openFolderInNewTabRequested(QString dirPath);
+    void openFolderInNewTabRequested(QString dirPath, bool appendToEnd, int insertIndex);
 
     // Viewer
     // The visible area may need an AI upscale at the displayed size (device

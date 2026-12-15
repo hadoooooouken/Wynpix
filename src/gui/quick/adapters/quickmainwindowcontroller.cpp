@@ -356,8 +356,15 @@ void QuickMainWindowController::activateOrOpenTabForPath(const QString &dirPath,
     tabManager.activateOrOpenExternalPath(dirPath, loadDirectory);
 }
 
-void QuickMainWindowController::openFolderInNewTab(const QString &dirPath) {
-    tabManager.openPathInNewTab(dirPath);
+void QuickMainWindowController::openFolderInNewTab(const QString &dirPath, bool appendToEnd,
+                                                    int insertIndex) {
+    if (insertIndex >= 0) {
+        tabManager.openPathInNewTabAt(dirPath, insertIndex);
+        return;
+    }
+    tabManager.openPathInNewTab(
+        dirPath, appendToEnd ? TabManager::TabInsertPosition::AtEnd
+                             : TabManager::TabInsertPosition::AfterActive);
 }
 
 std::optional<TabState> QuickMainWindowController::activeTabState() const {

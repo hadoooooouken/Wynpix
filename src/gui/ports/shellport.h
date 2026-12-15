@@ -67,7 +67,8 @@ public:
     [[nodiscard]] virtual bool hasRestoredTabs() const = 0;
     virtual void loadInitialRestoredTab() = 0;
     virtual void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) = 0;
-    virtual void openFolderInNewTab(const QString &dirPath) = 0;
+    virtual void openFolderInNewTab(const QString &dirPath, bool appendToEnd = false,
+                                    int insertIndex = -1) = 0;
     [[nodiscard]] virtual std::optional<TabState> activeTabState() const = 0;
     virtual void syncActiveTabNavigation(const QString &path, const QStringList &backStack,
                                          const QStringList &forwardStack) = 0;

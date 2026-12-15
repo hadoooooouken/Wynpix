@@ -166,6 +166,18 @@ public:
                                            QPointF position);
     Q_INVOKABLE void completePendingDrop(int action);
     Q_INVOKABLE void cancelPendingDrop();
+    // Tab bar drops: onto existing tabs (copy/move/ask) or '+' / empty strip (open folders).
+    [[nodiscard]] Q_INVOKABLE bool canDropOnTab(int index, const QList<QUrl> &urls) const;
+    [[nodiscard]] Q_INVOKABLE int resolvedTabDropCursorAction(int index, const QList<QUrl> &urls,
+                                                              int supportedActions,
+                                                              int modifiers = -1) const;
+    [[nodiscard]] Q_INVOKABLE bool canDropFoldersOnNewTab(const QList<QUrl> &urls) const;
+    Q_INVOKABLE bool requestDropOnTab(int index, const QList<QUrl> &urls, QPointF position,
+                                      int modifiers = -1);
+    Q_INVOKABLE void completePendingTabDrop(int action);
+    Q_INVOKABLE void completePendingTabDropOpenInNewTab();
+    Q_INVOKABLE void cancelPendingTabDrop();
+    Q_INVOKABLE bool requestDropFoldersOnNewTab(const QList<QUrl> &urls);
     // Folders dropped onto the bookmarks header or the new bookmark button;
     // returns whether one was bookmarked.
     Q_INVOKABLE bool dropFoldersOnBookmarks(const QList<QUrl> &urls);
@@ -203,7 +215,7 @@ signals:
     void formatFilterSelected(const QStringList &extensions);
     void nameFilterSelected(const QString &nameFilter);
     void directorySelected(const QString &path);
-    void openDirectoryInNewTabRequested(const QString &path);
+    void openDirectoryInNewTabRequested(const QString &path, bool appendToEnd, int insertIndex);
     void minimizeRequested();
     void restoreWindowedRequested();
     void closeWindowRequested();
@@ -211,6 +223,8 @@ signals:
     void moveUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
     void dropMenuRequested(QPointF position);
     void dropMenuClosed();
+    void tabDropMenuRequested(QPointF position, bool canOpenInNewTab);
+    void tabDropMenuClosed();
 
     // To be stored.
     void placesPanelEnabledRequested(bool enabled);
@@ -228,6 +242,7 @@ private:
     void requestTransfer(const QList<QString> &paths, const QString &destination,
                          Qt::DropAction action);
     void dispatchDrop(QList<QString> paths, QString destination, QPointF position);
+    void validatePendingTabDrop();
     void setPlacesPanelState(bool enabled, int width, bool bookmarks, bool tree);
 
     FolderGridController &mGrid;
@@ -268,7 +283,22 @@ private:
         QString destination;
     };
 
+    struct PendingTabDrop {
+        quint64 tabId = 0;
+        QList<QString> paths;
+        QString destination;
+        QStringList folderPaths;
+    };
+
+    struct ValidatedPendingTabDrop {
+        PendingTabDrop drop;
+        int tabIndex = -1;
+    };
+
+    [[nodiscard]] std::optional<ValidatedPendingTabDrop> takeValidPendingTabDrop();
+
     // Folders above the current one that are being listed (normalized).
     QSet<QString> mListingAncestors;
     std::optional<PendingDrop> mPendingDrop;
+    std::optional<PendingTabDrop> mPendingTabDrop;
 };

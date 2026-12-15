@@ -146,6 +146,7 @@ FocusScope {
         anchors.top: parent.top
         visible: root.tabManager !== null && root.tabManager.tabBarVisible
         tabManager: root.tabManager
+        folderViewController: root.controller
         returnFocusTarget: folderGrid
     }
 

@@ -620,13 +620,14 @@ Item {
             verify(places !== null);
             verify(!places.visible);
             Fixture.folderView.setPlacesPanelEnabled(true);
-            tryVerify(() => places.visible);
+            tryVerify(() => places.visible && places.width > 0);
+            waitForRendering(view);
             const list = findType(places, "QQuickListView");
             verify(list !== null);
             compare(list.count, Fixture.folderView.bookmarks.items.rowCount());
             verify(list.count > 0);
             // The grid keeps the remaining width.
-            verify(grid().x > places.width);
+            tryVerify(() => grid().mapToItem(view, 0, 0).x > places.width);
             Fixture.folderView.setPlacesPanelEnabled(false);
             tryVerify(() => !places.visible);
         }

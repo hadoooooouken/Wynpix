@@ -4,7 +4,11 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDragLeaveEvent>
+#include <QDragMoveEvent>
 #include <QDropEvent>
+#include <QFile>
 #include <QFileInfo>
 #include <QFileSystemModel>
 #include <QGuiApplication>
@@ -405,19 +409,61 @@ void BridgeTestFixture::setTranslucentWindow(bool translucent) {
 
 bool BridgeTestFixture::dropExternalFile(QQuickWindow *window, QPointF position,
                                          const QUrl &url) {
+  return dropExternalUrls(window, position, {url});
+}
+
+bool BridgeTestFixture::dragEnterExternalUrls(QQuickWindow *window, QPointF position,
+                                              const QList<QUrl> &urls, int modifiers) {
   if (!window) {
-    qWarning() << "BridgeTestFixture: dropExternalFile() needs a window";
+    qWarning() << "Fixture.dragEnterExternalUrls() needs a window";
     return false;
   }
   QMimeData mimeData;
-  mimeData.setUrls({url});
+  mimeData.setUrls(urls);
   constexpr Qt::DropActions actions = Qt::CopyAction | Qt::MoveAction | Qt::LinkAction;
   QDragEnterEvent enter(position.toPoint(), actions, &mimeData, Qt::LeftButton,
-                        Qt::NoModifier);
+                        Qt::KeyboardModifiers::fromInt(modifiers));
+  QCoreApplication::sendEvent(window, &enter);
+  return enter.isAccepted();
+}
+
+bool BridgeTestFixture::dragMoveExternalUrls(QQuickWindow *window, QPointF position,
+                                             const QList<QUrl> &urls, int modifiers) {
+  if (!window) {
+    qWarning() << "Fixture.dragMoveExternalUrls() needs a window";
+    return false;
+  }
+  QMimeData mimeData;
+  mimeData.setUrls(urls);
+  constexpr Qt::DropActions actions = Qt::CopyAction | Qt::MoveAction | Qt::LinkAction;
+  QDragMoveEvent move(position.toPoint(), actions, &mimeData, Qt::LeftButton,
+                      Qt::KeyboardModifiers::fromInt(modifiers));
+  QCoreApplication::sendEvent(window, &move);
+  return move.isAccepted();
+}
+
+void BridgeTestFixture::dragLeaveExternal(QQuickWindow *window) {
+  if (!window)
+    return;
+  QDragLeaveEvent leave;
+  QCoreApplication::sendEvent(window, &leave);
+}
+
+bool BridgeTestFixture::dropExternalUrls(QQuickWindow *window, QPointF position,
+                                         const QList<QUrl> &urls, int modifiers) {
+  if (!window) {
+    qWarning() << "BridgeTestFixture: dropExternalUrls() needs a window";
+    return false;
+  }
+  QMimeData mimeData;
+  mimeData.setUrls(urls);
+  constexpr Qt::DropActions actions = Qt::CopyAction | Qt::MoveAction | Qt::LinkAction;
+  const auto mods = Qt::KeyboardModifiers::fromInt(modifiers);
+  QDragEnterEvent enter(position.toPoint(), actions, &mimeData, Qt::LeftButton, mods);
   QCoreApplication::sendEvent(window, &enter);
   if (!enter.isAccepted())
     return false;
-  QDropEvent drop(position, actions, &mimeData, Qt::LeftButton, Qt::NoModifier);
+  QDropEvent drop(position, actions, &mimeData, Qt::LeftButton, mods);
   QCoreApplication::sendEvent(window, &drop);
   return drop.isAccepted();
 }
@@ -831,10 +877,17 @@ void BridgeTestFixture::connectFolderView() {
   connect(&mFolderView, &FolderViewController::directorySelected, this,
           [this](const QString &path) { mLastFolderRequest = u"directory:"_s + path; });
   connect(&mFolderView, &FolderViewController::openDirectoryInNewTabRequested, this,
-          [this](const QString &path) {
+          [this](const QString &path, bool appendToEnd, int insertIndex) {
             mLastFolderRequest = u"openInNewTab:"_s + path;
-            if (mFolderTabManager)
-              mFolderTabManager->openPathInNewTab(path);
+            if (!mFolderTabManager)
+              return;
+            if (insertIndex >= 0) {
+              mFolderTabManager->openPathInNewTabAt(path, insertIndex);
+              return;
+            }
+            mFolderTabManager->openPathInNewTab(
+                path, appendToEnd ? TabManager::TabInsertPosition::AtEnd
+                                  : TabManager::TabInsertPosition::AfterActive);
           });
   connect(&mFolderGrid, &FolderGridController::contextMenuRequested, this,
           [this]() { mLastFolderRequest = u"contextMenu"_s; });
@@ -854,6 +907,14 @@ void BridgeTestFixture::connectFolderView() {
   connect(&mFolderGrid, &FolderGridController::urlsDropped, this,
           [this](const QList<QUrl> &, QObject *, int index, Qt::DropAction action) {
             mLastFolderRequest = u"drop:%1:%2"_s.arg(index).arg(static_cast<int>(action));
+          });
+  connect(&mFolderView, &FolderViewController::copyUrlsRequested, this,
+          [this](const QList<QString> &paths, const QString &dest) {
+            mLastFolderRequest = u"copyUrls:%1:%2"_s.arg(paths.size()).arg(dest);
+          });
+  connect(&mFolderView, &FolderViewController::moveUrlsRequested, this,
+          [this](const QList<QString> &paths, const QString &dest) {
+            mLastFolderRequest = u"moveUrls:%1:%2"_s.arg(paths.size()).arg(dest);
           });
 }
 
@@ -934,6 +995,11 @@ void BridgeTestFixture::setFolderExitButtonVisible(bool visible) {
   mFolderView.applySettings(mSettings);
 }
 
+void BridgeTestFixture::setFolderDropAction(int action) {
+  mSettings.folderView.dropAction = static_cast<SettingsEnums::FolderDropAction>(action);
+  mFolderView.applySettings(mSettings);
+}
+
 TabManager *BridgeTestFixture::resetFolderTabManager(bool hideWhenSingleTab) {
   mFolderView.setTabManager(nullptr);
   mTempTabDir = std::make_unique<QTemporaryDir>();
@@ -969,6 +1035,17 @@ QString BridgeTestFixture::createTempFolder(const QString &relativePath) {
     mTempTabDir = std::make_unique<QTemporaryDir>();
   const QString fullPath = mTempTabDir->filePath(relativePath);
   QDir().mkpath(fullPath);
+  return normalizeTabPath(fullPath);
+}
+
+QString BridgeTestFixture::createTempFile(const QString &relativePath) {
+  if (!mTempTabDir)
+    mTempTabDir = std::make_unique<QTemporaryDir>();
+  const QString fullPath = mTempTabDir->filePath(relativePath);
+  QDir().mkpath(QFileInfo(fullPath).absolutePath());
+  QFile file(fullPath);
+  if (file.open(QIODevice::WriteOnly))
+    file.write("test");
   return normalizeTabPath(fullPath);
 }
 

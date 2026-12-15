@@ -186,9 +186,14 @@ ApplicationWindow {
     }
 
     // Files dropped anywhere on the window open like in the widget UI; the
-    // drop areas of the folder view lie above it.
+    // drop areas of the folder view lie above it. Exclude the visible tab bar
+    // strip so invalid tab-bar drops stay rejected instead of opening a file.
     DropArea {
         anchors.fill: parent
+        anchors.topMargin: (root.windowShell.folderViewActive
+                            && root.folderView.tabManager
+                            && root.folderView.tabManager.tabBarVisible)
+                           ? Theme.metrics.topPanelHeight : 0
         z: -1
         onEntered: drag => drag.accepted = drag.hasUrls
         onDropped: drop => {

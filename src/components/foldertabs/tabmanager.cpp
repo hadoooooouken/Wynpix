@@ -403,7 +403,19 @@ int TabManager::createNewTab() {
     return insertedIndex;
 }
 
-int TabManager::openPathInNewTab(const QString &path) {
+int TabManager::openPathInNewTab(const QString &path, TabInsertPosition insertPosition) {
+    const int insertAt = (insertPosition == TabInsertPosition::AtEnd)
+                             ? mModel.count()
+                             : (mModel.isEmpty() ? 0 : mModel.activeIndex() + 1);
+    return openPathInNewTabImpl(path, insertAt);
+}
+
+int TabManager::openPathInNewTabAt(const QString &path, int insertIndex) {
+    const int insertAt = std::clamp(insertIndex, 0, mModel.count());
+    return openPathInNewTabImpl(path, insertAt);
+}
+
+int TabManager::openPathInNewTabImpl(const QString &path, int insertAt) {
     const QString normalized = normalizeTabPath(path);
     if (normalized.isEmpty())
         return -1;
@@ -427,8 +439,8 @@ int TabManager::openPathInNewTab(const QString &path) {
     }
 
     const bool activateNewTab = !mOpenTabsInBackground || mModel.isEmpty();
-    const int insertAt = mModel.isEmpty() ? 0 : mModel.activeIndex() + 1;
-    const int insertedIndex = mModel.insertTab(insertAt, std::move(newTab));
+    const int clampedInsertAt = std::clamp(insertAt, 0, mModel.count());
+    const int insertedIndex = mModel.insertTab(clampedInsertAt, std::move(newTab));
     if (activateNewTab) {
         mModel.setActiveIndex(insertedIndex);
         emit scrollToTabRequested(insertedIndex);
@@ -573,6 +585,39 @@ void TabManager::retryActiveTab() {
     mModel.setTabError(active, false, {});
     emit activeTabErrorChanged();
     emitActiveTabLoad();
+}
+
+TabDropValidationResult TabManager::validateDropOnTab(int index,
+                                                      const QList<QUrl> &urls) const {
+    const std::optional<TabState> tab = mModel.tabAt(index);
+    if (!tab)
+        return {};
+    return validateTabDrop(*tab, urls);
+}
+
+StripDropValidationResult TabManager::validateDropOnStrip(const QList<QUrl> &urls) const {
+    return validateStripFolderDrop(urls);
+}
+
+bool TabManager::canDropOnTab(int index, const QList<QUrl> &urls) const {
+    return validateDropOnTab(index, urls).valid;
+}
+
+bool TabManager::canDropFoldersOnStrip(const QList<QUrl> &urls) const {
+    return validateDropOnStrip(urls).valid;
+}
+
+int TabManager::openDroppedFoldersInNewTabs(const QList<QUrl> &urls) {
+    const StripDropValidationResult validation = validateDropOnStrip(urls);
+    if (!validation.valid)
+        return 0;
+
+    int openedCount = 0;
+    for (const QString &folderPath : validation.folderPaths) {
+        if (openPathInNewTab(folderPath, TabInsertPosition::AtEnd) >= 0)
+            ++openedCount;
+    }
+    return openedCount;
 }
 
 quint64 TabManager::nextTabId() {

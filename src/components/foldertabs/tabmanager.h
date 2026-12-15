@@ -3,9 +3,11 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 
 #include <functional>
 
+#include "components/foldertabs/tabdropvalidation.h"
 #include "components/foldertabs/tabmodel.h"
 #include "components/foldertabs/tabstate.h"
 
@@ -28,6 +30,12 @@ class TabManager final : public QObject {
     Q_PROPERTY(QString searchQuery READ searchQuery WRITE setSearchQuery NOTIFY searchQueryChanged FINAL)
 
 public:
+    enum class TabInsertPosition {
+        AfterActive,
+        AtEnd,
+    };
+    Q_ENUM(TabInsertPosition)
+
     using SnapshotProvider = std::function<TabActiveSnapshot()>;
 
     explicit TabManager(QString defaultHomePath, bool hideWhenSingleTab = false,
@@ -96,8 +104,12 @@ public:
 
     // Explicit creation without deduplication (button '+' and Ctrl+T).
     Q_INVOKABLE int createNewTab();
-    // Explicit opening in a new tab with deduplication (middle-click / menu).
-    Q_INVOKABLE int openPathInNewTab(const QString &path);
+    // Explicit opening in a new tab with deduplication (middle-click / menu / strip drop).
+    Q_INVOKABLE int openPathInNewTab(
+        const QString &path,
+        TabInsertPosition insertPosition = TabInsertPosition::AfterActive);
+    // Explicit opening in a new tab with deduplication at a clamped index [0, count].
+    Q_INVOKABLE int openPathInNewTabAt(const QString &path, int insertIndex);
     // Explicit duplication without deduplication (context menu).
     Q_INVOKABLE int duplicateTab(int index);
 
@@ -110,6 +122,14 @@ public:
     Q_INVOKABLE bool moveTab(int fromIndex, int toIndex);
     Q_INVOKABLE void copyTabPath(int index);
     Q_INVOKABLE void retryActiveTab();
+
+    // Drag-and-drop validation and strip folder opening.
+    [[nodiscard]] TabDropValidationResult validateDropOnTab(int index,
+                                                            const QList<QUrl> &urls) const;
+    [[nodiscard]] StripDropValidationResult validateDropOnStrip(const QList<QUrl> &urls) const;
+    Q_INVOKABLE [[nodiscard]] bool canDropOnTab(int index, const QList<QUrl> &urls) const;
+    Q_INVOKABLE [[nodiscard]] bool canDropFoldersOnStrip(const QList<QUrl> &urls) const;
+    Q_INVOKABLE int openDroppedFoldersInNewTabs(const QList<QUrl> &urls);
 
 signals:
     void countChanged();
@@ -128,6 +148,7 @@ signals:
     void sessionChanged();
 
 private:
+    [[nodiscard]] int openPathInNewTabImpl(const QString &path, int insertAt);
     [[nodiscard]] quint64 nextTabId();
     [[nodiscard]] TabState makeDefaultTab(const QString &path);
     void switchActiveToIndex(int index, bool captureOutgoing);

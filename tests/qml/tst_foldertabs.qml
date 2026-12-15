@@ -88,11 +88,16 @@ Item {
 
         function init() {
             Fixture.applyThemeVariant(darkSchemeId);
+            Fixture.setFolderDropAction(SettingsEnums.FolderDropAction.Ask);
+            Fixture.clearFolderRequest();
             Fixture.resetFolderTabManager(false);
             waitForRendering(view);
         }
 
         function cleanup() {
+            Fixture.dragLeaveExternal(root.Window.window);
+            Fixture.setFolderDropAction(SettingsEnums.FolderDropAction.Ask);
+            Fixture.clearFolderRequest();
             Fixture.clearFolderTabManager();
             Fixture.applyThemeVariant(darkSchemeId);
         }
@@ -435,6 +440,378 @@ Item {
             tryVerify(() => Fixture.storedSetting("general", "openTabsInBackground") === false);
             Fixture.closeSettings();
             dlg.destroy();
+        }
+
+        function findTabDropMenu(tabBar) {
+            for (let i = 0; i < tabBar.resources.length; ++i) {
+                const res = tabBar.resources[i];
+                if (res && res.toString().startsWith("QQuickLoader")
+                        && res.item && res.item.toString().startsWith("TabDropActionMenu")) {
+                    return res.item;
+                }
+            }
+            for (let i = 0; i < tabBar.children.length; ++i) {
+                const child = tabBar.children[i];
+                if (child && child.toString().startsWith("QQuickLoader")
+                        && child.item && child.item.toString().startsWith("TabDropActionMenu")) {
+                    return child.item;
+                }
+            }
+            return null;
+        }
+
+        function test_tabDropHighlightValidationAndMenu() {
+            const manager = Fixture.folderTabManager;
+            const tabBar = findByType(view, "FolderTabBar");
+            verify(tabBar !== null);
+
+            const tabA = Fixture.createTempFolder("TabA");
+            const tabB = Fixture.createTempFolder("TabB");
+            const tabC = Fixture.createTempFolder("TabC");
+            const tabSub = Fixture.createTempFolder("TabA/Sub");
+            const tabErr = Fixture.createTempFolder("TabErr");
+            const fileA = Fixture.createTempFile("TabA/photo.png");
+            const fileUrl = Qt.resolvedUrl("file:///" + fileA);
+            const tabAUrl = Qt.resolvedUrl("file:///" + tabA);
+
+            manager.openPathInNewTab(tabA);
+            manager.openPathInNewTab(tabB);
+            manager.openPathInNewTab(tabC);
+            manager.openPathInNewTab(tabErr);
+            verify(Fixture.removeTempFolder("TabErr"));
+            manager.retryActiveTab();
+            manager.openPathInNewTab(tabSub);
+            manager.activateTab(1);
+            manager.duplicateTab(1);
+            manager.activateTab(1);
+            waitForRendering(view);
+
+            // Tabs: 0=Home, 1=TabA (active), 2=TabA (dup), 3=TabB, 4=TabC, 5=TabErr, 6=TabA/Sub
+            compare(manager.activeIndex, 1);
+            const tabList = findByType(tabBar, "QQuickListView");
+            verify(tabList !== null);
+            const item1 = tabList.itemAtIndex(1);
+            const item2 = tabList.itemAtIndex(2);
+            const item3 = tabList.itemAtIndex(3);
+            const item4 = tabList.itemAtIndex(4);
+            const item5 = tabList.itemAtIndex(5);
+            const item6 = tabList.itemAtIndex(6);
+            verify(item1 !== null && item2 !== null && item3 !== null && item4 !== null
+                   && item5 !== null && item6 !== null);
+
+            const pt1 = item1.mapToItem(view, item1.width * 0.4, item1.height * 0.5);
+            const pt2 = item2.mapToItem(view, item2.width * 0.4, item2.height * 0.5);
+            const pt3 = item3.mapToItem(view, item3.width * 0.4, item3.height * 0.5);
+            const ptGap = item3.mapToItem(view, item3.width + tabBar.tabSpacing * 0.5, item3.height * 0.5);
+            const pt5 = item5.mapToItem(view, item5.width * 0.4, item5.height * 0.5);
+            const pt6 = item6.mapToItem(view, item6.width * 0.4, item6.height * 0.5);
+
+            // Hover valid file over TabB -> highlighted, active tab unchanged, bar height unchanged.
+            verify(Fixture.dragEnterExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(tabBar.dropTargetIndex, 3);
+            compare(manager.activeIndex, 1);
+            compare(tabBar.height, Theme.metrics.topPanelHeight);
+
+            // Moving onto the 2 px gap between adjacent valid tabs (TabB / TabC) keeps highlight and acceptance.
+            verify(Fixture.dragMoveExternalUrls(root.Window.window, ptGap, [fileUrl]));
+            verify(tabBar.dropTargetIndex !== -1);
+
+            // Hover over active tab (same folder) and duplicate tab -> rejected, highlight cleared.
+            verify(!Fixture.dragMoveExternalUrls(root.Window.window, pt1, [fileUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+            verify(!Fixture.dragMoveExternalUrls(root.Window.window, pt2, [fileUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+
+            // Hover over error tab -> rejected, highlight stays cleared.
+            verify(!Fixture.dragMoveExternalUrls(root.Window.window, pt5, [fileUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+
+            // Re-enter valid TabB and then leave -> highlight resets on exit.
+            verify(Fixture.dragMoveExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(tabBar.dropTargetIndex, 3);
+            Fixture.dragLeaveExternal(root.Window.window);
+            compare(tabBar.dropTargetIndex, -1);
+
+            // Entering over active/invalid tab (rejected) then sliding onto valid TabB works.
+            verify(!Fixture.dragEnterExternalUrls(root.Window.window, pt1, [fileUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+            verify(Fixture.dragMoveExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(tabBar.dropTargetIndex, 3);
+            Fixture.dragLeaveExternal(root.Window.window);
+            compare(tabBar.dropTargetIndex, -1);
+
+            // Entering TabB through the bottom padding of the tab bar accepts immediately.
+            verify(Fixture.dragEnterExternalUrls(root.Window.window,
+                                                 Qt.point(pt3.x, tabBar.height - 2), [fileUrl]));
+            compare(tabBar.dropTargetIndex, 3);
+            Fixture.dragLeaveExternal(root.Window.window);
+            compare(tabBar.dropTargetIndex, -1);
+
+            // Hover parent folder TabA onto descendant tab TabA/Sub -> rejected.
+            verify(!Fixture.dragEnterExternalUrls(root.Window.window, pt6, [tabAUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+            Fixture.dragLeaveExternal(root.Window.window);
+
+            // Drop in Ask mode opens Move here / Copy here / Cancel menu without switching tab.
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(tabBar.dropTargetIndex, -1);
+            compare(manager.activeIndex, 1);
+            tryVerify(() => tabBar.dropMenuCreated);
+            const menu = findTabDropMenu(tabBar);
+            verify(menu !== null);
+            tryVerify(() => menu.opened);
+            waitForRendering(menu.contentItem);
+
+            const openInNewTabItem = menu.itemAt(0);
+            const moveHereItem = menu.itemAt(1);
+            const copyHereItem = menu.itemAt(2);
+            const cancelItem = menu.itemAt(3);
+            compare(openInNewTabItem.text, qsTr("Open in new tab"));
+            compare(moveHereItem.text, qsTr("Move here"));
+            compare(copyHereItem.text, qsTr("Copy here"));
+            compare(cancelItem.text, qsTr("Cancel"));
+            verify(!openInNewTabItem.visible);
+            verify(!openInNewTabItem.enabled);
+
+            mouseClick(moveHereItem);
+            tryVerify(() => !menu.visible);
+            compare(Fixture.lastFolderRequest, "moveUrls:1:" + tabB);
+            compare(manager.activeIndex, 1);
+
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
+            tryVerify(() => menu.opened);
+            waitForRendering(menu.contentItem);
+            mouseClick(copyHereItem);
+            tryVerify(() => !menu.visible);
+            compare(Fixture.lastFolderRequest, "copyUrls:1:" + tabB);
+
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
+            tryVerify(() => menu.opened);
+            waitForRendering(menu.contentItem);
+            mouseClick(cancelItem);
+            tryVerify(() => !menu.visible);
+            compare(Fixture.lastFolderRequest, "");
+
+            // Dropping a folder onto an inactive tab in Ask mode shows 'Open in new tab' and
+            // opens the folder immediately to the right of the target tab (index 4).
+            const folderDrop = Fixture.createTempFolder("TabDropOpenFolder");
+            const folderDropUrl = Qt.resolvedUrl("file:///" + folderDrop);
+            const countBeforeFolderDrop = manager.count;
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [folderDropUrl]));
+            tryVerify(() => menu.opened);
+            waitForRendering(menu.contentItem);
+            verify(openInNewTabItem.visible);
+            verify(openInNewTabItem.enabled);
+            mouseClick(openInNewTabItem);
+            tryVerify(() => !menu.visible);
+            compare(manager.count, countBeforeFolderDrop + 1);
+            compare(manager.tabs.data(manager.tabs.index(3, 0), TabModel.TitleRole), "TabB");
+            compare(manager.tabs.data(manager.tabs.index(4, 0), TabModel.TitleRole),
+                    "TabDropOpenFolder");
+            compare(manager.tabs.data(manager.tabs.index(5, 0), TabModel.TitleRole), "TabC");
+            compare(Fixture.lastFolderRequest, "openInNewTab:" + folderDrop);
+            manager.closeTab(4);
+            manager.activateTab(1);
+            waitForRendering(view);
+
+            // Copy and Move settings dispatch immediately without opening the menu.
+            Fixture.setFolderDropAction(SettingsEnums.FolderDropAction.Copy);
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(Fixture.lastFolderRequest, "copyUrls:1:" + tabB);
+
+            Fixture.setFolderDropAction(SettingsEnums.FolderDropAction.Move);
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
+            compare(Fixture.lastFolderRequest, "moveUrls:1:" + tabB);
+        }
+
+        function test_stripAndNewTabButtonFolderDropAndAutoScroll() {
+            const manager = Fixture.folderTabManager;
+            const tabBar = findByType(view, "FolderTabBar");
+            verify(tabBar !== null);
+
+            const initialOne = Fixture.createTempFolder("InitialOne");
+            const initialTwo = Fixture.createTempFolder("InitialTwo");
+            const folderX = Fixture.createTempFolder("DropFolderX");
+            const folderY = Fixture.createTempFolder("DropFolderY");
+            const folderZ = Fixture.createTempFolder("DropFolderZ");
+            const folderBg = Fixture.createTempFolder("DropFolderBg");
+            const regularFile = Fixture.createTempFile("DropFolderX/img.png");
+            const folderXUrl = Qt.resolvedUrl("file:///" + folderX);
+            const folderYUrl = Qt.resolvedUrl("file:///" + folderY);
+            const folderZUrl = Qt.resolvedUrl("file:///" + folderZ);
+            const folderBgUrl = Qt.resolvedUrl("file:///" + folderBg);
+            const fileUrl = Qt.resolvedUrl("file:///" + regularFile);
+
+            manager.openPathInNewTab(initialOne);
+            manager.openPathInNewTab(initialTwo);
+            manager.activateTab(0);
+            waitForRendering(view);
+            compare(manager.count, 3);
+            compare(manager.activeIndex, 0);
+
+            const newBtn = findAccessibleItem(tabBar, qsTr("New tab"));
+            verify(newBtn !== null);
+            const newBtnPt = newBtn.mapToItem(view, newBtn.width * 0.5, newBtn.height * 0.5);
+            const emptyStripPt = newBtn.mapToItem(view, newBtn.width + 80, newBtn.height * 0.5);
+
+            // Regular file on '+' or empty strip is rejected.
+            verify(!Fixture.dragEnterExternalUrls(root.Window.window, newBtnPt, [fileUrl]));
+            verify(!tabBar.dropTargetNewTab);
+            verify(!Fixture.dragEnterExternalUrls(root.Window.window, emptyStripPt, [fileUrl]));
+            verify(!tabBar.dropTargetEmptyStrip);
+            Fixture.dragLeaveExternal(root.Window.window);
+
+            // Folder on '+' is highlighted and opens at the end of the strip (index 3), not index 1.
+            Fixture.clearFolderRequest();
+            verify(Fixture.dragEnterExternalUrls(root.Window.window, newBtnPt, [folderXUrl]));
+            verify(tabBar.dropTargetNewTab);
+            Fixture.dragLeaveExternal(root.Window.window);
+            verify(!tabBar.dropTargetNewTab);
+
+            verify(Fixture.dropExternalUrls(root.Window.window, newBtnPt, [folderXUrl]));
+            compare(manager.count, 4);
+            compare(Fixture.lastFolderRequest, "openInNewTab:" + folderX);
+            compare(manager.tabs.data(manager.tabs.index(1, 0), TabModel.TitleRole), "InitialOne");
+            compare(manager.tabs.data(manager.tabs.index(2, 0), TabModel.TitleRole), "InitialTwo");
+            compare(manager.tabs.data(manager.tabs.index(3, 0), TabModel.TitleRole), "DropFolderX");
+
+            // Multiple folders on empty strip deduplicate FolderX and append FolderY, FolderZ at the end.
+            waitForRendering(view);
+            const emptyStripAfterBtnPt = newBtn.mapToItem(view, newBtn.width + 40, newBtn.height * 0.5);
+            verify(Fixture.dragEnterExternalUrls(root.Window.window, emptyStripAfterBtnPt,
+                                                 [folderXUrl, folderYUrl, folderZUrl]));
+            verify(tabBar.dropTargetEmptyStrip);
+            Fixture.dragLeaveExternal(root.Window.window);
+            verify(!tabBar.dropTargetEmptyStrip);
+            verify(Fixture.dropExternalUrls(root.Window.window, emptyStripAfterBtnPt,
+                                            [folderXUrl, folderYUrl, folderZUrl]));
+            verify(!tabBar.dropTargetEmptyStrip);
+            compare(manager.count, 6);
+            compare(manager.tabs.data(manager.tabs.index(1, 0), TabModel.TitleRole), "InitialOne");
+            compare(manager.tabs.data(manager.tabs.index(2, 0), TabModel.TitleRole), "InitialTwo");
+            compare(manager.tabs.data(manager.tabs.index(3, 0), TabModel.TitleRole), "DropFolderX");
+            compare(manager.tabs.data(manager.tabs.index(4, 0), TabModel.TitleRole), "DropFolderY");
+            compare(manager.tabs.data(manager.tabs.index(5, 0), TabModel.TitleRole), "DropFolderZ");
+
+            // When tabs fill the strip without empty space, '+' remains droppable from any entry path.
+            const folderFull = Fixture.createTempFolder("DropFolderFull");
+            const folderFullUrl = Qt.resolvedUrl("file:///" + folderFull);
+            const initialOneUrl = Qt.resolvedUrl("file:///" + initialOne);
+            const fullStripWidth = 960;
+            root.width = fullStripWidth;
+            try {
+                waitForRendering(view);
+                verify(!tabBar.overflowing);
+                const fullNewBtnPt = newBtn.mapToItem(view, newBtn.width * 0.5, newBtn.height * 0.5);
+                const fullBottomPadPt = Qt.point(fullNewBtnPt.x, tabBar.height - 2);
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, fullBottomPadPt,
+                                                     [folderFullUrl]));
+                verify(tabBar.dropTargetNewTab);
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, fullNewBtnPt,
+                                                    [folderFullUrl]));
+                verify(tabBar.dropTargetNewTab);
+                Fixture.dragLeaveExternal(root.Window.window);
+                verify(!tabBar.dropTargetNewTab);
+
+                // Sliding from an invalid tab onto '+' re-triggers '+' drop acceptance.
+                const tabListForFull = findByType(tabBar, "QQuickListView");
+                verify(tabListForFull !== null);
+                const tab1Item = tabListForFull.itemAtIndex(1);
+                verify(tab1Item !== null);
+                const tab1Pt = tab1Item.mapToItem(view, tab1Item.width * 0.5, tab1Item.height * 0.5);
+                verify(!Fixture.dragEnterExternalUrls(root.Window.window, tab1Pt, [initialOneUrl]));
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, fullNewBtnPt,
+                                                    [initialOneUrl]));
+                verify(tabBar.dropTargetNewTab);
+                Fixture.dragLeaveExternal(root.Window.window);
+
+                // Sliding from the 'All tabs' button onto '+' also accepts the drag.
+                const allBtn = findAccessibleItem(tabBar, qsTr("All tabs"));
+                verify(allBtn !== null);
+                const allBtnPt = allBtn.mapToItem(view, allBtn.width * 0.5, allBtn.height * 0.5);
+                verify(!Fixture.dragEnterExternalUrls(root.Window.window, allBtnPt,
+                                                      [folderFullUrl]));
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, fullNewBtnPt,
+                                                    [folderFullUrl]));
+                verify(tabBar.dropTargetNewTab);
+                Fixture.dragLeaveExternal(root.Window.window);
+
+                verify(Fixture.dropExternalUrls(root.Window.window, fullNewBtnPt, [folderFullUrl]));
+                compare(manager.count, 7);
+                compare(manager.tabs.data(manager.tabs.index(6, 0), TabModel.TitleRole),
+                        "DropFolderFull");
+            } finally {
+                root.width = 1200;
+            }
+            waitForRendering(view);
+
+            // Overflow auto-scroll during URL drag moves tabList.contentX smoothly.
+            for (let i = 0; i < overflowTabCount; ++i)
+                manager.openPathInNewTab(Fixture.createTempFolder("AutoScroll_" + i));
+            waitForRendering(view);
+            verify(tabBar.overflowing);
+
+            const tabList = findByType(tabBar, "QQuickListView");
+            verify(tabList !== null);
+            manager.activateTab(0);
+            tryVerify(() => tabList.contentX === 0);
+            waitForRendering(view);
+
+            // Dropping onto '+' with openTabsInBackground enabled appends at end and scrolls it into view.
+            manager.openTabsInBackground = true;
+            const overflowNewBtnPt = newBtn.mapToItem(view, newBtn.width * 0.5, newBtn.height * 0.5);
+            verify(Fixture.dropExternalUrls(root.Window.window, overflowNewBtnPt, [folderBgUrl]));
+            compare(manager.activeIndex, 0);
+            compare(manager.tabs.data(manager.tabs.index(manager.count - 1, 0), TabModel.TitleRole),
+                    "DropFolderBg");
+            tryVerify(() => tabList.contentX > 0);
+            manager.openTabsInBackground = false;
+            tabList.contentX = 0;
+            waitForRendering(view);
+
+            // Hovering a non-droppable scroll button keeps drag rejected and urlDragActive false.
+            const scrollRightBtn = findAccessibleItem(tabBar, qsTr("Scroll tabs right"));
+            verify(scrollRightBtn !== null && scrollRightBtn.visible);
+            const scrollRightPt = scrollRightBtn.mapToItem(view, scrollRightBtn.width * 0.5,
+                                                           scrollRightBtn.height * 0.5);
+            verify(!Fixture.dragEnterExternalUrls(root.Window.window, scrollRightPt, [fileUrl]));
+            verify(!tabBar.urlDragActive);
+            Fixture.dragLeaveExternal(root.Window.window);
+
+            const rightEdgePt = tabList.mapToItem(view, tabList.width - 8, tabList.height * 0.5);
+            verify(Fixture.dragEnterExternalUrls(root.Window.window, rightEdgePt, [fileUrl]));
+            verify(tabBar.urlDragActive);
+            tryVerify(() => tabList.contentX > 0);
+            Fixture.dragLeaveExternal(root.Window.window);
+            verify(!tabBar.urlDragActive);
+            compare(tabBar.dropTargetIndex, -1);
+        }
+
+        function test_gridRubberBandWithTabBarPresent() {
+            const manager = Fixture.folderTabManager;
+            Fixture.populateFolder(12, 3, manager.activeTabPath);
+            waitForRendering(view);
+
+            const grid = findByType(view, "QQuickGridView");
+            verify(grid !== null);
+            const cell0 = grid.itemAtIndex(0);
+            const cell1 = grid.itemAtIndex(1);
+            verify(cell0 !== null && cell1 !== null);
+
+            const topLeft = cell0.mapToItem(view, 0, 0);
+            const secondCenter = cell1.mapToItem(view, cell1.width * 0.5, cell1.height * 0.5);
+            mousePress(view, topLeft.x - 4, topLeft.y + 4, Qt.LeftButton);
+            mouseMove(view, secondCenter.x, secondCenter.y, -1, Qt.LeftButton);
+            verify(Fixture.folderView.grid.rubberBand.width > 0);
+            mouseRelease(view, secondCenter.x, secondCenter.y, Qt.LeftButton);
+            compare(Fixture.folderView.grid.rubberBand.width, 0);
+            compare(Fixture.folderView.grid.model.currentIndex, 1);
         }
     }
 }

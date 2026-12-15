@@ -1,11 +1,20 @@
 #include <QClipboard>
 #include <QDir>
+#include <QFile>
 #include <QGuiApplication>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include "components/actionmanager/shortcutmap.h"
+#include "components/foldertabs/tabdropvalidation.h"
 #include "components/foldertabs/tabmanager.h"
 #include "components/foldertabs/tabmodel.h"
 #include "components/foldertabs/tabstate.h"
@@ -48,6 +57,11 @@ private slots:
     void tabManager_activateFirstFilteredAndExternalBackStackIsolation();
     void tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad();
     void folderGridController_applyGlobalSettingsPreservesPerTabView();
+    void tabDrop_validationRulesAndErrorRejection();
+    void tabDrop_actionResolutionWithModifiers();
+    void tabDrop_stripFolderClassificationAndDeduplication();
+    void tabManager_openPathInNewTabAt();
+    void folderViewController_tabDropDispatchAndPendingMenuCancellation();
 };
 
 void FolderTabsTests::tabState_pathNormalizationAndNativeFormatting() {
@@ -725,6 +739,386 @@ void FolderTabsTests::folderGridController_applyGlobalSettingsPreservesPerTabVie
     QCOMPARE(exported.tabs.at(0).scrollFallbackY, kScrollPositionA);
     QCOMPARE(exported.tabs.at(0).scrollAnchorPath, normalizeTabPath(home + u"/anchor.png"_s));
     QCOMPARE(exported.tabs.at(0).selectedPaths, QStringList({home + u"/anchor.png"_s}));
+}
+
+void FolderTabsTests::tabDrop_validationRulesAndErrorRejection() {
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString workDir = temp.filePath(u"Work"_s);
+    const QString subDir = temp.filePath(u"Work/Sub"_s);
+    const QString workshopDir = temp.filePath(u"Workshop"_s);
+    const QString destDir = temp.filePath(u"Dest"_s);
+    const QString missingDir = temp.filePath(u"Missing"_s);
+    QVERIFY(QDir().mkpath(workDir));
+    QVERIFY(QDir().mkpath(subDir));
+    QVERIFY(QDir().mkpath(workshopDir));
+    QVERIFY(QDir().mkpath(destDir));
+
+    const QString workFile = workDir + u"/photo.png"_s;
+    {
+        QFile f(workFile);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("img");
+    }
+
+    TabManager manager(workDir);
+    manager.initializeWithPath(workDir);
+    const int destIdx = manager.openPathInNewTab(destDir);       // idx 1
+    const int dupWorkIdx = manager.duplicateTab(0);               // idx 1 (Work duplicate)
+    Q_UNUSED(dupWorkIdx);
+    const int subIdx = manager.openPathInNewTab(subDir);          // Work/Sub
+    const int workshopIdx = manager.openPathInNewTab(workshopDir); // Workshop
+    const int missingIdx = manager.openPathInNewTab(missingDir);  // Missing
+    manager.setTabError(manager.tabs()->tabAt(missingIdx)->id, true, u"missing"_s);
+
+    const QList<QUrl> workFileUrl = {QUrl::fromLocalFile(workFile)};
+    const int currentDestIdx = manager.tabs()->indexOfPath(destDir);
+    const int currentWorkIdx = 0;
+    const int currentDupWorkIdx = 1;
+
+    // Valid file -> different tab allowed.
+    const TabDropValidationResult validRes = manager.validateDropOnTab(currentDestIdx, workFileUrl);
+    QVERIFY(validRes.valid);
+    QCOMPARE(tabPathKey(validRes.destinationDir), tabPathKey(destDir));
+    QCOMPARE(validRes.transferPaths, QStringList({normalizeTabPath(workFile)}));
+
+    // Reject drop onto tab with hasError == true.
+    QVERIFY(!manager.canDropOnTab(missingIdx, workFileUrl));
+
+    // Reject drop onto tab whose folder does not exist even if hasError wasn't flagged yet.
+    const QString deletedLaterDir = temp.filePath(u"DeletedLater"_s);
+    QVERIFY(QDir().mkpath(deletedLaterDir));
+    const int deletedIdx = manager.openPathInNewTab(deletedLaterDir);
+    QVERIFY(QDir(deletedLaterDir).removeRecursively());
+    QVERIFY(!manager.canDropOnTab(deletedIdx, workFileUrl));
+
+    // Reject drop into same folder (case-insensitive, Windows separators, active tab and its duplicate).
+    const QString upperNativeFile = QDir::toNativeSeparators(workFile).toUpper();
+    const QList<QUrl> upperUrls = {QUrl::fromLocalFile(upperNativeFile)};
+    QVERIFY(!manager.canDropOnTab(currentWorkIdx, upperUrls));
+    QVERIFY(!manager.canDropOnTab(currentDupWorkIdx, upperUrls));
+
+    // Reject dropping a folder onto itself or into its own descendant (e.g., Work -> Work/Sub).
+    const QList<QUrl> workFolderUrl = {QUrl::fromLocalFile(QDir::toNativeSeparators(workDir) + u"\\"_s)};
+    QVERIFY(!manager.canDropOnTab(currentWorkIdx, workFolderUrl));
+    QVERIFY(!manager.canDropOnTab(currentDupWorkIdx, workFolderUrl));
+    QVERIFY(!manager.canDropOnTab(subIdx, workFolderUrl));
+
+    // Prefix-similar sibling folder ('Work' -> 'Workshop') is NOT an ancestor and must succeed.
+    QVERIFY(manager.canDropOnTab(workshopIdx, workFolderUrl));
+
+    // Windows read-only attribute on a directory (e.g. Pictures/Documents/custom icon folders)
+    // must still allow drops into the tab.
+    const QString readOnlyDir = temp.filePath(u"ReadOnlyDest"_s);
+    QVERIFY(QDir().mkpath(readOnlyDir));
+    const std::wstring readOnlyWide = QDir::toNativeSeparators(readOnlyDir).toStdWString();
+    const DWORD originalAttrs = GetFileAttributesW(readOnlyWide.c_str());
+    QVERIFY(originalAttrs != INVALID_FILE_ATTRIBUTES);
+    QVERIFY(SetFileAttributesW(readOnlyWide.c_str(), originalAttrs | FILE_ATTRIBUTE_READONLY));
+    const auto restoreAttrs = qScopeGuard([&]() {
+        SetFileAttributesW(readOnlyWide.c_str(), originalAttrs);
+    });
+    TabState readOnlyTab;
+    readOnlyTab.id = 99;
+    readOnlyTab.path = readOnlyDir;
+    const TabDropValidationResult readOnlyRes = validateTabDrop(readOnlyTab, workFileUrl);
+    QVERIFY(readOnlyRes.valid);
+    QCOMPARE(tabPathKey(readOnlyRes.destinationDir), tabPathKey(readOnlyDir));
+
+    // Reject non-local URLs and non-existent local files.
+    QVERIFY(!manager.canDropOnTab(currentDestIdx, {QUrl(u"https://example.com/a.png"_s)}));
+    QVERIFY(!manager.canDropOnTab(currentDestIdx,
+                                  {QUrl::fromLocalFile(workDir + u"/does_not_exist.png"_s)}));
+    QVERIFY(!manager.canDropOnTab(currentDestIdx, {}));
+}
+
+void FolderTabsTests::tabDrop_actionResolutionWithModifiers() {
+    QCOMPARE(resolveTabDropAction(DROP_ASK, Qt::NoModifier), ResolvedTabDropAction::Ask);
+    QCOMPARE(resolveTabDropAction(DROP_ASK, Qt::ControlModifier), ResolvedTabDropAction::Copy);
+    QCOMPARE(resolveTabDropAction(DROP_ASK, Qt::ShiftModifier), ResolvedTabDropAction::Move);
+
+    QCOMPARE(resolveTabDropAction(DROP_COPY, Qt::NoModifier), ResolvedTabDropAction::Copy);
+    QCOMPARE(resolveTabDropAction(DROP_COPY, Qt::ShiftModifier), ResolvedTabDropAction::Move);
+    QCOMPARE(resolveTabDropAction(DROP_COPY, Qt::ControlModifier), ResolvedTabDropAction::Copy);
+
+    QCOMPARE(resolveTabDropAction(DROP_MOVE, Qt::NoModifier), ResolvedTabDropAction::Move);
+    QCOMPARE(resolveTabDropAction(DROP_MOVE, Qt::ControlModifier), ResolvedTabDropAction::Copy);
+    QCOMPARE(resolveTabDropAction(DROP_MOVE, Qt::ShiftModifier), ResolvedTabDropAction::Move);
+
+    // Holding both Ctrl and Shift falls back to configured default.
+    QCOMPARE(resolveTabDropAction(DROP_ASK, Qt::ControlModifier | Qt::ShiftModifier),
+             ResolvedTabDropAction::Ask);
+}
+
+void FolderTabsTests::tabDrop_stripFolderClassificationAndDeduplication() {
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString homeDir = temp.filePath(u"Home"_s);
+    const QString tabOne = temp.filePath(u"TabOne"_s);
+    const QString tabTwo = temp.filePath(u"TabTwo"_s);
+    const QString folderA = temp.filePath(u"FolderA"_s);
+    const QString folderB = temp.filePath(u"FolderB"_s);
+    const QString folderX = temp.filePath(u"FolderX"_s);
+    const QString folderY = temp.filePath(u"FolderY"_s);
+    const QString folderZ = temp.filePath(u"FolderZ"_s);
+    QVERIFY(QDir().mkpath(homeDir));
+    QVERIFY(QDir().mkpath(tabOne));
+    QVERIFY(QDir().mkpath(tabTwo));
+    QVERIFY(QDir().mkpath(folderA));
+    QVERIFY(QDir().mkpath(folderB));
+    QVERIFY(QDir().mkpath(folderX));
+    QVERIFY(QDir().mkpath(folderY));
+    QVERIFY(QDir().mkpath(folderZ));
+
+    const QString filePath = temp.filePath(u"image.png"_s);
+    {
+        QFile f(filePath);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("img");
+    }
+
+    TabManager manager(homeDir);
+    manager.initializeWithPath(homeDir);
+
+    // Regular files and mixed (folder + file) lists are rejected on empty strip / '+'.
+    QVERIFY(!manager.canDropFoldersOnStrip({QUrl::fromLocalFile(filePath)}));
+    QVERIFY(!manager.canDropFoldersOnStrip(
+        {QUrl::fromLocalFile(folderA), QUrl::fromLocalFile(filePath)}));
+    QCOMPARE(manager.openDroppedFoldersInNewTabs({QUrl::fromLocalFile(filePath)}), 0);
+    QCOMPARE(manager.count(), 1);
+
+    // Folders open at the end in original order with case-insensitive deduplication.
+    const QList<QUrl> folderUrls = {
+        QUrl::fromLocalFile(folderA),
+        QUrl::fromLocalFile(QDir::toNativeSeparators(folderA).toUpper() + u"\\"_s),
+        QUrl::fromLocalFile(folderB),
+        QUrl::fromLocalFile(homeDir),
+    };
+    QVERIFY(manager.canDropFoldersOnStrip(folderUrls));
+    QCOMPARE(manager.openDroppedFoldersInNewTabs(folderUrls), 3);
+    QCOMPARE(manager.count(), 3);
+    QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(homeDir));
+    QCOMPARE(manager.tabs()->tabAt(1)->path, normalizeTabPath(folderA));
+    QCOMPARE(manager.tabs()->tabAt(2)->path, normalizeTabPath(folderB));
+
+    // With 3 open tabs and index 0 active, dropping multiple folders appends in original order
+    // at indices 3 and 4 even when openTabsInBackground is enabled.
+    TabManager bgManager(homeDir);
+    bgManager.initializeWithPath(homeDir);
+    QCOMPARE(bgManager.openPathInNewTab(tabOne), 1);
+    QCOMPARE(bgManager.openPathInNewTab(tabTwo), 2);
+    bgManager.activateTab(0);
+    QCOMPARE(bgManager.activeIndex(), 0);
+    bgManager.setOpenTabsInBackground(true);
+
+    QSignalSpy scrollSpy(&bgManager, &TabManager::scrollToTabRequested);
+    QCOMPARE(bgManager.openDroppedFoldersInNewTabs(
+                 {QUrl::fromLocalFile(folderX), QUrl::fromLocalFile(folderY)}),
+             2);
+    QCOMPARE(bgManager.count(), 5);
+    QCOMPARE(bgManager.activeIndex(), 0);
+    QCOMPARE(bgManager.tabs()->tabAt(0)->path, normalizeTabPath(homeDir));
+    QCOMPARE(bgManager.tabs()->tabAt(1)->path, normalizeTabPath(tabOne));
+    QCOMPARE(bgManager.tabs()->tabAt(2)->path, normalizeTabPath(tabTwo));
+    QCOMPARE(bgManager.tabs()->tabAt(3)->path, normalizeTabPath(folderX));
+    QCOMPARE(bgManager.tabs()->tabAt(4)->path, normalizeTabPath(folderY));
+    QCOMPARE(scrollSpy.count(), 2);
+    QCOMPARE(scrollSpy.at(0).at(0).toInt(), 3);
+    QCOMPARE(scrollSpy.at(1).at(0).toInt(), 4);
+
+    // Regular openPathInNewTab still inserts immediately after the active tab (index 1).
+    QCOMPARE(bgManager.openPathInNewTab(folderZ), 1);
+    QCOMPARE(bgManager.count(), 6);
+    QCOMPARE(bgManager.activeIndex(), 0);
+    QCOMPARE(bgManager.tabs()->tabAt(1)->path, normalizeTabPath(folderZ));
+    QCOMPARE(bgManager.tabs()->tabAt(4)->path, normalizeTabPath(folderX));
+    QCOMPARE(bgManager.tabs()->tabAt(5)->path, normalizeTabPath(folderY));
+}
+
+void FolderTabsTests::tabManager_openPathInNewTabAt() {
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString homeDir = temp.filePath(u"Home"_s);
+    const QString tabOne = temp.filePath(u"TabOne"_s);
+    const QString tabTwo = temp.filePath(u"TabTwo"_s);
+    const QString folderX = temp.filePath(u"FolderX"_s);
+    const QString folderY = temp.filePath(u"FolderY"_s);
+    const QString folderZ = temp.filePath(u"FolderZ"_s);
+    QVERIFY(QDir().mkpath(homeDir));
+    QVERIFY(QDir().mkpath(tabOne));
+    QVERIFY(QDir().mkpath(tabTwo));
+    QVERIFY(QDir().mkpath(folderX));
+    QVERIFY(QDir().mkpath(folderY));
+    QVERIFY(QDir().mkpath(folderZ));
+
+    TabManager manager(homeDir);
+    manager.initializeWithPath(homeDir);
+    QCOMPARE(manager.openPathInNewTab(tabOne), 1);
+    QCOMPARE(manager.openPathInNewTab(tabTwo), 2);
+    manager.activateTab(0);
+    manager.setOpenTabsInBackground(true);
+
+    QSignalSpy scrollSpy(&manager, &TabManager::scrollToTabRequested);
+
+    // Explicit insert at index 2 places FolderX between TabOne and TabTwo while preserving activeIndex.
+    QCOMPARE(manager.openPathInNewTabAt(folderX, 2), 2);
+    QCOMPARE(manager.count(), 4);
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(manager.tabs()->tabAt(2)->path, normalizeTabPath(folderX));
+    QCOMPARE(manager.tabs()->tabAt(3)->path, normalizeTabPath(tabTwo));
+    QCOMPARE(scrollSpy.count(), 1);
+    QCOMPARE(scrollSpy.last().at(0).toInt(), 2);
+
+    // Existing tab path deduplicates without creating a duplicate.
+    QCOMPARE(manager.openPathInNewTabAt(tabOne, 3), 1);
+    QCOMPARE(manager.count(), 4);
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(scrollSpy.count(), 2);
+    QCOMPARE(scrollSpy.last().at(0).toInt(), 1);
+
+    // Out-of-range insert indices clamp to [0, count].
+    QCOMPARE(manager.openPathInNewTabAt(folderY, -5), 0);
+    QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(folderY));
+    QCOMPARE(manager.openPathInNewTabAt(folderZ, 999), 5);
+    QCOMPARE(manager.tabs()->tabAt(5)->path, normalizeTabPath(folderZ));
+}
+
+void FolderTabsTests::folderViewController_tabDropDispatchAndPendingMenuCancellation() {
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString dirA = temp.filePath(u"DirA"_s);
+    const QString dirB = temp.filePath(u"DirB"_s);
+    const QString dirC = temp.filePath(u"DirC"_s);
+    const QString dirX = temp.filePath(u"DirX"_s);
+    const QString dirY = temp.filePath(u"DirY"_s);
+    QVERIFY(QDir().mkpath(dirA));
+    QVERIFY(QDir().mkpath(dirB));
+    QVERIFY(QDir().mkpath(dirC));
+    QVERIFY(QDir().mkpath(dirX));
+    QVERIFY(QDir().mkpath(dirY));
+
+    const QString fileA = dirA + u"/sample.png"_s;
+    {
+        QFile f(fileA);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("img");
+    }
+
+    UiSettingsSnapshot settings;
+    settings.folderView.dropAction = SettingsEnums::FolderDropAction::Ask;
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    FolderViewController view(grid, settings, dirA);
+
+    TabManager manager(dirA);
+    manager.initializeWithPath(dirA);
+    manager.openPathInNewTab(dirB);
+    manager.activateTab(0);
+    view.setTabManager(&manager);
+
+    QSignalSpy copySpy(&view, &FolderViewController::copyUrlsRequested);
+    QSignalSpy moveSpy(&view, &FolderViewController::moveUrlsRequested);
+    QSignalSpy menuSpy(&view, &FolderViewController::tabDropMenuRequested);
+    QSignalSpy closedSpy(&view, &FolderViewController::tabDropMenuClosed);
+    QSignalSpy newTabSpy(&view, &FolderViewController::openDirectoryInNewTabRequested);
+
+    const QList<QUrl> urls = {QUrl::fromLocalFile(fileA)};
+
+    // Ask mode without modifiers opens menu (canOpenInNewTab=false for regular files) and keeps active tab unchanged.
+    QVERIFY(view.requestDropOnTab(1, urls, QPointF(160, 18), Qt::NoModifier));
+    QCOMPARE(menuSpy.count(), 1);
+    QCOMPARE(menuSpy.last().at(1).toBool(), false);
+    QCOMPARE(copySpy.count(), 0);
+    QCOMPARE(moveSpy.count(), 0);
+    QCOMPARE(manager.activeIndex(), 0);
+
+    // Mixed list (file + folder) also sets canOpenInNewTab=false.
+    const QList<QUrl> mixedUrls = {QUrl::fromLocalFile(fileA), QUrl::fromLocalFile(dirC)};
+    QVERIFY(view.requestDropOnTab(1, mixedUrls, QPointF(160, 18), Qt::NoModifier));
+    QCOMPARE(menuSpy.count(), 2);
+    QCOMPARE(menuSpy.last().at(1).toBool(), false);
+    view.cancelPendingTabDrop();
+    QCOMPARE(closedSpy.count(), 1);
+
+    // Re-open with single file to test Move completion.
+    QVERIFY(view.requestDropOnTab(1, urls, QPointF(160, 18), Qt::NoModifier));
+    QCOMPARE(menuSpy.count(), 3);
+    QCOMPARE(menuSpy.last().at(1).toBool(), false);
+
+    view.completePendingTabDrop(Qt::MoveAction);
+    QCOMPARE(moveSpy.count(), 1);
+    QCOMPARE(moveSpy.last().at(0).toStringList(), QStringList({normalizeTabPath(fileA)}));
+    QCOMPARE(moveSpy.last().at(1).toString(), normalizeTabPath(dirB));
+    QCOMPARE(manager.activeIndex(), 0);
+
+    // Ctrl modifier in Ask mode forces immediate Copy without menu.
+    QVERIFY(view.requestDropOnTab(1, urls, QPointF(160, 18), Qt::ControlModifier));
+    QCOMPARE(menuSpy.count(), 3);
+    QCOMPARE(copySpy.count(), 1);
+
+    // Shift modifier in Copy mode forces immediate Move without menu.
+    settings.folderView.dropAction = SettingsEnums::FolderDropAction::Copy;
+    view.applySettings(settings);
+    QVERIFY(view.requestDropOnTab(1, urls, QPointF(160, 18), Qt::ShiftModifier));
+    QCOMPARE(moveSpy.count(), 2);
+
+    // Dropping folders-only in Ask mode sets canOpenInNewTab=true and opens right after target tab.
+    settings.folderView.dropAction = SettingsEnums::FolderDropAction::Ask;
+    view.applySettings(settings);
+    QCOMPARE(manager.openPathInNewTabAt(dirC, 2), 2);
+    manager.activateTab(0);
+    QObject::connect(&view, &FolderViewController::openDirectoryInNewTabRequested, &manager,
+                     [&manager](const QString &path, bool appendToEnd, int insertIndex) {
+                         if (insertIndex >= 0)
+                             manager.openPathInNewTabAt(path, insertIndex);
+                         else
+                             manager.openPathInNewTab(
+                                 path, appendToEnd ? TabManager::TabInsertPosition::AtEnd
+                                                   : TabManager::TabInsertPosition::AfterActive);
+                     });
+    const QList<QUrl> folderDropUrls = {
+        QUrl::fromLocalFile(dirA), // already open at index 0 -> deduplicated, does not shift insertIndex
+        QUrl::fromLocalFile(dirX),
+        QUrl::fromLocalFile(dirY),
+    };
+    QVERIFY(view.requestDropOnTab(1, folderDropUrls, QPointF(160, 18), Qt::NoModifier));
+    QCOMPARE(menuSpy.count(), 4);
+    QCOMPARE(menuSpy.last().at(1).toBool(), true);
+    view.completePendingTabDropOpenInNewTab();
+    QCOMPARE(copySpy.count(), 1);
+    QCOMPARE(moveSpy.count(), 2);
+    QCOMPARE(newTabSpy.count(), 3);
+    QCOMPARE(newTabSpy.at(0).at(2).toInt(), 2);
+    QCOMPARE(newTabSpy.at(1).at(0).toString(), normalizeTabPath(dirX));
+    QCOMPARE(newTabSpy.at(1).at(2).toInt(), 2);
+    QCOMPARE(newTabSpy.at(2).at(0).toString(), normalizeTabPath(dirY));
+    QCOMPARE(newTabSpy.at(2).at(2).toInt(), 3);
+    QCOMPARE(manager.count(), 5);
+    QCOMPARE(manager.tabs()->tabAt(0)->path, normalizeTabPath(dirA));
+    QCOMPARE(manager.tabs()->tabAt(1)->path, normalizeTabPath(dirB));
+    QCOMPARE(manager.tabs()->tabAt(2)->path, normalizeTabPath(dirX));
+    QCOMPARE(manager.tabs()->tabAt(3)->path, normalizeTabPath(dirY));
+    QCOMPARE(manager.tabs()->tabAt(4)->path, normalizeTabPath(dirC));
+    newTabSpy.clear();
+
+    // Closing the target tab while Ask menu is pending cancels the pending drop automatically.
+    QVERIFY(view.requestDropOnTab(1, urls, QPointF(160, 18), Qt::NoModifier));
+    QCOMPARE(menuSpy.count(), 5);
+    manager.closeTab(1);
+    QCOMPARE(closedSpy.count(), 2);
+    view.completePendingTabDrop(Qt::CopyAction);
+    QCOMPARE(copySpy.count(), 1);
+
+    // Dropping folders on '+' / empty strip emits openDirectoryInNewTabRequested(path, true, -1)
+    // without file transfer.
+    QVERIFY(!view.requestDropFoldersOnNewTab(urls));
+    QVERIFY(view.requestDropFoldersOnNewTab({QUrl::fromLocalFile(dirC)}));
+    QCOMPARE(newTabSpy.count(), 1);
+    QCOMPARE(newTabSpy.last().at(0).toString(), normalizeTabPath(dirC));
+    QCOMPARE(newTabSpy.last().at(1).toBool(), true);
+    QCOMPARE(newTabSpy.last().at(2).toInt(), -1);
+    QCOMPARE(copySpy.count(), 1);
+    QCOMPARE(moveSpy.count(), 2);
 }
 
 int runFolderTabsTests(int argc, char **argv) {

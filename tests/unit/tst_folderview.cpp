@@ -1223,6 +1223,7 @@ private slots:
     view.openFolderInNewTab(view.currentFolder());
     QCOMPARE(newTab.count(), 1);
     QCOMPARE(newTab.last().at(0).toString(), path);
+    QCOMPARE(newTab.last().at(1).toBool(), false);
     QTest::ignoreMessage(QtWarningMsg,
                          "FolderViewController cannot open a folder outside the folder tree");
     view.openFolderInNewTab({});
@@ -1379,6 +1380,7 @@ private slots:
     view.openBookmarkInNewTab(u"C:/bookmarked"_s);
     QCOMPARE(newTab.count(), 1);
     QCOMPARE(newTab.last().at(0).toString(), u"C:/bookmarked"_s);
+    QCOMPARE(newTab.last().at(1).toBool(), false);
     view.openBookmarkInNewTab(QString());
     QCOMPARE(newTab.count(), 1);
     QCOMPARE(view.bookmarkDialogFolder(), QUrl::fromLocalFile(u"C:/home"_s));
