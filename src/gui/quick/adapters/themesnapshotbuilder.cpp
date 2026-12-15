@@ -16,6 +16,8 @@ ThemeTokens themeTokens(const SemanticTokens::Colors &colors) {
       .surfaceViewRaised = colors.surfaceViewRaised,
       .surfaceViewRaisedStrong = colors.surfaceViewRaisedStrong,
       .surfaceBar = colors.surfaceBar,
+      .surfaceTabStrip = colors.surfaceTabStrip,
+      .surfaceTabActive = colors.surfaceTabActive,
       .surfacePopup = colors.surfacePopup,
       .surfaceWindow = colors.surfaceWindow,
       .surfaceCard = colors.surfaceCard,

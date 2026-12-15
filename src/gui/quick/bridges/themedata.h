@@ -24,6 +24,8 @@ struct ThemeTokens {
   Q_PROPERTY(QColor surfaceViewRaised MEMBER surfaceViewRaised)
   Q_PROPERTY(QColor surfaceViewRaisedStrong MEMBER surfaceViewRaisedStrong)
   Q_PROPERTY(QColor surfaceBar MEMBER surfaceBar)
+  Q_PROPERTY(QColor surfaceTabStrip MEMBER surfaceTabStrip)
+  Q_PROPERTY(QColor surfaceTabActive MEMBER surfaceTabActive)
   Q_PROPERTY(QColor surfacePopup MEMBER surfacePopup)
   Q_PROPERTY(QColor surfaceWindow MEMBER surfaceWindow)
   Q_PROPERTY(QColor surfaceCard MEMBER surfaceCard)
@@ -81,6 +83,8 @@ public:
   QColor surfaceViewRaised;
   QColor surfaceViewRaisedStrong;
   QColor surfaceBar;
+  QColor surfaceTabStrip;
+  QColor surfaceTabActive;
   QColor surfacePopup;
   QColor surfaceWindow;
   QColor surfaceCard;

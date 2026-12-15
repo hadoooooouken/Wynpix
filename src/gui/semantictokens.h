@@ -29,6 +29,8 @@ struct Colors {
   QColor surfaceViewRaised;
   QColor surfaceViewRaisedStrong;
   QColor surfaceBar;
+  QColor surfaceTabStrip;
+  QColor surfaceTabActive;
   QColor surfacePopup;
   QColor surfaceWindow;
   QColor surfaceCard;
@@ -92,8 +94,10 @@ struct Colors {
 // scheme.
 inline constexpr QRgb kBlackSurfaceWindow = 0xff000000;
 inline constexpr QRgb kBlackSurfaceCard = 0xff000000;
+inline constexpr QRgb kBlackSurfaceTabActive = 0xff1f1f1f;
 inline constexpr QRgb kDarkSurfaceWindow = 0xff252525;
 inline constexpr QRgb kDarkSurfaceCard = 0xff2b2b2b;
+inline constexpr QRgb kDarkSurfaceTabActive = 0xff2d2d2d;
 inline constexpr QRgb kLightSurfaceWindow = 0xfff5f5f5;
 inline constexpr QRgb kLightSurfaceCard = 0xffefefef;
 
@@ -131,6 +135,27 @@ inline constexpr QRgb kDropTarget = 0xffbe3c19;
 inline constexpr QRgb kScrollbarMarker = 0xff808080;
 inline constexpr qreal kScrollbarMarkerAlpha = 0.30;
 
+[[nodiscard]] inline QColor compositeOver(const QColor &foreground,
+                                          const QColor &background) {
+  const qreal alpha = foreground.alphaF();
+  const qreal invAlpha = 1.0 - alpha;
+  return QColor::fromRgbF(
+      foreground.redF() * alpha + background.redF() * invAlpha,
+      foreground.greenF() * alpha + background.greenF() * invAlpha,
+      foreground.blueF() * alpha + background.blueF() * invAlpha);
+}
+
+[[nodiscard]] inline QColor tabActiveSurfaceFor(
+    const ColorScheme &scheme, const NeutralFills::Colors &fills) {
+  if (scheme.tid == COLORS_DARK) {
+    return QColor::fromRgb(kDarkSurfaceTabActive);
+  }
+  if (scheme.tid == COLORS_BLACK) {
+    return QColor::fromRgb(kBlackSurfaceTabActive);
+  }
+  return compositeOver(fills.rowSelected, scheme.folderview_topbar);
+}
+
 [[nodiscard]] inline Colors colorsFor(const ColorScheme &scheme) {
   const bool dark = scheme.tid == COLORS_DARK || scheme.tid == COLORS_BLACK;
   const NeutralFills::Colors fills = NeutralFills::colorsFor(dark);
@@ -148,6 +173,8 @@ inline constexpr qreal kScrollbarMarkerAlpha = 0.30;
       .surfaceViewRaised = scheme.folderview_hc,
       .surfaceViewRaisedStrong = scheme.folderview_hc2,
       .surfaceBar = scheme.folderview_topbar,
+      .surfaceTabStrip = scheme.folderview_topbar,
+      .surfaceTabActive = tabActiveSurfaceFor(scheme, fills),
       .surfacePopup = scheme.widget,
       .surfaceWindow = QColor::fromRgb(surfaceWindowFor(scheme.tid)),
       .surfaceCard = QColor::fromRgb(surfaceCardFor(scheme.tid)),

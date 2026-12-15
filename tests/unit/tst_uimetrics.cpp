@@ -129,6 +129,10 @@ private slots:
     QCOMPARE(tokens.surfaceChrome, pureBlack);
     QCOMPARE(tokens.surfaceView, pureBlack);
     QCOMPARE(tokens.surfaceBar, pureBlack);
+    QCOMPARE(tokens.surfaceTabStrip, pureBlack);
+    QCOMPARE(tokens.surfaceTabActive,
+             QColor::fromRgb(SemanticTokens::kBlackSurfaceTabActive));
+    QVERIFY(tokens.surfaceTabActive != pureBlack);
     QCOMPARE(tokens.surfacePopup, pureBlack);
     QCOMPARE(tokens.surfaceWindow, pureBlack);
     QCOMPARE(tokens.surfaceCard, pureBlack);
@@ -482,6 +486,19 @@ private slots:
     QCOMPARE(tokens.surfaceViewRaised, colors.folderview_hc);
     QCOMPARE(tokens.surfaceViewRaisedStrong, colors.folderview_hc2);
     QCOMPARE(tokens.surfaceBar, colors.folderview_topbar);
+    if (scheme == COLORS_DARK) {
+      QCOMPARE(tokens.surfaceTabStrip, colors.folderview_topbar);
+      QCOMPARE(tokens.surfaceTabActive,
+               QColor::fromRgb(SemanticTokens::kDarkSurfaceTabActive));
+    } else if (scheme == COLORS_BLACK) {
+      QCOMPARE(tokens.surfaceTabStrip, colors.folderview_topbar);
+      QCOMPARE(tokens.surfaceTabActive,
+               QColor::fromRgb(SemanticTokens::kBlackSurfaceTabActive));
+    } else {
+      QCOMPARE(tokens.surfaceTabStrip, colors.folderview_topbar);
+      QCOMPARE(tokens.surfaceTabActive.alpha(), 255);
+      QVERIFY(tokens.surfaceTabActive != colors.folderview_topbar);
+    }
     QCOMPARE(tokens.surfacePopup, colors.widget);
     QCOMPARE(tokens.surfaceHud, colors.overlay);
     QCOMPARE(tokens.strokeField, colors.combo_field_border);

@@ -27,8 +27,7 @@ Rectangle {
     readonly property int actionButtonSize: tabHeight
     readonly property int tabHorizontalPadding: 8
     readonly property int tabContentSpacing: 6
-    readonly property int accentIndicatorHeight: 2
-    readonly property int accentIndicatorInset: 6
+    readonly property int dragIndicatorWidth: 2
     readonly property int separatorWidth: 1
     readonly property int separatorVerticalInset: 7
     readonly property int buttonSpacing: 2
@@ -432,7 +431,7 @@ Rectangle {
 
     implicitHeight: barHeight
     height: visible ? barHeight : 0
-    color: Theme.tokens.surfaceBar
+    color: Theme.tokens.surfaceTabStrip
     clip: true
     onVisibleChanged: {
         if (!visible) {
@@ -516,6 +515,7 @@ Rectangle {
         id: dragScope
 
         anchors.fill: parent
+        z: 1
         Keys.onEscapePressed: event => {
             if (root.dragging) {
                 root.cancelDrag();
@@ -618,6 +618,7 @@ Rectangle {
 
                         width: root.tabWidth
                         height: root.barHeight
+                        z: tabDelegate.isActive ? 1 : 0
                         opacity: isDraggedItem ? 0.0 : 1.0
                         activeFocusOnTab: true
 
@@ -667,7 +668,11 @@ Rectangle {
                             TabVisual {
                                 id: tabVisualItem
 
-                                anchors.fill: parent
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: -root.tabVerticalPadding
                                 title: tabDelegate.title
                                 isActive: tabDelegate.isActive
                                 hasError: tabDelegate.hasError
@@ -680,7 +685,7 @@ Rectangle {
                             // Subtle divider on the right edge of inactive tabs.
                             Rectangle {
                                 anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenter: tabVisualItem.verticalCenter
                                 width: root.separatorWidth
                                 height: Math.max(0, parent.height - root.separatorVerticalInset * 2)
                                 visible: !tabDelegate.isActive
@@ -701,7 +706,7 @@ Rectangle {
                                 property real grabOffsetX: 0
                                 property bool trackingDrag: false
 
-                                anchors.fill: parent
+                                anchors.fill: tabVisualItem
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
@@ -786,7 +791,7 @@ Rectangle {
 
                                 anchors.right: parent.right
                                 anchors.rightMargin: root.tabHorizontalPadding / 2
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenter: tabVisualItem.verticalCenter
                                 width: root.closeButtonSize
                                 height: root.closeButtonSize
                                 focusPolicy: Qt.NoFocus
@@ -852,11 +857,11 @@ Rectangle {
                         const slot = root.dragSourceIndex < root.dragTargetIndex
                                      ? (root.dragTargetIndex + 1) * step - root.tabSpacing
                                      : root.dragTargetIndex * step;
-                        return Math.max(0, Math.min(tabList.width - root.accentIndicatorHeight,
+                        return Math.max(0, Math.min(tabList.width - root.dragIndicatorWidth,
                                                     slot - tabList.contentX));
                     }
                     y: root.tabVerticalPadding + 2
-                    width: root.accentIndicatorHeight
+                    width: root.dragIndicatorWidth
                     height: root.tabHeight - 4
                     radius: 1
                     color: Theme.tokens.accent
@@ -869,7 +874,7 @@ Rectangle {
                     x: root.dragVisualX
                     y: root.tabVerticalPadding
                     width: root.tabWidth
-                    height: root.tabHeight
+                    height: root.tabHeight + root.tabVerticalPadding
                     title: root.dragTitle
                     isActive: root.dragIsActive
                     hasError: root.dragHasError
@@ -919,10 +924,13 @@ Rectangle {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.topMargin: root.tabVerticalPadding
-                    anchors.bottomMargin: root.tabVerticalPadding
+                    anchors.bottomMargin: StyleConstants.separatorThickness
                     width: Math.min(parent.width, root.minTabWidth)
                     visible: !root.dragging && root.dropTargetEmptyStrip && width > 0
-                    radius: StyleConstants.controlRadius
+                    topLeftRadius: StyleConstants.itemRadius
+                    topRightRadius: StyleConstants.itemRadius
+                    bottomLeftRadius: 0
+                    bottomRightRadius: 0
                     color: Theme.tokens.fillHover
                     border.width: StyleConstants.fieldBorderWidth
                     border.color: Theme.tokens.accent
@@ -1010,13 +1018,15 @@ Rectangle {
         }
     }
 
-    // Bottom divider separating the tab strip from the FolderView topBar.
+    // Bottom divider separating the tab strip from the FolderView topBar;
+    // sits behind dragScope so the opaque active tab cleanly breaks the line.
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: StyleConstants.separatorThickness
         color: Theme.tokens.strokeSubtle
+        z: 0
     }
 
     FontMetrics {
@@ -1065,7 +1075,7 @@ Rectangle {
             if (!root.Window.window)
                 return limit;
             const available = root.Window.window.height - root.height - StyleConstants.toolButtonVerticalInset
-                            - StyleConstants.popupShadowMargin;
+                            + StyleConstants.separatorThickness - StyleConstants.popupShadowMargin;
             return Math.max(root.allTabsRowHeight + topPadding + bottomPadding,
                             Math.min(limit, available));
         }
@@ -1101,7 +1111,7 @@ Rectangle {
         parent: allTabsButton
         x: Math.max(StyleConstants.topBarLeftMargin - allTabsButton.x,
                     allTabsButton.width - width)
-        y: root.height - allTabsButton.y + StyleConstants.toolButtonVerticalInset
+        y: root.height - allTabsButton.y + StyleConstants.toolButtonVerticalInset - StyleConstants.separatorThickness
         width: Math.min(availableMaxWidth,
                         Math.min(root.allTabsPopupMaxWidth,
                                  Math.max(root.allTabsPopupMinWidth, measuredContentWidth)))
@@ -1427,30 +1437,49 @@ Rectangle {
         required property bool keyboardFocused
         property bool dropTarget: false
         readonly property bool truncated: titleLabel.truncated
+        readonly property bool showFocusOrDropBorder: tabVisual.keyboardFocused || tabVisual.dropTarget
+        readonly property int activeBorderThickness: StyleConstants.separatorThickness
 
+        // Active tab frame: 1 px subtle border on top, left, and right only (no
+        // bottom border), with an opaque fill covering the strip bottom divider.
         Rectangle {
+            visible: tabVisual.isActive && !tabVisual.showFocusOrDropBorder
             anchors.fill: parent
-            radius: StyleConstants.controlRadius
-            color: tabVisual.pressed ? Theme.tokens.fillPressed
-                 : tabVisual.dropTarget ? (tabVisual.isActive ? Theme.tokens.rowSelected : Theme.tokens.fillHover)
-                 : tabVisual.isActive ? Theme.tokens.rowSelected
-                 : tabVisual.hovered ? Theme.tokens.fillHover
-                 : "transparent"
-            border.width: (tabVisual.keyboardFocused || tabVisual.dropTarget) ? StyleConstants.fieldBorderWidth : 0
-            border.color: Theme.tokens.accent
+            topLeftRadius: StyleConstants.itemRadius
+            topRightRadius: StyleConstants.itemRadius
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
+            color: Theme.tokens.strokeSubtle
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: tabVisual.activeBorderThickness
+                anchors.leftMargin: tabVisual.activeBorderThickness
+                anchors.rightMargin: tabVisual.activeBorderThickness
+                anchors.bottomMargin: 0
+                topLeftRadius: Math.max(0, StyleConstants.itemRadius - tabVisual.activeBorderThickness)
+                topRightRadius: Math.max(0, StyleConstants.itemRadius - tabVisual.activeBorderThickness)
+                bottomLeftRadius: 0
+                bottomRightRadius: 0
+                color: Theme.tokens.surfaceTabActive
+            }
         }
 
-        // Calm 2 px accent underline on the active tab.
+        // Inactive hover/press/drop/focus fill and perimeter ring.
         Rectangle {
-            visible: tabVisual.isActive
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.leftMargin: root.accentIndicatorInset
-            anchors.rightMargin: root.accentIndicatorInset
-            height: root.accentIndicatorHeight
-            radius: 1
-            color: Theme.tokens.accent
+            visible: !tabVisual.isActive || tabVisual.showFocusOrDropBorder
+            anchors.fill: parent
+            anchors.bottomMargin: tabVisual.isActive ? 0 : StyleConstants.separatorThickness
+            topLeftRadius: StyleConstants.itemRadius
+            topRightRadius: StyleConstants.itemRadius
+            bottomLeftRadius: 0
+            bottomRightRadius: 0
+            color: tabVisual.isActive ? Theme.tokens.surfaceTabActive
+                 : tabVisual.pressed ? Theme.tokens.fillPressed
+                 : (tabVisual.dropTarget || tabVisual.hovered) ? Theme.tokens.fillHover
+                 : "transparent"
+            border.width: tabVisual.showFocusOrDropBorder ? StyleConstants.fieldBorderWidth : 0
+            border.color: Theme.tokens.accent
         }
 
         RowLayout {
@@ -1472,6 +1501,7 @@ Rectangle {
                 Layout.fillWidth: true
                 text: tabVisual.title
                 textFormat: Text.PlainText
+                font: tabVisual.isActive ? Theme.fonts.bodyStrong : Theme.fonts.body
                 elide: Text.ElideRight
                 color: tabVisual.isActive || tabVisual.hovered
                        ? Theme.tokens.textPrimary
@@ -1492,6 +1522,7 @@ Rectangle {
 
         Layout.preferredWidth: root.actionButtonSize
         Layout.preferredHeight: root.actionButtonSize
+        Layout.topMargin: root.tabVerticalPadding
         Layout.alignment: Qt.AlignVCenter
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
