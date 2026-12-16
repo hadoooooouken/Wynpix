@@ -362,8 +362,6 @@ FocusScope {
         popupType: T.Popup.Item
         width: Theme.metrics.contextMenuWidth
 
-        onAboutToShow: root.controller.refreshPasteAvailability()
-
         MenuRow {
             text: qsTr("Open in new tab")
             glyph: FluentIcons.FolderAdd20
@@ -383,21 +381,6 @@ FocusScope {
             glyph: FluentIcons.BatchConvert20
             enabled: folderMenu.hasSelection
             onTriggered: root.controller.requestAddToBatch()
-        }
-        MenuSeparator {}
-        MenuRow {
-            text: qsTr("Copy")
-            glyph: FluentIcons.Copy20
-            shortcutText: ShortcutText.of(Actions.shortcutFor("copyFileClipboard"))
-            enabled: folderMenu.hasSelection
-            onTriggered: Actions.invoke("copyFileClipboard")
-        }
-        MenuRow {
-            text: qsTr("Paste")
-            glyph: FluentIcons.ClipboardPaste20
-            shortcutText: ShortcutText.of(Actions.shortcutFor("pasteFile"))
-            enabled: root.controller.canPaste
-            onTriggered: Actions.invoke("pasteFile")
         }
         MenuSeparator {}
         MenuRow {

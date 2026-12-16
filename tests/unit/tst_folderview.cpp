@@ -4,7 +4,6 @@
 #include <QFont>
 #include <QFontMetrics>
 #include <QImage>
-#include <QMimeData>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -694,41 +693,6 @@ private slots:
                       Qt::RightButton, Qt::NoModifier);
     fixture.grid.release(2, Qt::RightButton, point);
     QCOMPARE(menu.count(), 1);
-  }
-
-  void refreshPasteAvailabilityTracksClipboardState() {
-    GridFixture fixture(10);
-
-    fixture.grid.updatePasteAvailability(nullptr);
-    QVERIFY(!fixture.grid.canPaste());
-
-    QMimeData textMime;
-    textMime.setText(u"plain text"_s);
-    fixture.grid.updatePasteAvailability(&textMime);
-    QVERIFY(!fixture.grid.canPaste());
-
-    QMimeData imageMime;
-    QImage img(4, 4, QImage::Format_ARGB32);
-    img.fill(Qt::green);
-    imageMime.setImageData(img);
-    fixture.grid.updatePasteAvailability(&imageMime);
-    QVERIFY(fixture.grid.canPaste());
-
-    QTemporaryDir tempDir;
-    QVERIFY(tempDir.isValid());
-    const QString filePath = tempDir.filePath(u"item.png"_s);
-    QFile file(filePath);
-    QVERIFY(file.open(QIODevice::WriteOnly));
-    file.write("data");
-    file.close();
-
-    fixture.grid.updatePasteAvailability(nullptr);
-    QVERIFY(!fixture.grid.canPaste());
-
-    QMimeData fileMime;
-    fileMime.setUrls({QUrl::fromLocalFile(filePath)});
-    fixture.grid.updatePasteAvailability(&fileMime);
-    QVERIFY(fixture.grid.canPaste());
   }
 
   void middleClickPreparesSelectionWhileBackAndForwardKeepIt() {

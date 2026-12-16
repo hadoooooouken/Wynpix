@@ -22,8 +22,6 @@
 #include "gui/quick/ui/folderview/masonrytilesmodel.h"
 #include "gui/quick/ui/thumbnails/thumbnaillistmodel.h"
 
-class QMimeData;
-
 // The thumbnail grid of the folder view (FolderGridView in the widget UI):
 // lays the items of a ThumbnailListModel out in rows, configures the model
 // (request size, crop, unloading, scrolling) and owns the grid's input
@@ -74,7 +72,6 @@ class FolderGridController : public QObject {
     Q_PROPERTY(bool batchListPending READ batchListPending NOTIFY batchListPendingChanged FINAL)
     Q_PROPERTY(bool canUndoTrash READ canUndoTrash NOTIFY trashUndoStateChanged FINAL)
     Q_PROPERTY(int undoTrashCount READ undoTrashCount NOTIFY trashUndoStateChanged FINAL)
-    Q_PROPERTY(bool canPaste READ canPaste NOTIFY canPasteChanged FINAL)
 
 public:
     // Distance beyond the visible rows in which thumbnails are loaded
@@ -115,9 +112,6 @@ public:
     [[nodiscard]] bool canUndoTrash() const;
     [[nodiscard]] int undoTrashCount() const;
     void setTrashUndoState(bool canUndo, int batchSize);
-    [[nodiscard]] bool canPaste() const;
-    void updatePasteAvailability(const QMimeData *mimeData);
-    Q_INVOKABLE void refreshPasteAvailability();
     [[nodiscard]] bool masonryEnabled() const;
     [[nodiscard]] bool masonryReady() const;
     [[nodiscard]] qreal masonryContentHeight() const;
@@ -209,7 +203,6 @@ signals:
     void singleFolderSelectedChanged();
     void batchListPendingChanged();
     void trashUndoStateChanged();
-    void canPasteChanged();
     void masonryEnabledChanged();
     void masonryReadyChanged();
     // The masonry layout was made again (or dropped).
@@ -292,7 +285,6 @@ private:
     bool mBatchListPending = false;
     bool mCanUndoTrash = false;
     int mUndoTrashCount = 0;
-    bool mCanPaste = false;
     // Item under the pointer of the drag in progress, -1 for none.
     int mDragTarget = -1;
 

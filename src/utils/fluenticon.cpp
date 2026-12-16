@@ -39,8 +39,6 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::ArrowUndo20,                   0xF199 }, // ic_fluent_arrow_undo_20_regular <- Undo delete
         { FluentIcon::ChevronDown20,                 0xF2A3 }, // ic_fluent_chevron_down_20_regular <- Expand More actions
         { FluentIcon::ChevronUp20,                   0xF2B6 }, // ic_fluent_chevron_up_20_regular <- Collapse More actions
-        { FluentIcon::ClipboardPaste20,              0xF2D5 }, // ic_fluent_clipboard_paste_20_regular <- Paste from clipboard
-        { FluentIcon::Copy20,                        0xF32B }, // ic_fluent_copy_20_regular <- Copy to clipboard
         { FluentIcon::Crop20,                        0xE42B }, // ic_fluent_crop_20_regular <- Crop action
         { FluentIcon::FlipHorizontal20,             0xF02A1 }, // ic_fluent_arrow_bidirectional_left_right_20_regular <- Flip horizontally
         { FluentIcon::FlipVertical20,                0xE084 }, // ic_fluent_arrow_bidirectional_up_down_20_regular <- Flip vertically
@@ -60,6 +58,7 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::BookmarkAdd20,      0xF1E8 }, // ic_fluent_bookmark_add_20_regular <- Add bookmark
         { FluentIcon::BookmarkRemove20,   0xF368 }, // ic_fluent_dismiss_16_regular <- Remove bookmark
         { FluentIcon::ChevronUp16,        0xF2B5 }, // ic_fluent_chevron_up_16_regular <- Navigate to parent folder
+        { FluentIcon::Copy20,             0xF32B }, // ic_fluent_copy_20_regular <- Copy folder path
         { FluentIcon::DocumentView20,     0xF488 }, // ic_fluent_image_20_regular <- Switch to document view
         { FluentIcon::Folder16,           0xE643 }, // ic_fluent_folder_16_regular <- Folder thumbnails and sorting
         { FluentIcon::FolderAdd20,        0xF41C }, // ic_fluent_folder_add_20_regular <- Create folder
