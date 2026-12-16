@@ -54,6 +54,7 @@ struct GridFixture {
     grid.setViewWidth(kFourColumnWidth);
     model.populate(count);
     model.setViewport(0.0, kViewHeight);
+    grid.tiles()->setViewport(0.0, kViewHeight);
     model.setActive(true);
   }
 
@@ -187,32 +188,45 @@ private slots:
     QVERIFY(fixture.model.data(fixture.model.index(0), ThumbnailListModel::LoadedRole).toBool());
 
     QSignalSpy requests(&fixture.model, &ThumbnailListModel::thumbnailsNeeded);
+    QSignalSpy cancelled(&fixture.model, &ThumbnailListModel::thumbnailsCancelled);
     fixture.grid.setMasonryEnabled(true);
 
-    // Folder 0 remains loaded and valid.
+    // Folder 0 remains loaded and valid, and in-flight folder 1 is not cancelled.
     QVERIFY(fixture.model.data(fixture.model.index(0), ThumbnailListModel::LoadedRole).toBool());
+    for (const QList<QVariant> &args : std::as_const(cancelled)) {
+      const auto batch = args.at(0).value<QList<ThumbnailItemRequest>>();
+      for (const ThumbnailItemRequest &req : batch) {
+        QVERIFY(req.index != 0);
+        QVERIFY(req.index != 1);
+      }
+    }
 
     // Wait for the delayed thumbnail reload pass.
     QTRY_VERIFY(!requests.isEmpty());
 
     bool sawImagesWithMasonryTarget = false;
-    bool sawFolderWithFolderTarget = false;
     for (const QList<QVariant> &args : std::as_const(requests)) {
       const auto batch = args.at(0).value<QList<ThumbnailItemRequest>>();
       for (const ThumbnailItemRequest &req : batch) {
-        // Loaded folder 0 must never be re-requested.
+        // Loaded folder 0 and already-requested folder 1 must never be re-requested.
         QVERIFY(req.index != 0);
-        if (req.index == 1) {
-          QCOMPARE(req.targetSize, folderTarget);
-          sawFolderWithFolderTarget = true;
-        } else if (req.index >= 2 && req.index < 6) {
+        QVERIFY(req.index != 1);
+        if (req.index >= 2 && req.index < 6) {
           QCOMPARE(req.targetSize, fixture.model.requestConfig().targetSizeFor(req.index, 2));
           sawImagesWithMasonryTarget = true;
         }
       }
     }
-    QVERIFY(sawFolderWithFolderTarget);
     QVERIFY(sawImagesWithMasonryTarget);
+
+    // A cleared in-flight folder request is re-requested with the unchanged folderTarget.
+    requests.clear();
+    fixture.model.clearThumbnailRequest(1, folderTarget);
+    QCOMPARE(requests.count(), 1);
+    const auto folderBatch = requests.first().at(0).value<QList<ThumbnailItemRequest>>();
+    QCOMPARE(folderBatch.size(), 1);
+    QCOMPARE(folderBatch.first().index, 1);
+    QCOMPARE(folderBatch.first().targetSize, folderTarget);
 
     // Toggle masonry back off: folder 0 remains loaded, images revert to grid target.
     requests.clear();

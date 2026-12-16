@@ -983,15 +983,18 @@ private slots:
     model.scrollAnimationFinished();
     QVERIFY(!isLoaded(model, 0));
 
-    // Gesture back to the top: pending end requests are cancelled and top
-    // thumbnails are requested immediately and kept when arriving mid-scroll.
+    // Gesture back to the top: pending offscreen end requests are cancelled,
+    // while currently visible end items stay active and top thumbnails load.
+    constexpr int kOffscreenEndIndex = kCount - kVisibleItems - 1;
     requests.clear();
     QSignalSpy cancelled(&model, &ThumbnailListModel::thumbnailsCancelled);
     model.press(kCount - 1, Qt::RightButton, Qt::NoModifier, {kPressX, 0});
     model.move({kPressX + ThumbnailListModel::kGestureThreshold + 1.0, 0}, Qt::RightButton);
     model.release(kCount - 1, Qt::RightButton, {kPressX, 0});
     QCOMPARE(cancelled.count(), 1);
-    QVERIFY(requestedIndices(cancelled.first()).contains(kCount - 1));
+    const QList<int> cancelledIndices = requestedIndices(cancelled.first());
+    QVERIFY(cancelledIndices.contains(kOffscreenEndIndex));
+    QVERIFY(!cancelledIndices.contains(kCount - 1));
     QVERIFY(requests.count() >= 1);
     QVERIFY(requestedIndices(requests.first()).contains(0));
 
@@ -1329,7 +1332,9 @@ private slots:
     model.populate(2, 0, {kWideImage, kClassicImage});
     const int initialExtent = panel.layout().panelExtent;
     const QSize initialTarget = model.requestConfig().targetSize;
-    const int steppedUp = kDefaultPreviewSize + ThumbnailPanelController::kPreviewSizeStepPx;
+    // Step twice past kDefaultPreviewSize so tilesExtent exceeds the full-buttons floor.
+    const int steppedUp = kDefaultPreviewSize + 2 * ThumbnailPanelController::kPreviewSizeStepPx;
+    panel.increasePreviewSize();
     panel.increasePreviewSize();
     QCOMPARE(panel.previewSize(), steppedUp);
     QVERIFY(panel.layout().panelExtent > initialExtent);
