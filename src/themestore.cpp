@@ -29,6 +29,7 @@ BaseColorScheme darkBaseScheme(const QPalette &palette) {
 }
 
 constexpr QRgb kOledBlack = 0xff000000;
+constexpr QRgb kBlackThumbnailFolderIcon = 0xff4d4d4d;
 } // namespace
 
 ColorScheme ThemeStore::colorScheme(ColorSchemes name) {
@@ -73,6 +74,7 @@ ColorScheme ThemeStore::colorScheme(ColorSchemes name) {
     base.folderview_topbar = pureBlack;
     base.thumbpanel = pureBlack;
     base.overlay = pureBlack;
+    base.thumbnail_folder_icons = QColor(kBlackThumbnailFolderIcon);
     base.tid = static_cast<int>(name);
     break;
   }
