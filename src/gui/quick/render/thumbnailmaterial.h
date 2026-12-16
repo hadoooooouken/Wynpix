@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QPointF>
 #include <QSGGeometryNode>
 #include <QSGMaterial>
 #include <QSGTexture>
@@ -24,7 +25,8 @@ public:
   [[nodiscard]] int compare(const QSGMaterial *other) const override;
 
   QSGTexture *texture = nullptr;
-  // Size of the drawn quad in item units, for the corner distance field.
+  // Top-left corner and size of the drawn quad in item units.
+  QPointF rectOrigin;
   QSizeF rectSize;
   float cornerRadius = 0.0f;
   // Fraction of the thumbnail added to itself (0: none).

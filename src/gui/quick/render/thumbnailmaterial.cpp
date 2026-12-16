@@ -24,6 +24,7 @@ struct ThumbnailUniforms {
   float edgeWidth;
   float padding1;
   float viewportSize[2];
+  float rectOrigin[2];
 };
 constexpr std::size_t kMatrixOffset = offsetof(ThumbnailUniforms, matrix);
 constexpr std::size_t kOpacityOffset = offsetof(ThumbnailUniforms, opacity);
@@ -34,8 +35,11 @@ constexpr std::size_t kHighlightOffset = offsetof(ThumbnailUniforms, highlight);
 constexpr std::size_t kEdgeWidthOffset = offsetof(ThumbnailUniforms, edgeWidth);
 constexpr std::size_t kViewportSizeOffset =
     offsetof(ThumbnailUniforms, viewportSize);
+constexpr std::size_t kRectOriginOffset =
+    offsetof(ThumbnailUniforms, rectOrigin);
 static_assert(kOpacityOffset == 64 && kRectSizeOffset == 72 &&
-                  kEdgeWidthOffset == 88 && kViewportSizeOffset == 96,
+                  kEdgeWidthOffset == 88 && kViewportSizeOffset == 96 &&
+                  kRectOriginOffset == 104 && sizeof(ThumbnailUniforms) == 112,
               "ThumbnailUniforms must match the std140 block of the shaders");
 
 class ThumbnailMaterialShader final : public QSGMaterialShader {
@@ -81,6 +85,9 @@ public:
                                    static_cast<float>(viewport.height())};
     std::memcpy(data + kViewportSizeOffset, viewportSize,
                 sizeof(viewportSize));
+    const float rectOrigin[2] = {static_cast<float>(material->rectOrigin.x()),
+                                 static_cast<float>(material->rectOrigin.y())};
+    std::memcpy(data + kRectOriginOffset, rectOrigin, sizeof(rectOrigin));
     return true;
   }
 
@@ -103,7 +110,12 @@ public:
 } // namespace
 
 //------------------------------------------------------------------------------
-ThumbnailMaterial::ThumbnailMaterial() { setFlag(Blending, true); }
+ThumbnailMaterial::ThumbnailMaterial() {
+  setFlag(Blending, true);
+  // Keep qt_Matrix as the full item-to-clip matrix so rectOrigin (in item
+  // coordinates) transforms in the same space as qt_VertexPosition.
+  setFlag(RequiresFullMatrix, true);
+}
 
 QSGMaterialType *ThumbnailMaterial::type() const {
   static QSGMaterialType materialType;
@@ -123,6 +135,10 @@ int ThumbnailMaterial::compare(const QSGMaterial *other) const {
     const qint64 right = material->texture ? material->texture->comparisonKey() : 0;
     return left < right ? -1 : 1;
   }
+  if (rectOrigin.x() != material->rectOrigin.x())
+    return rectOrigin.x() < material->rectOrigin.x() ? -1 : 1;
+  if (rectOrigin.y() != material->rectOrigin.y())
+    return rectOrigin.y() < material->rectOrigin.y() ? -1 : 1;
   if (rectSize.width() != material->rectSize.width())
     return rectSize.width() < material->rectSize.width() ? -1 : 1;
   if (rectSize.height() != material->rectSize.height())

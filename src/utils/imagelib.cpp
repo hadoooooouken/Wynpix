@@ -459,12 +459,24 @@ QThreadPool *getScalingThreadPool(ImageLib::ExecutionMode executionMode) {
 }
 }
 
-void ImageLib::recolor(QPixmap &pixmap, QColor color) {
-  QPainter p(&pixmap);
+namespace {
+void recolorPaintDevice(QPaintDevice &device, const QRect &rect, QColor color) {
+  if (rect.isEmpty())
+    return;
+  QPainter p(&device);
   p.setCompositionMode(QPainter::CompositionMode_SourceIn);
   p.setBrush(color);
   p.setPen(color);
-  p.drawRect(pixmap.rect());
+  p.drawRect(rect);
+}
+} // namespace
+
+void ImageLib::recolor(QPixmap &pixmap, QColor color) {
+  recolorPaintDevice(pixmap, pixmap.rect(), color);
+}
+
+void ImageLib::recolor(QImage &image, QColor color) {
+  recolorPaintDevice(image, image.rect(), color);
 }
 
 QImage ImageLib::rotatedRaw(const QImage *src, int grad) {

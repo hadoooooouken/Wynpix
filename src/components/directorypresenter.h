@@ -10,15 +10,15 @@
 #include "directoryexpandworker.h"
 #include <QColor>
 #include <QHash>
-#include <QMap>
-#include <QPixmap>
+#include <QImage>
+#include <QList>
 #include <QPointer>
 #include <QSize>
 #include <QThread>
 #include <QtSvg/QSvgRenderer>
 
 #include <set>
-#include <tuple>
+#include <utility>
 
 class DirectoryPresenter : public QObject {
     Q_OBJECT
@@ -140,23 +140,19 @@ private:
         // The target box the view asked for; it labels the published
         // thumbnail.
         QSize targetSize;
+        // The target box passed to Thumbnailer for the embedded cover
+        // (the folder window size inside targetSize).
+        QSize coverTargetSize;
         quint64 generation = 0;
     };
 
-    // The folder icon is drawn from the width of the target box.
+    // Cached plain folder icon keyed by exact device-pixel targetSize and color.
     struct DefaultFolderIconKey {
-        int boxWidth = 0;
-        qreal devicePixelRatio = 1.0;
+        QSize targetSize;
         QRgb color = {};
 
-        friend bool operator<(const DefaultFolderIconKey &left,
-                              const DefaultFolderIconKey &right)
-        {
-            return std::tie(left.boxWidth, left.devicePixelRatio,
-                            left.color) <
-                   std::tie(right.boxWidth, right.devicePixelRatio,
-                            right.color);
-        }
+        friend bool operator==(const DefaultFolderIconKey &left,
+                               const DefaultFolderIconKey &right) = default;
     };
 
     struct PendingFolderResolveKey {
@@ -177,15 +173,14 @@ private:
     std::set<PendingFolderResolveKey> pendingFolderResolves;
     QHash<QString, QList<PendingFolderThumbnail>> dirThumbnailTasks;
     QSvgRenderer folderIconRenderer;
-    QMap<DefaultFolderIconKey, std::shared_ptr<QPixmap>>
-        defaultFolderIconCache;
+    QList<std::pair<DefaultFolderIconKey, QImage>> defaultFolderIconCache;
     quint64 folderThumbnailGeneration = {};
     SortingMode lastFolderIconSort;
-    int lastFolderViewIconSize;
+    QColor lastFolderIconColor;
     // The target box of the last thumbnail request of the view. Only the
     // view knows the device pixel ratio and the cell layout, so the folder
     // thumbnails that must be made again without a new request (a changed
-    // cover sorting) use it.
+    // cover sorting or theme) use it.
     QSize lastThumbnailTargetSize;
 
     // Starts reading the sizes of all the images of the model when the view
@@ -195,11 +190,11 @@ private:
     void requestImageSize(const QString &filePath);
     [[nodiscard]] QList<QSize> collectKnownSizes() const;
 
-    std::shared_ptr<QPixmap> defaultFolderPixmap(QSize targetSize);
+    QImage defaultFolderImage(QSize targetSize);
     std::shared_ptr<Thumbnail>
     defaultFolderThumbnail(QSize targetSize, const QString &dirName);
     std::shared_ptr<Thumbnail> composeFolderThumbnail(
-        QSize targetSize, const QString &dirName, const QPixmap &innerThumb,
+        QSize targetSize, const QString &dirName, const QImage &innerImage,
         QSize coverSourceSize);
     static QString thumbnailPathKey(const QString &path);
     int directoryIndexForPath(const QString &path) const;

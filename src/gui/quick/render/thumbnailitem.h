@@ -42,6 +42,15 @@ public:
                                       QSize maximumSize,
                                       qreal devicePixelRatio);
 
+// Size, in device pixels, at which a thumbnail of pixelSize made from an
+// image of sourceSize is drawn inside maximumSize (in item units) at
+// devicePixelRatio: fitted to the rounded device-pixel target box, keeping
+// its aspect ratio, and never larger than sourceSize. An empty or unknown
+// sourceSize does not limit the size.
+[[nodiscard]] QSize thumbnailDeviceDrawSize(QSize pixelSize, QSize sourceSize,
+                                            QSize maximumSize,
+                                            qreal devicePixelRatio);
+
 // The size of the source image in the orientation of its thumbnail. The
 // thumbnailer rotates a thumbnail by the EXIF orientation but reports the size
 // the image is stored in, so a source size that is landscape where the

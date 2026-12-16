@@ -251,6 +251,14 @@ private slots:
     QVERIFY(thumbnailDrawSize({}, {60, 45}, {120, 90}, 1.0).isEmpty());
   }
 
+  void deviceDrawSizePreservesFractionalDprPixels() {
+    QCOMPARE(thumbnailDeviceDrawSize({270, 203}, {270, 203}, {180, 135}, 1.5), QSize(270, 203));
+    QCOMPARE(thumbnailDeviceDrawSize({270, 152}, {1920, 1080}, {180, 135}, 1.5), QSize(270, 152));
+    QCOMPARE(thumbnailDeviceDrawSize({200, 150}, {120, 90}, {120, 90}, 2.0), QSize(120, 90));
+    QCOMPARE(thumbnailDeviceDrawSize({200, 150}, {}, {120, 90}, 1.0), QSize(120, 90));
+    QVERIFY(thumbnailDeviceDrawSize({}, {60, 45}, {120, 90}, 1.0).isEmpty());
+  }
+
   //--- loading ----------------------------------------------------------------
   void requestsTheVisibleAndPreloadedItems() {
     constexpr int kLastPreloaded =

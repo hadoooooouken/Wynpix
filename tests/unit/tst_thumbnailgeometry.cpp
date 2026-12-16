@@ -199,6 +199,32 @@ private slots:
     QCOMPARE(ThumbnailGeometry::folderCoverSize({512, 384}, {}, window),
              QSize(370, 278));
   }
+
+  void folderIconAndWindowGeometryFitTargetSize() {
+    QVERIFY(ThumbnailGeometry::folderIconRect({}).isEmpty());
+    QVERIFY(ThumbnailGeometry::folderWindowRect({}).isEmpty());
+    QVERIFY(ThumbnailGeometry::folderWindowSize({}).isEmpty());
+
+    const QRect oddTarget(QPoint(0, 0), QSize(159, 119));
+    const QRect iconRectOdd = ThumbnailGeometry::folderIconRect(oddTarget.size());
+    QCOMPARE(iconRectOdd.size(), QSize(143, 107));
+    QVERIFY(oddTarget.contains(iconRectOdd));
+
+    const QRect windowRectOdd = ThumbnailGeometry::folderWindowRect(oddTarget.size());
+    QCOMPARE(windowRectOdd.size(), ThumbnailGeometry::folderWindowSize(oddTarget.size()));
+    QCOMPARE(windowRectOdd.width() % 2, 0);
+    QCOMPARE(windowRectOdd.height() % 2, 0);
+    QVERIFY(iconRectOdd.contains(windowRectOdd));
+
+    const QRect fractionalDpiTarget(QPoint(0, 0), QSize(270, 203));
+    const QRect iconRect150 = ThumbnailGeometry::folderIconRect(fractionalDpiTarget.size());
+    QCOMPARE(iconRect150.size(), QSize(243, 182));
+    QVERIFY(fractionalDpiTarget.contains(iconRect150));
+
+    const QRect windowRect150 = ThumbnailGeometry::folderWindowRect(fractionalDpiTarget.size());
+    QCOMPARE(windowRect150.size(), QSize(230, 146));
+    QVERIFY(iconRect150.contains(windowRect150));
+  }
 };
 
 int runThumbnailGeometryTests(int argc, char **argv) {

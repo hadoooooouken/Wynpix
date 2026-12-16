@@ -48,6 +48,26 @@ QSize thumbnailDrawSize(QSize pixelSize, QSize sourceSize, QSize maximumSize,
   return drawSize;
 }
 
+QSize thumbnailDeviceDrawSize(QSize pixelSize, QSize sourceSize,
+                              QSize maximumSize, qreal devicePixelRatio) {
+  if (pixelSize.isEmpty() || maximumSize.isEmpty())
+    return {};
+  const qreal effectiveRatio = qMax(devicePixelRatio, kMinimumDevicePixelRatio);
+  const QSize maxDeviceBox(qRound(maximumSize.width() * effectiveRatio),
+                           qRound(maximumSize.height() * effectiveRatio));
+  if (maxDeviceBox.isEmpty())
+    return {};
+
+  QSize drawSize = pixelSize.scaled(maxDeviceBox, Qt::KeepAspectRatio);
+  sourceSize = sourceSizeInThumbnailOrientation(pixelSize, sourceSize);
+  if (sourceSize.isValid() && !sourceSize.isEmpty() &&
+      (drawSize.width() > sourceSize.width() ||
+       drawSize.height() > sourceSize.height())) {
+    drawSize = drawSize.scaled(sourceSize, Qt::KeepAspectRatio);
+  }
+  return drawSize;
+}
+
 //------------------------------------------------------------------------------
 ThumbnailItem::ThumbnailItem(QQuickItem *parent) : QQuickItem(parent) {
   setFlag(ItemHasContents, true);
@@ -119,18 +139,23 @@ qreal ThumbnailItem::devicePixelRatio() const {
   return qGuiApp->devicePixelRatio();
 }
 
-// Centred in the item; the origin is truncated to whole units like the
-// widget's QPoint.
+// Centred in the item in whole device pixels so fractional-DPR thumbnails keep
+// an exact 1:1 texel-to-pixel mapping.
 void ThumbnailItem::updatePaintedRect() {
   QRectF rect;
   if (mThumbnail.isValid()) {
-    const QSize drawSize =
-        thumbnailDrawSize(mThumbnail.pixelSize(), mThumbnail.sourceSize,
-                          mMaximumSize, devicePixelRatio());
-    if (!drawSize.isEmpty()) {
-      const int left = static_cast<int>((width() - drawSize.width()) / 2.0);
-      const int top = static_cast<int>((height() - drawSize.height()) / 2.0);
-      rect = QRectF(left, top, drawSize.width(), drawSize.height());
+    const qreal effectiveRatio = qMax(devicePixelRatio(), kMinimumDevicePixelRatio);
+    const QSize drawDevice = thumbnailDeviceDrawSize(
+        mThumbnail.pixelSize(), mThumbnail.sourceSize, mMaximumSize,
+        effectiveRatio);
+    if (!drawDevice.isEmpty()) {
+      const int leftDevice =
+          static_cast<int>((width() * effectiveRatio - drawDevice.width()) * 0.5);
+      const int topDevice =
+          static_cast<int>((height() * effectiveRatio - drawDevice.height()) * 0.5);
+      rect = QRectF(leftDevice / effectiveRatio, topDevice / effectiveRatio,
+                    drawDevice.width() / effectiveRatio,
+                    drawDevice.height() / effectiveRatio);
     }
   }
   if (rect == mPaintedRect)
@@ -178,6 +203,7 @@ QSGNode *ThumbnailItem::updateMaterialNode(QSGNode *oldNode) {
     mImageDirty = false;
   }
   ThumbnailMaterial &material = node->thumbnailMaterial();
+  material.rectOrigin = mPaintedRect.topLeft();
   material.rectSize = mPaintedRect.size();
   material.cornerRadius = static_cast<float>(mCornerRadius);
   material.highlight = static_cast<float>(mHighlight);

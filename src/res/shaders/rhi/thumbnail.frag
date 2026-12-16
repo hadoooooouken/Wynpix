@@ -23,6 +23,7 @@ layout(std140, binding = 0) uniform ThumbnailParams {
     float highlight;
     float edgeWidth;
     vec2 viewportSize;
+    vec2 rectOrigin;
 };
 
 layout(binding = 1) uniform sampler2D source;

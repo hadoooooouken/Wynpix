@@ -63,6 +63,17 @@ struct CacheDecodePlan {
 // Rounds dimensions down to the nearest even integer (keeping 0 or 1 untouched).
 [[nodiscard]] QSize evenSize(QSize size) noexcept;
 
+// Computes the integer-pixel rectangle of the 4:3 folder icon centered inside
+// targetSize (in device pixels) at its standard rendered scale.
+[[nodiscard]] QRect folderIconRect(QSize targetSize);
+
+// Computes the integer-pixel rectangle (with even dimensions) where an embedded
+// folder cover is placed inside targetSize.
+[[nodiscard]] QRect folderWindowRect(QSize targetSize);
+
+// Convenience wrapper returning folderWindowRect(targetSize).size().
+[[nodiscard]] QSize folderWindowSize(QSize targetSize);
+
 // Computes the pixel size of a folder's embedded cover inside windowSize.
 // Allows a cache-capped cover (e.g. 256 px when Auto is off) to fill a larger
 // folder icon up to sourceSize, while keeping tiny native sources unscaled.

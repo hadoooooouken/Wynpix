@@ -1,6 +1,6 @@
 #include "directorypresenter.h"
 #include "components/thumbnailer/thumbnailgeometry.h"
-#include <QGuiApplication>
+#include "utils/imagelib.h"
 #include <QDir>
 #include <QPainter>
 #include <QPainterPath>
@@ -8,6 +8,7 @@
 #include <QDebug>
 #include "settings.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -15,12 +16,10 @@ namespace {
 const QString kFolderIconResource =
     QStringLiteral(":/res/icons/common/other/folder32-scalable.svg");
 constexpr qreal kDefaultDevicePixelRatio = 1.0;
-constexpr qreal kFolderIconRenderedScale = 0.90;
-constexpr qreal kFolderWindowLeftOffset = 0.025;
-constexpr qreal kFolderWindowTopOffset = 0.17;
-constexpr qreal kFolderWindowWidthScale = 0.95;
-constexpr qreal kFolderWindowHeightScale = 0.80;
-constexpr qreal kFolderThumbnailCornerRadius = 4.0;
+constexpr qreal kMinFolderThumbnailCornerRadius = 4.0;
+constexpr qreal kMaxFolderCoverCornerRadius = 12.0;
+constexpr qreal kFolderCoverCornerRadiusScale = 0.025;
+constexpr qsizetype kDefaultFolderIconCacheCapacity = 16;
 
 ThumbnailSource thumbnailSourceFromEntry(const FSEntry &entry)
 {
@@ -40,7 +39,7 @@ DirectoryPresenter::DirectoryPresenter(QObject *parent)
       mShowDirs(false),
       folderIconRenderer(kFolderIconResource),
       lastFolderIconSort(settings->folderIconSortingMode()),
-      lastFolderViewIconSize(settings->folderViewIconSize()) {
+      lastFolderIconColor(settings->colorScheme().thumbnail_folder_icons) {
   if (!folderIconRenderer.isValid()) {
     qWarning() << "[DirectoryPresenter] Could not load the default folder icon"
                << kFolderIconResource;
@@ -544,12 +543,19 @@ void DirectoryPresenter::onFolderCoverResolved(FolderCoverResult result)
   if (directoryIndex < 0)
     return;
 
+  const QSize computedCoverTarget =
+      ThumbnailGeometry::folderWindowSize(result.request.targetSize);
+  const QSize coverTargetSize = computedCoverTarget.isEmpty()
+                                    ? result.request.targetSize
+                                    : computedCoverTarget;
+
   const QString coverKey = thumbnailPathKey(result.coverPath);
   QList<PendingFolderThumbnail> &pending = dirThumbnailTasks[coverKey];
   const PendingFolderThumbnail newRequest{
       result.request.folderPath,
       result.coverPath,
       result.request.targetSize,
+      coverTargetSize,
       result.request.generation
   };
   bool alreadyPending = false;
@@ -568,7 +574,7 @@ void DirectoryPresenter::onFolderCoverResolved(FolderCoverResult result)
   pending.append(newRequest);
   thumbnailer->getThumbnailAsync(Thumbnailer::ThumbnailAsyncRequest{
       .source = ThumbnailSource{result.coverPath, std::nullopt},
-      .targetSize = result.request.targetSize,
+      .targetSize = coverTargetSize,
       .crop = false,
       .force = false,
       .priority = kFolderCoverThumbnailPriority,
@@ -594,10 +600,10 @@ void DirectoryPresenter::onThumbnailReady(std::shared_ptr<Thumbnail> thumb,
   auto folderTasks = dirThumbnailTasks.find(coverKey);
   if (folderTasks != dirThumbnailTasks.end()) {
     QList<PendingFolderThumbnail> remaining;
-    const std::shared_ptr<QPixmap> innerPixmap = thumb->pixmap();
+    const QImage innerImage = thumb->image();
     for (const PendingFolderThumbnail &task :
          std::as_const(folderTasks.value())) {
-      if (task.targetSize != thumb->targetSize()) {
+      if (task.coverTargetSize != thumb->targetSize()) {
         remaining.append(task);
         continue;
       }
@@ -608,12 +614,12 @@ void DirectoryPresenter::onThumbnailReady(std::shared_ptr<Thumbnail> thumb,
       if (directoryIndex < 0)
         continue;
 
-      if (innerPixmap) {
+      if (!innerImage.isNull()) {
         view->setThumbnail(
             directoryIndex,
             composeFolderThumbnail(
                 task.targetSize, model->dirNameAt(directoryIndex),
-                *innerPixmap, thumb->sourceSize()));
+                innerImage, thumb->sourceSize()));
       }
       view->setThumbnailPending(directoryIndex, false);
     }
@@ -644,7 +650,7 @@ void DirectoryPresenter::onThumbnailFailed(QString filePath, QSize targetSize) {
     QList<PendingFolderThumbnail> remaining;
     for (const PendingFolderThumbnail &task :
          std::as_const(folderTasks.value())) {
-      if (task.targetSize != targetSize) {
+      if (task.coverTargetSize != targetSize) {
         remaining.append(task);
       } else if (task.generation == folderThumbnailGeneration && mShowDirs) {
         const int directoryIndex = directoryIndexForPath(task.folderPath);
@@ -1102,152 +1108,101 @@ DirectoryPresenter::defaultFolderThumbnail(QSize targetSize,
                                            const QString &dirName)
 {
   return std::make_shared<Thumbnail>(
-      dirName, QString(), targetSize, defaultFolderPixmap(targetSize));
+      dirName, QString(), targetSize, defaultFolderImage(targetSize));
 }
 
-std::shared_ptr<QPixmap>
-DirectoryPresenter::defaultFolderPixmap(QSize targetSize)
+QImage DirectoryPresenter::defaultFolderImage(QSize targetSize)
 {
-  // The icon is scaled by whole multiples of its default size from the width
-  // of the target box. Its default size has the aspect of the thumbnail area
-  // (4:3), so the icon fills the area and is never enlarged beyond it.
-  const int boxWidth = targetSize.width();
-  if (boxWidth <= 0 || !folderIconRenderer.isValid() ||
-      folderIconRenderer.defaultSize().width() <= 0)
+  // Render at exact device-pixel targetSize so ThumbnailItem draws the folder
+  // 1:1 without GPU upscaling from quantized SVG multiples.
+  const QRect iconRect = ThumbnailGeometry::folderIconRect(targetSize);
+  if (iconRect.isEmpty() || !folderIconRenderer.isValid())
     return {};
 
-  const qreal reportedDevicePixelRatio =
-      qApp ? qApp->devicePixelRatio() : kDefaultDevicePixelRatio;
-  const qreal devicePixelRatio =
-      reportedDevicePixelRatio > 0
-          ? reportedDevicePixelRatio
-          : kDefaultDevicePixelRatio;
   const QColor iconColor =
       settings->colorScheme().thumbnail_folder_icons;
   const DefaultFolderIconKey key{
-      boxWidth,
-      devicePixelRatio,
+      targetSize,
       iconColor.rgba()
   };
-  const auto cachedIcon = defaultFolderIconCache.constFind(key);
-  if (cachedIcon != defaultFolderIconCache.cend())
-    return cachedIcon.value();
+  for (qsizetype i = 0; i < defaultFolderIconCache.size(); ++i) {
+    if (defaultFolderIconCache.at(i).first == key) {
+      if (i > 0)
+        defaultFolderIconCache.move(i, 0);
+      return defaultFolderIconCache.constFirst().second;
+    }
+  }
 
-  const int scaleFactor =
-      qMax(1, boxWidth / folderIconRenderer.defaultSize().width());
-  const QSize baseSize =
-      folderIconRenderer.defaultSize() * scaleFactor;
-  if (baseSize.isEmpty())
-    return {};
-
-  auto pixmap = std::make_shared<QPixmap>(baseSize);
-  pixmap->setDevicePixelRatio(devicePixelRatio);
-  pixmap->fill(Qt::transparent);
-
-  const QRectF logicalRect(
-      QPointF(0, 0), QSizeF(baseSize) / devicePixelRatio);
-  QRectF renderedRect = logicalRect;
-  renderedRect.setSize(
-      logicalRect.size() * kFolderIconRenderedScale);
-  renderedRect.moveCenter(logicalRect.center());
+  QImage image(targetSize, QImage::Format_ARGB32_Premultiplied);
+  image.fill(Qt::transparent);
 
   {
-    QPainter painter(pixmap.get());
-    folderIconRenderer.render(&painter, renderedRect);
+    QPainter painter(&image);
+    folderIconRenderer.render(&painter, QRectF(iconRect));
   }
-  ImageLib::recolor(*pixmap, iconColor);
+  ImageLib::recolor(image, iconColor);
 
-  defaultFolderIconCache.insert(key, pixmap);
-  return pixmap;
+  if (defaultFolderIconCache.size() >= kDefaultFolderIconCacheCapacity)
+    defaultFolderIconCache.removeLast();
+  defaultFolderIconCache.prepend({key, image});
+  return image;
 }
 
 std::shared_ptr<Thumbnail>
 DirectoryPresenter::composeFolderThumbnail(QSize targetSize,
                                            const QString &dirName,
-                                           const QPixmap &innerThumb,
+                                           const QImage &innerImage,
                                            QSize coverSourceSize) {
-  const std::shared_ptr<QPixmap> defaultPixmap =
-      defaultFolderPixmap(targetSize);
-  if (!defaultPixmap)
+  QImage canvas = defaultFolderImage(targetSize);
+  if (canvas.isNull())
     return std::make_shared<Thumbnail>(
-        dirName, QString(), targetSize, std::shared_ptr<QPixmap>{});
+        dirName, QString(), targetSize, QImage{});
 
-  const qreal devicePixelRatio =
-      defaultPixmap->devicePixelRatioF() > 0
-          ? defaultPixmap->devicePixelRatioF()
-          : kDefaultDevicePixelRatio;
-
-  // Compose in device pixels: the cover is resized once with a smooth filter
-  // and then copied 1:1 at a whole-pixel position. Drawing it at the
-  // fractional window rectangle with SmoothPixmapTransform softened it.
-  QImage canvas = defaultPixmap->toImage();
-  canvas.setDevicePixelRatio(kDefaultDevicePixelRatio);
-  const QRectF canvasRect(QPointF(0, 0), QSizeF(canvas.size()));
-  QRectF renderedRect = canvasRect;
-  renderedRect.setSize(canvasRect.size() * kFolderIconRenderedScale);
-  renderedRect.moveCenter(canvasRect.center());
-
-  // Approximation for the folder "window"
-  const QRectF windowRect(
-      renderedRect.left() +
-          renderedRect.width() * kFolderWindowLeftOffset,
-      renderedRect.top() +
-          renderedRect.height() * kFolderWindowTopOffset,
-      renderedRect.width() * kFolderWindowWidthScale,
-      renderedRect.height() * kFolderWindowHeightScale);
-
-  qreal innerDpr = innerThumb.devicePixelRatioF();
-  if (innerDpr <= 0)
-    innerDpr = kDefaultDevicePixelRatio;
-
-  // The cover's native size in the folder pixmap's device pixels.
-  QSize coverSize(qRound(innerThumb.width() * devicePixelRatio / innerDpr),
-                  qRound(innerThumb.height() * devicePixelRatio / innerDpr));
-
-  const QSize windowSize =
-      ThumbnailGeometry::evenSize(windowRect.size().toSize());
+  const QRect windowRect = ThumbnailGeometry::folderWindowRect(targetSize);
+  if (windowRect.isEmpty() || innerImage.isNull()) {
+    return std::make_shared<Thumbnail>(
+        dirName, QString(), targetSize, std::move(canvas));
+  }
 
   // Keep tiny native sources unscaled here: once enlargement is baked into
-  // the folder pixmap, ThumbnailItem can no longer recover original dimensions.
-  coverSize =
-      ThumbnailGeometry::folderCoverSize(coverSize, coverSourceSize, windowSize);
+  // the folder image, ThumbnailItem can no longer recover original dimensions.
+  const QSize coverSize = ThumbnailGeometry::folderCoverSize(
+      innerImage.size(), coverSourceSize, windowRect.size());
   if (coverSize.isEmpty()) {
     qWarning() << "Folder cover for" << dirName
                << "has no drawable size; showing the plain folder icon";
     return std::make_shared<Thumbnail>(
-        dirName, QString(), targetSize,
-        std::make_shared<QPixmap>(*defaultPixmap));
+        dirName, QString(), targetSize, std::move(canvas));
   }
 
-  QImage cover = innerThumb.toImage();
-  if (cover.size() != coverSize) {
-    cover = cover.scaled(coverSize, Qt::IgnoreAspectRatio,
-                         Qt::SmoothTransformation);
-  }
+  QImage cover = (innerImage.size() == coverSize)
+                     ? innerImage
+                     : innerImage.scaled(coverSize, Qt::IgnoreAspectRatio,
+                                         Qt::SmoothTransformation);
   cover.setDevicePixelRatio(kDefaultDevicePixelRatio);
 
-  const QPoint windowCenter = windowRect.center().toPoint();
-  const QRect targetRect(windowCenter.x() - coverSize.width() / 2,
-                         windowCenter.y() - coverSize.height() / 2,
-                         coverSize.width(), coverSize.height());
+  const QRect targetRect(
+      windowRect.left() + (windowRect.width() - coverSize.width()) / 2,
+      windowRect.top() + (windowRect.height() - coverSize.height()) / 2,
+      coverSize.width(), coverSize.height());
 
   {
     QPainter painter(&canvas);
     // Antialiasing smooths the rounded clip edge only; the cover itself is
-    // copied without resampling.
+    // copied 1:1 when it already matches coverSize.
     painter.setRenderHint(QPainter::Antialiasing);
-    const qreal cornerRadius =
-        kFolderThumbnailCornerRadius * devicePixelRatio;
+    const qreal cornerRadius = qBound(
+        kMinFolderThumbnailCornerRadius,
+        windowRect.width() * kFolderCoverCornerRadiusScale,
+        kMaxFolderCoverCornerRadius);
     QPainterPath path;
     path.addRoundedRect(QRectF(targetRect), cornerRadius, cornerRadius);
     painter.setClipPath(path);
     painter.drawImage(targetRect.topLeft(), cover);
   }
 
-  canvas.setDevicePixelRatio(devicePixelRatio);
   return std::make_shared<Thumbnail>(
-      dirName, QString(), targetSize,
-      std::make_shared<QPixmap>(QPixmap::fromImage(std::move(canvas))));
+      dirName, QString(), targetSize, std::move(canvas));
 }
 
 QString DirectoryPresenter::thumbnailPathKey(const QString &path)
@@ -1332,23 +1287,33 @@ void DirectoryPresenter::cancelFolderThumbnail(const QString &folderPath,
 {
   const QString targetFolderKey = thumbnailPathKey(folderPath);
   pendingFolderResolves.erase(PendingFolderResolveKey{targetFolderKey, targetSize});
+  QList<QSize> cancelledCoverSizes;
   for (auto it = dirThumbnailTasks.begin(); it != dirThumbnailTasks.end();) {
     QList<PendingFolderThumbnail> &pending = it.value();
     QString cancelledCoverPath;
-    bool stillUsedForTargetSize = false;
+    cancelledCoverSizes.clear();
     for (qsizetype i = pending.size() - 1; i >= 0; --i) {
       const PendingFolderThumbnail &task = pending.at(i);
       if (thumbnailPathKey(task.folderPath) == targetFolderKey &&
           task.targetSize == targetSize) {
         cancelledCoverPath = task.coverPath;
+        if (!cancelledCoverSizes.contains(task.coverTargetSize))
+          cancelledCoverSizes.append(task.coverTargetSize);
         pending.removeAt(i);
-      } else if (task.targetSize == targetSize) {
-        stillUsedForTargetSize = true;
       }
     }
-    if (!cancelledCoverPath.isEmpty() && !stillUsedForTargetSize) {
-      thumbnailer->cancelThumbnailAsync(cancelledCoverPath, targetSize,
-                                        folderCoverConsumerId());
+    if (!cancelledCoverPath.isEmpty()) {
+      for (const QSize &cancelledCoverSize : std::as_const(cancelledCoverSizes)) {
+        const bool stillUsed = std::any_of(
+            pending.cbegin(), pending.cend(),
+            [cancelledCoverSize](const PendingFolderThumbnail &task) {
+              return task.coverTargetSize == cancelledCoverSize;
+            });
+        if (!stillUsed) {
+          thumbnailer->cancelThumbnailAsync(cancelledCoverPath, cancelledCoverSize,
+                                            folderCoverConsumerId());
+        }
+      }
     }
 
     if (pending.isEmpty())
@@ -1360,11 +1325,11 @@ void DirectoryPresenter::cancelFolderThumbnail(const QString &folderPath,
 
 void DirectoryPresenter::onSettingsChanged() {
   const SortingMode currentSort = settings->folderIconSortingMode();
-  const int currentSize = settings->folderViewIconSize();
-  if (currentSort == lastFolderIconSort && currentSize == lastFolderViewIconSize)
+  const QColor currentColor = settings->colorScheme().thumbnail_folder_icons;
+  if (currentSort == lastFolderIconSort && currentColor == lastFolderIconColor)
     return;
   lastFolderIconSort = currentSort;
-  lastFolderViewIconSize = currentSize;
+  lastFolderIconColor = currentColor;
 
   if (!view || !model || !mShowDirs)
     return;
