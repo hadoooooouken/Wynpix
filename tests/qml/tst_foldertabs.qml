@@ -552,7 +552,7 @@ Item {
             compare(tabBar.dropTargetIndex, -1);
             Fixture.dragLeaveExternal(root.Window.window);
 
-            // Drop in Ask mode opens Move here / Copy here / Cancel menu without switching tab.
+            // Drop in Ask mode opens Copy here / Move here / Cancel menu without switching tab.
             Fixture.clearFolderRequest();
             verify(Fixture.dropExternalUrls(root.Window.window, pt3, [fileUrl]));
             compare(tabBar.dropTargetIndex, -1);
@@ -564,12 +564,12 @@ Item {
             waitForRendering(menu.contentItem);
 
             const openInNewTabItem = menu.itemAt(0);
-            const moveHereItem = menu.itemAt(1);
-            const copyHereItem = menu.itemAt(2);
+            const copyHereItem = menu.itemAt(1);
+            const moveHereItem = menu.itemAt(2);
             const cancelItem = menu.itemAt(3);
             compare(openInNewTabItem.text, qsTr("Open in new tab"));
-            compare(moveHereItem.text, qsTr("Move here"));
             compare(copyHereItem.text, qsTr("Copy here"));
+            compare(moveHereItem.text, qsTr("Move here"));
             compare(cancelItem.text, qsTr("Cancel"));
             verify(!openInNewTabItem.visible);
             verify(!openInNewTabItem.enabled);

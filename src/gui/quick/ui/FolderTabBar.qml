@@ -1276,9 +1276,9 @@ Rectangle {
         }
 
         popupType: T.Popup.Item
-        width: Math.ceil(Math.max(moveHereItem.implicitWidth,
+        width: Math.ceil(Math.max(openInNewTabItem.visible ? openInNewTabItem.implicitWidth : 0,
                                   copyHereItem.implicitWidth,
-                                  openInNewTabItem.visible ? openInNewTabItem.implicitWidth : 0,
+                                  moveHereItem.implicitWidth,
                                   cancelDropItem.implicitWidth))
                + leftPadding + rightPadding
 
@@ -1310,18 +1310,6 @@ Rectangle {
         }
 
         TabDropMenuRow {
-            id: moveHereItem
-
-            text: qsTr("Move here")
-            glyph: FluentIcons.Move20
-            onTriggered: {
-                tabDropMenu.actionChosen = true;
-                if (root.folderViewController)
-                    root.folderViewController.completePendingTabDrop(Qt.MoveAction);
-            }
-        }
-
-        TabDropMenuRow {
             id: copyHereItem
 
             text: qsTr("Copy here")
@@ -1330,6 +1318,18 @@ Rectangle {
                 tabDropMenu.actionChosen = true;
                 if (root.folderViewController)
                     root.folderViewController.completePendingTabDrop(Qt.CopyAction);
+            }
+        }
+
+        TabDropMenuRow {
+            id: moveHereItem
+
+            text: qsTr("Move here")
+            glyph: FluentIcons.Move20
+            onTriggered: {
+                tabDropMenu.actionChosen = true;
+                if (root.folderViewController)
+                    root.folderViewController.completePendingTabDrop(Qt.MoveAction);
             }
         }
 

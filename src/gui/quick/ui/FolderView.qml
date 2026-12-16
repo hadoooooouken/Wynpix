@@ -809,7 +809,9 @@ FocusScope {
         }
 
         popupType: T.Popup.Item
-        width: Math.ceil(Math.max(copyItem.implicitWidth, moveItem.implicitWidth))
+        width: Math.ceil(Math.max(copyHereItem.implicitWidth,
+                                  moveHereItem.implicitWidth,
+                                  cancelDropItem.implicitWidth))
                + leftPadding + rightPadding
 
         onOpened: currentIndex = -1
@@ -822,9 +824,9 @@ FocusScope {
         }
 
         DropMenuRow {
-            id: copyItem
+            id: copyHereItem
 
-            text: qsTr("Copy")
+            text: qsTr("Copy here")
             glyph: FluentIcons.CopyAdd20
             onTriggered: {
                 dropMenu.actionChosen = true;
@@ -833,13 +835,25 @@ FocusScope {
         }
 
         DropMenuRow {
-            id: moveItem
+            id: moveHereItem
 
-            text: qsTr("Move")
+            text: qsTr("Move here")
             glyph: FluentIcons.Move20
             onTriggered: {
                 dropMenu.actionChosen = true;
                 root.completeDrop(Qt.MoveAction);
+            }
+        }
+
+        DropMenuRow {
+            id: cancelDropItem
+
+            text: qsTr("Cancel")
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
+            onTriggered: {
+                dropMenu.actionChosen = true;
+                root.cancelDrop();
             }
         }
     }

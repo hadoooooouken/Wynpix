@@ -248,14 +248,16 @@ Item {
 
             const copyItem = menu.itemAt(0);
             const moveItem = menu.itemAt(1);
-            compare(copyItem.text, qsTranslate("FolderView", "Copy"));
-            compare(moveItem.text, qsTranslate("FolderView", "Move"));
+            const cancelItem = menu.itemAt(2);
+            compare(copyItem.text, qsTranslate("FolderView", "Copy here"));
+            compare(moveItem.text, qsTranslate("FolderView", "Move here"));
+            compare(cancelItem.text, qsTranslate("FolderView", "Cancel"));
 
             mouseClick(copyItem);
             tryVerify(() => !menu.visible, createTimeout);
             compare(Fixture.lastFolderRequest, "drop:-1:" + copyAction);
 
-            // Dropping onto a folder opens the Copy/Move menu without running yet.
+            // Dropping onto a folder opens the Copy here/Move here/Cancel menu without running yet.
             Fixture.clearFolderRequest();
             const folderPoint = centreOf(1);
             verify(Fixture.dropExternalFile(root.Window.window, folderPoint, droppedFile));
@@ -265,6 +267,15 @@ Item {
             mouseClick(moveItem);
             tryVerify(() => !menu.visible, createTimeout);
             compare(Fixture.lastFolderRequest, "drop:1:" + moveAction);
+
+            // Clicking Cancel closes the menu without transferring.
+            Fixture.clearFolderRequest();
+            verify(Fixture.dropExternalFile(root.Window.window, folderPoint, droppedFile));
+            tryVerify(() => menu.opened, createTimeout);
+            waitForRendering(menu.contentItem);
+            mouseClick(cancelItem);
+            tryVerify(() => !menu.visible, createTimeout);
+            compare(Fixture.lastFolderRequest, "");
 
             // Dismissing with Escape cancels without transferring.
             Fixture.clearFolderRequest();
