@@ -8,8 +8,6 @@
 #include <type_traits>
 #include <utility>
 
-#include "components/directorymodel.h"
-#include "components/fileoptask/fileopcontroller.h"
 #include "components/fileoptask/fileopresolution.h"
 
 namespace {
@@ -54,16 +52,26 @@ private:
 // when the call was discarded without running.
 template <typename Fn>
 std::optional<std::invoke_result_t<Fn &>> invokeOnGuiThread(
-    QObject *context, const std::shared_ptr<std::atomic<bool>> &cancelled, Fn fn) {
+    bool marshalToGuiThread, QPointer<QObject> context,
+    const std::shared_ptr<std::atomic<bool>> &cancelled, Fn fn) {
     using Result = std::invoke_result_t<Fn &>;
-    if (!context || !cancelled) {
-        qWarning() << "File operation GUI call has no context or cancellation flag";
+    if (!cancelled) {
+        qWarning() << "File operation call has no cancellation flag";
+        return std::nullopt;
+    }
+    if (!marshalToGuiThread) {
+        if (cancelled->load())
+            return std::nullopt;
+        return fn();
+    }
+    if (!context) {
+        qWarning() << "File operation GUI context no longer exists";
         return std::nullopt;
     }
     auto state = std::make_shared<GuiCallState<Result>>();
     auto completion = std::make_shared<GuiCallCompletion<Result>>(state);
     const bool queued = QMetaObject::invokeMethod(
-        context,
+        context.data(),
         [completion = std::move(completion), cancelled, fn = std::move(fn)]() mutable {
             if (!cancelled->load())
                 completion->setResult(fn());
@@ -130,13 +138,11 @@ void FileOpTaskNotifier::reportError(QString message) {
 }
 
 FileOperationTask::FileOperationTask(FileOpRequest request,
-                                     QPointer<DirectoryModel> model,
-                                     QPointer<FileOpController> controller,
+                                     FileOperationTaskBackend backend,
                                      FileOpTaskNotifier &notifier,
                                      std::shared_ptr<std::atomic<bool>> cancelled)
     : request(std::move(request)),
-      model(model),
-      controller(controller),
+      backend(std::move(backend)),
       notifier(notifier),
       cancelled(std::move(cancelled)) {
     setAutoDelete(true);
@@ -148,47 +154,45 @@ bool FileOperationTask::isCancelled() const {
 
 FileReplaceDecision FileOperationTask::requestReplaceDecision(
     const FileReplaceRequest &replaceRequest) {
-    if (!controller) {
-        qWarning() << "File operation controller is gone; skipping"
+    if (!backend.resolveFileReplace) {
+        qWarning() << "File operation backend cannot resolve a file conflict:"
                    << replaceRequest.targetPath;
         return {};
     }
     const std::optional<FileReplaceDecision> decision = invokeOnGuiThread(
-        controller.data(), cancelled, [controllerPtr = controller, replaceRequest]() {
-            if (!controllerPtr)
-                return FileReplaceDecision{};
-            return controllerPtr->resolveFileReplace(replaceRequest);
+        backend.marshalToGuiThread, backend.guiContext, cancelled,
+        [resolve = backend.resolveFileReplace, replaceRequest]() {
+            return resolve(replaceRequest);
         });
     if (!decision && isCancelled())
         return {.action = FileReplaceAction::Cancel};
     return decision.value_or(FileReplaceDecision{});
 }
 
-FileOpResult FileOperationTask::moveFileOnGuiThread(const QString &path,
-                                                    const QString &destDirectory,
-                                                    const QString &destFileName,
-                                                    bool force) {
-    if (!model)
+FileOpResult FileOperationTask::moveFile(const QString &path,
+                                         const QString &destDirectory,
+                                         const QString &destFileName,
+                                         bool force) {
+    if (!backend.moveFile) {
+        qWarning() << "File operation backend cannot move a file:" << path;
         return FileOpResult::OTHER_ERROR;
-    return invokeOnGuiThread(model.data(), cancelled,
-                             [modelPtr = model, path, destDirectory, destFileName, force]() {
-                                 FileOpResult result = FileOpResult::OTHER_ERROR;
-                                 if (modelPtr)
-                                     modelPtr->moveFileTo(path, destDirectory, destFileName, force, result);
-                                 return result;
+    }
+    return invokeOnGuiThread(backend.marshalToGuiThread, backend.guiContext, cancelled,
+                             [moveFile = backend.moveFile, path, destDirectory,
+                              destFileName, force]() {
+                                 return moveFile(path, destDirectory, destFileName, force);
                              })
         .value_or(FileOpResult::OTHER_ERROR);
 }
 
-FileOpResult FileOperationTask::removeDirOnGuiThread(const QString &dirPath) {
-    if (!model)
+FileOpResult FileOperationTask::removeDir(const QString &dirPath) {
+    if (!backend.removeDir) {
+        qWarning() << "File operation backend cannot remove a directory:" << dirPath;
         return FileOpResult::OTHER_ERROR;
-    return invokeOnGuiThread(model.data(), cancelled,
-                             [modelPtr = model, dirPath]() {
-                                 FileOpResult result = FileOpResult::OTHER_ERROR;
-                                 if (modelPtr)
-                                     modelPtr->removeDir(dirPath, false, false, result);
-                                 return result;
+    }
+    return invokeOnGuiThread(backend.marshalToGuiThread, backend.guiContext, cancelled,
+                             [removeDir = backend.removeDir, dirPath]() {
+                                 return removeDir(dirPath);
                              })
         .value_or(FileOpResult::OTHER_ERROR);
 }
@@ -218,7 +222,7 @@ void FileOperationTask::run() {
 
 // SINGLE FILE / DIR COPY, recursive.
 // Direct port of the former Core::doInteractiveCopy(); the file-replace
-// prompt runs on the GUI thread through FileOpController, and errors are
+// prompt runs on the configured backend context, and errors are
 // reported through FileOpTaskNotifier instead of from this worker thread.
 void FileOperationTask::processCopy(const QString &path, const QString &destDirectory,
                                     FileReplaceDecision &overwriteFiles) {
@@ -345,11 +349,8 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
 }
 
 // SINGLE FILE / DIR MOVE, recursive.
-// Direct port of the former Core::doInteractiveMove(). In addition to the
-// file-replace prompt, model->moveFileTo() and model->removeDir()
-// both also mutate DirectoryManager bookkeeping (see DirectoryModel::
-// moveFileTo()'s "chew through watcher events" comment) and so are wrapped
-// the same way as the dialog calls, not left to run on this worker thread.
+// Direct port of the former Core::doInteractiveMove(). The backend marshals
+// model bookkeeping and file-replace prompts to the GUI thread in the app.
 void FileOperationTask::processMove(const QString &path, const QString &destDirectory,
                                     FileReplaceDecision &overwriteFiles) {
     if (isCancelled())
@@ -372,7 +373,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
             path, destDirectory, overwriteFiles,
             {
                 .transfer = [this, &path, &destDirectory](const QString &destFileName, bool force) {
-                    return moveFileOnGuiThread(path, destDirectory, destFileName, force);
+                    return moveFile(path, destDirectory, destFileName, force);
                 },
                 .resolveConflict = [this](const FileReplaceRequest &req) {
                     return requestReplaceDecision(req);
@@ -454,7 +455,7 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
     // every other FileOpResult check in this file. The original
     // Core::doInteractiveMove() discarded this result silently; that was a
     // pre-existing gap, not something Phase 1 needed to preserve.
-    const FileOpResult dirRmRes = removeDirOnGuiThread(srcDir.absolutePath());
+    const FileOpResult dirRmRes = removeDir(srcDir.absolutePath());
     if (isCancelled())
         return;
     if (dirRmRes != FileOpResult::SUCCESS) {

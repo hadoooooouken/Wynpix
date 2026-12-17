@@ -67,6 +67,17 @@ bool removeRetiredDefaults(int version, ShortcutMap &shortcuts) {
   return removed;
 }
 
+bool migrateShortcuts(const ShortcutMap &defaults, int storedVersion,
+                      int currentVersion, ShortcutMap &shortcuts) {
+  if (storedVersion >= currentVersion)
+    return false;
+
+  bool changed = removeRetiredDefaults(storedVersion, shortcuts);
+  if (mergeMissingDefaults(defaults, shortcuts))
+    changed = true;
+  return changed;
+}
+
 QString actionFor(const ShortcutMap &shortcuts, const QString &shortcut, bool folderView) {
   const QString bound = boundAction(shortcuts, shortcut, folderView);
   if (!bound.isEmpty())

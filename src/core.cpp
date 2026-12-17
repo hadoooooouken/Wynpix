@@ -892,6 +892,7 @@ void Core::initActions() {
           qOverload<>(&Core::reloadImage));
   connect(actionManager, &ActionManager::copyFileClipboard, this,
           &Core::copyFileClipboard);
+  connect(actionManager, &ActionManager::folderCut, this, &Core::folderCut);
   connect(actionManager, &ActionManager::copyPathClipboard, this,
           &Core::copyPathClipboard);
   connect(actionManager, &ActionManager::renameFile, this,
@@ -1434,25 +1435,33 @@ void Core::toggleFolderView() {
 }
 
 void Core::copyFileClipboard() {
-  if (!model || model->isEmpty())
-    return;
   const QList<QString> selection = currentSelection();
   if (selection.isEmpty())
     return;
   if (selection.size() == 1 && !QFileInfo(selection.constFirst()).isDir()) {
     withPreparedImages({selection.constFirst()},
-                       [this](const QString &preparedPath,
+                       [this](const QString &sourcePath,
                               const std::shared_ptr<Image> &image) {
                          if (image) {
-                           copyImageToClipboard(image);
+                           if (clipboardController)
+                             clipboardController->copyImageToClipboard(image,
+                                                                        image->isEdited()
+                                                                            ? QString()
+                                                                            : sourcePath);
                          } else if (clipboardController) {
-                           clipboardController->copyPathsToClipboard({preparedPath});
+                           clipboardController->copyPathsToClipboard({sourcePath});
                          }
                        });
     return;
   }
   if (clipboardController)
     clipboardController->copyPathsToClipboard(selection);
+}
+
+void Core::folderCut() {
+  const QList<QString> selection = currentSelection();
+  if (!selection.isEmpty() && clipboardController)
+    clipboardController->cutPathsToClipboard(selection);
 }
 
 void Core::copyImageToClipboard(const std::shared_ptr<Image> &image) {

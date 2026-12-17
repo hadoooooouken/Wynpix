@@ -3,6 +3,9 @@
 #include <QList>
 #include <QString>
 
+inline constexpr char kWynpixSourcePathMimeType[] =
+    "application/x-wynpix-source-path";
+
 class QClipboard;
 class QMimeData;
 
@@ -13,12 +16,14 @@ enum class ClipboardDropEffect {
 
 struct ClipboardInspection {
     bool hasLocalFiles = false;
+    bool hasSourceFile = false;
     bool hasImage = false;
     QList<QString> localPaths;
+    QString sourcePath;
     ClipboardDropEffect dropEffect = ClipboardDropEffect::Copy;
 
     [[nodiscard]] bool canPaste() const noexcept {
-        return hasLocalFiles || hasImage;
+        return hasLocalFiles || hasSourceFile || hasImage;
     }
 };
 

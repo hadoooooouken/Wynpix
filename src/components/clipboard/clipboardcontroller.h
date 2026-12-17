@@ -12,6 +12,7 @@
 #include "components/fileoptask/fileoptypes.h"
 #include "components/mimepayload/mimepayloadmanager.h"
 #include "gui/ports/notificationport.h"
+#include "utils/clipboardpayload.h"
 #include "utils/fileoperations.h"
 
 class Image;
@@ -55,7 +56,10 @@ public:
     ClipboardController &operator=(const ClipboardController &) = delete;
 
     void copyImageToClipboard(const std::shared_ptr<Image> &image);
+    void copyImageToClipboard(const std::shared_ptr<Image> &image,
+                              const QString &sourcePath);
     void copyPathsToClipboard(const QList<QString> &paths);
+    void cutPathsToClipboard(const QList<QString> &paths);
     bool pasteIntoDirectory(const QString &destDirectory, int pngQuality);
 
 public slots:
@@ -73,6 +77,8 @@ private:
                                        bool isMove,
                                        const QString &destDirectory);
     [[nodiscard]] bool pasteRawImage(const QString &destDirectory, int pngQuality);
+    void setPathsToClipboard(const QList<QString> &paths,
+                             ClipboardDropEffect dropEffect);
     void onClipboardDataChanged();
 
     ClipboardTransferBackend mBackend;

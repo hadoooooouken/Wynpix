@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "components/directorymodel.h"
 #include "gui/ports/dialogport.h"
 
 namespace {
@@ -62,7 +63,32 @@ quint64 FileOpController::submit(FileOpRequest request) {
         return 0;
     const quint64 requestId = nextRequestId++;
     request.requestId = requestId;
-    auto *task = new FileOperationTask(std::move(request), model, this, notifier, cancelled);
+    FileOperationTaskBackend backend;
+    backend.marshalToGuiThread = true;
+    backend.guiContext = this;
+    const QPointer<FileOpController> controller(this);
+    const QPointer<DirectoryModel> directoryModel = model;
+    backend.resolveFileReplace =
+        [controller](const FileReplaceRequest &replaceRequest) {
+            return controller ? controller->resolveFileReplace(replaceRequest)
+                              : FileReplaceDecision{};
+        };
+    backend.moveFile =
+        [directoryModel](const QString &path, const QString &destDirectory,
+                         const QString &destFileName, bool force) {
+            FileOpResult result = FileOpResult::OTHER_ERROR;
+            if (directoryModel)
+                directoryModel->moveFileTo(path, destDirectory, destFileName, force, result);
+            return result;
+        };
+    backend.removeDir = [directoryModel](const QString &dirPath) {
+        FileOpResult result = FileOpResult::OTHER_ERROR;
+        if (directoryModel)
+            directoryModel->removeDir(dirPath, false, false, result);
+        return result;
+    };
+    auto *task =
+        new FileOperationTask(std::move(request), std::move(backend), notifier, cancelled);
     pool->start(task);
     return requestId;
 }

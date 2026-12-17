@@ -17,6 +17,10 @@ bool mergeMissingDefaults(const ShortcutMap &defaults, ShortcutMap &shortcuts);
 // Removes from shortcuts stored before version the defaults that later
 // versions dropped; true when one was removed.
 bool removeRetiredDefaults(int version, ShortcutMap &shortcuts);
+// Applies pending shortcut migrations and adds missing defaults. Returns
+// true when the stored shortcut table changed.
+bool migrateShortcuts(const ShortcutMap &defaults, int storedVersion,
+                      int currentVersion, ShortcutMap &shortcuts);
 // The action that shortcut runs in the folder view (folderView) or in the
 // viewer; empty for none. A numpad key without an action runs that of the
 // main keyboard key of the same meaning ("Num7" that of "7", "NumHome" that

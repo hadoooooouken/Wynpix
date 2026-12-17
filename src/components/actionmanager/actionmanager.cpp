@@ -116,6 +116,7 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert(InputMap::keyNameAlt() + "+H", "toggleHdrToneMapping");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+F", "focusNameFilter");
   // The folder view; Shift with a selection move extends the selection.
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+X", "folderCut");
   actionManager->defaults.insert("Enter", "folderOpenSelected");
   actionManager->defaults.insert("Space", "folderQuickPreview");
   actionManager->defaults.insert("XButton1", "folderBack");
@@ -278,8 +279,8 @@ void ActionManager::readShortcuts() {
     resetDefaults();
     actionManager->saveShortcuts();
   } else if (storedVersion < kCurrentShortcutsVersion) {
-    const bool removed = ShortcutRules::removeRetiredDefaults(storedVersion, shortcuts);
-    if (ShortcutRules::mergeMissingDefaults(defaults, shortcuts) || removed) {
+    if (ShortcutRules::migrateShortcuts(defaults, storedVersion,
+                                        kCurrentShortcutsVersion, shortcuts)) {
       actionManager->saveShortcuts();
     } else {
       settings->setShortcutsVersion(kCurrentShortcutsVersion);

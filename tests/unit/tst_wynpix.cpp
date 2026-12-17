@@ -22,6 +22,9 @@ private slots:
   void actionManager_mergeMissingDefaults_addsMultipleDefaultsForSameAction();
   void actionManager_mergeMissingDefaults_addsAKeyTakenInTheOtherMode();
   void actionManager_actionFor_picksTheActionOfTheMode();
+  void actionManager_actionFor_scopesCtrlXToViewerAndFolderView();
+  void actionManager_mergeMissingDefaults_addsFolderCutBesideViewerCrop();
+  void actionManager_migratesFolderCutForVersion10Shortcuts();
   void actionManager_actionFor_extendsASelectionMoveWithShift();
   void actionManager_removeRetiredDefaults_dropsEnterFullscreen();
   void actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits();
@@ -179,6 +182,50 @@ void WynpixTests::actionManager_actionFor_picksTheActionOfTheMode() {
   QCOMPARE(ShortcutRules::actionFor(shortcuts, "R", false), QString("resize"));
   QCOMPARE(ShortcutRules::actionFor(shortcuts, "R", true), QString("resize"));
   QVERIFY(ShortcutRules::actionFor(shortcuts, "Left", false).isEmpty());
+}
+
+void WynpixTests::actionManager_actionFor_scopesCtrlXToViewerAndFolderView() {
+  const ShortcutMap shortcuts = {
+      {"Ctrl+X", "crop"},
+      {"Ctrl+X", "folderCut"}
+  };
+  QCOMPARE(ShortcutRules::actionFor(shortcuts, "Ctrl+X", false), QString("crop"));
+  QCOMPARE(ShortcutRules::actionFor(shortcuts, "Ctrl+X", true), QString("folderCut"));
+}
+
+void WynpixTests::actionManager_mergeMissingDefaults_addsFolderCutBesideViewerCrop() {
+  const ShortcutMap defaults = {
+      {"Ctrl+X", "folderCut"}
+  };
+  ShortcutMap userShortcuts = {
+      {"Ctrl+X", "crop"}
+  };
+
+  QVERIFY(ShortcutRules::mergeMissingDefaults(defaults, userShortcuts));
+  QVERIFY(userShortcuts.contains("Ctrl+X", "crop"));
+  QVERIFY(userShortcuts.contains("Ctrl+X", "folderCut"));
+  QCOMPARE(ShortcutRules::actionFor(userShortcuts, "Ctrl+X", false), QString("crop"));
+  QCOMPARE(ShortcutRules::actionFor(userShortcuts, "Ctrl+X", true), QString("folderCut"));
+}
+
+void WynpixTests::actionManager_migratesFolderCutForVersion10Shortcuts() {
+  constexpr int kStoredVersionBeforeFolderCut = 10;
+  const ShortcutMap defaults = {
+      {"Ctrl+X", "folderCut"}
+  };
+  ShortcutMap storedShortcuts = {
+      {"Ctrl+X", "crop"}
+  };
+
+  QVERIFY(ShortcutRules::migrateShortcuts(
+      defaults, kStoredVersionBeforeFolderCut,
+      ActionManager::kCurrentShortcutsVersion, storedShortcuts));
+  QVERIFY(storedShortcuts.contains("Ctrl+X", "crop"));
+  QVERIFY(storedShortcuts.contains("Ctrl+X", "folderCut"));
+  QCOMPARE(ShortcutRules::actionFor(storedShortcuts, "Ctrl+X", false),
+           QString("crop"));
+  QCOMPARE(ShortcutRules::actionFor(storedShortcuts, "Ctrl+X", true),
+           QString("folderCut"));
 }
 
 void WynpixTests::actionManager_actionFor_extendsASelectionMoveWithShift() {

@@ -45,6 +45,16 @@ ClipboardInspection inspectClipboardMimeData(const QMimeData *mimeData) {
     }
     result.hasLocalFiles = !result.localPaths.isEmpty();
 
+    const QByteArray sourcePathData = mimeData->data(kWynpixSourcePathMimeType);
+    if (!sourcePathData.isEmpty()) {
+        const QString sourcePath = QDir::cleanPath(QString::fromUtf8(sourcePathData));
+        const QFileInfo sourceInfo(sourcePath);
+        if (sourceInfo.exists() && sourceInfo.isFile()) {
+            result.hasSourceFile = true;
+            result.sourcePath = sourceInfo.absoluteFilePath();
+        }
+    }
+
     QByteArray effectData = mimeData->data(kWinPreferredDropEffectFormat);
     if (effectData.isEmpty())
         effectData = mimeData->data(kPreferredDropEffectFormat);

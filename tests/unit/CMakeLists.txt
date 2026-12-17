@@ -96,6 +96,7 @@ qt_add_executable(wynpix_tests
     # FileOperations and batch conflict resolution (tst_fileoperations.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/utils/fileoperations.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/fileoptask/fileopresolution.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/fileoptask/fileoptaskrunnable.cpp"
     # TrashUndoController and RecycleBinStaThread (tst_trashundo.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/components/trashundo/trashundocontroller.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/winrecyclebin.cpp"

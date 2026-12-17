@@ -1,6 +1,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QCoreApplication>
 #include <QImage>
 #include <QMimeData>
 #include <QRegularExpression>
@@ -70,6 +71,7 @@ public:
 private:
     std::unique_ptr<QMimeData> mData;
 };
+
 } // namespace
 
 class ClipboardTests final : public QObject {
@@ -156,6 +158,136 @@ private slots:
             u"application/x-qt-windows-mime;value=\"Preferred DropEffect\""_s));
     }
 
+    void cutPathsSetsMoveDropEffectForFilesAndDirectories() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString folder = root.filePath(u"folder"_s);
+        const QString file = root.filePath(u"file.jpg"_s);
+        QVERIFY(QDir().mkpath(folder));
+        QVERIFY(writeBytes(file, "file-bytes"));
+
+        auto port = std::make_unique<FakeClipboardPort>();
+        FakeClipboardPort *clipboard = port.get();
+        ClipboardController controller(ClipboardTransferBackend{}, std::move(port));
+
+        controller.cutPathsToClipboard({folder, file});
+
+        const ClipboardInspection inspection =
+            inspectClipboardMimeData(clipboard->mimeData());
+        QVERIFY(inspection.hasLocalFiles);
+        QCOMPARE(inspection.localPaths.size(), 2);
+        QCOMPARE(inspection.dropEffect, ClipboardDropEffect::Move);
+    }
+
+    void pathNotificationsMatchSelectedItemKinds_data() {
+        QTest::addColumn<bool>("isCut");
+        QTest::addColumn<int>("fileCount");
+        QTest::addColumn<int>("folderCount");
+        QTest::addColumn<QString>("expectedSource");
+        QTest::addColumn<int>("pluralCount");
+
+        QTest::newRow("copy one file") << false << 1 << 0 << QString("File copied") << -1;
+        QTest::newRow("copy multiple files") << false << 2 << 0
+                                             << QString("%n file(s) copied") << 2;
+        QTest::newRow("copy one folder") << false << 0 << 1 << QString("Folder copied") << -1;
+        QTest::newRow("copy multiple folders") << false << 0 << 2
+                                               << QString("%n folder(s) copied") << 2;
+        QTest::newRow("copy mixed selection") << false << 1 << 1
+                                              << QString("%n item(s) copied") << 2;
+        QTest::newRow("cut one file") << true << 1 << 0 << QString("File cut") << -1;
+        QTest::newRow("cut multiple files") << true << 2 << 0
+                                            << QString("%n file(s) cut") << 2;
+        QTest::newRow("cut one folder") << true << 0 << 1 << QString("Folder cut") << -1;
+        QTest::newRow("cut multiple folders") << true << 0 << 2
+                                              << QString("%n folder(s) cut") << 2;
+        QTest::newRow("cut mixed selection") << true << 1 << 1
+                                             << QString("%n item(s) cut") << 2;
+    }
+
+    void pathNotificationsMatchSelectedItemKinds() {
+        QFETCH(bool, isCut);
+        QFETCH(int, fileCount);
+        QFETCH(int, folderCount);
+        QFETCH(QString, expectedSource);
+        QFETCH(int, pluralCount);
+
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QList<QString> paths;
+        for (int i = 0; i < fileCount; ++i) {
+            const QString path = root.filePath(u"file_%1.jpg"_s.arg(i));
+            QVERIFY(writeBytes(path, "file"));
+            paths.append(path);
+        }
+        for (int i = 0; i < folderCount; ++i) {
+            const QString path = root.filePath(u"folder_%1"_s.arg(i));
+            QVERIFY(QDir().mkpath(path));
+            paths.append(path);
+        }
+        paths.append(root.filePath(u"missing"_s));
+        if (!paths.isEmpty())
+            paths.append(paths.constFirst());
+
+        auto port = std::make_unique<FakeClipboardPort>();
+        ClipboardController controller(ClipboardTransferBackend{}, std::move(port));
+        QSignalSpy notificationSpy(&controller, &ClipboardController::notificationRequested);
+
+        if (isCut)
+            controller.cutPathsToClipboard(paths);
+        else
+            controller.copyPathsToClipboard(paths);
+
+        QCOMPARE(notificationSpy.count(), 1);
+        const NotificationRequest notification =
+            notificationSpy.first().first().value<NotificationRequest>();
+        QCOMPARE(notification.kind, NotificationKind::Info);
+        const QByteArray expectedSourceUtf8 = expectedSource.toUtf8();
+        const QString expected = QCoreApplication::translate(
+            "ClipboardController", expectedSourceUtf8.constData(), nullptr, pluralCount);
+        QCOMPARE(notification.text, expected);
+    }
+
+    void copyImageRetainsRasterAndPasteCopiesTheOriginalPath() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString sourcePath = root.filePath(u"source.jxl"_s);
+        const QString destination = root.filePath(u"destination"_s);
+        QVERIFY(writeBytes(sourcePath, "original-jxl-bytes"));
+        QVERIFY(QDir().mkpath(destination));
+
+        auto port = std::make_unique<FakeClipboardPort>();
+        FakeClipboardPort *clipboard = port.get();
+        QList<QString> copiedPaths;
+        int savedImageCount = 0;
+        ClipboardController controller(
+            ClipboardTransferBackend{
+                .startCopy = [&](QList<QString> paths, QString) {
+                    copiedPaths = std::move(paths);
+                    return quint64(1);
+                },
+                .registerCreatedFile = [&](const QString &) { ++savedImageCount; },
+                .createImagePayload = [&](const std::shared_ptr<Image> &) {
+                    auto mimeData = std::make_unique<QMimeData>();
+                    QImage raster(2, 2, QImage::Format_ARGB32);
+                    raster.fill(Qt::blue);
+                    mimeData->setImageData(raster);
+                    return MimePayloadResult{MimePayloadError::None,
+                                             std::move(mimeData)};
+                },
+            },
+            std::move(port));
+
+        controller.copyImageToClipboard({}, sourcePath);
+
+        QVERIFY(clipboard->mimeData()->hasImage());
+        QVERIFY(!clipboard->mimeData()->hasUrls());
+        QVERIFY(clipboard->mimeData()->hasFormat(kWynpixSourcePathMimeType));
+        QVERIFY(controller.pasteIntoDirectory(destination, 90));
+        QCOMPARE(copiedPaths, QList<QString>{QDir::cleanPath(sourcePath)});
+        QCOMPARE(savedImageCount, 0);
+        QVERIFY(clipboard->mimeData()->hasImage());
+    }
+
     void pasteValidatesDestinationFolderAndPermissions() {
         QTemporaryDir root;
         QVERIFY(root.isValid());
@@ -209,18 +341,22 @@ private slots:
         const QString cutFile = QDir(srcDir).filePath(u"cut.png"_s);
         const QString emptyCutDir = QDir(srcDir).filePath(u"empty_folder"_s);
         const QString sameDirFile = QDir(dstDir).filePath(u"already_here.png"_s);
+        const QString sameDirFolder = QDir(dstDir).filePath(u"already_here_folder"_s);
         QVERIFY(writeBytes(cutFile, "cut-bytes"));
         QVERIFY(QDir().mkpath(emptyCutDir));
         QVERIFY(writeBytes(sameDirFile, "stay-bytes"));
+        QVERIFY(QDir().mkpath(sameDirFolder));
 
         auto port = std::make_unique<FakeClipboardPort>();
         FakeClipboardPort *clipboard = port.get();
 
         quint64 nextId = 10;
         QList<QString> movedPaths;
+        int startMoveCalls = 0;
         ClipboardController controller(
             ClipboardTransferBackend{
                 .startMove = [&](QList<QString> paths, QString) {
+                    ++startMoveCalls;
                     movedPaths = std::move(paths);
                     return nextId++;
                 },
@@ -229,11 +365,13 @@ private slots:
 
         // Cutting a file that is already in dstDir is a safe no-op.
         auto *sameDirMime = new QMimeData();
-        sameDirMime->setUrls({QUrl::fromLocalFile(sameDirFile)});
+        sameDirMime->setUrls(
+            {QUrl::fromLocalFile(sameDirFile), QUrl::fromLocalFile(sameDirFolder)});
         setDropEffect(*sameDirMime, 2u);
         clipboard->setMimeData(sameDirMime);
         QVERIFY(!controller.pasteIntoDirectory(dstDir, 90));
         QVERIFY(movedPaths.isEmpty());
+        QCOMPARE(startMoveCalls, 0);
         QVERIFY(clipboard->mimeData() && clipboard->mimeData()->hasUrls());
 
         // Cutting src/cut.png + dst/already_here.png into dst only moves src/cut.png.
@@ -273,6 +411,10 @@ private slots:
             .isMove = true,
         });
         QVERIFY(!inspectClipboardMimeData(clipboard->mimeData()).canPaste());
+        const int moveCallsAfterCompletion = startMoveCalls;
+        QVERIFY(!controller.pasteIntoDirectory(dstDir, 90));
+        QCOMPARE(startMoveCalls, moveCallsAfterCompletion);
+        QCOMPARE(movedPaths, QList<QString>{QDir::cleanPath(emptyCutDir)});
 
         // If clipboard changes before completion, the new clipboard is preserved.
         auto *moveMime2 = new QMimeData();

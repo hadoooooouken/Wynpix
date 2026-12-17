@@ -1,10 +1,20 @@
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QMimeData>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 
+#include <memory>
+#include <utility>
+
+#include "components/clipboard/clipboardcontroller.h"
 #include "components/fileoptask/fileopresolution.h"
+#include "components/fileoptask/fileoptaskrunnable.h"
 #include "testsuites.h"
+#include "utils/clipboardpayload.h"
 #include "utils/fileoperations.h"
 
 namespace {
@@ -23,6 +33,65 @@ QByteArray readBytes(const QString &filePath) {
         return {};
     return file.readAll();
 }
+
+bool makeNestedTree(const QString &root, const QByteArray &rootFile,
+                    const QByteArray &nestedFile) {
+    const QString nested = QDir(root).filePath(u"nested/deeper"_s);
+    return QDir().mkpath(nested) &&
+           writeBytes(QDir(root).filePath(u"root.bin"_s), rootFile) &&
+           writeBytes(QDir(nested).filePath(u"nested.bin"_s), nestedFile);
+}
+
+FileOperationTaskBackend filesystemTaskBackend() {
+    return {
+        .resolveFileReplace = [](const FileReplaceRequest &) {
+            return FileReplaceDecision{.action = FileReplaceAction::Skip};
+        },
+        .moveFile = [](const QString &source, const QString &destination,
+                       const QString &name, bool force) {
+            FileOpResult result = FileOpResult::OTHER_ERROR;
+            FileOperations::moveFileTo(source, destination, name, force, result);
+            return result;
+        },
+        .removeDir = [](const QString &path) {
+            FileOpResult result = FileOpResult::OTHER_ERROR;
+            FileOperations::removeDir(path, false, result);
+            return result;
+        },
+    };
+}
+
+FileOpSummary runFileOperation(const QString &source, const QString &destination,
+                               bool isMove) {
+    FileOpTaskNotifier notifier;
+    FileOpSummary summary;
+    QObject::connect(&notifier, &FileOpTaskNotifier::operationFinished,
+                     [&summary](FileOpSummary result) { summary = std::move(result); });
+
+    FileOperationTask task(
+        {.requestId = 1,
+         .paths = {source},
+         .destDirectory = destination,
+         .isMove = isMove},
+        filesystemTaskBackend(), notifier,
+        std::make_shared<std::atomic<bool>>(false));
+    task.run();
+    return summary;
+}
+
+class TestClipboardPort final : public IClipboardPort {
+public:
+    [[nodiscard]] const QMimeData *mimeData() const override {
+        return mData.get();
+    }
+
+    void setMimeData(QMimeData *data) override { mData.reset(data); }
+    [[nodiscard]] QImage image() const override { return {}; }
+    void clear() override { mData.reset(); }
+
+private:
+    std::unique_ptr<QMimeData> mData;
+};
 } // namespace
 
 class FileOperationsTests final : public QObject {
@@ -313,6 +382,133 @@ private slots:
         QCOMPARE(resolveSameDirectoryCopyName(subDir, dir, TargetEntryKind::Directory),
                  u"album (2)"_s);
         QVERIFY(resolveSameDirectoryCopyName(srcFile, root.path(), TargetEntryKind::File).isEmpty());
+    }
+
+    void fileOperationTaskRecursivelyCopiesAndMovesRealDirectories() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString copySource = root.filePath(u"copy_source"_s);
+        const QString moveSource = root.filePath(u"move_source"_s);
+        const QString copyDestination = root.filePath(u"copy_destination"_s);
+        const QString moveDestination = root.filePath(u"move_destination"_s);
+        QVERIFY(makeNestedTree(copySource, "copy-root", "copy-nested"));
+        QVERIFY(makeNestedTree(moveSource, "move-root", "move-nested"));
+        QVERIFY(QDir().mkpath(copyDestination));
+        QVERIFY(QDir().mkpath(moveDestination));
+
+        const FileOpSummary copySummary =
+            runFileOperation(copySource, copyDestination, false);
+        QCOMPARE(copySummary.errorCount, 0);
+        QCOMPARE(copySummary.itemsProcessed(), 5);
+        QCOMPARE(readBytes(QDir(copyDestination).filePath(u"copy_source/root.bin"_s)),
+                 QByteArray("copy-root"));
+        QCOMPARE(readBytes(QDir(copyDestination)
+                               .filePath(u"copy_source/nested/deeper/nested.bin"_s)),
+                 QByteArray("copy-nested"));
+        QVERIFY(QFileInfo(copySource).isDir());
+
+        const FileOpSummary moveSummary =
+            runFileOperation(moveSource, moveDestination, true);
+        QCOMPARE(moveSummary.errorCount, 0);
+        QCOMPARE(moveSummary.itemsProcessed(), 5);
+        QCOMPARE(readBytes(QDir(moveDestination).filePath(u"move_source/root.bin"_s)),
+                 QByteArray("move-root"));
+        QCOMPARE(readBytes(QDir(moveDestination)
+                               .filePath(u"move_source/nested/deeper/nested.bin"_s)),
+                 QByteArray("move-nested"));
+        QVERIFY(!QFileInfo::exists(moveSource));
+    }
+
+    void fileOperationTaskRejectsDirectorySelfAndDescendantTargets() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString source = root.filePath(u"source"_s);
+        const QString descendant = QDir(source).filePath(u"inside"_s);
+        QVERIFY(makeNestedTree(source, "keep-root", "keep-nested"));
+        QVERIFY(QDir().mkpath(descendant));
+
+        QCOMPARE(runFileOperation(source, source, false).errorCount, 1);
+        QCOMPARE(runFileOperation(source, descendant, false).errorCount, 1);
+        const FileOpSummary sameDirMoveSummary = runFileOperation(source, source, true);
+        QCOMPARE(sameDirMoveSummary.errorCount, 1);
+        QCOMPARE(sameDirMoveSummary.itemsProcessed(), 0);
+
+        QCOMPARE(runFileOperation(source, descendant, true).errorCount, 1);
+
+        QCOMPARE(readBytes(QDir(source).filePath(u"root.bin"_s)), QByteArray("keep-root"));
+        QCOMPARE(readBytes(QDir(source).filePath(u"nested/deeper/nested.bin"_s)),
+                 QByteArray("keep-nested"));
+        QVERIFY(!QFileInfo::exists(QDir(descendant).filePath(u"source"_s)));
+    }
+
+    void fileOperationTaskDoesNotRunGuiCallbackAfterContextDestruction() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString sourceDir = root.filePath(u"source"_s);
+        const QString destination = root.filePath(u"destination"_s);
+        QVERIFY(QDir().mkpath(sourceDir));
+        QVERIFY(QDir().mkpath(destination));
+        const QString source = QDir(sourceDir).filePath(u"file.bin"_s);
+        QVERIFY(writeBytes(source, "keep-file"));
+
+        auto context = std::make_unique<QObject>();
+        FileOperationTaskBackend backend = filesystemTaskBackend();
+        backend.marshalToGuiThread = true;
+        backend.guiContext = context.get();
+        int moveCallbackCount = 0;
+        backend.moveFile = [&moveCallbackCount](const QString &, const QString &,
+                                                const QString &, bool) {
+            ++moveCallbackCount;
+            return FileOpResult::SUCCESS;
+        };
+        context.reset();
+
+        FileOpTaskNotifier notifier;
+        FileOpSummary summary;
+        QObject::connect(&notifier, &FileOpTaskNotifier::operationFinished,
+                         [&summary](FileOpSummary result) { summary = std::move(result); });
+        FileOperationTask task(
+            {.requestId = 1, .paths = {source}, .destDirectory = destination, .isMove = true},
+            std::move(backend), notifier,
+            std::make_shared<std::atomic<bool>>(false));
+        task.run();
+
+        QCOMPARE(moveCallbackCount, 0);
+        QCOMPARE(summary.errorCount, 1);
+        QVERIFY(QFileInfo::exists(source));
+    }
+
+    void cutAndPasteDirectoryIntoItsParentIsANoOpOnDisk() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString destination = root.filePath(u"destination"_s);
+        const QString source = QDir(destination).filePath(u"folder"_s);
+        QVERIFY(makeNestedTree(source, "keep-root", "keep-nested"));
+        QVERIFY(QDir().mkpath(destination));
+
+        auto clipboardPort = std::make_unique<TestClipboardPort>();
+        TestClipboardPort *clipboard = clipboardPort.get();
+        int startMoveCalls = 0;
+        ClipboardController clipboardController(
+            ClipboardTransferBackend{
+                .startMove = [&startMoveCalls](QList<QString>, QString) {
+                    ++startMoveCalls;
+                    return quint64(0);
+                },
+            },
+            std::move(clipboardPort));
+
+        clipboardController.cutPathsToClipboard({source});
+
+        QVERIFY(!clipboardController.pasteIntoDirectory(destination, 90));
+        QCOMPARE(startMoveCalls, 0);
+        QCOMPARE(inspectClipboardMimeData(clipboard->mimeData()).dropEffect,
+                 ClipboardDropEffect::Move);
+        QVERIFY(QFileInfo(source).isDir());
+        QCOMPARE(readBytes(QDir(source).filePath(u"root.bin"_s)), QByteArray("keep-root"));
+        QCOMPARE(readBytes(QDir(source).filePath(u"nested/deeper/nested.bin"_s)),
+                 QByteArray("keep-nested"));
+        QVERIFY(clipboard->mimeData() && clipboard->mimeData()->hasUrls());
     }
 };
 

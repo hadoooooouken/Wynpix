@@ -249,6 +249,7 @@ private slots:
     void reloadImage();
     void reloadImage(QString fileName);
     void copyFileClipboard();
+    void folderCut();
     void copyPathClipboard();
     void pasteFromClipboard();
     void openFromClipboard();

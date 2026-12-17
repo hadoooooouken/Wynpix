@@ -224,6 +224,7 @@ void Actions::init() {
   add(u"folderTab8"_s, QT_TRANSLATE_NOOP("Actions", "Switch to tab 8"), ActionCategory::FolderView, ActionGroup::Navigation);
   add(u"folderTab9"_s, QT_TRANSLATE_NOOP("Actions", "Switch to last tab"), ActionCategory::FolderView, ActionGroup::Navigation);
   add(u"folderToggleFullscreen"_s, QT_TRANSLATE_NOOP("Actions", "Toggle fullscreen"), ActionCategory::FolderView, ActionGroup::View);
+  add(u"folderCut"_s, QT_TRANSLATE_NOOP("Actions", "Cut selected items"), ActionCategory::FolderView, ActionGroup::Clipboard);
   addSelectionMove(u"folderMoveLeft"_s, QT_TRANSLATE_NOOP("Actions", "Move selection left"));
   addSelectionMove(u"folderMoveRight"_s, QT_TRANSLATE_NOOP("Actions", "Move selection right"));
   addSelectionMove(u"folderMoveUp"_s, QT_TRANSLATE_NOOP("Actions", "Move selection up"));

@@ -76,6 +76,11 @@ ClipboardController::ClipboardController(ClipboardTransferBackend backend,
 }
 
 void ClipboardController::copyImageToClipboard(const std::shared_ptr<Image> &image) {
+    copyImageToClipboard(image, {});
+}
+
+void ClipboardController::copyImageToClipboard(const std::shared_ptr<Image> &image,
+                                               const QString &sourcePath) {
     if (!mBackend.createImagePayload)
         return;
 
@@ -89,6 +94,10 @@ void ClipboardController::copyImageToClipboard(const std::shared_ptr<Image> &ima
         return;
 
     QMimeData *mimeData = payloadResult.mimeData.release();
+    const QFileInfo sourceInfo(sourcePath);
+    if (!sourcePath.isEmpty() && sourceInfo.exists() && sourceInfo.isFile()) {
+        mimeData->setData(kWynpixSourcePathMimeType, sourcePath.toUtf8());
+    }
     // mimeData->text() should already contain a file URL.
     const QByteArray gnomeFormat =
         QByteArray("copy\n").append(QUrl(mimeData->text()).toEncoded());
@@ -101,21 +110,37 @@ void ClipboardController::copyImageToClipboard(const std::shared_ptr<Image> &ima
 }
 
 void ClipboardController::copyPathsToClipboard(const QList<QString> &paths) {
+    setPathsToClipboard(paths, ClipboardDropEffect::Copy);
+}
+
+void ClipboardController::cutPathsToClipboard(const QList<QString> &paths) {
+    setPathsToClipboard(paths, ClipboardDropEffect::Move);
+}
+
+void ClipboardController::setPathsToClipboard(const QList<QString> &paths,
+                                              ClipboardDropEffect dropEffect) {
     QList<QUrl> urlList;
     QSet<QString> seenPaths;
+    int fileCount = 0;
+    int folderCount = 0;
     urlList.reserve(paths.size());
 
     for (const QString &path : paths) {
         if (path.isEmpty())
             continue;
         const QString cleanPath = QDir::cleanPath(path);
-        if (!QFileInfo::exists(cleanPath))
+        const QFileInfo pathInfo(cleanPath);
+        if (!pathInfo.exists())
             continue;
         const QString dedupeKey = cleanPath.toLower();
         if (seenPaths.contains(dedupeKey))
             continue;
         seenPaths.insert(dedupeKey);
         urlList.append(QUrl::fromLocalFile(cleanPath));
+        if (pathInfo.isDir())
+            ++folderCount;
+        else
+            ++fileCount;
     }
 
     if (urlList.isEmpty())
@@ -126,13 +151,27 @@ void ClipboardController::copyPathsToClipboard(const QList<QString> &paths) {
 
     auto mimeData = std::make_unique<QMimeData>();
     mimeData->setUrls(urlList);
-    attachClipboardDropEffect(*mimeData, ClipboardDropEffect::Copy);
+    attachClipboardDropEffect(*mimeData, dropEffect);
     mClipboard->setMimeData(mimeData.release());
 
-    const QString message =
-        urlList.size() == 1
-            ? tr("File copied")
-            : tr("%n file(s) copied", "", static_cast<int>(urlList.size()));
+    const bool isCut = dropEffect == ClipboardDropEffect::Move;
+    const int itemCount = static_cast<int>(urlList.size());
+    QString message;
+    if (fileCount > 0 && folderCount > 0) {
+        message = isCut ? tr("%n item(s) cut", "", itemCount)
+                        : tr("%n item(s) copied", "", itemCount);
+    } else if (folderCount > 0) {
+        if (folderCount == 1)
+            message = isCut ? tr("Folder cut") : tr("Folder copied");
+        else
+            message = isCut ? tr("%n folder(s) cut", "", folderCount)
+                            : tr("%n folder(s) copied", "", folderCount);
+    } else if (fileCount == 1) {
+        message = isCut ? tr("File cut") : tr("File copied");
+    } else {
+        message = isCut ? tr("%n file(s) cut", "", fileCount)
+                        : tr("%n file(s) copied", "", fileCount);
+    }
     emit notificationRequested({message, NotificationKind::Info, std::nullopt});
 }
 
@@ -160,6 +199,11 @@ bool ClipboardController::pasteIntoDirectory(const QString &destDirectory,
 
     if (!validateWritableDirectory(destDirectory))
         return false;
+
+    if (!inspection.hasLocalFiles && inspection.hasSourceFile &&
+        inspection.dropEffect != ClipboardDropEffect::Move) {
+        return pasteLocalPaths({inspection.sourcePath}, false, destDirectory);
+    }
 
     if (inspection.hasLocalFiles) {
         return pasteLocalPaths(
