@@ -203,9 +203,9 @@ void FileOperationTask::run() {
         if (isCancelled())
             break;
         if (request.isMove)
-            processMove(path, request.destDirectory, overwriteFiles);
+            processMove(path, request.destDirectory, overwriteFiles, true);
         else
-            processCopy(path, request.destDirectory, overwriteFiles);
+            processCopy(path, request.destDirectory, overwriteFiles, true);
         if (overwriteFiles.cancels() || isCancelled())
             break;
     }
@@ -217,6 +217,7 @@ void FileOperationTask::run() {
     summary.dirsProcessed = dirsProcessed;
     summary.errorCount = errorCount;
     summary.isMove = request.isMove;
+    summary.affectedDirectories = std::move(affectedDirectories);
     notifier.reportFinished(std::move(summary));
 }
 
@@ -225,7 +226,8 @@ void FileOperationTask::run() {
 // prompt runs on the configured backend context, and errors are
 // reported through FileOpTaskNotifier instead of from this worker thread.
 void FileOperationTask::processCopy(const QString &path, const QString &destDirectory,
-                                    FileReplaceDecision &overwriteFiles) {
+                                    FileReplaceDecision &overwriteFiles,
+                                    bool topLevel) {
     if (isCancelled())
         return;
 
@@ -278,6 +280,14 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
         }
         if (result == FileOpResult::SUCCESS) {
             ++filesProcessed;
+            if (topLevel) {
+                const QString destinationPath =
+                    QDir::cleanPath(QDir(destDirectory).absolutePath());
+                if (!affectedDirectories.contains(destinationPath,
+                                                   Qt::CaseInsensitive)) {
+                    affectedDirectories.append(destinationPath);
+                }
+            }
             notifier.reportProgress({path, filesProcessed, /*isMove=*/false});
         }
         return;
@@ -335,6 +345,11 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
         return;
     }
     ++dirsProcessed;
+    if (topLevel) {
+        const QString targetPath = QDir::cleanPath(dstDir.absolutePath());
+        if (!affectedDirectories.contains(targetPath, Qt::CaseInsensitive))
+            affectedDirectories.append(targetPath);
+    }
     // copy all contents
     QStringList entryList =
         srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot |
@@ -342,7 +357,8 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
     for (const auto &entry : std::as_const(entryList)) {
         if (isCancelled())
             return;
-        processCopy(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(), overwriteFiles);
+        processCopy(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(),
+                    overwriteFiles, false);
         if (overwriteFiles.cancels())
             return;
     }
@@ -352,7 +368,8 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
 // Direct port of the former Core::doInteractiveMove(). The backend marshals
 // model bookkeeping and file-replace prompts to the GUI thread in the app.
 void FileOperationTask::processMove(const QString &path, const QString &destDirectory,
-                                    FileReplaceDecision &overwriteFiles) {
+                                    FileReplaceDecision &overwriteFiles,
+                                    bool topLevel) {
     if (isCancelled())
         return;
 
@@ -392,6 +409,14 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
         }
         if (result == FileOpResult::SUCCESS) {
             ++filesProcessed;
+            if (topLevel) {
+                const QString destinationPath =
+                    QDir::cleanPath(QDir(destDirectory).absolutePath());
+                if (!affectedDirectories.contains(destinationPath,
+                                                   Qt::CaseInsensitive)) {
+                    affectedDirectories.append(destinationPath);
+                }
+            }
             notifier.reportProgress({path, filesProcessed, /*isMove=*/true});
         }
         return;
@@ -437,6 +462,11 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
         qDebug() << "Could not create directory " << dirPath;
         return;
     }
+    if (topLevel) {
+        const QString targetPath = QDir::cleanPath(dstDir.absolutePath());
+        if (!affectedDirectories.contains(targetPath, Qt::CaseInsensitive))
+            affectedDirectories.append(targetPath);
+    }
     // move all contents
     QStringList entryList =
         srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot |
@@ -444,7 +474,8 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
     for (const auto &entry : std::as_const(entryList)) {
         if (isCancelled())
             return;
-        processMove(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(), overwriteFiles);
+        processMove(srcDir.absolutePath() + "/" + entry, dstDir.absolutePath(),
+                    overwriteFiles, false);
         if (overwriteFiles.cancels())
             return;
     }

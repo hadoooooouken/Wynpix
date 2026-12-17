@@ -57,6 +57,7 @@ public:
     void onDirRemoved(QString dirPath, int index);
     void onDirRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onDirAdded(QString dirPath);
+    void refreshFolderThumbnails(const QStringList &folderPaths);
 
     bool showDirs();
     void setShowDirs(bool mode);

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "components/clipboard/clipboardcontroller.h"
+#include "components/foldercoverresolver.h"
 #include "components/fileoptask/fileopresolution.h"
 #include "components/fileoptask/fileoptaskrunnable.h"
 #include "testsuites.h"
@@ -400,6 +401,8 @@ private slots:
             runFileOperation(copySource, copyDestination, false);
         QCOMPARE(copySummary.errorCount, 0);
         QCOMPARE(copySummary.itemsProcessed(), 5);
+        QCOMPARE(copySummary.affectedDirectories,
+                 QStringList{QDir(copyDestination).filePath(u"copy_source"_s)});
         QCOMPARE(readBytes(QDir(copyDestination).filePath(u"copy_source/root.bin"_s)),
                  QByteArray("copy-root"));
         QCOMPARE(readBytes(QDir(copyDestination)
@@ -411,12 +414,87 @@ private slots:
             runFileOperation(moveSource, moveDestination, true);
         QCOMPARE(moveSummary.errorCount, 0);
         QCOMPARE(moveSummary.itemsProcessed(), 5);
+        QCOMPARE(moveSummary.affectedDirectories,
+                 QStringList{QDir(moveDestination).filePath(u"move_source"_s)});
         QCOMPARE(readBytes(QDir(moveDestination).filePath(u"move_source/root.bin"_s)),
                  QByteArray("move-root"));
         QCOMPARE(readBytes(QDir(moveDestination)
                                .filePath(u"move_source/nested/deeper/nested.bin"_s)),
                  QByteArray("move-nested"));
         QVERIFY(!QFileInfo::exists(moveSource));
+    }
+
+    void completedFolderCopyInvalidatesAndRequeriesItsCover() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString source = root.filePath(u"album"_s);
+        const QString destination = root.filePath(u"destination"_s);
+        const QString target = QDir(destination).filePath(u"album"_s);
+        QVERIFY(QDir().mkpath(source));
+        QVERIFY(QDir().mkpath(target));
+        QVERIFY(writeBytes(QDir(source).filePath(u"a-cover.webp"_s), "new"));
+        QVERIFY(writeBytes(QDir(target).filePath(u"z-cover.webp"_s), "existing"));
+
+        FolderCoverResolver resolver;
+        QList<FolderCoverResult> results;
+        connect(&resolver, &FolderCoverResolver::resultReady, &resolver,
+                [&results](FolderCoverResult result) {
+                    results.append(std::move(result));
+                });
+        const FolderCoverRequest request{
+            target, SORT_NAME, QSize(64, 64), 1
+        };
+        resolver.resolve(request);
+        QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
+        QCOMPARE(results.takeFirst().coverPath,
+                 QDir(target).filePath(u"z-cover.webp"_s));
+
+        const FileOpSummary summary = runFileOperation(source, destination, false);
+        QCOMPARE(summary.errorCount, 0);
+        QCOMPARE(summary.affectedDirectories, QStringList{target});
+
+        resolver.invalidate(summary.affectedDirectories.constFirst());
+        resolver.resolve(request);
+        QTRY_COMPARE_WITH_TIMEOUT(results.size(), 1, 5000);
+        const FolderCoverResult refreshed = results.takeFirst();
+        QCOMPARE(refreshed.status, FolderCoverStatus::CoverFound);
+        QCOMPARE(refreshed.coverPath,
+                 QDir(target).filePath(u"a-cover.webp"_s));
+    }
+
+    void sameDirectoryFolderCopyReportsTheRenamedTarget() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString source = root.filePath(u"album"_s);
+        QVERIFY(QDir().mkpath(source));
+        QVERIFY(writeBytes(QDir(source).filePath(u"cover.webp"_s), "image"));
+
+        const FileOpSummary summary = runFileOperation(source, root.path(), false);
+        QCOMPARE(summary.errorCount, 0);
+        QCOMPARE(summary.affectedDirectories.size(), 1);
+        const QString copiedFolder = summary.affectedDirectories.constFirst();
+        QVERIFY(copiedFolder != source);
+        QVERIFY(QFileInfo::exists(
+            QDir(copiedFolder).filePath(u"cover.webp"_s)));
+    }
+
+    void fileCopyReportsDestinationForFolderCoverRefresh() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString sourceDir = root.filePath(u"source"_s);
+        const QString destination = root.filePath(u"album"_s);
+        const QString sourceFile = QDir(sourceDir).filePath(u"cover.webp"_s);
+        QVERIFY(QDir().mkpath(sourceDir));
+        QVERIFY(QDir().mkpath(destination));
+        QVERIFY(writeBytes(sourceFile, "cover"));
+
+        const FileOpSummary summary =
+            runFileOperation(sourceFile, destination, false);
+        QCOMPARE(summary.errorCount, 0);
+        QCOMPARE(summary.filesProcessed, 1);
+        QCOMPARE(summary.affectedDirectories, QStringList{destination});
+        QCOMPARE(readBytes(QDir(destination).filePath(u"cover.webp"_s)),
+                 QByteArray("cover"));
     }
 
     void fileOperationTaskRejectsDirectorySelfAndDescendantTargets() {

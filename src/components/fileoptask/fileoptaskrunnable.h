@@ -59,9 +59,9 @@ public:
 
 private:
     void processCopy(const QString &path, const QString &destDirectory,
-                     FileReplaceDecision &overwriteFiles);
+                     FileReplaceDecision &overwriteFiles, bool topLevel);
     void processMove(const QString &path, const QString &destDirectory,
-                     FileReplaceDecision &overwriteFiles);
+                     FileReplaceDecision &overwriteFiles, bool topLevel);
     [[nodiscard]] bool isCancelled() const;
     // Runs the replace callback on its configured context.
     [[nodiscard]] FileReplaceDecision requestReplaceDecision(
@@ -80,4 +80,5 @@ private:
     int filesProcessed = 0;
     int dirsProcessed = 0;
     int errorCount = 0;
+    QStringList affectedDirectories;
 };

@@ -3,6 +3,7 @@
 #include <QList>
 #include <QMetaType>
 #include <QString>
+#include <QStringList>
 
 // A single copy/move request submitted to FileOpController. paths are the
 // top-level items the person selected (files and/or directories); directory
@@ -35,6 +36,7 @@ struct FileOpSummary {
     int dirsProcessed = 0;
     int errorCount = 0;
     bool isMove = false;
+    QStringList affectedDirectories;
 
     [[nodiscard]] int itemsProcessed() const noexcept {
         return filesProcessed + dirsProcessed;

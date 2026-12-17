@@ -375,6 +375,63 @@ void DirectoryPresenter::onDirAdded(QString dirPath) {
   view->setDirCount(model->dirCount());
 }
 
+void DirectoryPresenter::refreshFolderThumbnails(
+    const QStringList &folderPaths) {
+  QHash<QString, QString> affectedPaths;
+  for (const QString &folderPath : folderPaths) {
+    const QString folderKey = thumbnailPathKey(folderPath);
+    if (folderKey.isEmpty() || affectedPaths.contains(folderKey))
+      continue;
+
+    affectedPaths.insert(folderKey, folderPath);
+    folderCoverResolver->invalidate(folderPath);
+  }
+  if (affectedPaths.isEmpty())
+    return;
+
+  QList<QPair<QString, QSize>> pendingFolderRequests;
+  QHash<QString, bool> foldersWithRequests;
+  for (const PendingFolderResolveKey &pending :
+       std::as_const(pendingFolderResolves)) {
+    const auto path = affectedPaths.constFind(pending.folderKey);
+    if (path != affectedPaths.cend()) {
+      foldersWithRequests.insert(pending.folderKey, true);
+      const QPair<QString, QSize> request{path.value(), pending.targetSize};
+      if (!pendingFolderRequests.contains(request))
+        pendingFolderRequests.append(request);
+    }
+  }
+  for (const QList<PendingFolderThumbnail> &tasks :
+       std::as_const(dirThumbnailTasks)) {
+    for (const PendingFolderThumbnail &task : tasks) {
+      const auto path =
+          affectedPaths.constFind(thumbnailPathKey(task.folderPath));
+      if (path != affectedPaths.cend()) {
+        foldersWithRequests.insert(path.key(), true);
+        const QPair<QString, QSize> request{path.value(), task.targetSize};
+        if (!pendingFolderRequests.contains(request))
+          pendingFolderRequests.append(request);
+      }
+    }
+  }
+  for (const QPair<QString, QSize> &request :
+       std::as_const(pendingFolderRequests)) {
+    cancelFolderThumbnail(request.first, request.second);
+  }
+
+  if (!view || !model || !mShowDirs)
+    return;
+  for (const QString &folderPath : std::as_const(affectedPaths)) {
+    const QString folderKey = thumbnailPathKey(folderPath);
+    const int directoryIndex = directoryIndexForPath(folderPath);
+    if (directoryIndex >= 0 &&
+        (view->hasThumbnail(directoryIndex) ||
+         foldersWithRequests.contains(folderKey))) {
+      view->reloadItem(directoryIndex);
+    }
+  }
+}
+
 bool DirectoryPresenter::showDirs() { return mShowDirs; }
 
 void DirectoryPresenter::setShowDirs(bool mode) {

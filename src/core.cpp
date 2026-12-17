@@ -1745,6 +1745,7 @@ void Core::onFileOpProgress(FileOpProgress progress) {
 }
 
 void Core::onFileOpFinished(FileOpSummary summary) {
+  folderViewPresenter.refreshFolderThumbnails(summary.affectedDirectories);
   if (summary.cancelled ||
       (summary.itemsProcessed() == 0 && summary.errorCount == 0)) {
     ui.notifications.hideNotifications();
