@@ -163,6 +163,13 @@ Settings *Settings::getInstance() {
 //------------------------------------------------------------------------------
 void Settings::init() {
   setupCache();
+  connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged,
+          this, [this](Qt::ColorScheme colorScheme) {
+            if (themeMode() != THEME_AUTO)
+              return;
+            loadThemeForSystemColorScheme(colorScheme);
+            sendChangeNotification();
+          });
   loadTheme();
 }
 //------------------------------------------------------------------------------
@@ -252,12 +259,16 @@ qint64 Settings::thumbnailCacheMaxEntries() {
 QString Settings::tmpDir() { return mTmpDir->path() + "/"; }
 //------------------------------------------------------------------------------
 void Settings::loadTheme() {
+  loadThemeForSystemColorScheme(QGuiApplication::styleHints()->colorScheme());
+}
+
+void Settings::loadThemeForSystemColorScheme(Qt::ColorScheme colorScheme) {
   ThemeMode mode = themeMode();
   ColorSchemes baseSchemeName = COLORS_DARK; // Default to dark
 
   switch (mode) {
   case THEME_AUTO:
-    if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) {
+    if (colorScheme == Qt::ColorScheme::Dark) {
       baseSchemeName = COLORS_DARK;
     } else {
       baseSchemeName = COLORS_LIGHT;

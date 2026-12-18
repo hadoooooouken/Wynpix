@@ -156,6 +156,8 @@ add_executable(wynpix
     apptranslator.cpp
     appversion.cpp
     core.cpp
+    gui/windowthemesynchronizer.cpp
+    gui/windowthemesynchronizer.h
     main.cpp
     settings.cpp
     themestore.cpp

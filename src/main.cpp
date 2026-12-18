@@ -24,6 +24,7 @@
 #include "components/singleinstance/singleinstancechannel.h"
 #include "core.h"
 #include "gui/quick/quickuihost.h"
+#include "gui/windowthemesynchronizer.h"
 #include "settings.h"
 #include "utils/cmdoptionsrunner.h"
 #include "utils/startuptiming.h"
@@ -193,6 +194,8 @@ int main(int argc, char *argv[]) {
 
     // Primary instance, initialize all services
     startServices(AppServices::Scope::All);
+
+    WindowThemeSynchronizer windowThemeSynchronizer(*settings);
 
     // Closing the window may only suspend to standby; the exit action quits.
     QGuiApplication::setQuitOnLastWindowClosed(false);

@@ -378,6 +378,7 @@ private:
   QColor mLastCustomAccent;
 
   void setupCache();
+  void loadThemeForSystemColorScheme(Qt::ColorScheme colorScheme);
 
   void initCache();
 

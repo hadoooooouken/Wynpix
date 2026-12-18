@@ -549,6 +549,36 @@ private slots:
     QCOMPARE(mSettings->colorScheme().background, QColor(Qt::black));
   }
 
+  void autoThemeFollowsSystemColorSchemeChanges() {
+    const ThemeMode originalThemeMode = mSettings->themeMode();
+    constexpr Qt::ColorScheme firstColorScheme = Qt::ColorScheme::Light;
+    constexpr Qt::ColorScheme secondColorScheme = Qt::ColorScheme::Dark;
+
+    mSettings->setThemeMode(THEME_AUTO);
+    const bool firstSignalInvoked = QMetaObject::invokeMethod(
+        QGuiApplication::styleHints(), "colorSchemeChanged", Qt::DirectConnection,
+        Q_ARG(Qt::ColorScheme, firstColorScheme));
+    const int firstTheme = mSettings->colorScheme().tid;
+    const bool secondSignalInvoked = QMetaObject::invokeMethod(
+        QGuiApplication::styleHints(), "colorSchemeChanged", Qt::DirectConnection,
+        Q_ARG(Qt::ColorScheme, secondColorScheme));
+    const int secondTheme = mSettings->colorScheme().tid;
+
+    mSettings->setThemeMode(originalThemeMode);
+    mSettings->loadTheme();
+
+    QVERIFY(firstSignalInvoked);
+    QVERIFY(secondSignalInvoked);
+    QCOMPARE(firstTheme,
+             static_cast<int>(firstColorScheme == Qt::ColorScheme::Dark
+                                  ? COLORS_DARK
+                                  : COLORS_LIGHT));
+    QCOMPARE(secondTheme,
+             static_cast<int>(secondColorScheme == Qt::ColorScheme::Dark
+                                  ? COLORS_DARK
+                                  : COLORS_LIGHT));
+  }
+
 private:
   static void verifyIni(const ValueSet &set) {
     const QSettings ini(confPath(QCoreApplication::applicationName() + u".ini"_s),
