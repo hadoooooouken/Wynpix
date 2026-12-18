@@ -180,7 +180,7 @@ wynpix/
 | Library | Version | Upstream | Patched | Output |
 |---------|---------|----------|:---:|--------|
 | zlib-ng | 2.3.3 | [zlib-ng/zlib-ng](https://github.com/zlib-ng/zlib-ng) | No | Shared DLL (`zlib1.dll`) |
-| libjpeg-turbo | 3.2.0 | [libjpeg-turbo/libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) | No | Shared DLL (`jpeg62.dll`) |
+| libjpeg-turbo | 3.2.2 | [libjpeg-turbo/libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) | No | Shared DLL (`jpeg62.dll`) |
 | libtiff | 4.7.2 | [libtiff/libtiff](https://gitlab.com/libtiff/libtiff) | No | Static lib |
 | libspng | 0.7.4 | [randy408/libspng](https://github.com/randy408/libspng) | No | Static lib |
 | qtiff.dll | — | Qt plugin | Custom build | Qt image format plugin |
