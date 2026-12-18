@@ -643,6 +643,164 @@ Item {
             tryVerify(() => !places.visible);
         }
 
+        function test_driveShortcutsNavigateAndScrollToDriveRoot() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            const wasBookmarksExpanded = Fixture.folderView.bookmarksExpanded;
+            const previousHeight = root.height;
+            try {
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                tryVerify(() => places.visible && places.width > 0 && places.height > 0);
+                if (!wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                const bookmarkList = findType(places, "QQuickListView");
+                verify(bookmarkList !== null);
+                tryVerify(() => bookmarkList.itemAtIndex(0) !== null);
+                const bookmarkRowBackground = findType(bookmarkList.itemAtIndex(0), "RowBackground");
+                verify(bookmarkRowBackground !== null);
+                const rowBackgroundLeft = bookmarkRowBackground.mapToItem(places, 0, 0).x;
+
+                root.height = 180;
+                if (Fixture.folderView.bookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+
+                const model = Fixture.folderView.folderTree;
+                tryVerify(() => model && model.rowCount() > 0);
+                const shortcuts = findType(places, "QQuickFlow");
+                verify(shortcuts !== null);
+                compare(shortcuts.visible, model.rowCount() > 1);
+                if (model.rowCount() <= 1)
+                    return;
+                let drivePaths = "";
+                let drivePathsStableSince = Date.now();
+                tryVerify(() => {
+                    const paths = [];
+                    for (let i = 0; i < shortcuts.children.length; ++i) {
+                        const child = shortcuts.children[i];
+                        if (child.drivePath !== undefined)
+                            paths.push(child.drivePath);
+                    }
+                    const currentPaths = paths.join("|");
+                    if (currentPaths !== drivePaths) {
+                        drivePaths = currentPaths;
+                        drivePathsStableSince = Date.now();
+                    }
+                    return paths.length === model.rowCount() && paths.length > 1
+                           && Date.now() - drivePathsStableSince >= 250;
+                }, createTimeout, "drive roots did not settle");
+
+                function buttonAtIndex(driveIndex) {
+                    for (let i = 0; i < shortcuts.children.length; ++i) {
+                        const child = shortcuts.children[i];
+                        if (child.index === driveIndex)
+                            return child;
+                    }
+                    return null;
+                }
+
+                const tree = findType(places, "QQuickTreeView");
+                verify(tree !== null);
+                const firstIndex = model.index(0, 0);
+                const secondIndex = model.index(1, 0);
+                const firstButton = buttonAtIndex(0);
+                const secondButton = buttonAtIndex(1);
+                verify(firstButton !== null);
+                verify(secondButton !== null);
+                verify(firstButton.visible && secondButton.visible);
+                verify(firstButton.enabled && secondButton.enabled);
+                verify(firstButton.width >= 30 && secondButton.width >= 30);
+                compare(firstButton.height, 23);
+                compare(secondButton.height, 23);
+                verify(Math.abs(firstButton.mapToItem(places, 0, 0).x - rowBackgroundLeft) <= 1);
+
+                const firstPath = firstButton.drivePath;
+                const secondPath = secondButton.drivePath;
+                const firstNormalizedPath = firstPath.replace(/\\/g, "/").toLowerCase();
+                const secondNormalizedPath = secondPath.replace(/\\/g, "/").toLowerCase();
+                Fixture.populateFolder(40, dirCount, firstPath + "shortcut-test");
+                verify(firstButton.activeDrive);
+                verify(!secondButton.activeDrive);
+                compare(firstButton.background.color, Theme.tokens.rowSelected);
+
+                const firstRow = tree.rowAtIndex(firstIndex);
+                verify(firstRow >= 0);
+                if (!tree.isExpanded(firstRow))
+                    tree.expand(firstRow);
+                tryVerify(() => tree.isExpanded(tree.rowAtIndex(firstIndex)));
+                tryVerify(() => tree.height > 0);
+                tryVerify(() => tree.contentHeight > tree.height);
+                const secondRowBeforeClick = tree.rowAtIndex(secondIndex);
+                verify(secondRowBeforeClick > 0);
+                const maxContentY = Math.max(0, tree.contentHeight - tree.height);
+                const targetContentY = Math.min(secondRowBeforeClick * places.rowHeight,
+                                                 maxContentY);
+                tree.contentY = targetContentY > 0
+                                ? Math.max(0, targetContentY - 2 * places.rowHeight)
+                                : maxContentY;
+                const oldContentY = tree.contentY;
+                verify(Math.abs(oldContentY - targetContentY) >= 1);
+
+                placesDirectorySpy.clear();
+                mouseClick(secondButton);
+                tryVerify(() => placesDirectorySpy.count === 1);
+                compare(placesDirectorySpy.signalArguments[0][0].replace(/\\/g, "/").toLowerCase(),
+                        secondNormalizedPath);
+                compare(tree.selectionModel.currentIndex, secondIndex);
+                tryVerify(() => tree.isExpanded(tree.rowAtIndex(secondIndex)));
+                verify(tree.isExpanded(tree.rowAtIndex(firstIndex)));
+                Fixture.populateFolder(40, dirCount, secondPath + "shortcut-test");
+                verify(secondButton.activeDrive);
+                verify(!firstButton.activeDrive);
+
+                tryVerify(() => tree.rowAtIndex(secondIndex) >= 0
+                                && tree.contentY !== oldContentY, createTimeout,
+                          "contentY did not move: before=" + oldContentY + ", after="
+                          + tree.contentY + ", targetRow=" + tree.rowAtIndex(secondIndex)
+                          + ", target="
+                          + targetContentY + ", max=" + maxContentY);
+                tryVerify(() => {
+                    const row = tree.rowAtIndex(secondIndex);
+                    const targetY = row * places.rowHeight;
+                    const expectedTop = targetY - Math.min(targetY,
+                                                           Math.max(0, tree.contentHeight
+                                                                    - tree.height));
+                    for (let i = 0; i < tree.contentItem.children.length; ++i) {
+                        const item = tree.contentItem.children[i];
+                        if (item.toString().startsWith("TreeRow") && item.row === row
+                                && item.visible) {
+                            const top = item.mapToItem(tree, 0, 0).y;
+                            return Math.abs(top - expectedTop) <= 1;
+                        }
+                    }
+                    return false;
+                });
+
+                placesDirectorySpy.clear();
+                mouseClick(secondButton);
+                tryVerify(() => placesDirectorySpy.count === 1);
+                compare(placesDirectorySpy.signalArguments[0][0].replace(/\\/g, "/").toLowerCase(),
+                        secondNormalizedPath);
+                compare(tree.selectionModel.currentIndex, secondIndex);
+
+                Fixture.populateFolder(40, dirCount, firstPath + "shortcut-test");
+                verify(firstButton.activeDrive);
+                verify(!secondButton.activeDrive);
+                placesDirectorySpy.clear();
+                mouseClick(firstButton);
+                tryVerify(() => placesDirectorySpy.count === 1);
+                compare(placesDirectorySpy.signalArguments[0][0].replace(/\\/g, "/").toLowerCase(),
+                        firstNormalizedPath);
+                compare(tree.selectionModel.currentIndex, firstIndex);
+                verify(tree.isExpanded(tree.rowAtIndex(firstIndex)));
+            } finally {
+                root.height = previousHeight;
+                if (Fixture.folderView.bookmarksExpanded !== wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
+        }
+
         function test_placesPanelMiddleClickOpensBookmarksAndTreeFoldersInNewTab() {
             const places = findType(view, "PlacesPanel");
             verify(places !== null);

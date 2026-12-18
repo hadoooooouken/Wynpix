@@ -145,6 +145,88 @@ Rectangle {
             onHeaderClicked: root.controller.toggleTree()
         }
 
+        Flow {
+            id: driveShortcuts
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: visible ? implicitHeight : 0
+            Layout.leftMargin: root.rowInset
+            Layout.rightMargin: root.rowInset
+            spacing: 4
+            visible: root.controller.treeExpanded && driveRepeater.count > 1
+
+            Repeater {
+                id: driveRepeater
+
+                model: tree.model
+
+                delegate: T.AbstractButton {
+                    id: driveButton
+
+                    required property int index
+                    required property string filePath
+
+                    readonly property string drivePath: filePath
+                    readonly property string driveLetter: drivePath.substring(0, 2)
+                    readonly property bool activeDrive: driveLetter.length > 0
+                                                        && driveLetter.toLowerCase()
+                                                            === root.controller.directoryPath
+                                                                .substring(0, 2).toLowerCase()
+
+                    implicitWidth: Math.max(30, Math.ceil(driveLabel.implicitWidth) + 12)
+                    implicitHeight: 23
+                    focusPolicy: Qt.NoFocus
+                    hoverEnabled: true
+                    onClicked: {
+                        const model = tree.model;
+                        const driveIndex = model.index(index, 0);
+                        const row = tree.rowAtIndex(driveIndex);
+                        if (row >= 0) {
+                            if (!tree.isExpanded(row))
+                                tree.expand(row);
+                            tree.selectionModel.setCurrentIndex(driveIndex,
+                                                                ItemSelectionModel.ClearAndSelect);
+                        }
+                        root.controller.openFolder(driveIndex);
+                        if (row >= 0) {
+                            Qt.callLater(() => {
+                                if (!root || !root.visible || !tree || !tree.visible
+                                        || !driveIndex.valid || tree.model !== model)
+                                    return;
+                                tree.forceLayout();
+                                if (!root || !root.visible || !tree || !tree.visible
+                                        || !driveIndex.valid
+                                        || tree.model !== model)
+                                    return;
+                                const updatedRow = tree.rowAtIndex(driveIndex);
+                                if (updatedRow >= 0)
+                                    tree.positionViewAtRow(updatedRow, TableView.AlignTop);
+                            });
+                        }
+                    }
+
+                    background: Rectangle {
+                        radius: StyleConstants.rowRadius
+                        color: driveButton.down ? Theme.tokens.rowPressed
+                             : driveButton.activeDrive
+                               ? (driveButton.hovered ? Theme.tokens.rowSelectedHover
+                                  : Theme.tokens.rowSelected)
+                             : driveButton.hovered ? Theme.tokens.rowHover
+                             : "transparent"
+                    }
+                    contentItem: Text {
+                        id: driveLabel
+
+                        text: driveButton.driveLetter
+                        color: Theme.tokens.textOnView
+                        font: Theme.fonts.body
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+        }
+
         TreeView {
             id: tree
 
