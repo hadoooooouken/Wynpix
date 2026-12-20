@@ -84,6 +84,16 @@ qt_add_executable(wynpix_tests
     "${WYNPIX_APP_SOURCE_DIR}/gui/settingseditor/settingsvaluemapping.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/settings.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/formatregistry.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/stuff.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/videolauncher.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/utils/winvideothumbnail.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/sourcecontainers/fsentry.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/directorymanager.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/watchers/directorywatcher.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/watchers/watcherevent.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/watchers/watcherworker.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/watchers/windows/windowswatcher.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/directorymanager/watchers/windows/windowsworker.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/script.cpp"
     # The cold-start reveal (tst_coldstartwindow.cpp).
     "${WYNPIX_APP_SOURCE_DIR}/gui/controllers/coldstartwindowcontroller.cpp"
@@ -166,3 +176,47 @@ if(TARGET kimg_cbz AND TARGET kimg_7z AND TARGET kimg_rar)
 endif()
 
 wynpix_configure_test(wynpix_tests)
+
+# wynpix_core_tests links the application sources (except main.cpp/.rc/.qm)
+# to test Core, DirectoryPresenter, and ThumbnailerRunnable directly without
+# stubs for internal components.
+get_target_property(WYNPIX_APP_SOURCES wynpix SOURCES)
+get_target_property(WYNPIX_APP_SOURCE_DIR_PROP wynpix SOURCE_DIR)
+set(WYNPIX_CORE_TEST_SOURCES "")
+foreach(_src IN LISTS WYNPIX_APP_SOURCES)
+    if(IS_ABSOLUTE "${_src}")
+        set(_abs "${_src}")
+    else()
+        set(_abs "${WYNPIX_APP_SOURCE_DIR_PROP}/${_src}")
+    endif()
+    if(_abs MATCHES "(^|/)main\\.cpp$" OR _abs MATCHES "\\.rc$" OR _abs MATCHES "\\.qm$")
+        continue()
+    endif()
+    list(APPEND WYNPIX_CORE_TEST_SOURCES "${_abs}")
+endforeach()
+
+qt_add_executable(wynpix_core_tests
+    tst_core_video.cpp
+    ${WYNPIX_CORE_TEST_SOURCES}
+)
+get_target_property(WYNPIX_APP_INCLUDES wynpix INCLUDE_DIRECTORIES)
+if(WYNPIX_APP_INCLUDES)
+    target_include_directories(wynpix_core_tests PRIVATE ${WYNPIX_APP_INCLUDES})
+endif()
+get_target_property(WYNPIX_APP_DEFS wynpix COMPILE_DEFINITIONS)
+if(WYNPIX_APP_DEFS)
+    target_compile_definitions(wynpix_core_tests PRIVATE ${WYNPIX_APP_DEFS})
+endif()
+get_target_property(WYNPIX_APP_LIBS wynpix LINK_LIBRARIES)
+if(WYNPIX_APP_LIBS)
+    if(EXIV2 AND NOT TARGET Exiv2::exiv2lib)
+        set(ZLIB_ROOT "${PROJECT_SOURCE_DIR}/formats/zlib-ng/${WYNPIX_DEPS_INSTALL_NAME}")
+        find_package(exiv2 REQUIRED CONFIG
+            HINTS "${PROJECT_SOURCE_DIR}/formats/exiv2/${WYNPIX_DEPS_INSTALL_NAME}")
+    endif()
+    target_link_libraries(wynpix_core_tests PRIVATE ${WYNPIX_APP_LIBS})
+endif()
+target_link_libraries(wynpix_core_tests PRIVATE Qt6::Test)
+wynpix_configure_test(wynpix_core_tests)
+set_property(TEST wynpix_core_tests APPEND PROPERTY
+    ENVIRONMENT_MODIFICATION "PATH=path_list_append:$<TARGET_FILE_DIR:wynpix>")

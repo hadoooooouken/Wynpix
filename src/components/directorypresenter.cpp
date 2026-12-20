@@ -1,5 +1,6 @@
 #include "directorypresenter.h"
 #include "components/thumbnailer/thumbnailgeometry.h"
+#include "utils/formatregistry.h"
 #include "utils/imagelib.h"
 #include <QDir>
 #include <QPainter>
@@ -122,10 +123,11 @@ void DirectoryPresenter::setView(std::shared_ptr<IDirectoryView> _view) {
     return;
   view = _view;
   if (model) {
-    const int dirCount = mShowDirs ? model->dirCount() : 0;
-    const int totalCount = mShowDirs ? model->totalCount() : model->fileCount();
+    const int dirCount = visibleDirOffset();
+    const int totalCount = dirCount + visibleFileCount();
     view->populate(totalCount, dirCount, collectKnownSizes());
     view->setDirCount(dirCount);
+    view->setVideoItems(collectVideoIndices());
   }
   connect(dynamic_cast<QObject *>(view.get()), SIGNAL(itemActivated(int)), this,
           SLOT(onItemActivated(int)));
@@ -210,10 +212,11 @@ void DirectoryPresenter::populateView() {
   folderCoverResolver->invalidate(model->directoryPath());
   // Thumbnailer is shared with the other presenter. Clearing its pool here
   // would cancel that view's queued requests.
-  const int dirCount = mShowDirs ? model->dirCount() : 0;
-  const int totalCount = mShowDirs ? model->totalCount() : model->fileCount();
+  const int dirCount = visibleDirOffset();
+  const int totalCount = dirCount + visibleFileCount();
   view->populate(totalCount, dirCount, collectKnownSizes());
   view->setDirCount(dirCount);
+  view->setVideoItems(collectVideoIndices());
   refreshImageSizes();
   selectAndFocus(0);
 }
@@ -221,15 +224,20 @@ void DirectoryPresenter::populateView() {
 QList<QSize> DirectoryPresenter::collectKnownSizes() const {
   if (!model || !view || !view->imageSizesWanted())
     return {};
-  const int dirCount = mShowDirs ? model->dirCount() : 0;
-  const int totalCount = mShowDirs ? model->totalCount() : model->fileCount();
-  const int fileCount = model->fileCount();
+  const int dirCount = visibleDirOffset();
+  const int fileCount = visibleFileCount();
+  const int totalCount = dirCount + fileCount;
   QList<QSize> knownSizes;
   knownSizes.reserve(totalCount);
   for (int i = 0; i < dirCount; ++i)
     knownSizes.append(QSize());
-  for (int i = 0; i < fileCount; ++i)
-    knownSizes.append(imageSizeProvider->cachedSize(model->filePathAt(i)));
+  for (int i = 0; i < fileCount; ++i) {
+    const int fileIndex = mShowVideos ? i : model->fileIndexForImageIndex(i);
+    if (fileIndex < 0 || model->isVideoAt(fileIndex))
+      knownSizes.append(QSize());
+    else
+      knownSizes.append(imageSizeProvider->cachedSize(model->filePathAt(fileIndex)));
+  }
   return knownSizes;
 }
 
@@ -237,11 +245,14 @@ void DirectoryPresenter::refreshImageSizes() {
   imageSizeProvider->reset();
   if (!model || !view || !view->imageSizesWanted())
     return;
-  const int fileCount = model->fileCount();
+  const int fileCount = visibleFileCount();
   QStringList uncachedPaths;
   uncachedPaths.reserve(fileCount);
   for (int index = 0; index < fileCount; ++index) {
-    const QString path = model->filePathAt(index);
+    const int fileIndex = mShowVideos ? index : model->fileIndexForImageIndex(index);
+    if (fileIndex < 0 || model->isVideoAt(fileIndex))
+      continue;
+    const QString path = model->filePathAt(fileIndex);
     if (!imageSizeProvider->cachedSize(path).isValid())
       uncachedPaths.append(path);
   }
@@ -250,7 +261,7 @@ void DirectoryPresenter::refreshImageSizes() {
 }
 
 void DirectoryPresenter::requestImageSize(const QString &filePath) {
-  if (view && view->imageSizesWanted())
+  if (view && view->imageSizesWanted() && (!model || !model->isVideoFile(filePath)))
     imageSizeProvider->request({filePath});
 }
 
@@ -266,10 +277,10 @@ void DirectoryPresenter::onImageSizesReady(QList<ImageSizeResult> results) {
   for (const ImageSizeResult &result : std::as_const(results)) {
     if (!result.size.isValid() || result.size.isEmpty())
       continue;
-    const int index = model->indexOfFile(result.path);
-    if (index < 0)
+    const int viewIndex = viewIndexForFileIndex(model->indexOfFile(result.path));
+    if (viewIndex < 0)
       continue;
-    sizes.append({mShowDirs ? model->dirCount() + index : index, result.size});
+    sizes.append({viewIndex, result.size});
   }
   if (!sizes.isEmpty())
     view->setImageSizes(sizes);
@@ -286,9 +297,16 @@ void DirectoryPresenter::onImageSizesFinished(int total, int failed) {
 
 void DirectoryPresenter::onFileRemoved(QString filePath, int index) {
   imageSizeProvider->invalidate(filePath);
-  if (!view)
+  if (!view || !model)
     return;
-  view->removeItem(mShowDirs ? index + model->dirCount() : index);
+  if (!mShowVideos) {
+    if (FormatRegistry::isVideoFile(filePath))
+      return;
+    const int viewIndex = visibleDirOffset() + model->imageCountBefore(index);
+    view->removeItem(viewIndex);
+    return;
+  }
+  view->removeItem(visibleDirOffset() + index);
 }
 
 void DirectoryPresenter::onFileRenamed(QString fromPath, int indexFrom,
@@ -299,16 +317,28 @@ void DirectoryPresenter::onFileRenamed(QString fromPath, int indexFrom,
   if (size.isValid())
     imageSizeProvider->insert(toPath, size);
   folderCoverResolver->invalidate(model->directoryPath());
-  if (!view)
+  if (!view || !model)
     return;
-  if (mShowDirs) {
-    indexFrom += model->dirCount();
-    indexTo += model->dirCount();
+  const bool fromIsVideo = FormatRegistry::isVideoFile(fromPath);
+  const bool toIsVideo = model->isVideoAt(indexTo);
+  if (!mShowVideos) {
+    if (fromIsVideo && toIsVideo)
+      return;
+    if (fromIsVideo != toIsVideo || model->hasVideos()) {
+      reloadModel();
+      return;
+    }
   }
+  const int dirOffset = visibleDirOffset();
+  indexFrom += dirOffset;
+  indexTo += dirOffset;
   auto oldSelection = view->selection();
   view->removeItem(indexFrom);
   view->insertItem(indexTo);
-  requestImageSize(toPath);
+  if (mShowVideos)
+    view->setItemVideo(indexTo, toIsVideo);
+  if (!toIsVideo)
+    requestImageSize(toPath);
   // re-select if needed
   if (oldSelection.contains(indexFrom)) {
     if (oldSelection.count() == 1) {
@@ -323,20 +353,29 @@ void DirectoryPresenter::onFileRenamed(QString fromPath, int indexFrom,
 void DirectoryPresenter::onFileAdded(QString filePath) {
   imageSizeProvider->invalidate(filePath);
   folderCoverResolver->invalidate(model->directoryPath());
-  if (!view)
+  if (!view || !model)
     return;
-  int index = model->indexOfFile(filePath);
-  view->insertItem(mShowDirs ? model->dirCount() + index : index);
-  requestImageSize(filePath);
+  const int fileIndex = model->indexOfFile(filePath);
+  const int viewIndex = viewIndexForFileIndex(fileIndex);
+  if (viewIndex < 0)
+    return;
+  view->insertItem(viewIndex);
+  const bool isVideo = model->isVideoAt(fileIndex);
+  if (mShowVideos)
+    view->setItemVideo(viewIndex, isVideo);
+  if (!isVideo)
+    requestImageSize(filePath);
 }
 
 void DirectoryPresenter::onFileModified(QString filePath) {
   imageSizeProvider->invalidate(filePath);
   folderCoverResolver->invalidate(model->directoryPath());
-  if (!view)
+  if (!view || !model)
     return;
-  int index = model->indexOfFile(filePath);
-  view->reloadItem(mShowDirs ? model->dirCount() + index : index);
+  const int viewIndex = viewIndexForFileIndex(model->indexOfFile(filePath));
+  if (viewIndex < 0)
+    return;
+  view->reloadItem(viewIndex);
 }
 
 void DirectoryPresenter::onDirRemoved(QString dirPath, int index) {
@@ -441,20 +480,70 @@ void DirectoryPresenter::setShowDirs(bool mode) {
   populateView();
 }
 
+bool DirectoryPresenter::showVideos() const { return mShowVideos; }
+
+void DirectoryPresenter::setShowVideos(bool mode) {
+  if (mode == mShowVideos)
+    return;
+  mShowVideos = mode;
+  populateView();
+}
+
+int DirectoryPresenter::visibleDirOffset() const {
+  return (mShowDirs && model) ? model->dirCount() : 0;
+}
+
+int DirectoryPresenter::visibleFileCount() const {
+  if (!model)
+    return 0;
+  return mShowVideos ? model->fileCount() : model->imageCount();
+}
+
+int DirectoryPresenter::fileIndexForViewIndex(int viewIndex) const {
+  if (!model)
+    return -1;
+  const int filePos = viewIndex - visibleDirOffset();
+  if (filePos < 0)
+    return -1;
+  if (mShowVideos)
+    return filePos < model->fileCount() ? filePos : -1;
+  return model->fileIndexForImageIndex(filePos);
+}
+
+int DirectoryPresenter::viewIndexForFileIndex(int fileIndex) const {
+  if (!model || fileIndex < 0 || fileIndex >= model->fileCount())
+    return -1;
+  if (mShowVideos)
+    return visibleDirOffset() + fileIndex;
+  const int imageIndex = model->imageIndexForFileIndex(fileIndex);
+  return imageIndex >= 0 ? (visibleDirOffset() + imageIndex) : -1;
+}
+
+QList<int> DirectoryPresenter::collectVideoIndices() const {
+  QList<int> videos;
+  if (!model || !mShowVideos || !model->hasVideos())
+    return videos;
+  const int dirOffset = visibleDirOffset();
+  const int fileCount = model->fileCount();
+  for (int i = 0; i < fileCount; ++i) {
+    if (model->isVideoAt(i))
+      videos.append(dirOffset + i);
+  }
+  return videos;
+}
+
 QList<QString> DirectoryPresenter::selectedPaths() const {
   QList<QString> paths;
-  if (!view)
+  if (!view || !model)
     return paths;
-  if (mShowDirs) {
-    for (auto i : view->selection()) {
-      if (i < model->dirCount())
-        paths << model->dirPathAt(i);
-      else
-        paths << model->filePathAt(i - model->dirCount());
-    }
-  } else {
-    for (auto i : view->selection()) {
-      paths << model->filePathAt(i);
+  const int dirOffset = visibleDirOffset();
+  for (auto i : view->selection()) {
+    if (mShowDirs && i < dirOffset) {
+      paths << model->dirPathAt(i);
+    } else {
+      const int fileIndex = fileIndexForViewIndex(i);
+      if (fileIndex >= 0)
+        paths << model->filePathAt(fileIndex);
     }
   }
   return paths;
@@ -469,7 +558,8 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
   bool warnedOutOfRange = false;
   if (!mShowDirs) {
     for (const ThumbnailItemRequest &req : requests) {
-      if (req.index < 0 || req.index >= model->fileCount()) {
+      const int fileIndex = fileIndexForViewIndex(req.index);
+      if (fileIndex < 0) {
         if (!warnedOutOfRange) {
           qWarning() << "[DirectoryPresenter] Ignoring out-of-range file thumbnail request:"
                      << req.index;
@@ -477,16 +567,17 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
         }
         continue;
       }
-      requestFileThumbnail(req.index, req.targetSize, crop, force);
+      requestFileThumbnail(fileIndex, req.targetSize, crop, force);
     }
     return;
   }
 
   const SortingMode folderIconSort = lastFolderIconSort;
+  const int visibleTotal = visibleDirOffset() + visibleFileCount();
   for (const ThumbnailItemRequest &req : requests) {
     const int i = req.index;
     const QSize targetSize = req.targetSize;
-    if (i < 0 || i >= model->totalCount()) {
+    if (i < 0 || i >= visibleTotal) {
       if (!warnedOutOfRange) {
         qWarning() << "[DirectoryPresenter] Ignoring out-of-range thumbnail request:" << i;
         warnedOutOfRange = true;
@@ -519,11 +610,11 @@ void DirectoryPresenter::generateThumbnails(QList<ThumbnailItemRequest> requests
             });
       }
     } else {
-      const int fileIndex = i - model->dirCount();
-      if (fileIndex < 0 || fileIndex >= model->fileCount()) {
+      const int fileIndex = fileIndexForViewIndex(i);
+      if (fileIndex < 0) {
         if (!warnedOutOfRange) {
           qWarning() << "[DirectoryPresenter] Ignoring out-of-range file thumbnail index:"
-                     << fileIndex;
+                     << i;
           warnedOutOfRange = true;
         }
         continue;
@@ -539,8 +630,8 @@ void DirectoryPresenter::generateCachedThumbnails(
     return;
 
   for (const ThumbnailItemRequest &req : std::as_const(requests)) {
-    const int fileIndex = mShowDirs ? req.index - model->dirCount() : req.index;
-    if (fileIndex < 0 || fileIndex >= model->fileCount()) {
+    const int fileIndex = fileIndexForViewIndex(req.index);
+    if (fileIndex < 0) {
       view->clearThumbnailRequest(req.index, req.targetSize);
       continue;
     }
@@ -553,15 +644,13 @@ void DirectoryPresenter::cancelThumbnails(QList<ThumbnailItemRequest> requests) 
     return;
 
   for (const ThumbnailItemRequest &req : std::as_const(requests)) {
-    if (!mShowDirs) {
-      cancelFileThumbnail(req.index, req.targetSize);
-      continue;
-    }
-    if (req.index >= 0 && req.index < model->dirCount()) {
+    if (mShowDirs && req.index >= 0 && req.index < model->dirCount()) {
       cancelFolderThumbnail(model->dirPathAt(req.index), req.targetSize);
       view->setThumbnailPending(req.index, false);
     } else {
-      cancelFileThumbnail(req.index - model->dirCount(), req.targetSize);
+      const int fileIndex = fileIndexForViewIndex(req.index);
+      if (fileIndex >= 0)
+        cancelFileThumbnail(fileIndex, req.targetSize);
     }
   }
 }
@@ -687,10 +776,10 @@ void DirectoryPresenter::onThumbnailReady(std::shared_ptr<Thumbnail> thumb,
       folderTasks.value() = std::move(remaining);
   }
 
-  int index = model->indexOfFile(filePath);
-  if (index == -1)
+  const int viewIndex = viewIndexForFileIndex(model->indexOfFile(filePath));
+  if (viewIndex < 0)
     return;
-  view->setThumbnail(mShowDirs ? model->dirCount() + index : index, thumb);
+  view->setThumbnail(viewIndex, thumb);
 }
 
 void DirectoryPresenter::onThumbnailFailed(QString filePath, QSize targetSize) {
@@ -721,24 +810,22 @@ void DirectoryPresenter::onThumbnailFailed(QString filePath, QSize targetSize) {
       folderTasks.value() = std::move(remaining);
   }
 
-  const int index = model->indexOfFile(filePath);
-  if (index < 0)
+  const int viewIndex = viewIndexForFileIndex(model->indexOfFile(filePath));
+  if (viewIndex < 0)
     return;
 
-  view->setThumbnailUnavailable(
-      mShowDirs ? model->dirCount() + index : index, targetSize);
+  view->setThumbnailUnavailable(viewIndex, targetSize);
 }
 
 void DirectoryPresenter::onThumbnailCacheMissed(QString filePath, QSize targetSize) {
   if (!view || !model)
     return;
 
-  const int index = model->indexOfFile(filePath);
-  if (index < 0)
+  const int viewIndex = viewIndexForFileIndex(model->indexOfFile(filePath));
+  if (viewIndex < 0)
     return;
 
-  view->clearThumbnailRequest(
-      mShowDirs ? model->dirCount() + index : index, targetSize);
+  view->clearThumbnailRequest(viewIndex, targetSize);
 }
 
 void DirectoryPresenter::onItemActivated(int absoluteIndex) {
@@ -747,11 +834,7 @@ void DirectoryPresenter::onItemActivated(int absoluteIndex) {
 
   auto selection = view->selection();
   if (selection.count() > 1 && selection.contains(absoluteIndex)) {
-      QString activePath;
-      if (mShowDirs && absoluteIndex < model->dirCount())
-          activePath = model->dirPathAt(absoluteIndex);
-      else
-          activePath = model->filePathAt(mShowDirs ? absoluteIndex - model->dirCount() : absoluteIndex);
+      const QString activePath = pathAtViewIndex(absoluteIndex);
 
       // A recursive scan of every selected directory here (as this branch
       // used to do inline) is fine for a couple of images, but freezes the
@@ -763,14 +846,13 @@ void DirectoryPresenter::onItemActivated(int absoluteIndex) {
       return;
   }
 
-  if (!mShowDirs) {
-    emit fileActivated(model->filePathAt(absoluteIndex));
+  const QString activatedPath = pathAtViewIndex(absoluteIndex);
+  if (activatedPath.isEmpty())
     return;
-  }
-  if (absoluteIndex < model->dirCount())
-    emit dirActivated(model->dirPathAt(absoluteIndex));
+  if (mShowDirs && absoluteIndex < model->dirCount())
+    emit dirActivated(activatedPath);
   else
-    emit fileActivated(model->filePathAt(absoluteIndex - model->dirCount()));
+    emit fileActivated(activatedPath);
 }
 
 void DirectoryPresenter::onItemPathRequested(int absoluteIndex) {
@@ -780,8 +862,8 @@ void DirectoryPresenter::onItemPathRequested(int absoluteIndex) {
     view->setResolvedItemPath(absoluteIndex, {});
     return;
   }
-  const int fileIndex = mShowDirs ? absoluteIndex - model->dirCount() : absoluteIndex;
-  if (fileIndex < 0 || fileIndex >= model->fileCount()) {
+  const int fileIndex = fileIndexForViewIndex(absoluteIndex);
+  if (fileIndex < 0) {
     view->setResolvedItemPath(absoluteIndex, {});
     return;
   }
@@ -857,6 +939,9 @@ void DirectoryPresenter::launchExpandScan(const PendingExpandContext &ctx) {
     DirectoryExpandWorker::SelectedEntry entry;
     entry.path = path;
     if (model->containsFile(path)) {
+      // Exclude videos from expanded image lists (Batch Convert / Open Selected).
+      if (model->isVideoFile(path))
+        continue;
       entry.isDirectory = false;
     } else if (model->containsDir(path)) {
       entry.isDirectory = true;
@@ -998,13 +1083,14 @@ void DirectoryPresenter::onExpandScanFinished(quint64 generation) {
       // 0 or 1 matching files after expansion: fall back to activating
       // the originally-clicked item directly, exactly like the pre-scan
       // synchronous code path used to when selection.count() <= 1.
-      int absoluteIndex = finishedCtx.fallbackAbsoluteIndex;
-      if (!mShowDirs) {
-        emit fileActivated(model->filePathAt(absoluteIndex));
-      } else if (absoluteIndex < model->dirCount()) {
-        emit dirActivated(model->dirPathAt(absoluteIndex));
+      const int absoluteIndex = finishedCtx.fallbackAbsoluteIndex;
+      const QString fallbackPath = pathAtViewIndex(absoluteIndex);
+      if (fallbackPath.isEmpty())
+        break;
+      if (mShowDirs && absoluteIndex < model->dirCount()) {
+        emit dirActivated(fallbackPath);
       } else {
-        emit fileActivated(model->filePathAt(absoluteIndex - model->dirCount()));
+        emit fileActivated(fallbackPath);
       }
       break;
     }
@@ -1076,15 +1162,10 @@ void DirectoryPresenter::onDroppedInto(const QList<QUrl> &urls, QObject *source,
 void DirectoryPresenter::selectAndFocus(QString path) {
   if (!model || !view || path.isEmpty())
     return;
-  if (model->containsDir(path) && showDirs()) {
-    int dirIndex = model->indexOfDir(path);
-    view->select(dirIndex);
-    view->focusOn(dirIndex);
-  } else if (model->containsFile(path)) {
-    int fileIndex = showDirs() ? model->indexOfFile(path) + model->dirCount()
-                               : model->indexOfFile(path);
-    view->select(fileIndex);
-    view->focusOn(fileIndex);
+  const int viewIndex = viewIndexForPath(path);
+  if (viewIndex >= 0) {
+    view->select(viewIndex);
+    view->focusOn(viewIndex);
   }
 }
 
@@ -1094,16 +1175,9 @@ void DirectoryPresenter::selectAndFocus(const QList<QString> &paths) {
   QList<int> indices;
   indices.reserve(paths.size());
   for (const QString &path : paths) {
-    if (path.isEmpty())
-      continue;
-    if (model->containsDir(path) && showDirs()) {
-      indices.append(model->indexOfDir(path));
-    } else if (model->containsFile(path)) {
-      const int fileIndex = showDirs()
-          ? model->indexOfFile(path) + model->dirCount()
-          : model->indexOfFile(path);
-      indices.append(fileIndex);
-    }
+    const int viewIndex = viewIndexForPath(path);
+    if (viewIndex >= 0)
+      indices.append(viewIndex);
   }
   if (indices.isEmpty())
     return;
@@ -1135,13 +1209,10 @@ void DirectoryPresenter::selectPathsWithoutFocus(const QList<QString> &paths) {
 QString DirectoryPresenter::pathAtViewIndex(int absoluteIndex) const {
   if (!model || absoluteIndex < 0)
     return {};
-  if (mShowDirs) {
-    if (absoluteIndex < model->dirCount())
-      return model->dirPathAt(absoluteIndex);
-    const int fileIndex = absoluteIndex - model->dirCount();
-    return fileIndex < model->fileCount() ? model->filePathAt(fileIndex) : QString();
-  }
-  return absoluteIndex < model->fileCount() ? model->filePathAt(absoluteIndex) : QString();
+  if (mShowDirs && absoluteIndex < model->dirCount())
+    return model->dirPathAt(absoluteIndex);
+  const int fileIndex = fileIndexForViewIndex(absoluteIndex);
+  return fileIndex >= 0 ? model->filePathAt(fileIndex) : QString();
 }
 
 int DirectoryPresenter::viewIndexForPath(const QString &path) const {
@@ -1149,10 +1220,8 @@ int DirectoryPresenter::viewIndexForPath(const QString &path) const {
     return -1;
   if (mShowDirs && model->containsDir(path))
     return model->indexOfDir(path);
-  if (model->containsFile(path)) {
-    const int fileIndex = model->indexOfFile(path);
-    return mShowDirs ? (fileIndex + model->dirCount()) : fileIndex;
-  }
+  if (model->containsFile(path))
+    return viewIndexForFileIndex(model->indexOfFile(path));
   return -1;
 }
 

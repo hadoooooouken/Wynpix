@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import wynpix.style
 
@@ -213,5 +214,70 @@ SettingsPage {
                 onValueModified: root.editor.advanced.memoryLimitMB = memoryBox.value
             }
         }
+    }
+
+    SettingsSection {
+        title: qsTranslate("SettingsDialog", "Video")
+
+        CheckBox {
+            id: showVideoFilesBox
+
+            text: qsTranslate("SettingsDialog", "Show video files")
+            checked: root.editor.advanced.showVideoFiles
+            onToggled: root.editor.advanced.showVideoFiles = checked
+        }
+        RowLayout {
+            id: videoPlayerRow
+
+            Layout.fillWidth: true
+            spacing: StyleConstants.dialogSpacing
+            enabled: root.editor.advanced.showVideoFiles
+
+            Label {
+                text: qsTranslate("SettingsDialog", "Video player:")
+            }
+            TextField {
+                id: videoPlayerPathField
+
+                Layout.fillWidth: true
+                text: root.editor.advanced.videoPlayerPath
+                placeholderText: qsTranslate("SettingsDialog", "System default")
+                onTextEdited: root.editor.advanced.videoPlayerPath = text
+
+                // Keep the editable field synchronized with model updates
+                // (Clear, FileDialog selection, Cancel/reopen) without
+                // breaking QML bindings via imperative button assignments.
+                Connections {
+                    target: root.editor
+
+                    function onAdvancedChanged() {
+                        const path = root.editor.advanced.videoPlayerPath;
+                        if (videoPlayerPathField.text !== path)
+                            videoPlayerPathField.text = path;
+                    }
+                }
+            }
+            Button {
+                id: videoPlayerBrowseButton
+
+                text: qsTranslate("SettingsDialog", "Browse...")
+                onClicked: videoPlayerDialog.open()
+            }
+            Button {
+                id: videoPlayerClearButton
+
+                text: qsTranslate("SettingsDialog", "Clear")
+                onClicked: root.editor.advanced.videoPlayerPath = ""
+            }
+        }
+    }
+
+    FileDialog {
+        id: videoPlayerDialog
+
+        title: root.editor.videoPlayerDialogTitle
+        nameFilters: root.editor.videoPlayerFilters
+        fileMode: FileDialog.OpenFile
+        onAccepted: root.editor.setVideoPlayerFile(videoPlayerDialog.selectedFile)
     }
 }

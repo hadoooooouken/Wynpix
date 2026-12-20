@@ -1558,6 +1558,22 @@ void Settings::setShowHiddenFiles(bool mode) {
   settings->settingsConf->setValue("showHiddenFiles", mode);
 }
 //------------------------------------------------------------------------------
+bool Settings::showVideoFiles() {
+  return settings->settingsConf->value("showVideoFiles", true).toBool();
+}
+
+void Settings::setShowVideoFiles(bool mode) {
+  settings->settingsConf->setValue("showVideoFiles", mode);
+}
+//------------------------------------------------------------------------------
+QString Settings::videoPlayerPath() {
+  return settings->settingsConf->value("videoPlayerPath", QString()).toString();
+}
+
+void Settings::setVideoPlayerPath(const QString &path) {
+  settings->settingsConf->setValue("videoPlayerPath", path);
+}
+//------------------------------------------------------------------------------
 bool Settings::multiInstance() {
   return settings->settingsConf->value("multiInstance", false).toBool();
 }

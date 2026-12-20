@@ -150,6 +150,7 @@ public:
         NameRole = Qt::UserRole + 1,
         InfoRole,
         DirectoryRole,
+        VideoRole,
         ThumbnailRole,
         LoadedRole,
         PendingRole,
@@ -242,6 +243,10 @@ public:
     void setDragHover(int index);
     // The first count items are directories.
     void setDirCount(int count);
+    void setVideoItems(const QList<int> &indices);
+    void setItemVideo(int pos, bool isVideo);
+    [[nodiscard]] bool isVideo(int pos) const;
+    [[nodiscard]] QList<bool> videoFlags() const;
     // The size of the image at pos: read from its file, or reported by its
     // thumbnail. An invalid size is ignored.
     void setSourceSize(int pos, const QSize &size);
@@ -313,6 +318,7 @@ public:
 signals:
     void countChanged();
     void dirCountChanged();
+    void videoItemsChanged();
     // A size was set or changed.
     void sourceSizesChanged();
     void imageSizesWantedChanged();
@@ -395,6 +401,7 @@ private:
     QList<int> mSelection;
     int mDragHover = -1;
     QHash<int, ThumbnailEntry> mLoaded;
+    QSet<int> mVideoItems;
     QHash<int, QSize> mSourceSizes;
     bool mImageSizesWanted = false;
     QSet<int> mRequested;

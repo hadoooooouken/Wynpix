@@ -1,5 +1,33 @@
 #include "formatgroups.h"
 
+QStringList videoFormatExtensions() {
+    QStringList extensions;
+    extensions.reserve(static_cast<qsizetype>(kVideoFileExtensions.size()));
+    for (const QLatin1StringView ext : kVideoFileExtensions)
+        extensions.append(QString(ext));
+    return extensions;
+}
+
+bool isVideoExtension(QStringView extension) {
+    if (extension.startsWith(u'.'))
+        extension = extension.mid(1);
+    if (extension.isEmpty())
+        return false;
+    for (const QLatin1StringView candidate : kVideoFileExtensions) {
+        if (extension.compare(candidate, Qt::CaseInsensitive) == 0)
+            return true;
+    }
+    return false;
+}
+
+bool isVideoFilePath(QStringView filePath) {
+    const qsizetype lastSep = std::max(filePath.lastIndexOf(u'/'), filePath.lastIndexOf(u'\\'));
+    const qsizetype lastDot = filePath.lastIndexOf(u'.');
+    if (lastDot < 0 || lastDot <= lastSep || lastDot + 1 >= filePath.size())
+        return false;
+    return isVideoExtension(filePath.mid(lastDot + 1));
+}
+
 QVector<FormatCategory> allFormatCategories() {
     return {
         { QCoreApplication::translate("FormatFilterComboBox", "Common"), {
@@ -61,6 +89,7 @@ QVector<FormatCategory> allFormatCategories() {
             { "ICO",       {"ico"} },
             { "BLEND",     {"blend"} },
             { QCoreApplication::translate("FormatFilterComboBox", "Fonts"), {"ttf", "otf", "ttc"} },
+            { QCoreApplication::translate("FormatFilterComboBox", "Video"), videoFormatExtensions(), true },
         } },
     };
 }

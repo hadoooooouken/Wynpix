@@ -113,7 +113,7 @@ void FolderPeekController::open() {
     if (mModel.selection().isEmpty())
         return;
     const int index = mModel.currentIndex();
-    if (index < mModel.dirCount() || index >= mModel.itemCount())
+    if (index < mModel.dirCount() || index >= mModel.itemCount() || mModel.isVideo(index))
         return;
 
     const quint64 previousRequest = mRequestId;

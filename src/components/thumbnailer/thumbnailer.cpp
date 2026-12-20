@@ -1,6 +1,8 @@
 #include "thumbnailer.h"
 #include "settings.h"
+#include "utils/formatregistry.h"
 #include <QDebug>
+#include <QDir>
 #include <utility>
 
 Thumbnailer::Thumbnailer() {
@@ -42,6 +44,10 @@ bool Thumbnailer::clearCache() {
         return false;
     }
 
+    {
+        std::lock_guard lock(missingVideoMutex);
+        missingVideoThumbnails.clear();
+    }
     return cacheWriter->clear();
 }
 
@@ -83,6 +89,17 @@ void Thumbnailer::getThumbnailAsync(ThumbnailAsyncRequest request) {
         qWarning() << "Ignoring thumbnail request after self-destruct was enabled"
                    << request.source.path;
         return;
+    }
+
+    if (FormatRegistry::isVideoFile(request.source.path)) {
+        if (request.force) {
+            forgetMissingVideoThumbnail(request.source.path);
+        } else if (isVideoThumbnailKnownMissing(request.source.path,
+                                                request.source.stamp)) {
+            emit thumbnailFailed(request.source.path, request.targetSize);
+            scheduleSelfDestructIfIdle();
+            return;
+        }
     }
 
     if (auto plan = registry.enqueue(std::move(request)))
@@ -145,6 +162,12 @@ void Thumbnailer::onTaskCompleted(ThumbnailTaskCompletion completion) {
     }
 
     ThumbnailTaskResult result = std::move(completion.result);
+    if (result.videoThumbnailMissing) {
+        rememberMissingVideoThumbnail(filePath, ThumbnailSourceStamp::fromPath(filePath));
+        emit thumbnailFailed(filePath, targetSize);
+        scheduleSelfDestructIfIdle();
+        return;
+    }
     if (result.cacheMiss) {
         if (!hasNextLaunch)
             emit thumbnailCacheMissed(filePath, targetSize);
@@ -183,4 +206,41 @@ void Thumbnailer::scheduleSelfDestructIfIdle() {
 void Thumbnailer::enableSelfDestruct() {
     m_selfDestructOnFinished = true;
     scheduleSelfDestructIfIdle();
+}
+
+QString Thumbnailer::normalizedMissingVideoKey(const QString &path) {
+    return QDir::cleanPath(QDir::fromNativeSeparators(path)).toCaseFolded();
+}
+
+bool Thumbnailer::isVideoThumbnailKnownMissing(
+    const QString &path,
+    const std::optional<ThumbnailSourceStamp> &sourceStamp) const {
+    const QString key = normalizedMissingVideoKey(path);
+    std::lock_guard lock(missingVideoMutex);
+    const auto it = missingVideoThumbnails.constFind(key);
+    if (it == missingVideoThumbnails.cend())
+        return false;
+    const std::optional<ThumbnailSourceStamp> stamp =
+        sourceStamp ? sourceStamp : ThumbnailSourceStamp::fromPath(path);
+    if (!stamp)
+        return true;
+    return it->size == stamp->size &&
+           it->modifiedTimeTicks == stamp->modifiedTimeTicks;
+}
+
+void Thumbnailer::rememberMissingVideoThumbnail(
+    const QString &path,
+    const std::optional<ThumbnailSourceStamp> &sourceStamp) {
+    if (!sourceStamp)
+        return;
+    const QString key = normalizedMissingVideoKey(path);
+    std::lock_guard lock(missingVideoMutex);
+    missingVideoThumbnails.insert(
+        key, MissingVideoStamp{sourceStamp->size, sourceStamp->modifiedTimeTicks});
+}
+
+void Thumbnailer::forgetMissingVideoThumbnail(const QString &path) {
+    const QString key = normalizedMissingVideoKey(path);
+    std::lock_guard lock(missingVideoMutex);
+    missingVideoThumbnails.remove(key);
 }

@@ -32,6 +32,16 @@ FolderGridController::FolderGridController(ThumbnailListModel &model,
             &FolderGridController::updateSelectedImageCount);
     connect(&mModel, &ThumbnailListModel::dirCountChanged, this,
             &FolderGridController::updateSelectedImageCount);
+    connect(&mModel, &ThumbnailListModel::videoItemsChanged, this,
+            &FolderGridController::updateSelectedImageCount);
+    connect(&mModel, &ThumbnailListModel::selectionChanged, this,
+            &FolderGridController::updateVideoSelection);
+    connect(&mModel, &ThumbnailListModel::dirCountChanged, this,
+            &FolderGridController::updateVideoSelection);
+    connect(&mModel, &ThumbnailListModel::videoItemsChanged, this,
+            &FolderGridController::updateVideoSelection);
+    connect(&mModel, &ThumbnailListModel::videoItemsChanged, this,
+            &FolderGridController::updateLayout);
     connect(&mModel, &ThumbnailListModel::selectionChanged, this,
             &FolderGridController::singleFolderSelectedChanged);
     connect(&mModel, &ThumbnailListModel::dirCountChanged, this,
@@ -92,6 +102,14 @@ int FolderGridController::selectedImageCount() const {
 bool FolderGridController::singleFolderSelected() const {
     const QList<int> selection = mModel.selection();
     return selection.size() == 1 && isDirectoryItem(selection.constFirst());
+}
+
+bool FolderGridController::singleVideoSelected() const {
+    return mSingleVideoSelected;
+}
+
+bool FolderGridController::onlyVideosSelected() const {
+    return mOnlyVideosSelected;
 }
 
 bool FolderGridController::batchListPending() const {
@@ -324,6 +342,7 @@ void FolderGridController::rebuildMasonry() {
         .dirCount = mModel.dirCount(),
         .folders = mLayout,
         .sourceSizes = mModel.sourceSizes(),
+        .videoItems = mModel.videoFlags(),
     });
     mTiles.setLayout(mMasonryLayout, mLayout.cell);
     emit masonryLayoutChanged();
@@ -483,11 +502,31 @@ void FolderGridController::updateSelectedImageCount() {
     const int dirCount = mModel.dirCount();
     const QList<int> selection = mModel.selection();
     const int count = static_cast<int>(
-        std::ranges::count_if(selection, [dirCount](int index) { return index >= dirCount; }));
+        std::ranges::count_if(selection, [this, dirCount](int index) {
+            return index >= dirCount && !mModel.isVideo(index);
+        }));
     if (count == mSelectedImageCount)
         return;
     mSelectedImageCount = count;
     emit selectedImageCountChanged();
+}
+
+void FolderGridController::updateVideoSelection() {
+    const int dirCount = mModel.dirCount();
+    const QList<int> selection = mModel.selection();
+    const bool singleVideo =
+        selection.size() == 1 && selection.constFirst() >= dirCount &&
+        mModel.isVideo(selection.constFirst());
+    const bool onlyVideos =
+        !selection.isEmpty() &&
+        std::ranges::all_of(selection, [this, dirCount](int index) {
+            return index >= dirCount && mModel.isVideo(index);
+        });
+    if (singleVideo == mSingleVideoSelected && onlyVideos == mOnlyVideosSelected)
+        return;
+    mSingleVideoSelected = singleVideo;
+    mOnlyVideosSelected = onlyVideos;
+    emit videoSelectionChanged();
 }
 
 //------------------------------------------------------------------------------

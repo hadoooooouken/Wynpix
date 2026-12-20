@@ -56,6 +56,8 @@ QVariant ThumbnailListModel::data(const QModelIndex &index, int role) const {
         return isLoaded ? loaded->info : QString();
     case DirectoryRole:
         return row < mDirCount;
+    case VideoRole:
+        return mVideoItems.contains(row);
     case ThumbnailRole:
         return QVariant::fromValue(isLoaded ? loaded->handle : ThumbnailHandle());
     case LoadedRole:
@@ -78,6 +80,7 @@ QHash<int, QByteArray> ThumbnailListModel::roleNames() const {
         {NameRole, "name"},
         {InfoRole, "info"},
         {DirectoryRole, "isDir"},
+        {VideoRole, "isVideo"},
         {ThumbnailRole, "thumbnail"},
         {LoadedRole, "loaded"},
         {PendingRole, "pending"},
@@ -157,6 +160,7 @@ void ThumbnailListModel::populate(int count, int dirCount, const QList<QSize> &k
     mSelection.clear();
     mDragHover = -1;
     mLoaded.clear();
+    mVideoItems.clear();
     mSourceSizes.clear();
     for (int i = 0; i < knownSizes.size() && i < count; ++i) {
         if (knownSizes.at(i).isValid())
@@ -372,6 +376,7 @@ void ThumbnailListModel::removeItem(int index) {
     }
     beginRemoveRows({}, index, index);
     mLoaded.remove(index);
+    mVideoItems.remove(index);
     mSourceSizes.remove(index);
     mRequested.remove(index);
     mPendingFinal.remove(index);
@@ -432,6 +437,49 @@ void ThumbnailListModel::setDirCount(int count) {
         emit dataChanged(index(firstChanged), index(lastChanged), {DirectoryRole});
     emit dirCountChanged();
     loadVisibleThumbnails();
+}
+
+void ThumbnailListModel::setVideoItems(const QList<int> &indices) {
+    QSet<int> next;
+    next.reserve(indices.size());
+    for (const int pos : indices) {
+        if (checkRange(pos) && pos >= mDirCount)
+            next.insert(pos);
+    }
+    if (next == mVideoItems)
+        return;
+    const QSet<int> changed = (mVideoItems - next) | (next - mVideoItems);
+    mVideoItems = std::move(next);
+    for (const int pos : std::as_const(changed))
+        emitRowChanged(pos, {VideoRole});
+    emit videoItemsChanged();
+}
+
+void ThumbnailListModel::setItemVideo(int pos, bool isVideo) {
+    if (!checkRange(pos))
+        return;
+    const bool effectiveVideo = isVideo && pos >= mDirCount;
+    if (effectiveVideo == mVideoItems.contains(pos))
+        return;
+    if (effectiveVideo)
+        mVideoItems.insert(pos);
+    else
+        mVideoItems.remove(pos);
+    emitRowChanged(pos, {VideoRole});
+    emit videoItemsChanged();
+}
+
+bool ThumbnailListModel::isVideo(int pos) const {
+    return mVideoItems.contains(pos);
+}
+
+QList<bool> ThumbnailListModel::videoFlags() const {
+    QList<bool> flags(mCount, false);
+    for (const int pos : std::as_const(mVideoItems)) {
+        if (pos >= 0 && pos < mCount)
+            flags[pos] = true;
+    }
+    return flags;
 }
 
 void ThumbnailListModel::setSourceSize(int pos, const QSize &size) {
@@ -1098,6 +1146,7 @@ void ThumbnailListModel::shiftCachedItems(int firstIndex, int offset) {
     for (auto it = mSourceSizes.cbegin(); it != mSourceSizes.cend(); ++it)
         shiftedSizes.insert(it.key() >= firstIndex ? it.key() + offset : it.key(), it.value());
     mSourceSizes.swap(shiftedSizes);
+    mVideoItems = shiftedSet(mVideoItems, firstIndex, offset);
     mRequested = shiftedSet(mRequested, firstIndex, offset);
     mPendingFinal = shiftedSet(mPendingFinal, firstIndex, offset);
     mUnavailable = shiftedSet(mUnavailable, firstIndex, offset);

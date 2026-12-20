@@ -139,6 +139,9 @@ private:
     [[nodiscard]] ImageSaveResult saveFile(const QString &filePath);
 
     QList<QString> currentSelection();
+    [[nodiscard]] QList<QString> filterImagePaths(const QList<QString> &paths) const;
+    void openVideoExternally(const QString &filePath);
+    void syncFolderHasImages();
     // Deletes the selected paths, or moves them to the trash, after the
     // confirmation the settings ask for.
     void removeSelection(bool trash);
@@ -400,6 +403,7 @@ private:
     bool lastAutoThumbnailResolution = false;
     bool lastShowSubfoldersInPanel = false;
     bool lastShowHiddenFiles = false;
+    bool lastShowVideoFiles = true;
     bool lastSortFolders = false;
     SortingMode lastFolderIconSortingMode = SORT_NAME;
     ThumbPanelStyle lastThumbPanelStyle = TH_PANEL_SIMPLE;

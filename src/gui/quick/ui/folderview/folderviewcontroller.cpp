@@ -184,6 +184,17 @@ bool FolderViewController::isExitButtonVisible() const {
     return mExitButtonVisible;
 }
 
+bool FolderViewController::hasImages() const {
+    return mHasImages;
+}
+
+void FolderViewController::setHasImages(bool hasImages) {
+    if (mHasImages == hasImages)
+        return;
+    mHasImages = hasImages;
+    emit hasImagesChanged();
+}
+
 //------------------------------------------------------------------------------
 // Application
 
@@ -194,6 +205,7 @@ void FolderViewController::applySettings(const UiSettingsSnapshot &settings) {
                         folderView.bookmarksExpanded, folderView.treeExpanded);
     setFolderSortingMode(folderView.folderSortingMode);
     mDropAction = folderView.dropAction;
+    mFormatFilter.setVideoFormatsVisible(folderView.showVideoFiles);
     mFormatFilter.setCheckedExtensions(folderView.formatFilter);
     mBookmarks.setPaths(folderView.bookmarks);
     if (mExitButtonVisible != folderView.standbyMode) {
@@ -208,6 +220,7 @@ void FolderViewController::applyGlobalSettings(const UiSettingsSnapshot &setting
     setPlacesPanelState(folderView.placesPanel, folderView.placesPanelWidth,
                         folderView.bookmarksExpanded, folderView.treeExpanded);
     mDropAction = folderView.dropAction;
+    mFormatFilter.setVideoFormatsVisible(folderView.showVideoFiles);
     mBookmarks.setPaths(folderView.bookmarks);
     if (mExitButtonVisible != folderView.standbyMode) {
         mExitButtonVisible = folderView.standbyMode;

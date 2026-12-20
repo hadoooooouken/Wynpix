@@ -96,8 +96,15 @@ void MasonryLayout::addImageRows(const MasonryLayoutInput &input, int count, int
         return;
     QList<double> aspects;
     aspects.reserve(count - dirCount);
-    for (int item = dirCount; item < count; ++item)
-        aspects.append(TileAspect::of(input.sourceSizes.value(item)));
+    for (int item = dirCount; item < count; ++item) {
+        const QSize size = input.sourceSizes.value(item);
+        if (!size.isValid() || size.isEmpty()) {
+            aspects.append(input.videoItems.value(item) ? TileAspect::kVideoUnknown
+                                                        : TileAspect::kUnknown);
+        } else {
+            aspects.append(TileAspect::of(size));
+        }
+    }
 
     const double available = qMax(1, input.viewWidth - 2 * kMargin);
     const double target = qMax(1, input.targetRowHeight);

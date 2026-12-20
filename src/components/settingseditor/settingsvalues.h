@@ -213,6 +213,8 @@ struct AdvancedSettings {
     Q_PROPERTY(bool confirmDelete MEMBER confirmDelete FINAL)
     Q_PROPERTY(bool multiInstance MEMBER multiInstance FINAL)
     Q_PROPERTY(int memoryLimitMB MEMBER memoryLimitMB FINAL)
+    Q_PROPERTY(bool showVideoFiles MEMBER showVideoFiles FINAL)
+    Q_PROPERTY(QString videoPlayerPath MEMBER videoPlayerPath FINAL)
 
 public:
     bool usePreloader = false;
@@ -232,6 +234,8 @@ public:
     bool confirmDelete = false;
     bool multiInstance = false;
     int memoryLimitMB = 0;
+    bool showVideoFiles = true;
+    QString videoPlayerPath;
 
     friend bool operator==(const AdvancedSettings &, const AdvancedSettings &) = default;
 };

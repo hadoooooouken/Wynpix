@@ -1,4 +1,5 @@
 #include "formatregistry.h"
+#include "formatgroups.h"
 
 #include <QImageReader>
 
@@ -50,4 +51,23 @@ QSet<QString> FormatRegistry::supportedExtensionSet()
     for (const QByteArray &extension : extensions)
         result.insert(QString::fromLatin1(extension));
     return result;
+}
+
+QStringList FormatRegistry::videoExtensions()
+{
+    return videoFormatExtensions();
+}
+
+QSet<QString> FormatRegistry::videoExtensionSet()
+{
+    QSet<QString> result;
+    result.reserve(static_cast<qsizetype>(kVideoFileExtensions.size()));
+    for (const QLatin1StringView ext : kVideoFileExtensions)
+        result.insert(QString(ext));
+    return result;
+}
+
+bool FormatRegistry::isVideoFile(const QString &filePath)
+{
+    return isVideoFilePath(filePath);
 }

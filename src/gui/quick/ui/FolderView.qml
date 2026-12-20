@@ -473,6 +473,7 @@ FocusScope {
                 TopBarButton {
                     compact: true
                     glyph: FluentIcons.DocumentView20
+                    enabled: root.controller.hasImages
                     toolTip: qsTr("Viewer")
                     onPressed: Actions.invoke("documentView")
                 }

@@ -14,4 +14,10 @@ namespace FormatRegistry {
 // Set form used by directory scanners and other extension lookups.
 [[nodiscard]] QSet<QString> supportedExtensionSet();
 
+// Fixed video extensions supported for Folder View preview and external playback.
+// Intentionally excluded from supportedExtensions() so image-only pipelines never pick them up.
+[[nodiscard]] QStringList videoExtensions();
+[[nodiscard]] QSet<QString> videoExtensionSet();
+[[nodiscard]] bool isVideoFile(const QString &filePath);
+
 } // namespace FormatRegistry

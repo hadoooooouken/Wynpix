@@ -42,10 +42,12 @@
 #include "utils/colormanager.h"
 #include "utils/filenamevalidation.h"
 #include "utils/fileoperations.h"
+#include "utils/formatgroups.h"
 #include "utils/formatregistry.h"
 #include "utils/hdrtonemapper.h"
 #include "utils/imagelib.h"
 #include "utils/keyboardrepeat.h"
+#include "utils/videolauncher.h"
 #include <QThread>
 #include "sourcecontainers/imagestatic.h"
 
@@ -303,6 +305,7 @@ Core::Core(const UiPorts &ports)
   lastAutoThumbnailResolution = settings->autoThumbnailResolution();
   lastShowSubfoldersInPanel = settings->showSubfoldersInPanel();
   lastShowHiddenFiles = settings->showHiddenFiles();
+  lastShowVideoFiles = settings->showVideoFiles();
   lastSortFolders = settings->sortFolders();
   lastFolderIconSortingMode = settings->folderIconSortingMode();
   lastThumbPanelStyle = settings->thumbPanelStyle();
@@ -546,9 +549,27 @@ void Core::onSettingsChanged() {
   bool newAutoThumbnailResolution = settings->autoThumbnailResolution();
   bool newShowSubfoldersInPanel = settings->showSubfoldersInPanel();
   bool newShowHiddenFiles = settings->showHiddenFiles();
+  bool newShowVideoFiles = settings->showVideoFiles();
   bool newSortFolders = settings->sortFolders();
   SortingMode newFolderIconSortingMode = settings->folderIconSortingMode();
   ThumbPanelStyle newThumbPanelStyle = settings->thumbPanelStyle();
+
+  const bool showVideoFilesChanged = newShowVideoFiles != lastShowVideoFiles;
+  if (showVideoFilesChanged) {
+      lastShowVideoFiles = newShowVideoFiles;
+      if (!newShowVideoFiles) {
+          QStringList formatFilter = settings->formatFilter();
+          const qsizetype before = formatFilter.size();
+          formatFilter.removeIf([](const QString &ext) {
+              return isVideoExtension(ext);
+          });
+          if (formatFilter.size() != before)
+              settings->setFormatFilter(formatFilter);
+      }
+      if (model) {
+          model->setShowVideoFiles(newShowVideoFiles);
+      }
+  }
 
   const bool thumbnailResolutionChanged =
       newThumbnailResolution != lastThumbnailResolution;
@@ -594,9 +615,13 @@ void Core::onSettingsChanged() {
       // isToneMapCacheStale) decides per item, on this re-request,
       // whether a fresh decode is actually needed.
       // setShowDirs() in readSettings() repopulates the panel itself.
-      if (thumbPanelPresenter.showDirs() == newShowSubfoldersInPanel)
-          thumbPanelPresenter.reloadModel();
-      folderViewPresenter.reloadModel();
+      // When showVideoFiles changed, setShowVideoFiles() already triggered
+      // a directory rescan whose onModelLoaded() reloads both presenters.
+      if (!showVideoFilesChanged) {
+          if (thumbPanelPresenter.showDirs() == newShowSubfoldersInPanel)
+              thumbPanelPresenter.reloadModel();
+          folderViewPresenter.reloadModel();
+      }
   }
 
   readSettings();
@@ -709,6 +734,8 @@ void Core::processRaiseWindowRequest(const QString &pathReceived) {
 
 void Core::attachModel(DirectoryModel *_model) {
   model.reset(_model);
+  thumbPanelPresenter.setShowVideos(false);
+  folderViewPresenter.setShowVideos(true);
   thumbPanelPresenter.setModel(model);
   folderViewPresenter.setModel(model);
   bool showDirs = true;
@@ -1009,15 +1036,37 @@ void Core::onPlaybackFailed() {
 
 void Core::syncRandomizer() {
   if (model) {
-    randomizer.setCount(model->fileCount());
+    randomizer.setCount(model->imageCount());
     randomizer.shuffle();
-    randomizer.setCurrent(model->indexOfFile(state.currentFilePath));
+    randomizer.setCurrent(model->imageIndexOfFile(state.currentFilePath));
   }
+}
+
+void Core::syncFolderHasImages() {
+  ui.shell.setFolderViewHasImages(model && model->hasImages());
+}
+
+QList<QString> Core::filterImagePaths(const QList<QString> &paths) const {
+  QList<QString> images;
+  images.reserve(paths.size());
+  for (const QString &path : paths) {
+    if (model ? !model->isVideoFile(path) : !FormatRegistry::isVideoFile(path))
+      images.append(path);
+  }
+  return images;
+}
+
+void Core::openVideoExternally(const QString &filePath) {
+  const VideoLauncher::LaunchResult result =
+      VideoLauncher::open(filePath, settings->videoPlayerPath());
+  if (!result.success && !result.errorMessage.isEmpty())
+    ui.notifications.showError(result.errorMessage);
 }
 
 void Core::onModelLoaded() {
   if (coldStartWindowController)
     coldStartWindowController->onDirectoryModelLoaded();
+  syncFolderHasImages();
   thumbPanelPresenter.reloadModel();
   folderViewPresenter.reloadModel();
   thumbPanelPresenter.selectAndFocus(state.currentFilePath);
@@ -1059,11 +1108,13 @@ void Core::onModelLoaded() {
   if (m_pendingDocumentLoad != PendingDocumentLoad::None) {
     auto target = m_pendingDocumentLoad;
     m_pendingDocumentLoad = PendingDocumentLoad::None;
-    if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->fileCount() > 0) {
-      int targetIndex = (target == PendingDocumentLoad::LastImage)
-                            ? (model->fileCount() - 1)
-                            : 0;
-      loadFileIndex(targetIndex, false, settings->usePreloader());
+    if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->hasImages()) {
+      const int imageIdx = (target == PendingDocumentLoad::LastImage)
+                               ? (model->imageCount() - 1)
+                               : 0;
+      const int fileIdx = model->fileIndexForImageIndex(imageIdx);
+      if (fileIdx >= 0)
+        loadFileIndex(fileIdx, false, settings->usePreloader());
     }
   }
   if (pendingModelImageSync) {
@@ -1092,14 +1143,28 @@ void Core::onThumbPanelDirActivated(QString dirPath) {
 }
 
 void Core::onDirectoryViewFileActivated(QString filePath) {
+  if (model && model->isVideoFile(filePath)) {
+    openVideoExternally(filePath);
+    return;
+  }
   // we aren`t using async load so it won't flicker with empty view
   ui.viewMode.enableDocumentView();
   loadPath(filePath);
 }
 
 void Core::onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath) {
+  const QList<QString> imagePaths = filterImagePaths(filePaths);
+  if (imagePaths.isEmpty()) {
+    if (filePaths.size() == 1 && model && model->isVideoFile(filePaths.constFirst()))
+      openVideoExternally(filePaths.constFirst());
+    return;
+  }
+  const QString effectiveActive =
+      (activePath.isEmpty() || !imagePaths.contains(activePath))
+          ? imagePaths.constFirst()
+          : activePath;
   ui.viewMode.enableDocumentView();
-  loadFileList(filePaths, activePath);
+  loadFileList(imagePaths, effectiveActive);
 }
 
 bool Core::loadFileList(const QList<QString> &filePaths, QString activePath) {
@@ -1373,7 +1438,7 @@ void Core::removeSelection(bool trash) {
 void Core::reloadImage() { reloadImage(selectedPath()); }
 
 void Core::reloadImage(QString filePath) {
-  if (model->isEmpty())
+  if (model->isEmpty() || model->isVideoFile(filePath))
     return;
   if (model->reload(filePath)) {
     model->refreshFileEntry(filePath);
@@ -1407,24 +1472,31 @@ void Core::enableFolderView() {
   }
 
   ui.viewMode.enableFolderView();
+  if (model && !state.currentFilePath.isEmpty() &&
+      model->containsFile(state.currentFilePath)) {
+    folderViewPresenter.selectAndFocus(state.currentFilePath);
+  }
 }
 
 void Core::enableDocumentView() {
   if (ui.viewMode.currentViewMode() == MODE_DOCUMENT)
     return;
+  if (!model || !model->hasImages())
+    return;
   const auto selectedPaths = folderViewPresenter.selectedPaths();
   ui.viewMode.enableDocumentView();
-  if (!model || !model->fileCount())
-    return;
 
-  // Prefer the last selected file. A selected directory does not replace the
-  // current image; if no image has been opened yet, fall back to the first one.
+  // Prefer the last selected image. A selected directory or video does not
+  // replace the current image; if no image has been opened yet, fall back to
+  // the first image.
   const QString selected = selectedPaths.isEmpty() ? QString()
                                                     : selectedPaths.constLast();
-  if (model->containsFile(selected))
+  if (model->containsFile(selected) && !model->isVideoFile(selected))
     loadPath(selected);
-  else if (state.currentFilePath.isEmpty())
-    loadPath(model->firstFile());
+  else if (state.currentFilePath.isEmpty() ||
+           !model->containsFile(state.currentFilePath) ||
+           model->isVideoFile(state.currentFilePath))
+    loadPath(model->firstImage());
 }
 
 void Core::toggleFolderView() {
@@ -1438,7 +1510,8 @@ void Core::copyFileClipboard() {
   const QList<QString> selection = currentSelection();
   if (selection.isEmpty())
     return;
-  if (selection.size() == 1 && !QFileInfo(selection.constFirst()).isDir()) {
+  if (selection.size() == 1 && !QFileInfo(selection.constFirst()).isDir() &&
+      !model->isVideoFile(selection.constFirst())) {
     withPreparedImages({selection.constFirst()},
                        [this](const QString &sourcePath,
                               const std::shared_ptr<Image> &image) {
@@ -1616,7 +1689,7 @@ FileOpResult Core::removeFile(QString filePath, bool trash,
   std::shared_ptr<Image> img;
   if (state.currentFilePath == filePath) {
     img = model->getImage(filePath);
-    if (img->type() == ANIMATED) {
+    if (img && img->type() == ANIMATED) {
       ui.viewer.closeImage();
       reopen = true;
     }
@@ -1629,17 +1702,28 @@ FileOpResult Core::removeFile(QString filePath, bool trash,
 }
 
 void Core::onFileRemoved(QString filePath, int index) {
-  // no files left
-  if (model->isEmpty()) {
+  syncFolderHasImages();
+  // no files left or no images left
+  if (model->isEmpty() || !model->hasImages()) {
     ui.viewer.closeImage();
     state.hasActiveImage = false;
     state.currentFilePath = "";
+    state.currentImg.reset();
+    if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->hasVideos()) {
+      enableFolderView();
+    }
+    updateInfoString();
+    return;
   }
   // image mode && removed current file
   if (state.currentFilePath == filePath) {
     if (ui.viewMode.currentViewMode() == MODE_DOCUMENT) {
-      if (!loadFileIndex(index, true, settings->usePreloader()))
-        loadFileIndex(--index, true, settings->usePreloader());
+      const int nextImageIdx = model->imageCountBefore(index);
+      int targetFileIdx = model->fileIndexForImageIndex(nextImageIdx);
+      if (targetFileIdx < 0)
+        targetFileIdx = model->fileIndexForImageIndex(nextImageIdx - 1);
+      if (targetFileIdx >= 0)
+        loadFileIndex(targetFileIdx, true, settings->usePreloader());
     } else {
       state.hasActiveImage = false;
       state.currentFilePath = "";
@@ -1650,12 +1734,34 @@ void Core::onFileRemoved(QString filePath, int index) {
 
 void Core::onFileRenamed(QString fromPath, int /*indexFrom*/,
                          QString /*toPath*/, int indexTo) {
+  syncFolderHasImages();
   if (state.currentFilePath == fromPath) {
+    if (model->isVideoAt(indexTo)) {
+      if (!model->hasImages()) {
+        ui.viewer.closeImage();
+        state.hasActiveImage = false;
+        state.currentFilePath = "";
+        state.currentImg.reset();
+        if (ui.viewMode.currentViewMode() == MODE_DOCUMENT)
+          enableFolderView();
+      } else {
+        const int targetFileIdx = model->fileIndexForImageIndex(0);
+        if (targetFileIdx >= 0)
+          loadFileIndex(targetFileIdx, true, settings->usePreloader());
+      }
+      updateInfoString();
+      return;
+    }
     loadFileIndex(indexTo, true, settings->usePreloader());
   }
 }
 
 void Core::onFileAdded(QString filePath) {
+  syncFolderHasImages();
+  if (model->isVideoFile(filePath)) {
+    updateInfoString();
+    return;
+  }
   if (!mPendingUndoDocumentPath.isEmpty() &&
       sameCleanPath(filePath, mPendingUndoDocumentPath)) {
     mPendingUndoDocumentPath.clear();
@@ -1670,8 +1776,11 @@ void Core::onFileAdded(QString filePath) {
   }
   // update file count
   updateInfoString();
-  if (model->fileCount() == 1 && state.currentFilePath == "")
-    loadFileIndex(0, false, settings->usePreloader());
+  if (model->imageCount() == 1 && state.currentFilePath == "") {
+    const int fileIdx = model->fileIndexForImageIndex(0);
+    if (fileIdx >= 0)
+      loadFileIndex(fileIdx, false, settings->usePreloader());
+  }
 }
 
 void Core::outputError(const FileOpResult &error) const {
@@ -1855,7 +1964,9 @@ void Core::moveCurrentFile(QString destDirectory) {
     return;
   }
   // move fails during file playback, so we close it temporarily
-  ui.viewer.closeImage();
+  const bool movingVideo = model->isVideoFile(sourcePath);
+  if (!movingVideo)
+    ui.viewer.closeImage();
   FileOpResult result = FileOpResult::OTHER_ERROR;
   QString targetFileName;
   runSingleFileTransfer(
@@ -1871,7 +1982,8 @@ void Core::moveCurrentFile(QString destDirectory) {
     else
       ui.notifications.showSuccess(tr("File moved as \"%1\".").arg(targetFileName));
   } else {
-    guiSetImage(model->getImage(sourcePath));
+    if (!movingVideo)
+      guiSetImage(model->getImage(sourcePath));
     updateInfoString();
     if (result == FileOpResult::NOTHING_TO_DO)
       ui.notifications.showMessage(tr("Already in target folder"));
@@ -1928,7 +2040,7 @@ void Core::toggleCropPanel() {
 void Core::toggleFullscreenInfoBar() { ui.shell.toggleFullscreenInfoBar(); }
 
 void Core::requestSavePath() {
-  if (model->isEmpty())
+  if (model->isEmpty() || model->isVideoFile(selectedPath()))
     return;
   const SavePathResult result = ui.dialogs.requestSavePath({selectedPath()});
   if (result.accepted())
@@ -1937,11 +2049,17 @@ void Core::requestSavePath() {
 
 void Core::showResizeDialog() {
   if (model->isEmpty()) {
-    qWarning() << "Core::showResizeDialog: ignored, the directory model is empty";
+    qWarning() << "Core::showResizeDialog: ignored, no image selected";
     return;
   }
+  const QList<QString> imagePaths = filterImagePaths(currentSelection());
+  if (imagePaths.isEmpty()) {
+    qWarning() << "Core::showResizeDialog: ignored, no image selected";
+    return;
+  }
+  const QString path = imagePaths.constFirst();
   withPreparedImages(
-      {selectedPath()},
+      {path},
       [this](const QString &path, const std::shared_ptr<Image> &image) {
         if (!image) {
           qWarning() << "Core::showResizeDialog: ignored, no image for the selected path"
@@ -1978,12 +2096,13 @@ void Core::addToBatchConverter() {
 }
 
 void Core::onBatchConverterPathsReady(QList<QString> filePaths, QString defaultOutputDir) {
+  const QList<QString> imagePaths = filterImagePaths(filePaths);
   // Mirrors the old synchronous showBatchConverter()'s guard: do nothing
-  // if the selection expanded to no matching files.
-  if (filePaths.isEmpty())
+  // if the selection expanded to no matching image files.
+  if (imagePaths.isEmpty())
     return;
 
-  batchStaging.append(filePaths, defaultOutputDir);
+  batchStaging.append(imagePaths, defaultOutputDir);
   openBatchConverter();
 }
 
@@ -2065,7 +2184,8 @@ void Core::continueImageAction(const std::shared_ptr<ImageActionRun> &run,
 
 void Core::editImages(const QList<QString> &paths,
                       const ImageEditRequest &request) {
-  if (model->isEmpty())
+  const QList<QString> imagePaths = filterImagePaths(paths);
+  if (model->isEmpty() || imagePaths.isEmpty())
     return;
   if (request.saving == EditSaving::AfterConfirmation &&
       !ui.dialogs.confirm({
@@ -2075,7 +2195,7 @@ void Core::editImages(const QList<QString> &paths,
     return;
   auto allEdited = std::make_shared<bool>(true);
   withPreparedImages(
-      paths,
+      imagePaths,
       [this, request, allEdited](const QString &path,
                                  const std::shared_ptr<Image> &image) {
         if (!applyEdit(path, image, request))
@@ -2165,7 +2285,7 @@ void Core::resize(const ResizeRequest &resizeRequest) {
     return;
   }
 
-  const auto selection = currentSelection();
+  const auto selection = filterImagePaths(currentSelection());
   if (selection.isEmpty())
     return;
 
@@ -2317,7 +2437,8 @@ void Core::cropAndSave(QRect rect) {
 }
 
 void Core::applyColorAdjustments(const ColorAdjustments &adjustments) {
-  if (model->isEmpty() || !adjustments.hasAdjustments())
+  if (model->isEmpty() || !adjustments.hasAdjustments() ||
+      state.currentFilePath.isEmpty() || model->isVideoFile(state.currentFilePath))
     return;
   withPreparedImages({state.currentFilePath},
                      [this, adjustments](const QString &path,
@@ -2373,9 +2494,10 @@ ImageSaveResult Core::saveFile(const QString &filePath, const QString &newPath) 
 void Core::saveCurrentFile() { saveCurrentFileAs(selectedPath()); }
 
 void Core::saveCurrentFileAs(QString destPath) {
-  if (model->isEmpty())
+  const QString path = selectedPath();
+  if (model->isEmpty() || path.isEmpty() || model->isVideoFile(path))
     return;
-  withPreparedImages({selectedPath()},
+  withPreparedImages({path},
                      [this, destPath](const QString &path,
                                       const std::shared_ptr<Image> &image) {
                        saveImageAs(path, image, destPath);
@@ -2405,7 +2527,7 @@ void Core::saveImageAs(const QString &path, const std::shared_ptr<Image> &image,
 }
 
 void Core::discardEdits() {
-  if (model->isEmpty())
+  if (model->isEmpty() || model->isVideoFile(selectedPath()))
     return;
   discardEditsOf(selectedPath());
 }
@@ -2478,9 +2600,10 @@ void Core::runScript(const QString &scriptName) {
 }
 
 void Core::setWallpaper() {
-  if (model->isEmpty() || selectedPath().isEmpty())
+  const QString path = selectedPath();
+  if (model->isEmpty() || path.isEmpty() || model->isVideoFile(path))
     return;
-  withPreparedImages({selectedPath()},
+  withPreparedImages({path},
                      [this](const QString &, const std::shared_ptr<Image> &image) {
                        setImageAsWallpaper(image);
                      });
@@ -2508,9 +2631,10 @@ void Core::setImageAsWallpaper(const std::shared_ptr<Image> &img) {
 }
 
 void Core::print() {
-  if (model->isEmpty())
+  const QString path = selectedPath();
+  if (model->isEmpty() || path.isEmpty() || model->isVideoFile(path))
     return;
-  withPreparedImages({selectedPath()},
+  withPreparedImages({path},
                      [this](const QString &, const std::shared_ptr<Image> &image) {
                        printImage(image);
                      });
@@ -2589,6 +2713,7 @@ void Core::reset() {
   state.currentImg.reset();
   m_pendingDocumentLoad = PendingDocumentLoad::None;
   model->setDirectory("");
+  syncFolderHasImages();
 }
 
 bool Core::loadPath(QString path) {
@@ -2605,6 +2730,10 @@ bool Core::loadPath(QString path) {
   if (fileInfo.isDir()) {
     state.directoryPath = QDir(path).absolutePath();
   } else if (fileInfo.isFile()) {
+    if (FormatRegistry::isVideoFile(fileInfo.absoluteFilePath())) {
+      openVideoExternally(fileInfo.absoluteFilePath());
+      return true;
+    }
     state.directoryPath = fileInfo.absolutePath();
     if (model->source() == SOURCE_LIST && model->containsFile(path)) {
       // already in the list, keep SOURCE_LIST
@@ -2693,6 +2822,11 @@ bool Core::openExternalPath(QString path) {
       settings->setLastFolder(targetDir);
     const std::optional<TabState> activeTab = ui.shell.activeTabState();
     return activeTab && !activeTab->hasError;
+  }
+
+  if (FormatRegistry::isVideoFile(fileInfo.absoluteFilePath())) {
+    openVideoExternally(fileInfo.absoluteFilePath());
+    return true;
   }
 
   ui.shell.activateOrOpenTabForPath(targetDir, false);
@@ -2907,17 +3041,22 @@ void Core::historyForward() {
 }
 
 void Core::nextImage() {
-  if ((model->isEmpty() && folderEndAction != FOLDER_END_GOTO_ADJACENT))
+  const int imageTotal = model->imageCount();
+  if (imageTotal == 0 && folderEndAction != FOLDER_END_GOTO_ADJACENT)
     return;
   stopSlideshow();
   if (shuffle) {
-    navigateToFileIndex(randomizer.next(), false);
+    if (imageTotal == 0)
+      return;
+    const int fileIdx = model->fileIndexForImageIndex(randomizer.next());
+    if (fileIdx >= 0)
+      navigateToFileIndex(fileIdx, false);
     return;
   }
-  int newIndex = model->indexOfFile(state.currentFilePath) + 1;
-  if (newIndex >= model->fileCount()) {
-    if (folderEndAction == FOLDER_END_LOOP) {
-      newIndex = 0;
+  int newImageIndex = model->imageIndexOfFile(state.currentFilePath) + 1;
+  if (newImageIndex >= imageTotal) {
+    if (folderEndAction == FOLDER_END_LOOP && imageTotal > 0) {
+      newImageIndex = 0;
     } else if (folderEndAction == FOLDER_END_GOTO_ADJACENT) {
       nextDirectory();
       return;
@@ -2927,22 +3066,29 @@ void Core::nextImage() {
       return;
     }
   }
-  navigateToFileIndex(newIndex, settings->usePreloader());
+  const int fileIdx = model->fileIndexForImageIndex(newImageIndex);
+  if (fileIdx >= 0)
+    navigateToFileIndex(fileIdx, settings->usePreloader());
 }
 
 void Core::prevImage() {
-  if ((model->isEmpty() && folderEndAction != FOLDER_END_GOTO_ADJACENT))
+  const int imageTotal = model->imageCount();
+  if (imageTotal == 0 && folderEndAction != FOLDER_END_GOTO_ADJACENT)
     return;
   stopSlideshow();
   if (shuffle) {
-    navigateToFileIndex(randomizer.prev(), false);
+    if (imageTotal == 0)
+      return;
+    const int fileIdx = model->fileIndexForImageIndex(randomizer.prev());
+    if (fileIdx >= 0)
+      navigateToFileIndex(fileIdx, false);
     return;
   }
 
-  int newIndex = model->indexOfFile(state.currentFilePath) - 1;
-  if (newIndex < 0) {
-    if (folderEndAction == FOLDER_END_LOOP) {
-      newIndex = model->fileCount() - 1;
+  int newImageIndex = model->imageIndexOfFile(state.currentFilePath) - 1;
+  if (newImageIndex < 0) {
+    if (folderEndAction == FOLDER_END_LOOP && imageTotal > 0) {
+      newImageIndex = imageTotal - 1;
     } else if (folderEndAction == FOLDER_END_GOTO_ADJACENT) {
       prevDirectory(true);
       return;
@@ -2952,26 +3098,33 @@ void Core::prevImage() {
       return;
     }
   }
-  navigateToFileIndex(newIndex, settings->usePreloader());
+  const int fileIdx = model->fileIndexForImageIndex(newImageIndex);
+  if (fileIdx >= 0)
+    navigateToFileIndex(fileIdx, settings->usePreloader());
 }
 
 void Core::nextImageSlideshow() {
-  if (model->isEmpty() || ui.viewMode.currentViewMode() == MODE_FOLDERVIEW)
+  const int imageTotal = model->imageCount();
+  if (imageTotal == 0 || ui.viewMode.currentViewMode() == MODE_FOLDERVIEW)
     return;
   if (shuffle) {
-    loadFileIndex(randomizer.next(), false, false);
+    const int fileIdx = model->fileIndexForImageIndex(randomizer.next());
+    if (fileIdx >= 0)
+      loadFileIndex(fileIdx, false, false);
   } else {
-    int newIndex = model->indexOfFile(state.currentFilePath) + 1;
-    if (newIndex >= model->fileCount()) {
+    int newImageIndex = model->imageIndexOfFile(state.currentFilePath) + 1;
+    if (newImageIndex >= imageTotal) {
       if (loopSlideshow) {
-        newIndex = 0;
+        newImageIndex = 0;
       } else {
         stopSlideshow();
         ui.notifications.showMessage(tr("End of directory."));
         return;
       }
     }
-    loadFileIndex(newIndex, false, true);
+    const int fileIdx = model->fileIndexForImageIndex(newImageIndex);
+    if (fileIdx >= 0)
+      loadFileIndex(fileIdx, false, true);
   }
   startSlideshowTimer();
 }
@@ -2985,18 +3138,23 @@ void Core::startSlideshowTimer() {
 }
 
 void Core::jumpToFirst() {
-  if (model->isEmpty())
+  if (!model->hasImages())
     return;
   stopSlideshow();
-  loadFileIndex(0, true, settings->usePreloader());
+  const int fileIdx = model->fileIndexForImageIndex(0);
+  if (fileIdx >= 0)
+    loadFileIndex(fileIdx, true, settings->usePreloader());
   ui.notifications.showDirectoryStart();
 }
 
 void Core::jumpToLast() {
-  if (model->isEmpty())
+  const int imageTotal = model->imageCount();
+  if (imageTotal == 0)
     return;
   stopSlideshow();
-  loadFileIndex(model->fileCount() - 1, true, settings->usePreloader());
+  const int fileIdx = model->fileIndexForImageIndex(imageTotal - 1);
+  if (fileIdx >= 0)
+    loadFileIndex(fileIdx, true, settings->usePreloader());
   ui.notifications.showDirectoryEnd();
 }
 
@@ -3035,8 +3193,8 @@ void Core::modelDelayLoad() {
 
 void Core::preloadNeighbors() {
   if (state.hasActiveImage && !state.currentFilePath.isEmpty()) {
-    model->preload({model->nextOf(state.currentFilePath),
-                    model->prevOf(state.currentFilePath)});
+    model->preload({model->nextImageOf(state.currentFilePath),
+                    model->prevImageOf(state.currentFilePath)});
   }
 }
 
@@ -3178,12 +3336,12 @@ void Core::updateInfoString() {
       }
     }
   }
-  int index = model->indexOfFile(state.currentFilePath);
+  int index = model->imageIndexOfFile(state.currentFilePath);
   ShellFileInfo info;
   info.index = index;
-  info.fileCount = model->fileCount();
-  info.filePath = model->filePathAt(index);
-  info.fileName = model->fileNameAt(index);
+  info.fileCount = model->imageCount();
+  info.filePath = model->imagePathAt(index);
+  info.fileName = QFileInfo(info.filePath).fileName();
   info.imageSize = imageSize;
   info.fileSize = fileSize;
   info.format = format;

@@ -24,12 +24,64 @@ FormatFilterModel::FormatFilterModel(QObject *parent)
     : FormatFilterModel(allFormatCategories(), parent) {}
 
 FormatFilterModel::FormatFilterModel(QList<FormatCategory> categories, QObject *parent)
-    : QAbstractListModel(parent), mCategories(std::move(categories)) {
-    for (int category = 0; category < mCategories.size(); ++category) {
-        for (const FormatGroup &group : std::as_const(mCategories.at(category).groups))
-            mFormats.append({.label = group.label, .extensions = group.extensions, .category = category});
+    : QAbstractListModel(parent), mAllCategories(std::move(categories)) {
+    rebuildFormats({});
+}
+
+void FormatFilterModel::rebuildFormats(const QStringList &checkedToRestore) {
+    QSet<QString> wanted;
+    for (const QString &extension : checkedToRestore)
+        wanted.insert(extension.toLower());
+
+    beginResetModel();
+    mCategories.clear();
+    mFormats.clear();
+    for (const FormatCategory &category : std::as_const(mAllCategories)) {
+        FormatCategory filteredCategory;
+        filteredCategory.label = category.label;
+        for (const FormatGroup &group : std::as_const(category.groups)) {
+            if (group.isVideo && !mVideoFormatsVisible)
+                continue;
+            filteredCategory.groups.append(group);
+        }
+        if (filteredCategory.groups.isEmpty())
+            continue;
+        const int categoryIndex = static_cast<int>(mCategories.size());
+        mCategories.append(std::move(filteredCategory));
+        for (const FormatGroup &group : std::as_const(mCategories.constLast().groups)) {
+            mFormats.append({.label = group.label,
+                             .extensions = group.extensions,
+                             .category = categoryIndex});
+        }
     }
     mChecked.fill(false, mFormats.size());
+    for (int format = 0; format < mFormats.size(); ++format) {
+        const QStringList &formatExtensions = mFormats.at(format).extensions;
+        mChecked[format] = std::ranges::any_of(
+            formatExtensions, [&wanted](const QString &extension) {
+                return wanted.contains(extension);
+            });
+    }
+    endResetModel();
+    emit categoriesChanged();
+    emit selectionChanged();
+}
+
+void FormatFilterModel::setVideoFormatsVisible(bool visible) {
+    if (mVideoFormatsVisible == visible)
+        return;
+    QStringList current = checkedExtensions();
+    if (!visible) {
+        current.removeIf([](const QString &ext) {
+            return isVideoExtension(ext);
+        });
+    }
+    mVideoFormatsVisible = visible;
+    rebuildFormats(current);
+}
+
+bool FormatFilterModel::videoFormatsVisible() const {
+    return mVideoFormatsVisible;
 }
 
 int FormatFilterModel::rowCount(const QModelIndex &parent) const {
@@ -109,8 +161,12 @@ QStringList FormatFilterModel::checkedExtensions() const {
 // FormatFilterComboBox::setCheckedExtensions().
 void FormatFilterModel::setCheckedExtensions(const QStringList &extensions) {
     QSet<QString> wanted;
-    for (const QString &extension : extensions)
-        wanted.insert(extension.toLower());
+    for (const QString &extension : extensions) {
+        const QString lower = extension.toLower();
+        if (!mVideoFormatsVisible && isVideoExtension(lower))
+            continue;
+        wanted.insert(lower);
+    }
     for (int format = 0; format < mFormats.size(); ++format) {
         const QStringList &formatExtensions = mFormats.at(format).extensions;
         mChecked[format] = std::ranges::any_of(

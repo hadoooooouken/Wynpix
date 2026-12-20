@@ -6,8 +6,10 @@
 #include "utils/decodebudget.h"
 #include "utils/djvureader.h"
 #include "utils/fontpreview.h"
+#include "utils/formatregistry.h"
 #include "utils/hdrtonemapper.h"
 #include "utils/imagelib.h"
+#include "utils/winvideothumbnail.h"
 #include <QDebug>
 #include <QFileInfo>
 #include <QImageReader>
@@ -19,6 +21,10 @@
 #include <QColorSpace>
 
 namespace {
+constexpr QLatin1StringView kVideoCacheLabelPrefix("[v:");
+constexpr QChar kVideoCacheLabelCappedFlag(u'c');
+constexpr QChar kVideoCacheLabelSuffix(u']');
+
 // Memory the thumbnail pool's full-size decodes hold at once. Readers that
 // cannot scale on read (.hdr, .exr, PNG) decode the whole image for a
 // thumbnail; unbounded, a folder of five 50 MP .exr images peaked at 9.3 GB.
@@ -148,6 +154,53 @@ QString ThumbnailerRunnable::generateIdString(QString path, int size,
           .toHex());
 }
 
+int ThumbnailerRunnable::effectiveVideoBucket(int desiredBucket,
+                                              int extractedLongSide) noexcept {
+  const int actualBucket =
+      (extractedLongSide >= WinVideoThumbnail::kLargeBucketPx)
+          ? WinVideoThumbnail::kLargeBucketPx
+      : (extractedLongSide >= WinVideoThumbnail::kMediumBucketPx)
+          ? WinVideoThumbnail::kMediumBucketPx
+          : WinVideoThumbnail::kSmallBucketPx;
+  return qMax(desiredBucket, actualBucket);
+}
+
+QString ThumbnailerRunnable::formatVideoCacheLabel(int bucket, bool capped) {
+  QString label = QStringLiteral("[v:") + QString::number(bucket);
+  if (capped)
+    label.append(kVideoCacheLabelCappedFlag);
+  label.append(kVideoCacheLabelSuffix);
+  return label;
+}
+
+std::optional<ThumbnailerRunnable::VideoCacheMeta>
+ThumbnailerRunnable::parseVideoCacheLabel(QStringView label) {
+  if (!label.startsWith(kVideoCacheLabelPrefix) ||
+      !label.endsWith(kVideoCacheLabelSuffix)) {
+    return std::nullopt;
+  }
+  QStringView inner =
+      label.mid(kVideoCacheLabelPrefix.size(),
+                label.size() - kVideoCacheLabelPrefix.size() - 1);
+  if (inner.isEmpty())
+    return std::nullopt;
+  bool capped = false;
+  if (inner.endsWith(kVideoCacheLabelCappedFlag)) {
+    capped = true;
+    inner.chop(1);
+  }
+  bool ok = false;
+  const int bucket = inner.toInt(&ok);
+  if (!ok || bucket <= 0)
+    return std::nullopt;
+  return VideoCacheMeta{.bucket = bucket, .capped = capped};
+}
+
+bool ThumbnailerRunnable::isVideoCacheSufficient(const VideoCacheMeta &meta,
+                                                 int desiredBucket) noexcept {
+  return meta.capped || meta.bucket >= desiredBucket;
+}
+
 ThumbnailTaskResult
 ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   if (request.decodeContext.isCancellationRequested())
@@ -159,6 +212,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   const bool crop = request.crop;
   const int baseResolution = settings->thumbnailResolution();
   const bool autoResolution = settings->autoThumbnailResolution();
+  const bool isVideo = FormatRegistry::isVideoFile(path);
   QString thumbnailId = generateIdString(path, baseResolution, false);
   std::unique_ptr<QImage> image;
   std::optional<ThumbnailCacheCandidate> cacheCandidate;
@@ -182,14 +236,14 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
       cacheResult.accessTouch->generation = request.cacheGeneration;
       accessTouch = std::move(cacheResult.accessTouch);
     }
-    if (image && cacheResult.requiresLinearColorSpace) {
+    if (image && !isVideo && cacheResult.requiresLinearColorSpace) {
       *image =
           image->convertedToColorSpace(QColorSpace(QColorSpace::SRgbLinear));
     }
     // std::nullopt (entry predates this check) is treated the same as true:
     // we don't know whether it was tone-map dependent, so assume the worst
     // and let it fall through to a fresh decode below.
-    if (image && isToneMapCacheStale(cacheResult)) {
+    if (image && !isVideo && isToneMapCacheStale(cacheResult)) {
       image.reset();
       accessTouch.reset();
     }
@@ -198,8 +252,68 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   if (request.decodeContext.isCancellationRequested())
     return {};
 
+  if (isVideo) {
+    const int requestedLongSide = qMax(targetSize.width(), targetSize.height());
+    const int effectiveLongSide =
+        autoResolution ? requestedLongSide
+                       : qMin(requestedLongSide, baseResolution);
+    const int desiredBucket =
+        WinVideoThumbnail::bucketForLongSide(effectiveLongSide);
+
+    if (image && !request.cacheOnly) {
+      const std::optional<VideoCacheMeta> meta =
+          parseVideoCacheLabel(image->text(QStringLiteral("label")));
+      if (!meta || !isVideoCacheSufficient(*meta, desiredBucket)) {
+        image.reset();
+        accessTouch.reset();
+      }
+    }
+
+    if (!image && request.cacheOnly) {
+      ThumbnailTaskResult missResult;
+      missResult.cacheMiss = true;
+      return missResult;
+    }
+
+    if (!image) {
+      QImage extracted = WinVideoThumbnail::extract(path, desiredBucket);
+      if (request.decodeContext.isCancellationRequested())
+        return {};
+      if (extracted.isNull()) {
+        ThumbnailTaskResult missing;
+        missing.videoThumbnailMissing = true;
+        return missing;
+      }
+
+      const int extractedLongSide =
+          qMax(extracted.width(), extracted.height());
+      const int effectiveBucket =
+          effectiveVideoBucket(desiredBucket, extractedLongSide);
+      const bool capped = extractedLongSide < desiredBucket;
+      const QString metaLabel = formatVideoCacheLabel(effectiveBucket, capped);
+      // Leave originalWidth/originalHeight at 0 so bucket dimensions never
+      // masquerade as the video's native resolution or block future upgrades.
+      extracted.setText(QStringLiteral("originalWidth"), QStringLiteral("0"));
+      extracted.setText(QStringLiteral("originalHeight"), QStringLiteral("0"));
+      extracted.setText(QStringLiteral("label"), metaLabel);
+      image = std::make_unique<QImage>(std::move(extracted));
+
+      if (activeCache && sourceStamp &&
+          !request.decodeContext.isCancellationRequested()) {
+        constexpr bool requiresLinearColorSpace = false;
+        constexpr bool toneMapDependent = false;
+        cacheCandidate = ThumbnailCacheCandidate{
+            *image, thumbnailId, *sourceStamp, requiresLinearColorSpace,
+            request.cacheGeneration, toneMapDependent, false, 0, 0};
+        activeCache->storeDecodedThumbnail(
+            thumbnailId, *sourceStamp, *image, requiresLinearColorSpace,
+            toneMapDependent, false, 0, 0);
+      }
+    }
+  }
+
   std::optional<QSize> overrideDecodeBox;
-  if (image && autoResolution && !request.cacheOnly) {
+  if (!isVideo && image && autoResolution && !request.cacheOnly) {
     const QSize storedOriginal(
         image->text(QStringLiteral("originalWidth")).toInt(),
         image->text(QStringLiteral("originalHeight")).toInt());
@@ -226,7 +340,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     return missResult;
   }
 
-  if (!image) {
+  if (!isVideo && !image) {
     DocumentInfo imgInfo(path);
     if (imgInfo.type() == DocumentType::NONE) {
       return {
@@ -408,7 +522,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   QString label;
   if (colorManaged.width() == 0) {
     label = QStringLiteral("error");
-  } else {
+  } else if (!isVideo) {
     // put info into Thumbnail object
     label = image->text(QStringLiteral("originalWidth")) + QLatin1Char('x') + image->text(QStringLiteral("originalHeight")) +
             image->text(QStringLiteral("label"));
@@ -416,7 +530,9 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   return {
       std::make_shared<Thumbnail>(fileName, label, targetSize, colorManaged),
       std::move(cacheCandidate),
-      std::move(accessTouch)};
+      std::move(accessTouch),
+      false,
+      false};
 }
 
 bool ThumbnailerRunnable::isToneMapCacheStale(

@@ -9,6 +9,8 @@
 namespace TileAspect {
 // Proportions of an image of unknown size.
 inline constexpr double kUnknown = 4.0 / 3.0;
+// Proportions of a video placeholder before a thumbnail supplies its frame size.
+inline constexpr double kVideoUnknown = 16.0 / 9.0;
 // The limits the proportions of the other images are held to; a thumbnail
 // more extreme than that is fitted into its tile with empty space around.
 inline constexpr double kMinimum = 0.25;

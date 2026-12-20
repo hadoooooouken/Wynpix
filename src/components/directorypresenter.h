@@ -61,6 +61,8 @@ public:
 
     bool showDirs();
     void setShowDirs(bool mode);
+    bool showVideos() const;
+    void setShowVideos(bool mode);
 
     QList<QString> selectedPaths() const;
     QString firstSelectedDirectoryPath() const;
@@ -134,6 +136,13 @@ private:
     // Reads the sizes of the images for a view that wants them.
     std::unique_ptr<ImageSizeProvider> imageSizeProvider;
     bool mShowDirs;
+    bool mShowVideos = true;
+
+    [[nodiscard]] int visibleDirOffset() const;
+    [[nodiscard]] int visibleFileCount() const;
+    [[nodiscard]] int fileIndexForViewIndex(int viewIndex) const;
+    [[nodiscard]] int viewIndexForFileIndex(int fileIndex) const;
+    [[nodiscard]] QList<int> collectVideoIndices() const;
 
     struct PendingFolderThumbnail {
         QString folderPath;

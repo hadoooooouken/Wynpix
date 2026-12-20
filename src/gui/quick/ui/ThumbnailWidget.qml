@@ -19,6 +19,7 @@ Item {
     required property int index
     required property string name
     required property string info
+    required property bool isVideo
     required property thumbnailHandle thumbnail
     required property bool loaded
     required property bool unavailable
@@ -45,12 +46,19 @@ Item {
     readonly property int hoverInDuration: 100
     readonly property int hoverOutDuration: 60
     readonly property int statusIconSize: 72
+    readonly property int videoPlaceholderIconSize: 40
+    readonly property int videoBadgePadding: 4
+    readonly property int videoBadgeMargin: 6
+    readonly property real videoBadgeBackdropOpacity: 0.62
+    readonly property real videoPlaceholderOpacity: 0.14
     readonly property real dropHoverFillOpacity: 0.1
     // The status glyph is drawn opaque: the panel colour it is shaded from
     // carries the panel opacity, which would fade the glyph with it.
     readonly property real statusIconOpacity: 1.0
 
     readonly property bool hasImage: loaded && thumbnail.valid
+    readonly property bool videoPlaceholderVisible: isVideo && !hasImage && (unavailable || loaded)
+    readonly property bool videoBadgeVisible: isVideo && hasImage
     // A cell without padding (a masonry tile) shows the selection over its
     // thumbnail, where the surfaces would be covered by it.
     readonly property bool selectionOver: cellLayout.selectionOverImage
@@ -143,6 +151,8 @@ Item {
     }
 
     ThumbnailItem {
+        id: thumbnailImage
+
         y: cell.cellLayout.imageCenterOffset
         width: cell.width
         height: cell.height
@@ -151,6 +161,50 @@ Item {
         maximumSize: cell.cellLayout.imageArea
         cornerRadius: StyleConstants.controlRadius
         highlight: cell.hoverHighlight * cell.hoverAmount
+    }
+
+    Rectangle {
+        id: videoBadge
+
+        readonly property rect frame: thumbnailImage.paintedRect
+
+        visible: cell.videoBadgeVisible && frame.width > 0 && frame.height > 0
+        width: videoBadgeIcon.width + 2 * cell.videoBadgePadding
+        height: videoBadgeIcon.height + 2 * cell.videoBadgePadding
+        x: thumbnailImage.x + frame.x + Math.max(0, frame.width - width - cell.videoBadgeMargin)
+        y: thumbnailImage.y + frame.y + Math.max(0, frame.height - height - cell.videoBadgeMargin)
+        radius: StyleConstants.itemRadius
+        color: Color.transparent("black", cell.videoBadgeBackdropOpacity)
+
+        IconGlyph {
+            id: videoBadgeIcon
+
+            anchors.centerIn: parent
+            icon: FluentIcons.Video20
+            size: Theme.standardIconSize
+            color: "white"
+        }
+    }
+
+    Rectangle {
+        id: videoPlaceholder
+
+        x: (cell.width - width) / 2
+        y: cell.cellLayout.imageCenterOffset + (cell.height - height) / 2
+        width: cell.cellLayout.imageArea.width
+        height: cell.cellLayout.imageArea.height
+        radius: StyleConstants.controlRadius
+        color: Color.transparent(Theme.tokens.textPrimary, cell.videoPlaceholderOpacity)
+        visible: cell.videoPlaceholderVisible
+
+        IconGlyph {
+            anchors.centerIn: parent
+            icon: FluentIcons.Video20
+            size: cell.videoPlaceholderIconSize
+            color: cell.selected ? Theme.tokens.accent
+                                 : Theme.tokens.iconDefault
+            opacity: cell.statusIconOpacity
+        }
     }
 
     Rectangle {
@@ -171,7 +225,7 @@ Item {
 
     IconGlyph {
         anchors.centerIn: parent
-        visible: !cell.hasImage
+        visible: !cell.hasImage && !cell.videoPlaceholderVisible
         icon: cell.unavailable || cell.loaded ? FluentIcons.ClockDismiss24 : FluentIcons.Clock24
         size: cell.statusIconSize
         color: cell.selected ? Theme.tokens.accent

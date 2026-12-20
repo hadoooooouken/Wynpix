@@ -4,6 +4,8 @@
 #include <optional>
 #include <QSize>
 #include <QThreadPool>
+#include <QHash>
+#include <mutex>
 #include "components/cache/thumbnailcache.h"
 #include "components/cache/thumbnailcachewriter.h"
 #include "components/thumbnailer/thumbnailerrunnable.h"
@@ -65,6 +67,23 @@ private:
 
     void dispatchLaunchPlan(ThumbnailTaskRegistry::LaunchPlan plan);
     void scheduleSelfDestructIfIdle();
+    [[nodiscard]] bool isVideoThumbnailKnownMissing(
+        const QString &path,
+        const std::optional<ThumbnailSourceStamp> &sourceStamp) const;
+    void rememberMissingVideoThumbnail(
+        const QString &path,
+        const std::optional<ThumbnailSourceStamp> &sourceStamp);
+    void forgetMissingVideoThumbnail(const QString &path);
+    [[nodiscard]] static QString normalizedMissingVideoKey(const QString &path);
+
+    struct MissingVideoStamp {
+        qint64 size = -1;
+        qint64 modifiedTimeTicks = 0;
+    };
+    // Prevents repeatedly invoking Windows Shell for videos without a codec or
+    // corrupt containers during scrolling, zooming, or revisiting the folder.
+    mutable std::mutex missingVideoMutex;
+    QHash<QString, MissingVideoStamp> missingVideoThumbnails;
 
 private slots:
     void onTaskCompleted(ThumbnailTaskCompletion completion);

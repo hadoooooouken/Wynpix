@@ -943,6 +943,20 @@ void BridgeTestFixture::populateFolder(int count, int dirCount, const QString &p
   mFolderView.setDirectoryPath(path);
 }
 
+void BridgeTestFixture::setFolderVideoItems(const QList<int> &indices) {
+  mFolderThumbnails.setVideoItems(indices);
+}
+
+void BridgeTestFixture::setFolderHasImages(bool hasImages) {
+  mFolderView.setHasImages(hasImages);
+}
+
+void BridgeTestFixture::deliverFolderVideoUnavailable(int index) {
+  const QSize target = mFolderThumbnails.requestConfig().targetSizeFor(
+      index, mFolderThumbnails.dirCount());
+  mFolderThumbnails.setThumbnailUnavailable(index, target);
+}
+
 int BridgeTestFixture::deliverFolderThumbnails() {
   return deliverFolderThumbnailsUpTo(static_cast<int>(mUnansweredFolderThumbnails.count()));
 }
@@ -982,6 +996,10 @@ void BridgeTestFixture::selectLastFolderItem() {
 void BridgeTestFixture::selectFolderItem(int index) {
   mFolderThumbnails.select(index);
   mFolderThumbnails.focusOn(index);
+}
+
+void BridgeTestFixture::selectFolderItems(const QList<int> &indices) {
+  mFolderThumbnails.select(indices);
 }
 
 void BridgeTestFixture::setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails) {

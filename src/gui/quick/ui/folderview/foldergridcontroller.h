@@ -59,6 +59,8 @@ class FolderGridController : public QObject {
     Q_PROPERTY(QRectF rubberBand READ rubberBand NOTIFY rubberBandChanged FINAL)
     Q_PROPERTY(int selectedImageCount READ selectedImageCount NOTIFY selectedImageCountChanged FINAL)
     Q_PROPERTY(bool singleFolderSelected READ singleFolderSelected NOTIFY singleFolderSelectedChanged FINAL)
+    Q_PROPERTY(bool singleVideoSelected READ singleVideoSelected NOTIFY videoSelectionChanged FINAL)
+    Q_PROPERTY(bool onlyVideosSelected READ onlyVideosSelected NOTIFY videoSelectionChanged FINAL)
     // The images are laid out in the masonry layout.
     Q_PROPERTY(bool masonryEnabled READ masonryEnabled NOTIFY masonryEnabledChanged FINAL)
     // True when the masonry layout is settled (either cached sizes were known
@@ -107,6 +109,8 @@ public:
     [[nodiscard]] QRectF rubberBand() const;
     [[nodiscard]] int selectedImageCount() const;
     [[nodiscard]] bool singleFolderSelected() const;
+    [[nodiscard]] bool singleVideoSelected() const;
+    [[nodiscard]] bool onlyVideosSelected() const;
     [[nodiscard]] bool batchListPending() const;
     void setBatchListPending(bool pending);
     [[nodiscard]] bool canUndoTrash() const;
@@ -201,6 +205,7 @@ signals:
     void rubberBandChanged();
     void selectedImageCountChanged();
     void singleFolderSelectedChanged();
+    void videoSelectionChanged();
     void batchListPendingChanged();
     void trashUndoStateChanged();
     void masonryEnabledChanged();
@@ -248,6 +253,7 @@ private:
     void scheduleFastLayout();
     void configureModel();
     void updateSelectedImageCount();
+    void updateVideoSelection();
 
     void onModelReset();
     void onSourceSizesChanged();
@@ -282,6 +288,8 @@ private:
     // Column of the item before Down moved into a shorter last row.
     int mShiftedColumn = -1;
     int mSelectedImageCount = 0;
+    bool mSingleVideoSelected = false;
+    bool mOnlyVideosSelected = false;
     bool mBatchListPending = false;
     bool mCanUndoTrash = false;
     int mUndoTrashCount = 0;

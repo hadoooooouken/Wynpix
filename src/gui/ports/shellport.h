@@ -47,6 +47,7 @@ public:
     virtual ~IShellPort() = default;
 
     virtual void setDirectoryPath(const QString &path) = 0;
+    virtual void setFolderViewHasImages(bool hasImages) { Q_UNUSED(hasImages) }
     virtual void setCurrentInfo(const ShellFileInfo &info) = 0;
     virtual void setMetadata(const MetadataEntries &entries) = 0;
     virtual void setTrashUndoState(const TrashUndoState &state) = 0;

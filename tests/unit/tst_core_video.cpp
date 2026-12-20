@@ -1,0 +1,498 @@
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QImage>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTimer>
+
+#include <memory>
+#include <optional>
+#include <utility>
+
+#include "appservices.h"
+#include "components/actionmanager/actionmanager.h"
+#include "components/directorymodel.h"
+#include "components/directorypresenter.h"
+#include "components/thumbnailer/thumbnailerrunnable.h"
+#include "core.h"
+#include "gui/idirectoryview.h"
+#include "gui/ports/uiports.h"
+#include "settings.h"
+#include "utils/winvideothumbnail.h"
+
+namespace {
+using namespace Qt::StringLiterals;
+
+constexpr int kWaitMs = 4000;
+
+void writeTinyPng(const QString &path, const QSize &size = {16, 16}) {
+  QImage img(size, QImage::Format_RGB32);
+  img.fill(Qt::darkCyan);
+  QVERIFY2(img.save(path, "PNG"), qPrintable(path));
+}
+
+void writeDummyFile(const QString &path) {
+  QFile f(path);
+  QVERIFY2(f.open(QIODevice::WriteOnly), qPrintable(path));
+  f.write("video-placeholder");
+  f.close();
+}
+
+class RecordingDirectoryView final : public IDirectoryView {
+public:
+  int totalCount = 0;
+  int dirCount = 0;
+  QList<int> videoItems;
+  QList<int> selectedIndices;
+  int focusedIndex = -1;
+  QList<int> insertedIndices;
+  QList<int> removedIndices;
+  QList<int> reloadedIndices;
+  QString directoryPath;
+
+  void populate(int count, int dirs = 0, const QList<QSize> & = {}) override {
+    totalCount = count;
+    dirCount = dirs;
+    videoItems.clear();
+  }
+  void setThumbnail(int, std::shared_ptr<Thumbnail>) override {}
+  void setThumbnailUnavailable(int, QSize) override {}
+  void select(QList<int> indices) override { selectedIndices = std::move(indices); }
+  void select(int index) override { selectedIndices = {index}; }
+  void focusOn(int index) override { focusedIndex = index; }
+  void focusOnSelection() override {
+    focusedIndex = selectedIndices.isEmpty() ? -1 : selectedIndices.constLast();
+  }
+  QList<int> selection() override { return selectedIndices; }
+  void setDirectoryPath(QString path) override { directoryPath = std::move(path); }
+  void insertItem(int index) override {
+    ++totalCount;
+    insertedIndices.append(index);
+  }
+  void removeItem(int index) override {
+    if (totalCount > 0)
+      --totalCount;
+    removedIndices.append(index);
+    videoItems.removeAll(index);
+  }
+  void reloadItem(int index) override { reloadedIndices.append(index); }
+  void setDragHover(int) override {}
+  void setDirCount(int count) override { dirCount = count; }
+  void setVideoItems(const QList<int> &indices) override { videoItems = indices; }
+  void setItemVideo(int pos, bool isVideo) override {
+    if (isVideo && !videoItems.contains(pos))
+      videoItems.append(pos);
+    else if (!isVideo)
+      videoItems.removeAll(pos);
+  }
+
+  void itemActivated(int) override {}
+  void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) override {}
+  void draggedOut() override {}
+  void draggedOver(int) override {}
+  void droppedInto(QList<QUrl>, QObject *, int, Qt::DropAction) override {}
+  void backRequested() override {}
+  void forwardRequested() override {}
+};
+
+class FakeNotifications final : public INotificationPort {
+public:
+  QList<NotificationRequest> notifications;
+  void showNotification(const NotificationRequest &request) override {
+    notifications.append(request);
+  }
+  void hideNotifications() override {}
+};
+
+class FakeDialogs final : public IDialogPort {
+public:
+  bool autoConfirm = true;
+  QList<QSize> resizeRequests;
+  std::optional<ResizeRequest> resizeResponse;
+
+  ConfirmationResult confirm(const ConfirmationRequest &) override {
+    return {.accepted = autoConfirm};
+  }
+  FileReplaceDecision resolveFileReplace(const FileReplaceRequest &) override {
+    return {};
+  }
+  SavePathResult requestSavePath(const SavePathRequest &) override { return {}; }
+  std::optional<ResizeRequest> requestResize(QSize initialSize) override {
+    resizeRequests.append(initialSize);
+    return resizeResponse;
+  }
+  TextInputResult requestText(const TextInputRequest &) override { return {}; }
+  BatchConversionResult runBatchConverter(const BatchConversionRequest &) override {
+    return {};
+  }
+  void print(const PrintRequest &) override {}
+};
+
+class FakeViewer final : public IViewerPort {
+public:
+  QString lastShownPath;
+  int closeCount = 0;
+
+  void showImage(std::shared_ptr<const QImage>, const QString &filePath) override {
+    lastShownPath = filePath;
+  }
+  void showAnimation(const QString &filePath, const QString &, QSize) override {
+    lastShownPath = filePath;
+  }
+  void closeImage() override {
+    ++closeCount;
+    lastShownPath.clear();
+  }
+  void showPreview(const QImage &, QSize) override {}
+  void setLoopPlayback(bool) override {}
+  void showUpscaledCrop(const QImage &, const QRect &) override {}
+  void hideUpscaledCrop() override {}
+  void refreshScaling() override {}
+  QRect visibleOriginalImageRect() const override { return {}; }
+  float currentScale() const override { return 1.0f; }
+  float devicePixelRatio() const override { return 1.0f; }
+  bool isBusyInteracting() const override { return false; }
+  bool isRenderingSettled() const override { return true; }
+  bool panoramaMode() const override { return false; }
+};
+
+class FakeShell final : public IShellPort {
+public:
+  QString directoryPath;
+  bool folderViewHasImages = true;
+  int hasImagesUpdates = 0;
+  ShellFileInfo lastInfo;
+
+  void setDirectoryPath(const QString &path) override { directoryPath = path; }
+  void setFolderViewHasImages(bool hasImages) override {
+    folderViewHasImages = hasImages;
+    ++hasImagesUpdates;
+  }
+  void setCurrentInfo(const ShellFileInfo &info) override { lastInfo = info; }
+  void setMetadata(const MetadataEntries &) override {}
+  void setTrashUndoState(const TrashUndoState &) override {}
+  void notifySortingChanged(SortingMode) override {}
+  void notifyFolderSortingChanged(SortingMode) override {}
+  void refreshFolderTree(const QString &) override {}
+  void setSaveOverlayVisible(bool) override {}
+  bool isCropPanelActive() const override { return false; }
+  void toggleCropPanel() override {}
+  void toggleFullscreenInfoBar() override {}
+  void toggleRenamePrompt(const QString &) override {}
+  bool hasRestoredTabs() const override { return false; }
+  void loadInitialRestoredTab() override {}
+  void activateOrOpenTabForPath(const QString &, bool) override {}
+  void openFolderInNewTab(const QString &, bool, int) override {}
+  std::optional<TabState> activeTabState() const override { return std::nullopt; }
+  void syncActiveTabNavigation(const QString &, const QStringList &,
+                               const QStringList &) override {}
+  void setActiveTabError(quint64, bool, const QString &) override {}
+  int folderViewFirstVisibleIndex() const override { return 0; }
+  qreal folderViewScrollOffset() const override { return 0.0; }
+  void saveTabScrollAndSelection(quint64, const QString &, qreal,
+                                 const QStringList &) override {}
+  void applyTabViewState(const TabState &) override {}
+  void restoreFolderViewScroll(int, qreal) override {}
+  void persistTabSession() override {}
+};
+
+class FakeWindow final : public IWindowPort {
+public:
+  void showWindow() override {}
+  void hideWindow() override {}
+  bool isWindowVisible() const override { return true; }
+  void setWindowConcealed(bool) override {}
+  void revealWindowAfterComposition() override {}
+  bool isWindowMinimized() const override { return false; }
+  void raiseAndActivateWindow() override {}
+  void saveWindowGeometry() override {}
+};
+
+class FakeViewMode final : public IViewModePort {
+public:
+  ViewMode mode = MODE_DOCUMENT;
+  ViewMode currentViewMode() const override { return mode; }
+  void enableDocumentView() override { mode = MODE_DOCUMENT; }
+  void enableFolderView() override { mode = MODE_FOLDERVIEW; }
+};
+
+struct CoreHarness {
+  FakeNotifications notifications;
+  FakeDialogs dialogs;
+  FakeViewer viewer;
+  FakeShell shell;
+  FakeWindow window;
+  FakeViewMode viewMode;
+  UiEvents events;
+  std::shared_ptr<RecordingDirectoryView> thumbView =
+      std::make_shared<RecordingDirectoryView>();
+  std::shared_ptr<RecordingDirectoryView> folderView =
+      std::make_shared<RecordingDirectoryView>();
+  std::unique_ptr<Core> core;
+
+  CoreHarness() {
+    UiPorts ports{
+        .notifications = notifications,
+        .dialogs = dialogs,
+        .viewer = viewer,
+        .shell = shell,
+        .window = window,
+        .viewMode = viewMode,
+        .events = events,
+        .thumbnailPanelView = thumbView,
+        .folderView = folderView,
+    };
+    core = std::make_unique<Core>(ports);
+  }
+};
+
+} // namespace
+
+class CoreVideoTests : public QObject {
+  Q_OBJECT
+
+private slots:
+  void init() {
+    settings->setShowVideoFiles(true);
+    settings->setSortingMode(SORT_NAME);
+    settings->setFolderEndAction(FOLDER_END_NO_ACTION);
+    settings->setConfirmDelete(false);
+    settings->setConfirmTrash(false);
+  }
+
+  void thumbnailVideoCacheHelpersAndEffectiveBucket() {
+    // Round-trip formatting and parsing.
+    const QString label256 =
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kSmallBucketPx, false);
+    QCOMPARE(label256, u"[v:256]"_s);
+    const auto parsed256 = ThumbnailerRunnable::parseVideoCacheLabel(label256);
+    QVERIFY(parsed256.has_value());
+    QCOMPARE(parsed256->bucket, 256);
+    QCOMPARE(parsed256->capped, false);
+
+    const QString label512Capped =
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kMediumBucketPx, true);
+    QCOMPARE(label512Capped, u"[v:512c]"_s);
+    const auto parsed512Capped = ThumbnailerRunnable::parseVideoCacheLabel(label512Capped);
+    QVERIFY(parsed512Capped.has_value());
+    QCOMPARE(parsed512Capped->bucket, 512);
+    QCOMPARE(parsed512Capped->capped, true);
+
+    // Invalid inputs are rejected.
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u""_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"1920x1080"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:0]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:-10]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:abc]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"v:256]"_s).has_value());
+
+    // Sufficiency rules.
+    QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({256, false}, 256));
+    QVERIFY(!ThumbnailerRunnable::isVideoCacheSufficient({256, false}, 512));
+    QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({512, false}, 256));
+    QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({512, false}, 512));
+    QVERIFY(!ThumbnailerRunnable::isVideoCacheSufficient({512, false}, 1024));
+    QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({256, true}, 1024));
+    QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({512, true}, 1024));
+
+    // SIIGBF_BIGGERSIZEOK effective bucket upgrades so zoom does not re-query Shell.
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(256, 256), 256);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(256, 160), 256);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(256, 640), 512);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(256, 1280), 1024);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(512, 320), 512);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(512, 1024), 1024);
+    QCOMPARE(ThumbnailerRunnable::effectiveVideoBucket(1024, 640), 1024);
+  }
+
+  void directoryPresenterExcludesVideosAndTracksRemovalsAndRenames() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString a = dir.filePath(u"01_a.png"_s);
+    const QString b = dir.filePath(u"02_b.mp4"_s);
+    const QString c = dir.filePath(u"03_c.png"_s);
+    const QString d = dir.filePath(u"04_d.mkv"_s);
+    const QString e = dir.filePath(u"05_e.png"_s);
+    writeTinyPng(a);
+    writeDummyFile(b);
+    writeTinyPng(c);
+    writeDummyFile(d);
+    writeTinyPng(e);
+
+    auto model = std::make_shared<DirectoryModel>();
+    model->setSortingMode(SORT_NAME);
+    model->setShowVideoFiles(true);
+    QSignalSpy loadedSpy(model.get(), &DirectoryModel::loaded);
+    QVERIFY(model->setDirectory(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+    QCOMPARE(model->fileCount(), 5);
+    QCOMPARE(model->imageCount(), 3);
+
+    auto view = std::make_shared<RecordingDirectoryView>();
+    DirectoryPresenter presenter;
+    presenter.setShowVideos(false);
+    presenter.setView(view);
+    presenter.setModel(model);
+    QCOMPARE(view->totalCount, 3);
+    QVERIFY(view->videoItems.isEmpty());
+    QCOMPARE(presenter.pathAtViewIndex(0), a);
+    QCOMPARE(presenter.pathAtViewIndex(1), c);
+    QCOMPARE(presenter.pathAtViewIndex(2), e);
+
+    // Removing a video must not affect the image-only view.
+    FileOpResult opResult = FileOpResult::SUCCESS;
+    model->removeFile(d, false, opResult);
+    QCOMPARE(opResult, FileOpResult::SUCCESS);
+    QCOMPARE(model->fileCount(), 4);
+    QCOMPARE(model->imageCount(), 3);
+    QCOMPARE(view->totalCount, 3);
+    QVERIFY(view->removedIndices.isEmpty());
+
+    // Removing c.png (file index 2, image index 1) removes view index 1.
+    model->removeFile(c, false, opResult);
+    QCOMPARE(opResult, FileOpResult::SUCCESS);
+    QCOMPARE(model->imageCount(), 2);
+    QCOMPARE(view->totalCount, 2);
+    QCOMPARE(view->removedIndices, QList<int>{1});
+    QCOMPARE(presenter.pathAtViewIndex(0), a);
+    QCOMPARE(presenter.pathAtViewIndex(1), e);
+
+    // Renaming a video into an image extension adds it to the view cleanly.
+    model->renameEntry(b, u"02_b.png"_s, false, opResult);
+    QCOMPARE(opResult, FileOpResult::SUCCESS);
+    QCOMPARE(model->imageCount(), 3);
+    QCOMPARE(view->totalCount, 3);
+    QVERIFY(view->videoItems.isEmpty());
+    QCOMPARE(presenter.pathAtViewIndex(0), a);
+    QCOMPARE(presenter.pathAtViewIndex(1), dir.filePath(u"02_b.png"_s));
+    QCOMPARE(presenter.pathAtViewIndex(2), e);
+
+    // Renaming an image into a video extension removes it from the view cleanly.
+    model->renameEntry(e, u"05_e.mp4"_s, false, opResult);
+    QCOMPARE(opResult, FileOpResult::SUCCESS);
+    QCOMPARE(model->imageCount(), 2);
+    QCOMPARE(view->totalCount, 2);
+    QVERIFY(view->videoItems.isEmpty());
+    QCOMPARE(presenter.pathAtViewIndex(0), a);
+    QCOMPARE(presenter.pathAtViewIndex(1), dir.filePath(u"02_b.png"_s));
+  }
+
+  void coreRefusesViewerForVideoOnlyFolder() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    writeDummyFile(dir.filePath(u"clip1.mp4"_s));
+    writeDummyFile(dir.filePath(u"clip2.mkv"_s));
+
+    CoreHarness harness;
+    QVERIFY(harness.core->loadPath(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 2, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+    QVERIFY(!harness.shell.folderViewHasImages);
+
+    emit actionManager->documentView();
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+    QVERIFY(harness.viewer.lastShownPath.isEmpty());
+  }
+
+  void coreViewerNavigationCounterFocusReturnAndLastImageRemoval() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString img1 = dir.filePath(u"01_a.png"_s);
+    const QString vid1 = dir.filePath(u"02_clip.mp4"_s);
+    const QString img2 = dir.filePath(u"03_b.png"_s);
+    const QString vid2 = dir.filePath(u"04_vid.mkv"_s);
+    const QString img3 = dir.filePath(u"05_c.png"_s);
+    writeTinyPng(img1, {24, 16});
+    writeDummyFile(vid1);
+    writeTinyPng(img2, {32, 20});
+    writeDummyFile(vid2);
+    writeTinyPng(img3, {40, 24});
+
+    CoreHarness harness;
+    QVERIFY(harness.core->loadPath(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 5, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+    QCOMPARE(harness.thumbView->totalCount, 3);
+    QVERIFY(harness.shell.folderViewHasImages);
+
+    // Mixed selection (video + image) with focus on the video:
+    // showResizeDialog() must pick the first image rather than aborting.
+    harness.folderView->select(QList<int>{1, 2});
+    harness.folderView->focusOn(1);
+    emit actionManager->resize();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.dialogs.resizeRequests.count(), 1, kWaitMs);
+    QCOMPARE(harness.dialogs.resizeRequests.constFirst(), QSize(32, 20));
+
+    // Enter Viewer: starts on first image (img1), counter excludes videos (1 / 3).
+    harness.folderView->select(QList<int>{});
+    emit actionManager->documentView();
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img1, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 0);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // nextImage skips vid1 -> img2 (index 1 / 3).
+    emit actionManager->nextImage();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img2, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 1);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // nextImage skips vid2 -> img3 (index 2 / 3).
+    emit actionManager->nextImage();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img3, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 2);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // prevImage skips vid2 -> img2 (index 1 / 3).
+    emit actionManager->prevImage();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img2, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 1);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // jumpToFirst -> img1 (index 0 / 3).
+    emit actionManager->jumpToFirst();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img1, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 0);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // jumpToLast -> img3 (index 2 / 3).
+    emit actionManager->jumpToLast();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img3, kWaitMs);
+    QCOMPARE(harness.shell.lastInfo.index, 2);
+    QCOMPARE(harness.shell.lastInfo.fileCount, 3);
+
+    // Returning to Folder View focuses img3's real folder index (4, not 2).
+    emit actionManager->folderView();
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+    QCOMPARE(harness.folderView->focusedIndex, 4);
+
+    // Re-enter Viewer and delete all 3 images one by one while 2 videos remain.
+    emit actionManager->documentView();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, img3, kWaitMs);
+    emit actionManager->removeFile();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.thumbView->totalCount, 2, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+
+    emit actionManager->removeFile();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.thumbView->totalCount, 1, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+
+    emit actionManager->removeFile();
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW, kWaitMs);
+    QCOMPARE(harness.thumbView->totalCount, 0);
+    QCOMPARE(harness.folderView->totalCount, 2);
+    QVERIFY(!harness.shell.folderViewHasImages);
+  }
+};
+
+int main(int argc, char **argv) {
+  QGuiApplication app(argc, argv);
+  const AppServices services(AppServices::Scope::All);
+  CoreVideoTests tests;
+  return QTest::qExec(&tests, argc, argv);
+}
+
+#include "tst_core_video.moc"

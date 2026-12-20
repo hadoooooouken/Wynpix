@@ -283,6 +283,10 @@ void QuickMainWindowController::setDirectoryPath(const QString &path) {
     folderView.setDirectoryPath(path);
 }
 
+void QuickMainWindowController::setFolderViewHasImages(bool hasImages) {
+    folderView.setHasImages(hasImages);
+}
+
 void QuickMainWindowController::setCurrentInfo(const ShellFileInfo &info) {
     currentInfo = info;
     updateTitle();

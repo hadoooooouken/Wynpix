@@ -96,6 +96,14 @@ void DirectoryViewAdapter::setDirCount(int count) {
     ThumbnailListModel::setDirCount(count);
 }
 
+void DirectoryViewAdapter::setVideoItems(const QList<int> &indices) {
+    ThumbnailListModel::setVideoItems(indices);
+}
+
+void DirectoryViewAdapter::setItemVideo(int pos, bool isVideo) {
+    ThumbnailListModel::setItemVideo(pos, isVideo);
+}
+
 void DirectoryViewAdapter::setImageSize(int pos, QSize size) {
     ThumbnailListModel::setSourceSize(pos, size);
 }

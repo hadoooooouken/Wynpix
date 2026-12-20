@@ -22,15 +22,29 @@ public:
 
     int fileCount() const;
     int dirCount() const;
+    int imageCount() const;
+    bool hasImages() const;
+    bool hasVideos() const;
+    bool isVideoAt(int index) const;
+    bool isVideoFile(const QString &filePath) const;
     int indexOfFile(QString filePath) const;
     int indexOfDir(QString filePath) const;
+    int imageIndexOfFile(const QString &filePath) const;
+    int imageIndexForFileIndex(int fileIndex) const;
+    int imageCountBefore(int fileIndex) const;
+    int fileIndexForImageIndex(int imageIndex) const;
+    QString imagePathAt(int imageIndex) const;
     QString fileNameAt(int index) const;
     bool containsFile(QString filePath) const;
     bool isEmpty() const;
     QString nextOf(QString filePath) const;
     QString prevOf(QString filePath) const;
+    QString nextImageOf(const QString &filePath) const;
+    QString prevImageOf(const QString &filePath) const;
     QString firstFile() const;
     QString lastFile() const;
+    QString firstImage() const;
+    QString lastImage() const;
     std::expected<QString, std::error_code> nextSiblingDir(const QString &dirPath) const;
     std::expected<QString, std::error_code> prevSiblingDir(const QString &dirPath) const;
     QDateTime lastModified(QString filePath) const;
@@ -64,6 +78,8 @@ public:
     void setSortingMode(SortingMode mode);
     SortingMode sortingMode() const;
     void setFormatFilter(QStringList extensions);
+    void setShowVideoFiles(bool show);
+    bool showVideoFiles() const;
     void setNameFilter(QString nameFilter);
 
     QString directoryPath() const;

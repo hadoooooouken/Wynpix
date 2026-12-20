@@ -1,4 +1,5 @@
 #include "documentinfo.h"
+#include "utils/formatregistry.h"
 
 #include <QtEndian>
 
@@ -111,6 +112,11 @@ int DocumentInfo::exifOrientation() const {
 void DocumentInfo::detectFormat() {
     if(mDocumentType != DocumentType::NONE)
         return;
+    if(FormatRegistry::isVideoFile(fileInfo.filePath())) {
+        mDocumentType = DocumentType::NONE;
+        exifLoaded = true;
+        return;
+    }
     static QMimeDatabase mimeDb;
     // Fast check by extension first to bail out on videos
     QMimeType fastMime = mimeDb.mimeTypeForFile(fileInfo.filePath(), QMimeDatabase::MatchExtension);

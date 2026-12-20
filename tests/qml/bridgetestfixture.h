@@ -250,6 +250,9 @@ public:
   // Folder view: a directory of count items (the first dirCount are
   // folders) shown at path; thumbnails answered like the panel's.
   Q_INVOKABLE void populateFolder(int count, int dirCount, const QString &path);
+  Q_INVOKABLE void setFolderVideoItems(const QList<int> &indices);
+  Q_INVOKABLE void setFolderHasImages(bool hasImages);
+  Q_INVOKABLE void deliverFolderVideoUnavailable(int index);
   Q_INVOKABLE int deliverFolderThumbnails();
   Q_INVOKABLE int deliverFolderThumbnailsUpTo(int maxCount);
   Q_INVOKABLE void clearFolderRequest();
@@ -258,6 +261,7 @@ public:
   // The "folderLastItem" action.
   Q_INVOKABLE void selectLastFolderItem();
   Q_INVOKABLE void selectFolderItem(int index);
+  Q_INVOKABLE void selectFolderItems(const QList<int> &indices);
   Q_INVOKABLE void setFolderScrollOptions(bool smoothScroll, bool unloadThumbnails);
   Q_INVOKABLE void setFolderExitButtonVisible(bool visible);
   Q_INVOKABLE void setFolderDropAction(int action);

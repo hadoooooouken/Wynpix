@@ -371,15 +371,27 @@ FocusScope {
             onTriggered: Qt.callLater(root.controller.openSelectedFolderInNewTab)
         }
         MenuRow {
+            text: qsTr("Open in player")
+            glyph: FluentIcons.Video20
+            visible: root.controller.singleVideoSelected
+            enabled: root.controller.singleVideoSelected
+            height: visible ? implicitHeight : 0
+            onTriggered: Qt.callLater(root.controller.activateCurrent)
+        }
+        MenuRow {
             text: qsTr("Open only selected")
             glyph: FluentIcons.OpenOnlySelected20
-            enabled: folderMenu.hasSelection
+            visible: !root.controller.onlyVideosSelected
+            enabled: folderMenu.hasSelection && !root.controller.onlyVideosSelected
+            height: visible ? implicitHeight : 0
             onTriggered: Qt.callLater(root.controller.openSelected)
         }
         MenuRow {
             text: qsTr("Add to Batch Converter")
             glyph: FluentIcons.BatchConvert20
-            enabled: folderMenu.hasSelection
+            visible: !root.controller.onlyVideosSelected
+            enabled: folderMenu.hasSelection && !root.controller.onlyVideosSelected
+            height: visible ? implicitHeight : 0
             onTriggered: root.controller.requestAddToBatch()
         }
         MenuSeparator {}

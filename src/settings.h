@@ -350,6 +350,12 @@ public:
   bool showHiddenFiles();
   void setShowHiddenFiles(bool mode);
 
+  bool showVideoFiles();
+  void setShowVideoFiles(bool mode);
+
+  QString videoPlayerPath();
+  void setVideoPlayerPath(const QString &path);
+
   bool multiInstance();
   void setMultiInstance(bool mode);
 

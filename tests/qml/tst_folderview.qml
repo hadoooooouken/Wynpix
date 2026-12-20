@@ -1020,5 +1020,141 @@ Item {
                 root.width = initialWidth;
             }
         }
+
+        function test_videoBadgePlaceholderAndMasonryRole() {
+            Fixture.populateFolder(6, 0, "C:/");
+            Fixture.setFolderVideoItems([1, 2]);
+            Fixture.deliverFolderThumbnails();
+            tryVerify(() => cellOf(1) !== null && cellOf(2) !== null, createTimeout);
+            verify(cellOf(0).isVideo === false);
+            verify(cellOf(1).isVideo === true);
+            verify(cellOf(1).videoBadgeVisible);
+            verify(!cellOf(1).videoPlaceholderVisible);
+
+            Fixture.deliverFolderVideoUnavailable(2);
+            tryVerify(() => cellOf(2).videoPlaceholderVisible, createTimeout);
+            verify(!cellOf(2).videoBadgeVisible);
+            // In labelled Grid View the placeholder covers only the image area
+            // and must not overlap the filename label below it.
+            const placeholderCell = cellOf(2);
+            let placeholderRect = null;
+            for (let i = 0; i < placeholderCell.children.length; ++i) {
+                const child = placeholderCell.children[i];
+                if (child.visible
+                        && child.toString().startsWith("QQuickRectangle")
+                        && Math.abs(child.width - placeholderCell.cellLayout.imageArea.width) < 1
+                        && Math.abs(child.height - placeholderCell.cellLayout.imageArea.height) < 1) {
+                    placeholderRect = child;
+                    break;
+                }
+            }
+            verify(placeholderRect !== null, "videoPlaceholder rect not sized to imageArea");
+            if (placeholderCell.cellLayout.labels)
+                verify(placeholderRect.y + placeholderRect.height <= placeholderCell.cellLayout.labelTop,
+                       "videoPlaceholder overlaps filename label");
+
+            // Masonry view also binds isVideo onto ThumbnailWidget delegates.
+            Fixture.folderView.setMasonryEnabled(true);
+            try {
+                const masonryView = findType(view, "FolderMasonryView");
+                verify(masonryView !== null);
+                tryVerify(() => {
+                    Fixture.deliverFolderThumbnails();
+                    Fixture.deliverFolderVideoUnavailable(2);
+                    for (let i = 0; i < masonryView.contentItem.children.length; ++i) {
+                        const child = masonryView.contentItem.children[i];
+                        if (child.toString().startsWith("ThumbnailWidget") && child.itemIndex === 1)
+                            return child.isVideo === true && child.videoBadgeVisible;
+                    }
+                    return false;
+                }, createTimeout, "masonry video tile did not receive isVideo or show badge");
+                tryVerify(() => {
+                    Fixture.deliverFolderVideoUnavailable(2);
+                    for (let i = 0; i < masonryView.contentItem.children.length; ++i) {
+                        const child = masonryView.contentItem.children[i];
+                        if (child.toString().startsWith("ThumbnailWidget") && child.itemIndex === 2)
+                            return child.isVideo === true && child.videoPlaceholderVisible;
+                    }
+                    return false;
+                }, createTimeout, "masonry unavailable video tile did not show placeholder");
+            } finally {
+                Fixture.folderView.setMasonryEnabled(false);
+            }
+        }
+
+        function test_videoContextMenuAndViewerButtonDisabledWhenNoImages() {
+            Fixture.populateFolder(5, 0, "C:/");
+            Fixture.setFolderVideoItems([1, 2]);
+            Fixture.deliverFolderThumbnails();
+            tryVerify(() => cellOf(1) !== null, createTimeout);
+
+            const folderGrid = findType(view, "FolderGridView");
+            verify(folderGrid !== null);
+
+            // Single video: Open in player visible, image-open/batch hidden.
+            const videoPoint = centreOf(1);
+            mouseClick(root, videoPoint.x, videoPoint.y, Qt.RightButton);
+            let folderMenu = null;
+            tryVerify(() => {
+                for (let i = 0; i < folderGrid.children.length; ++i) {
+                    const child = folderGrid.children[i];
+                    if (child.toString().startsWith("QQuickLoader") && child.item
+                            && child.item.toString().startsWith("FolderContextMenu")) {
+                        folderMenu = child.item;
+                        return folderMenu.opened;
+                    }
+                }
+                return false;
+            }, createTimeout);
+            waitForRendering(folderMenu.contentItem);
+            const menuRow = label => {
+                for (let i = 0; i < folderMenu.count; ++i) {
+                    const item = folderMenu.itemAt(i);
+                    if (item && item.text === label)
+                        return item;
+                }
+                return null;
+            };
+            const openInPlayer = menuRow(qsTranslate("FolderGridView", "Open in player"));
+            const openOnlySelected = menuRow(qsTranslate("FolderGridView", "Open only selected"));
+            const addToBatch = menuRow(qsTranslate("FolderGridView", "Add to Batch Converter"));
+            verify(openInPlayer !== null);
+            verify(openOnlySelected !== null);
+            verify(addToBatch !== null);
+            verify(openInPlayer.visible);
+            verify(!openOnlySelected.visible);
+            verify(!addToBatch.visible);
+
+            // Two videos: Open in player hidden, image-open/batch still hidden.
+            Fixture.selectFolderItems([1, 2]);
+            verify(!openInPlayer.visible);
+            verify(!openOnlySelected.visible);
+            verify(!addToBatch.visible);
+
+            // Mixed selection: Open in player hidden, image-open/batch visible.
+            Fixture.selectFolderItems([0, 1]);
+            verify(!openInPlayer.visible);
+            verify(openOnlySelected.visible);
+            verify(addToBatch.visible);
+
+            // Viewer button disabled when folder has no images.
+            const findViewerButton = item => {
+                if (item.toolTip === qsTranslate("FolderView", "Viewer"))
+                    return item;
+                for (let i = 0; i < item.children.length; ++i) {
+                    const found = findViewerButton(item.children[i]);
+                    if (found)
+                        return found;
+                }
+                return null;
+            };
+            const viewerBtn = findViewerButton(view);
+            verify(viewerBtn !== null);
+            Fixture.setFolderHasImages(false);
+            verify(!viewerBtn.enabled);
+            Fixture.setFolderHasImages(true);
+            verify(viewerBtn.enabled);
+            folderMenu.close();
+        }
     }
 }

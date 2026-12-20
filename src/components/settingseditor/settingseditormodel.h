@@ -89,6 +89,8 @@ class SettingsEditorModel final : public QObject {
     Q_PROPERTY(QString qtVersion READ qtVersion CONSTANT FINAL)
     Q_PROPERTY(QString colorProfileDialogTitle READ colorProfileDialogTitle CONSTANT FINAL)
     Q_PROPERTY(QStringList colorProfileFilters READ colorProfileFilters CONSTANT FINAL)
+    Q_PROPERTY(QString videoPlayerDialogTitle READ videoPlayerDialogTitle CONSTANT FINAL)
+    Q_PROPERTY(QStringList videoPlayerFilters READ videoPlayerFilters CONSTANT FINAL)
 
 public:
     // The pages of the dialog, in sidebar order.
@@ -157,6 +159,8 @@ public:
     [[nodiscard]] static QString qtVersion();
     [[nodiscard]] static QString colorProfileDialogTitle();
     [[nodiscard]] static QStringList colorProfileFilters();
+    [[nodiscard]] static QString videoPlayerDialogTitle();
+    [[nodiscard]] static QStringList videoPlayerFilters();
 
     // Reads every value, the shortcuts, the scripts and the cache size.
     Q_INVOKABLE void load();
@@ -167,6 +171,8 @@ public:
     Q_INVOKABLE void resetZoomLevels();
     // A picked monitor profile file; non-local URLs are ignored.
     Q_INVOKABLE void setMonitorProfileFile(const QUrl &url);
+    // A picked external video player executable; non-local URLs are ignored.
+    Q_INVOKABLE void setVideoPlayerFile(const QUrl &url);
 
     // Previewed theme values.
     Q_INVOKABLE void setThemeMode(int themeMode);

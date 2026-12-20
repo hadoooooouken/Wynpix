@@ -9,6 +9,7 @@
 #include <QTest>
 #include <QUrl>
 
+#include "components/directorymanager/directorymanager.h"
 #include "components/imagesizeprovider.h"
 #include "gui/quick/ui/folderview/bookmarksmodel.h"
 #include "gui/quick/ui/folderview/foldergridcontroller.h"
@@ -17,6 +18,11 @@
 #include "gui/quick/ui/folderview/formatfiltermodel.h"
 #include "gui/quick/ui/thumbnails/thumbnaillistmodel.h"
 #include "gui/quick/ui/thumbnails/tileaspect.h"
+#include "settings.h"
+#include "sourcecontainers/documentinfo.h"
+#include "utils/formatregistry.h"
+#include "utils/videolauncher.h"
+#include "utils/winvideothumbnail.h"
 #include "testsuites.h"
 
 namespace {
@@ -1367,6 +1373,245 @@ private slots:
     view.addBookmark(QUrl::fromLocalFile(dir.path()));
     QVERIFY(view.bookmarks()->paths().contains(dir.path()));
     QCOMPARE(view.bookmarks()->currentPath(), dir.path());
+  }
+
+  //--- video support --------------------------------------------------------
+  void formatFilterShowsVideoGroupInsideOtherOnlyWhenEnabled() {
+    FormatFilterModel filter;
+    const auto findVideoGroup = [&filter]() -> std::pair<int, int> {
+      for (int cat = 0; cat < filter.rowCount(); ++cat) {
+        const QVariantList formats =
+            filter.data(filter.index(cat), FormatFilterModel::FormatsRole).toList();
+        for (const QVariant &item : formats) {
+          const QVariantMap map = item.toMap();
+          if (map.value(u"label"_s).toString() == u"Video"_s)
+            return {cat, map.value(u"index"_s).toInt()};
+        }
+      }
+      return {-1, -1};
+    };
+
+    // Hidden by default.
+    QCOMPARE(findVideoGroup().first, -1);
+
+    // Shown inside "Other" when enabled.
+    filter.setVideoFormatsVisible(true);
+    const auto [videoCat, videoFormatIdx] = findVideoGroup();
+    QVERIFY(videoCat >= 0);
+    QVERIFY(videoFormatIdx >= 0);
+    QCOMPARE(filter.data(filter.index(videoCat), FormatFilterModel::LabelRole).toString(),
+             u"Other"_s);
+
+    // Select Video, then hide videos: checked video extensions clear synchronously.
+    filter.setFormatChecked(videoFormatIdx, true);
+    QVERIFY(!filter.allFormats());
+    QCOMPARE(filter.displayText(), u"Video"_s);
+    QVERIFY(filter.checkedExtensions().contains(u"mp4"_s));
+
+    filter.setVideoFormatsVisible(false);
+    QCOMPARE(findVideoGroup().first, -1);
+    QVERIFY(filter.allFormats());
+    QVERIFY(filter.checkedExtensions().isEmpty());
+  }
+
+  void videoSelectionStateAndImageCountExcludeVideos() {
+    GridFixture fixture(6);
+    fixture.model.setDirCount(1);
+    fixture.model.setVideoItems({2, 4});
+    QCOMPARE(fixture.model.data(fixture.model.index(2), ThumbnailListModel::VideoRole).toBool(),
+             true);
+    QCOMPARE(fixture.model.data(fixture.model.index(1), ThumbnailListModel::VideoRole).toBool(),
+             false);
+
+    // Single video selected.
+    fixture.model.select(2);
+    QCOMPARE(fixture.grid.selectedImageCount(), 0);
+    QVERIFY(fixture.grid.singleVideoSelected());
+    QVERIFY(fixture.grid.onlyVideosSelected());
+
+    // Two videos selected.
+    fixture.model.select(QList<int>{2, 4});
+    QCOMPARE(fixture.grid.selectedImageCount(), 0);
+    QVERIFY(!fixture.grid.singleVideoSelected());
+    QVERIFY(fixture.grid.onlyVideosSelected());
+
+    // Mixed selection: folder + image + videos.
+    fixture.model.select(QList<int>{0, 1, 2, 3, 4});
+    QCOMPARE(fixture.grid.selectedImageCount(), 2);
+    QVERIFY(!fixture.grid.singleVideoSelected());
+    QVERIFY(!fixture.grid.onlyVideosSelected());
+  }
+
+  void masonryUses16By9PlaceholderForVideosWithoutSize() {
+    MasonryLayoutInput input;
+    input.viewWidth = 1000;
+    input.targetRowHeight = 144;
+    input.itemCount = 2;
+    input.dirCount = 0;
+    input.sourceSizes = {QSize(), QSize()};
+    input.videoItems = {false, true};
+
+    const auto layout = MasonryLayout::create(input);
+    const QRectF imageRect = layout->itemRect(0);
+    const QRectF videoRect = layout->itemRect(1);
+    const double imageAspect = imageRect.width() / imageRect.height();
+    const double videoAspect = videoRect.width() / videoRect.height();
+    QVERIFY(std::abs(imageAspect - TileAspect::kUnknown) < 0.05);
+    QVERIFY(std::abs(videoAspect - TileAspect::kVideoUnknown) < 0.05);
+  }
+
+  void masonryUpdatesVerticalVideoAspectWithoutPreCropping() {
+    ThumbnailListModel model;
+    FolderGridController grid(model, folderSettings());
+    grid.setViewWidth(1000);
+    grid.setMasonryEnabled(true);
+    model.populate(2);
+    model.setVideoItems({0});
+    model.setViewport(0.0, kViewHeight);
+    grid.tiles()->setViewport(0.0, kViewHeight);
+    model.setActive(true);
+
+    // Before the thumbnail arrives, the video tile uses a 16:9 placeholder.
+    const auto makeLayout = [&] {
+      return MasonryLayout::create({
+          .viewWidth = 1000,
+          .targetRowHeight = MasonryLayout::targetRowHeightFor(kIconSize),
+          .itemCount = 2,
+          .dirCount = 0,
+          .sourceSizes = model.sourceSizes(),
+          .videoItems = model.videoFlags(),
+      });
+    };
+    const auto beforeRect = makeLayout()->itemRect(0);
+    QVERIFY(std::abs((beforeRect.width() / beforeRect.height()) - TileAspect::kVideoUnknown) < 0.05);
+
+    // A vertical 9:16 video thumbnail arrives uncropped (with cropped = false,
+    // matching FolderGridController::configureModel(), and pixel size = 180x320).
+    QImage verticalFrame(180, 320, QImage::Format_RGB32);
+    verticalFrame.fill(Qt::black);
+    ThumbnailEntry entry;
+    entry.handle.image = verticalFrame;
+    entry.handle.sourceSize = verticalFrame.size();
+    entry.cropped = false;
+    entry.targetSize =
+        MasonryLayout::thumbnailBoxFor(MasonryLayout::targetRowHeightFor(kIconSize), 1.0);
+    model.setThumbnail(0, entry);
+
+    QCOMPARE(model.sourceSizes().at(0), QSize(180, 320));
+    const auto afterRect = makeLayout()->itemRect(0);
+    const double afterAspect = afterRect.width() / afterRect.height();
+    QVERIFY(std::abs(afterAspect - (9.0 / 16.0)) < 0.05);
+  }
+
+  void documentInfoAndSizeProviderSkipVideoFiles() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    for (const QString &ext : {u"mp4"_s, u"ts"_s, u"m2ts"_s, u"flv"_s}) {
+      const QString filePath = dir.filePath(u"clip."_s + ext);
+      QFile f(filePath);
+      QVERIFY(f.open(QIODevice::WriteOnly));
+      f.write("not an image");
+      f.close();
+      QVERIFY(FormatRegistry::isVideoFile(filePath));
+      DocumentInfo info(filePath);
+      QCOMPARE(info.type(), DocumentType::NONE);
+      const ImageSizeResult sizeResult = ImageSizeProvider::readSize(filePath);
+      QVERIFY(!sizeResult.size.isValid());
+    }
+  }
+
+  void winVideoThumbnailBucketQuantization() {
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(100), 256);
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(256), 256);
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(257), 512);
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(512), 512);
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(513), 1024);
+    QCOMPARE(WinVideoThumbnail::bucketForLongSide(1800), 1024);
+  }
+
+  void directoryManagerVideoFilteringAndImageProjection() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto touchFile = [&dir](const QString &name) {
+      QFile f(dir.filePath(name));
+      QVERIFY(f.open(QIODevice::WriteOnly));
+      f.write("data");
+      f.close();
+    };
+    touchFile(u"a.jpg"_s);
+    touchFile(u"b.mp4"_s);
+    touchFile(u"c.png"_s);
+    touchFile(u"d.mkv"_s);
+
+    DirectoryManager dm;
+    dm.setSortingMode(SORT_NAME);
+    dm.setShowVideoFiles(false);
+    QSignalSpy loadedSpy(&dm, &DirectoryManager::loaded);
+    QVERIFY(dm.setDirectory(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+    QCOMPARE(dm.fileCount(), 2UL);
+    QCOMPARE(dm.imageCount(), 2UL);
+    QVERIFY(dm.hasImages());
+    QVERIFY(!dm.hasVideos());
+
+    // Enable videos and rescan: all 4 files appear, image projection skips videos.
+    dm.setShowVideoFiles(true);
+    loadedSpy.clear();
+    QVERIFY(dm.setDirectory(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+    QCOMPARE(dm.fileCount(), 4UL);
+    QCOMPARE(dm.imageCount(), 2UL);
+    QVERIFY(dm.hasImages());
+    QVERIFY(dm.hasVideos());
+    QVERIFY(!dm.isVideoAt(0));
+    QVERIFY(dm.isVideoAt(1));
+    QVERIFY(!dm.isVideoAt(2));
+    QVERIFY(dm.isVideoAt(3));
+    QCOMPARE(dm.imageIndexOfFile(dm.filePathAt(0)), 0);
+    QCOMPARE(dm.imageIndexOfFile(dm.filePathAt(1)), -1);
+    QCOMPARE(dm.imageIndexOfFile(dm.filePathAt(2)), 1);
+    QCOMPARE(dm.fileIndexForImageIndex(0), 0);
+    QCOMPARE(dm.fileIndexForImageIndex(1), 2);
+    QCOMPARE(dm.imageCountBefore(2), 1);
+    QCOMPARE(dm.imageCountBefore(3), 2);
+    QCOMPARE(dm.nextImageOf(dm.filePathAt(0)), dm.filePathAt(2));
+    QCOMPARE(dm.prevImageOf(dm.filePathAt(2)), dm.filePathAt(0));
+
+    // Set Video-only filter, then turn showVideoFiles off: video filter is cleared
+    // before rescanning so the folder is not left empty.
+    dm.setFormatFilter({u"mp4"_s, u"mkv"_s});
+    dm.setShowVideoFiles(false);
+    QVERIFY(dm.formatFilter().isEmpty());
+    loadedSpy.clear();
+    QVERIFY(dm.setDirectory(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+    QCOMPARE(dm.fileCount(), 2UL);
+    QCOMPARE(dm.imageCount(), 2UL);
+  }
+
+  void videoLauncherReportsMissingCustomPlayer() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString videoPath = dir.filePath(u"clip.mp4"_s);
+    const QString missingPlayer = dir.filePath(u"missing-player.exe"_s);
+    const VideoLauncher::LaunchResult result =
+        VideoLauncher::open(videoPath, missingPlayer);
+    QVERIFY(!result.success);
+    QVERIFY(result.errorMessage.contains(QDir::toNativeSeparators(missingPlayer)));
+  }
+
+  void folderViewHasImagesPropertyTracksUpdates() {
+    ThumbnailListModel model;
+    FolderGridController grid(model, folderSettings());
+    FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy spy(&view, &FolderViewController::hasImagesChanged);
+    QVERIFY(view.hasImages());
+    view.setHasImages(false);
+    QVERIFY(!view.hasImages());
+    QCOMPARE(spy.count(), 1);
+    view.setHasImages(true);
+    QVERIFY(view.hasImages());
+    QCOMPARE(spy.count(), 2);
   }
 };
 

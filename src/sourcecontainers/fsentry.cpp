@@ -1,4 +1,5 @@
 #include "fsentry.h"
+#include "utils/formatregistry.h"
 
 namespace fs = std::filesystem;
 
@@ -28,6 +29,7 @@ FSEntry::FSEntry(const QString &path) {
         this->name = name;
         this->path = path;
         this->isDirectory = false;
+        this->isVideo = FormatRegistry::isVideoFile(name);
         this->size = stdEntry.file_size(ec);
         if(ec) this->size = 0;
         this->modifyTime = stdEntry.last_write_time(ec);

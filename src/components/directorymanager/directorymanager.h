@@ -32,6 +32,9 @@
 #include "utils/stuff.h"
 #include "sourcecontainers/fsentry.h"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 
 enum FileListSource {
@@ -61,6 +64,20 @@ public:
     QString filePathAt(int index) const;
     unsigned long fileCount() const;
     unsigned long dirCount() const;
+    unsigned long imageCount() const;
+    bool hasImages() const;
+    bool hasVideos() const;
+    bool isVideoAt(int index) const;
+    bool isVideoFile(const QString &filePath) const;
+    int imageIndexOfFile(const QString &filePath) const;
+    int imageIndexForFileIndex(int fileIndex) const;
+    int imageCountBefore(int fileIndex) const;
+    int fileIndexForImageIndex(int imageIndex) const;
+    QString imagePathAt(int imageIndex) const;
+    QString firstImage() const;
+    QString lastImage() const;
+    QString prevImageOf(const QString &filePath) const;
+    QString nextImageOf(const QString &filePath) const;
     bool isCandidateFile(const QString &filePath) const;
     bool isSupportedFile(QString filePath) const;
     bool isEmpty() const;
@@ -78,6 +95,9 @@ public:
     void setSortingMode(SortingMode mode);
     SortingMode sortingMode() const;
     void setFormatFilter(QStringList extensions);
+    QStringList formatFilter() const;
+    void setShowVideoFiles(bool show);
+    bool showVideoFiles() const;
     void setNameFilter(QString nameFilter);
     bool isFile(QString path) const;
     bool isDir(QString path) const;
@@ -147,6 +167,9 @@ private:
 
     QHash<QString, int> fileLookupMap;
     QHash<QString, int> dirLookupMap;
+    std::vector<int> imageIndices;
+    QHash<QString, int> imageLookupMap;
+    bool hasVideoEntries = false;
     void rebuildFileLookupMap();
     void rebuildDirLookupMap();
     inline QString lookupKey(const QString &path) const {
@@ -204,6 +227,7 @@ private:
     void rebuildRegex();
     SortingMode mSortingMode;
     QStringList mFormatFilter;
+    bool mShowVideoFiles = true;
     QString mNameFilter;
     FileListSource mListSource;
 

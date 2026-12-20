@@ -73,6 +73,7 @@ UiSettingsSnapshot BridgeSnapshots::readUiSettings(Settings &settings) {
               .standbyMode = settings.standbyMode(),
               .hideTabBarWhenSingle = settings.hideTabBarWhenSingle(),
               .openTabsInBackground = settings.openTabsInBackground(),
+              .showVideoFiles = settings.showVideoFiles(),
           },
       .overlays =
           {

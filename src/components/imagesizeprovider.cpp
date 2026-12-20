@@ -1,4 +1,5 @@
 #include "imagesizeprovider.h"
+#include "utils/formatregistry.h"
 
 #include <QDebug>
 #include <QDir>
@@ -207,6 +208,10 @@ void ImageSizeProvider::insertCacheEntry(const QString &key, const QSize &size) 
 ImageSizeResult ImageSizeProvider::readSize(const QString &path) {
     ImageSizeResult result;
     result.path = path;
+    if (FormatRegistry::isVideoFile(path)) {
+        result.error = QStringLiteral("video dimensions come from the thumbnail");
+        return result;
+    }
     const DocumentInfo info(path);
     if (info.type() == DocumentType::NONE) {
         result.error = QStringLiteral("not a supported image");

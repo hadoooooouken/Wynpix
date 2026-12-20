@@ -26,6 +26,8 @@ struct MasonryLayoutInput {
     // Size of the images by item index; an invalid or missing size is an
     // image whose proportions are not known yet.
     QList<QSize> sourceSizes;
+    // Per-item video flags; videos without a known size use a 16:9 placeholder.
+    QList<bool> videoItems;
 };
 
 // Folders in a strip of uniform cells, then the images in rows of equal

@@ -95,6 +95,7 @@ public:
 
     // IShellPort
     void setDirectoryPath(const QString &path) override;
+    void setFolderViewHasImages(bool hasImages) override;
     void setCurrentInfo(const ShellFileInfo &info) override;
     void setMetadata(const MetadataEntries &entries) override;
     void setTrashUndoState(const TrashUndoState &state) override;

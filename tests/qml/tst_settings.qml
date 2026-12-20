@@ -433,4 +433,60 @@ TestCase {
         button(page, "Clear").clicked();
         compare(Fixture.cacheClearCount, 1);
     }
+
+    function test_videoSettingsEnablePlayerRowAndClearPath() {
+        const page = openOn(advancedPage);
+        const flickable = findAll(page, "QQuickFlickable", [])[0];
+        if (flickable && flickable.contentHeight > flickable.height)
+            flickable.contentY = flickable.contentHeight - flickable.height;
+
+        const checkbox = findText(page, "CheckBox", "Show video files");
+        verify(checkbox !== null, "missing Show video files checkbox");
+        verify(checkbox.checked);
+
+        const fields = findAll(page, "TextField", [])
+            .filter(field => field.placeholderText === "System default");
+        compare(fields.length, 1);
+        const playerField = fields[0];
+        const playerRow = playerField.parent;
+        verify(playerRow.enabled);
+
+        mouseClick(checkbox);
+        tryVerify(() => !checkbox.checked);
+        verify(!playerRow.enabled);
+
+        mouseClick(checkbox);
+        tryVerify(() => checkbox.checked);
+        verify(playerRow.enabled);
+
+        playerField.text = "C:/players/mpv.exe";
+        playerField.textEdited();
+        const clearBtn = button(playerRow, "Clear");
+        mouseClick(clearBtn);
+        compare(playerField.text, "");
+
+        playerField.text = "C:/players/vlc.exe";
+        playerField.textEdited();
+        mouseClick(button(settingsWindow.contentItem, "OK"));
+        tryVerify(() => !settingsWindow.visible);
+        compare(Fixture.storedSetting("advanced", "showVideoFiles"), true);
+        compare(Fixture.storedSetting("advanced", "videoPlayerPath"), "C:/players/vlc.exe");
+
+        // Cancel after editing and reopening must resync the TextField without
+        // leaving a broken binding from Clear/FileDialog.
+        const reopened = openOn(advancedPage);
+        const reopenedField = findAll(reopened, "TextField", [])
+            .filter(field => field.placeholderText === "System default")[0];
+        compare(reopenedField.text, "C:/players/vlc.exe");
+        reopenedField.text = "C:/players/cancelled.exe";
+        reopenedField.textEdited();
+        mouseClick(button(settingsWindow.contentItem, "Cancel"));
+        tryVerify(() => !settingsWindow.visible);
+        compare(Fixture.storedSetting("advanced", "videoPlayerPath"), "C:/players/vlc.exe");
+
+        const afterCancel = openOn(advancedPage);
+        const afterCancelField = findAll(afterCancel, "TextField", [])
+            .filter(field => field.placeholderText === "System default")[0];
+        compare(afterCancelField.text, "C:/players/vlc.exe");
+    }
 }

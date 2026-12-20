@@ -1,6 +1,8 @@
 #include "directorymanager.h"
 #include "settings.h"
 #include "utils/fileoperations.h"
+#include "utils/formatgroups.h"
+#include "utils/formatregistry.h"
 
 #include <QImageReader>
 #include <QThreadPool>
@@ -37,6 +39,7 @@ struct DirectoryScanRequest {
     QString directoryPath;
     bool recursive = false;
     bool showHiddenFiles = false;
+    bool includeVideos = false;
     QRegularExpression formatRegex;
     QString nameFilter;
 };
@@ -127,6 +130,7 @@ public:
                         newEntry.name = name;
                         newEntry.path = path;
                         newEntry.isDirectory = false;
+                        newEntry.isVideo = request.includeVideos && FormatRegistry::isVideoFile(name);
                         newEntry.size = entry.file_size();
                         newEntry.modifyTime = entry.last_write_time();
                     } catch (...) {
@@ -189,6 +193,7 @@ public:
                                 newEntry.name = name;
                                 newEntry.path = path;
                                 newEntry.isDirectory = false;
+                                newEntry.isVideo = request.includeVideos && FormatRegistry::isVideoFile(name);
                                 newEntry.size = entry.file_size();
                                 newEntry.modifyTime = entry.last_write_time();
                             } catch (...) {
@@ -227,6 +232,12 @@ DirectoryManager::DirectoryManager() :
     collator.setNumericMode(true);
 
     mFormatFilter = settings->formatFilter();
+    mShowVideoFiles = settings->showVideoFiles();
+    if (!mShowVideoFiles) {
+        mFormatFilter.removeIf([](const QString &ext) {
+            return isVideoExtension(ext);
+        });
+    }
     rebuildRegex();
     setSortingMode(settings->sortingMode());
 }
@@ -322,8 +333,33 @@ void DirectoryManager::stopFileWatcher() {
 // ##############################################################
 
 void DirectoryManager::setFormatFilter(QStringList extensions) {
-    mFormatFilter = extensions;
+    mFormatFilter = std::move(extensions);
+    if (!mShowVideoFiles) {
+        mFormatFilter.removeIf([](const QString &ext) {
+            return isVideoExtension(ext);
+        });
+    }
     rebuildRegex();
+}
+
+QStringList DirectoryManager::formatFilter() const {
+    return mFormatFilter;
+}
+
+void DirectoryManager::setShowVideoFiles(bool show) {
+    if (mShowVideoFiles == show)
+        return;
+    mShowVideoFiles = show;
+    if (!mShowVideoFiles) {
+        mFormatFilter.removeIf([](const QString &ext) {
+            return isVideoExtension(ext);
+        });
+    }
+    rebuildRegex();
+}
+
+bool DirectoryManager::showVideoFiles() const {
+    return mShowVideoFiles;
 }
 
 void DirectoryManager::setNameFilter(QString nameFilter) {
@@ -333,23 +369,48 @@ void DirectoryManager::setNameFilter(QString nameFilter) {
 void DirectoryManager::rebuildRegex() {
     QString pattern;
     if (mFormatFilter.isEmpty()) {
-        pattern = settings->supportedFormatsRegex();
+        if (!mShowVideoFiles) {
+            pattern = settings->supportedFormatsRegex();
+        } else {
+            QStringList allFormats;
+            const QList<QByteArray> imageFormats = settings->supportedFormats();
+            const QStringList videoFormats = FormatRegistry::videoExtensions();
+            allFormats.reserve(imageFormats.size() + videoFormats.size());
+            for (const QByteArray &format : imageFormats)
+                allFormats.append(QString::fromLatin1(format).toLower());
+            for (const QString &ext : videoFormats)
+                allFormats.append(ext);
+            pattern = QStringLiteral(".*\\.(") + allFormats.join(QLatin1Char('|')) + QStringLiteral(")$");
+        }
     } else {
         QSet<QString> supported;
         for (const QByteArray &format : settings->supportedFormats())
-            supported.insert(QString(format).toLower());
+            supported.insert(QString::fromLatin1(format).toLower());
+        if (mShowVideoFiles) {
+            for (const QString &videoExt : FormatRegistry::videoExtensions())
+                supported.insert(videoExt);
+        }
 
         QStringList active;
         for (const QString &ext : mFormatFilter) {
-            QString lower = ext.toLower();
+            const QString lower = ext.toLower();
             if (supported.contains(lower))
                 active << lower;
         }
 
-        if (active.isEmpty())
-            pattern = settings->supportedFormatsRegex();
-        else
-            pattern = ".*\\.(" + active.join("|") + ")$";
+        if (active.isEmpty()) {
+            if (!mShowVideoFiles) {
+                pattern = settings->supportedFormatsRegex();
+            } else {
+                QStringList allFormats;
+                allFormats.reserve(supported.size());
+                for (const QString &ext : supported)
+                    allFormats.append(ext);
+                pattern = QStringLiteral(".*\\.(") + allFormats.join(QLatin1Char('|')) + QStringLiteral(")$");
+            }
+        } else {
+            pattern = QStringLiteral(".*\\.(") + active.join(QLatin1Char('|')) + QStringLiteral(")$");
+        }
     }
     regex.setPattern(pattern);
 }
@@ -365,6 +426,9 @@ bool DirectoryManager::setDirectory(QString dirPath) {
         dirEntryVec.clear();
         fileLookupMap.clear();
         dirLookupMap.clear();
+        imageIndices.clear();
+        imageLookupMap.clear();
+        hasVideoEntries = false;
         mDirectoryPath = "";
         stopFileWatcher();
         return true;
@@ -391,12 +455,15 @@ bool DirectoryManager::setDirectory(QString dirPath) {
     dirEntryVec.clear();
     fileLookupMap.clear();
     dirLookupMap.clear();
+    imageIndices.clear();
+    imageLookupMap.clear();
+    hasVideoEntries = false;
 
     currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
     isScanning = true;
 
-    DirectoryScanRequest scanRequest{dirPath, false, settings->showHiddenFiles(), regex,
-                                     mNameFilter};
+    DirectoryScanRequest scanRequest{dirPath, false, settings->showHiddenFiles(),
+                                     mShowVideoFiles, regex, mNameFilter};
     auto scanner = new DirectoryScanner(scanRequest, this, currentScanCancelled);
     QThreadPool::globalInstance()->start(scanner);
 
@@ -438,12 +505,15 @@ bool DirectoryManager::setDirectoryRecursive(QString dirPath) {
     dirEntryVec.clear();
     fileLookupMap.clear();
     dirLookupMap.clear();
+    imageIndices.clear();
+    imageLookupMap.clear();
+    hasVideoEntries = false;
 
     currentScanCancelled = std::make_shared<std::atomic<bool>>(false);
     isScanning = true;
 
-    DirectoryScanRequest scanRequest{dirPath, true, settings->showHiddenFiles(), regex,
-                                     mNameFilter};
+    DirectoryScanRequest scanRequest{dirPath, true, settings->showHiddenFiles(),
+                                     mShowVideoFiles, regex, mNameFilter};
     auto scanner = new DirectoryScanner(scanRequest, this, currentScanCancelled);
     QThreadPool::globalInstance()->start(scanner);
 
@@ -465,6 +535,9 @@ bool DirectoryManager::setFileList(const QStringList &filePaths) {
     dirEntryVec.clear();
     fileLookupMap.clear();
     dirLookupMap.clear();
+    imageIndices.clear();
+    imageLookupMap.clear();
+    hasVideoEntries = false;
     mListSource = SOURCE_LIST;
     mDirectoryPath = "";
     
@@ -474,6 +547,7 @@ bool DirectoryManager::setFileList(const QStringList &filePaths) {
             fs::path stdPath(toStdString(path));
             QString fileName = QString::fromStdWString(stdPath.filename().wstring());
             FSEntry entry(path, fileName, fs::file_size(stdPath, ec), fs::last_write_time(stdPath, ec), false);
+            entry.isVideo = FormatRegistry::isVideoFile(fileName);
             fileEntryVec.emplace_back(entry);
         }
     }
@@ -689,6 +763,91 @@ unsigned long DirectoryManager::dirCount() const {
     return (unsigned long)dirEntryVec.size();
 }
 
+unsigned long DirectoryManager::imageCount() const {
+    if (!hasVideoEntries)
+        return fileCount();
+    return static_cast<unsigned long>(imageIndices.size());
+}
+
+bool DirectoryManager::hasImages() const {
+    return imageCount() > 0;
+}
+
+bool DirectoryManager::hasVideos() const {
+    return hasVideoEntries;
+}
+
+bool DirectoryManager::isVideoAt(int index) const {
+    return checkFileRange(index) && fileEntryVec.at(index).isVideo;
+}
+
+bool DirectoryManager::isVideoFile(const QString &filePath) const {
+    const int idx = indexOfFile(filePath);
+    if (idx >= 0)
+        return fileEntryVec.at(idx).isVideo;
+    return FormatRegistry::isVideoFile(filePath);
+}
+
+int DirectoryManager::imageIndexOfFile(const QString &filePath) const {
+    if (!hasVideoEntries)
+        return indexOfFile(filePath);
+    const auto it = imageLookupMap.find(lookupKey(filePath));
+    return it != imageLookupMap.end() ? it.value() : -1;
+}
+
+int DirectoryManager::imageIndexForFileIndex(int fileIndex) const {
+    if (!checkFileRange(fileIndex))
+        return -1;
+    if (!hasVideoEntries)
+        return fileIndex;
+    if (fileEntryVec.at(fileIndex).isVideo)
+        return -1;
+    return imageIndexOfFile(fileEntryVec.at(fileIndex).path);
+}
+
+int DirectoryManager::imageCountBefore(int fileIndex) const {
+    if (fileIndex <= 0)
+        return 0;
+    if (!hasVideoEntries)
+        return qMin(fileIndex, static_cast<int>(fileEntryVec.size()));
+    const auto it = std::lower_bound(imageIndices.cbegin(), imageIndices.cend(), fileIndex);
+    return static_cast<int>(it - imageIndices.cbegin());
+}
+
+int DirectoryManager::fileIndexForImageIndex(int imageIndex) const {
+    if (!hasVideoEntries)
+        return checkFileRange(imageIndex) ? imageIndex : -1;
+    if (imageIndex < 0 || imageIndex >= static_cast<int>(imageIndices.size()))
+        return -1;
+    return imageIndices.at(static_cast<size_t>(imageIndex));
+}
+
+QString DirectoryManager::imagePathAt(int imageIndex) const {
+    const int fileIndex = fileIndexForImageIndex(imageIndex);
+    return fileIndex >= 0 ? fileEntryVec.at(static_cast<size_t>(fileIndex)).path : QString();
+}
+
+QString DirectoryManager::firstImage() const {
+    return imagePathAt(0);
+}
+
+QString DirectoryManager::lastImage() const {
+    const unsigned long count = imageCount();
+    return count > 0 ? imagePathAt(static_cast<int>(count - 1)) : QString();
+}
+
+QString DirectoryManager::prevImageOf(const QString &filePath) const {
+    const int currentImageIndex = imageIndexOfFile(filePath);
+    return currentImageIndex > 0 ? imagePathAt(currentImageIndex - 1) : QString();
+}
+
+QString DirectoryManager::nextImageOf(const QString &filePath) const {
+    const int currentImageIndex = imageIndexOfFile(filePath);
+    if (currentImageIndex >= 0 && currentImageIndex + 1 < static_cast<int>(imageCount()))
+        return imagePathAt(currentImageIndex + 1);
+    return QString();
+}
+
 const FSEntry &DirectoryManager::fileEntryAt(int index) const {
     if(checkFileRange(index))
         return fileEntryVec.at(index);
@@ -793,6 +952,7 @@ bool DirectoryManager::forceInsertFileEntry(const QString &filePath) {
     if (timeFailed)
         modTime = std::filesystem::file_time_type{};
     FSEntry FSEntry(filePath, fileName, fileSize, modTime, false);
+    FSEntry.isVideo = FormatRegistry::isVideoFile(fileName);
     insert_sorted(fileEntryVec, FSEntry, comparator());
     rebuildFileLookupMap();
     if(!directoryPath().isEmpty()) {
@@ -891,6 +1051,7 @@ void DirectoryManager::renameFileEntry(const QString &oldFilePath, const QString
     if (timeFailed)
         modTime = std::filesystem::file_time_type{};
     FSEntry FSEntry(newFilePath, newFileName, fileSize, modTime, false);
+    FSEntry.isVideo = FormatRegistry::isVideoFile(newFileName);
     insert_sorted(fileEntryVec, FSEntry, comparator());
     rebuildFileLookupMap();
     qDebug() << "fileRen" << oldFilePath << newFilePath;
@@ -1294,8 +1455,26 @@ void DirectoryManager::onFileModifiedExternal(QString fileName) {
 void DirectoryManager::rebuildFileLookupMap() {
     fileLookupMap.clear();
     fileLookupMap.reserve(fileEntryVec.size());
+    imageIndices.clear();
+    imageLookupMap.clear();
+    hasVideoEntries = false;
     for(int i = 0; i < (int)fileEntryVec.size(); ++i) {
-        fileLookupMap.insert(lookupKey(fileEntryVec[i].path), i);
+        const QString key = lookupKey(fileEntryVec[i].path);
+        fileLookupMap.insert(key, i);
+        if (fileEntryVec[i].isVideo) {
+            hasVideoEntries = true;
+        } else {
+            imageIndices.push_back(i);
+        }
+    }
+    if (hasVideoEntries) {
+        imageLookupMap.reserve(static_cast<qsizetype>(imageIndices.size()));
+        for (int imgIdx = 0; imgIdx < static_cast<int>(imageIndices.size()); ++imgIdx) {
+            const int fileIdx = imageIndices[static_cast<size_t>(imgIdx)];
+            imageLookupMap.insert(lookupKey(fileEntryVec[fileIdx].path), imgIdx);
+        }
+    } else {
+        imageIndices.clear();
     }
 }
 

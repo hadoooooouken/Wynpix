@@ -55,12 +55,52 @@ int DirectoryModel::dirCount() const {
     return dirManager.dirCount();
 }
 
+int DirectoryModel::imageCount() const {
+    return dirManager.imageCount();
+}
+
+bool DirectoryModel::hasImages() const {
+    return dirManager.hasImages();
+}
+
+bool DirectoryModel::hasVideos() const {
+    return dirManager.hasVideos();
+}
+
+bool DirectoryModel::isVideoAt(int index) const {
+    return dirManager.isVideoAt(index);
+}
+
+bool DirectoryModel::isVideoFile(const QString &filePath) const {
+    return dirManager.isVideoFile(filePath);
+}
+
 int DirectoryModel::indexOfFile(QString filePath) const {
     return dirManager.indexOfFile(filePath);
 }
 
 int DirectoryModel::indexOfDir(QString filePath) const {
     return dirManager.indexOfDir(filePath);
+}
+
+int DirectoryModel::imageIndexOfFile(const QString &filePath) const {
+    return dirManager.imageIndexOfFile(filePath);
+}
+
+int DirectoryModel::imageIndexForFileIndex(int fileIndex) const {
+    return dirManager.imageIndexForFileIndex(fileIndex);
+}
+
+int DirectoryModel::imageCountBefore(int fileIndex) const {
+    return dirManager.imageCountBefore(fileIndex);
+}
+
+int DirectoryModel::fileIndexForImageIndex(int imageIndex) const {
+    return dirManager.fileIndexForImageIndex(imageIndex);
+}
+
+QString DirectoryModel::imagePathAt(int imageIndex) const {
+    return dirManager.imagePathAt(imageIndex);
 }
 
 SortingMode DirectoryModel::sortingMode() const {
@@ -115,6 +155,14 @@ QString DirectoryModel::lastFile() const {
     return dirManager.lastFile();
 }
 
+QString DirectoryModel::firstImage() const {
+    return dirManager.firstImage();
+}
+
+QString DirectoryModel::lastImage() const {
+    return dirManager.lastImage();
+}
+
 std::expected<QString, std::error_code> DirectoryModel::nextSiblingDir(const QString &dirPath) const {
     return dirManager.nextSiblingDir(dirPath);
 }
@@ -129,6 +177,14 @@ QString DirectoryModel::nextOf(QString filePath) const {
 
 QString DirectoryModel::prevOf(QString filePath) const {
     return dirManager.prevOfFile(filePath);
+}
+
+QString DirectoryModel::nextImageOf(const QString &filePath) const {
+    return dirManager.nextImageOf(filePath);
+}
+
+QString DirectoryModel::prevImageOf(const QString &filePath) const {
+    return dirManager.prevImageOf(filePath);
 }
 
 QDateTime DirectoryModel::lastModified(QString filePath) const {
@@ -156,6 +212,17 @@ void DirectoryModel::setSortingMode(SortingMode mode) {
 void DirectoryModel::setFormatFilter(QStringList extensions) {
     dirManager.setFormatFilter(extensions);
     reloadDirectorySource();
+}
+
+void DirectoryModel::setShowVideoFiles(bool show) {
+    if (dirManager.showVideoFiles() == show)
+        return;
+    dirManager.setShowVideoFiles(show);
+    reloadDirectorySource();
+}
+
+bool DirectoryModel::showVideoFiles() const {
+    return dirManager.showVideoFiles();
 }
 
 void DirectoryModel::setNameFilter(QString nameFilter) {
@@ -274,8 +341,8 @@ void DirectoryModel::unloadExcept(QString filePath, bool keepNearby) {
     QList<QString> list;
     list << filePath;
     if(keepNearby)  {
-        list << prevOf(filePath);
-        list << nextOf(filePath);
+        list << prevImageOf(filePath);
+        list << nextImageOf(filePath);
     }
     cache.trimTo(list);
 }
@@ -423,6 +490,8 @@ bool DirectoryModel::isLoaded(QString filePath) const {
 // if image is not cached, loads it in the main thread
 // for async access use loadAsync(), then catch onImageReady()
 std::shared_ptr<Image> DirectoryModel::getImage(QString filePath) {
+    if (isVideoFile(filePath))
+        return nullptr;
     std::shared_ptr<Image> img = cache.get(filePath);
     if(!img)
         img = loader.load(filePath);
@@ -441,7 +510,7 @@ void DirectoryModel::updateImage(QString filePath, std::shared_ptr<Image> img) {
 }
 
 void DirectoryModel::load(QString filePath, bool asyncHint) {
-    if(!containsFile(filePath) || loader.isLoading(filePath))
+    if(!containsFile(filePath) || isVideoFile(filePath) || loader.isLoading(filePath))
         return;
     if(!cache.contains(filePath)) {
         forceLoad(filePath, asyncHint);
@@ -451,6 +520,8 @@ void DirectoryModel::load(QString filePath, bool asyncHint) {
 }
 
 bool DirectoryModel::forceLoad(QString filePath, bool asyncHint) {
+    if (isVideoFile(filePath))
+        return false;
     if(asyncHint) {
         loader.loadAsyncPriority(filePath);
         return true;
@@ -481,7 +552,7 @@ void DirectoryModel::synchronizePageOverride(const std::shared_ptr<Image> &img) 
 // fresh image was actually produced; callers that report the reload
 // result to the user must gate that feedback on this return value.
 bool DirectoryModel::reload(QString filePath) {
-    if(!containsFile(filePath) || loader.isLoading(filePath))
+    if(!containsFile(filePath) || isVideoFile(filePath) || loader.isLoading(filePath))
         return false;
     cache.remove(filePath);
     return forceLoad(filePath, false);
@@ -497,7 +568,7 @@ void DirectoryModel::preload(const QStringList &filePaths) {
     QStringList pending;
     QSet<QString> seen;
     for(const QString &filePath : filePaths) {
-        if(seen.contains(filePath))
+        if(seen.contains(filePath) || isVideoFile(filePath))
             continue;
         seen.insert(filePath);
         if(containsFile(filePath) && !cache.contains(filePath) &&

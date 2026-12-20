@@ -125,7 +125,9 @@ ValueSet valueSetA() {
                 .confirmTrash = true,
                 .confirmDelete = true,
                 .multiInstance = true,
-                .memoryLimitMB = 1024};
+                .memoryLimitMB = 1024,
+                .showVideoFiles = true,
+                .videoPlayerPath = u"C:/players/mpv.exe"_s};
   v.upscale = {.useUpscayl = true,
                .model = u"anime"_s,
                .preloadUpscayl = true,
@@ -217,6 +219,8 @@ ValueSet valueSetA() {
       {u"confirmDelete"_s, true},
       {u"multiInstance"_s, true},
       {u"memoryAllocationLimit"_s, 1024},
+      {u"showVideoFiles"_s, true},
+      {u"videoPlayerPath"_s, u"C:/players/mpv.exe"_s},
       {u"useUpscayl"_s, true},
       {u"upscaylModel"_s, u"anime"_s},
       {u"preloadUpscayl"_s, true},
@@ -310,7 +314,9 @@ ValueSet valueSetB() {
                 .confirmTrash = false,
                 .confirmDelete = false,
                 .multiInstance = false,
-                .memoryLimitMB = 4096};
+                .memoryLimitMB = 4096,
+                .showVideoFiles = false,
+                .videoPlayerPath = u"D:/vlc/vlc.exe"_s};
   v.upscale = {.useUpscayl = false,
                .model = u"x4plus"_s,
                .preloadUpscayl = false,
@@ -397,6 +403,8 @@ ValueSet valueSetB() {
       {u"confirmDelete"_s, false},
       {u"multiInstance"_s, false},
       {u"memoryAllocationLimit"_s, 4096},
+      {u"showVideoFiles"_s, false},
+      {u"videoPlayerPath"_s, u"D:/vlc/vlc.exe"_s},
       {u"useUpscayl"_s, false},
       {u"upscaylModel"_s, u"x4plus"_s},
       {u"preloadUpscayl"_s, false},

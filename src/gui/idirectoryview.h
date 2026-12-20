@@ -41,6 +41,11 @@ public:
     virtual void reloadItem(int index) = 0;
     virtual void setDragHover(int index) = 0;
     virtual void setDirCount(int count) { Q_UNUSED(count) }
+    virtual void setVideoItems(const QList<int> &indices) { Q_UNUSED(indices) }
+    virtual void setItemVideo(int pos, bool isVideo) {
+        Q_UNUSED(pos)
+        Q_UNUSED(isVideo)
+    }
     // The size of the image at pos, read from its file. A view that lays
     // images out by their proportions uses it.
     virtual void setImageSize(int pos, QSize size) {

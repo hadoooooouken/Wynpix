@@ -33,6 +33,7 @@ struct ThumbnailTaskResult {
     std::optional<ThumbnailCacheCandidate> cacheCandidate;
     std::optional<ThumbnailCache::AccessTouch> accessTouch;
     bool cacheMiss = false;
+    bool videoThumbnailMissing = false;
 };
 
 Q_DECLARE_METATYPE(ThumbnailTaskResult)
@@ -70,6 +71,19 @@ public:
     void run() override;
     [[nodiscard]] static ThumbnailTaskResult
     generate(const ThumbnailRequest &request);
+    // Parses/formats compact video cache metadata stored in ThumbnailCache's
+    // label column without changing the database schema.
+    struct VideoCacheMeta {
+        int bucket = 0;
+        bool capped = false;
+    };
+    [[nodiscard]] static int effectiveVideoBucket(int desiredBucket,
+                                                  int extractedLongSide) noexcept;
+    [[nodiscard]] static QString formatVideoCacheLabel(int bucket, bool capped);
+    [[nodiscard]] static std::optional<VideoCacheMeta>
+    parseVideoCacheLabel(QStringView label);
+    [[nodiscard]] static bool isVideoCacheSufficient(const VideoCacheMeta &meta,
+                                                     int desiredBucket) noexcept;
 
 private:
     struct ThumbnailDecodeSpec {

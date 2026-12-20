@@ -147,6 +147,8 @@ SettingsValues SettingsValueMapping::load() const {
     advanced.confirmDelete = s.confirmDelete();
     advanced.multiInstance = s.multiInstance();
     advanced.memoryLimitMB = s.memoryAllocationLimit();
+    advanced.showVideoFiles = s.showVideoFiles();
+    advanced.videoPlayerPath = s.videoPlayerPath();
 
     UpscaleSettings &upscale = v.upscale;
     upscale.useUpscayl = s.useUpscayl();
@@ -275,6 +277,8 @@ void SettingsValueMapping::storeAdvanced(const AdvancedSettings &advanced) {
     s.setConfirmDelete(advanced.confirmDelete);
     s.setMultiInstance(advanced.multiInstance);
     s.setMemoryAllocationLimit(advanced.memoryLimitMB);
+    s.setShowVideoFiles(advanced.showVideoFiles);
+    s.setVideoPlayerPath(advanced.videoPlayerPath);
 }
 
 void SettingsValueMapping::storeUpscale(const UpscaleSettings &upscale) {

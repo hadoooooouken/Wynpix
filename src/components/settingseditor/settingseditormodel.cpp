@@ -321,6 +321,14 @@ QStringList SettingsEditorModel::colorProfileFilters() {
     return {translated(QT_TRANSLATE_NOOP("SettingsDialog", "Color Profiles (*.icc *.icm)"))};
 }
 
+QString SettingsEditorModel::videoPlayerDialogTitle() {
+    return translated(QT_TRANSLATE_NOOP("SettingsDialog", "Select Video Player"));
+}
+
+QStringList SettingsEditorModel::videoPlayerFilters() {
+    return {translated(QT_TRANSLATE_NOOP("SettingsDialog", "Executables (*.exe *.bat *.cmd)"))};
+}
+
 //--- load / apply -------------------------------------------------------------
 void SettingsEditorModel::load() {
     mEnvironment = mValueStore.environment();
@@ -418,6 +426,16 @@ void SettingsEditorModel::setMonitorProfileFile(const QUrl &url) {
     ViewSettings edited = mValues.view;
     edited.monitorProfilePath = url.toLocalFile();
     setView(edited);
+}
+
+void SettingsEditorModel::setVideoPlayerFile(const QUrl &url) {
+    if (!url.isLocalFile()) {
+        qWarning() << "SettingsEditorModel: not a local file:" << url;
+        return;
+    }
+    AdvancedSettings edited = mValues.advanced;
+    edited.videoPlayerPath = url.toLocalFile();
+    setAdvanced(edited);
 }
 
 void SettingsEditorModel::setThemeMode(int themeMode) {

@@ -26,7 +26,7 @@ class FormatFilterModel : public QAbstractListModel {
     Q_PROPERTY(QString displayText READ displayText NOTIFY selectionChanged FINAL)
     Q_PROPERTY(QString allFormatsLabel READ allFormatsLabel CONSTANT FINAL)
     // The widest text the field can show, for its width.
-    Q_PROPERTY(QStringList displayTexts READ displayTexts CONSTANT FINAL)
+    Q_PROPERTY(QStringList displayTexts READ displayTexts NOTIFY categoriesChanged FINAL)
 
 public:
     enum Role {
@@ -54,12 +54,17 @@ public:
     // Shows the stored filter; extensions matching no format show all
     // formats. Publishes nothing.
     void setCheckedExtensions(const QStringList &extensions);
+    // Shows or hides video format groups. When hidden, any checked video
+    // extensions are cleared synchronously.
+    void setVideoFormatsVisible(bool visible);
+    [[nodiscard]] bool videoFormatsVisible() const;
 
     Q_INVOKABLE void selectAllFormats();
     Q_INVOKABLE void setFormatChecked(int formatIndex, bool checked);
     Q_INVOKABLE void setCategoryChecked(int categoryIndex, bool checked);
 
 signals:
+    void categoriesChanged();
     void selectionChanged();
     // The user changed the filter.
     void filterSelected(const QStringList &extensions);
@@ -73,10 +78,13 @@ private:
 
     [[nodiscard]] bool anyFormatChecked() const;
     [[nodiscard]] Qt::CheckState categoryState(int categoryIndex) const;
+    void rebuildFormats(const QStringList &checkedToRestore);
     void resetToAllFormats();
     void publish();
 
+    QList<FormatCategory> mAllCategories;
     QList<FormatCategory> mCategories;
     QList<Format> mFormats;
     QList<bool> mChecked;
+    bool mVideoFormatsVisible = false;
 };
