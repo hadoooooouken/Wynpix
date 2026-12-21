@@ -159,6 +159,7 @@ Item {
             verify(leftBtn !== null && leftBtn.visible);
             verify(rightBtn !== null && rightBtn.visible);
             verify(allBtn !== null && allBtn.visible);
+            verify(allBtn.mapToItem(tabBar, allBtn.width, 0).x <= leftBtn.mapToItem(tabBar, 0, 0).x);
 
             // Open all-tabs popup, verify full tab list without search field and visible background.
             let popup = null;
@@ -887,6 +888,47 @@ Item {
             } finally {
                 Fixture.dragLeaveExternal(root.Window.window);
                 Fixture.setFullscreen(false);
+                mouseMove(view, view.width / 2, view.height / 2);
+            }
+        }
+
+        function test_tabAndBarButtonInsetsHighlightAndActivate() {
+            const manager = Fixture.folderTabManager;
+            const tabBar = findByType(view, "FolderTabBar");
+            verify(tabBar !== null);
+
+            manager.openPathInNewTab(Fixture.createTempFolder("InsetTab"));
+            waitForRendering(view);
+            compare(manager.count, 2);
+
+            const allBtn = findAccessibleItem(tabBar, qsTr("All tabs"));
+            const newBtn = findAccessibleItem(tabBar, qsTr("New tab"));
+            const tabList = findByType(tabBar, "QQuickListView");
+            verify(allBtn !== null && newBtn !== null && tabList !== null);
+            const tab0 = tabList.itemAtIndex(0);
+            verify(tab0 !== null);
+
+            try {
+                // Top-left corner and bottom inset of All tabs hover the button.
+                mouseMove(view, 0, 0);
+                tryVerify(() => allBtn.hovered);
+                mouseMove(view, allBtn.width * 0.5, tabBar.height - 1);
+                tryVerify(() => allBtn.hovered);
+
+                // Top and bottom insets of '+' hover the button.
+                const newBtnX = newBtn.mapToItem(view, newBtn.width * 0.5, 0).x;
+                mouseMove(view, newBtnX, 0);
+                tryVerify(() => newBtn.hovered);
+                mouseMove(view, newBtnX, tabBar.height - 1);
+                tryVerify(() => newBtn.hovered);
+
+                // Top padding (y = 0) above an inactive tab highlights and activates it.
+                const tab0X = tab0.mapToItem(view, tab0.width * 0.3, 0).x;
+                mouseMove(view, tab0X, 0);
+                tryVerify(() => tabBar.hoveredIndex === 0);
+                mouseClick(view, tab0X, 0);
+                compare(manager.activeIndex, 0);
+            } finally {
                 mouseMove(view, view.width / 2, view.height / 2);
             }
         }

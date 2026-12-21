@@ -531,9 +531,26 @@ Rectangle {
             id: tabRowLayout
 
             anchors.fill: parent
-            anchors.leftMargin: StyleConstants.topBarLeftMargin
             anchors.rightMargin: StyleConstants.topBarRightMargin
             spacing: root.buttonSpacing
+
+            BarIconButton {
+                id: allTabsButton
+
+                leftInset: StyleConstants.topBarLeftMargin
+                glyph: FluentIcons.ChevronDown12
+                glyphSize: StyleConstants.chevronSize
+                toolTip: qsTr("All tabs")
+                accessibleName: qsTr("All tabs")
+                onClicked: {
+                    if (allTabsPopup.opened) {
+                        allTabsPopup.close();
+                    } else {
+                        allTabsPopup.updatePreferredWidth();
+                        allTabsPopup.open();
+                    }
+                }
+            }
 
             BarIconButton {
                 id: scrollLeftButton
@@ -710,7 +727,10 @@ Rectangle {
                                 property real grabOffsetX: 0
                                 property bool trackingDrag: false
 
+                                // Cover the top padding inset too so hovering or clicking
+                                // at y = 0 above a tab highlights and interacts with it.
                                 anchors.fill: tabVisualItem
+                                anchors.topMargin: -root.tabVerticalPadding
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
@@ -940,29 +960,14 @@ Rectangle {
                     border.color: Theme.tokens.accent
                 }
             }
-
-            BarIconButton {
-                id: allTabsButton
-
-                glyph: FluentIcons.ChevronDown12
-                glyphSize: StyleConstants.chevronSize
-                toolTip: qsTr("All tabs")
-                accessibleName: qsTr("All tabs")
-                onClicked: {
-                    if (allTabsPopup.opened) {
-                        allTabsPopup.close();
-                    } else {
-                        allTabsPopup.updatePreferredWidth();
-                        allTabsPopup.open();
-                    }
-                }
-            }
         }
 
         DropArea {
             id: tabBarDropArea
 
             anchors.left: parent.left
+            anchors.leftMargin: Math.min(dragScope.width,
+                                         Math.max(0, tabRowLayout.x + allTabsButton.x + allTabsButton.width))
             anchors.right: newTabDropArea.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -1113,8 +1118,7 @@ Rectangle {
 
         objectName: "allTabsPopup"
         parent: allTabsButton
-        x: Math.max(StyleConstants.topBarLeftMargin - allTabsButton.x,
-                    allTabsButton.width - width)
+        x: allTabsButton.leftInset
         y: root.height - allTabsButton.y + StyleConstants.toolButtonVerticalInset - StyleConstants.separatorThickness
         width: Math.min(availableMaxWidth,
                         Math.min(root.allTabsPopupMaxWidth,
@@ -1524,10 +1528,17 @@ Rectangle {
         property string accessibleName
         property bool dropTarget: false
 
-        Layout.preferredWidth: root.actionButtonSize
-        Layout.preferredHeight: root.actionButtonSize
-        Layout.topMargin: root.tabVerticalPadding
-        Layout.alignment: Qt.AlignVCenter
+        // Span the full bar height so hovering or clicking in the inset area
+        // activates the button while keeping the visual 30x30 square centered
+        // with the tab visuals at [tabVerticalPadding, barHeight].
+        Layout.fillHeight: true
+        Layout.preferredWidth: root.actionButtonSize + leftInset + rightInset
+        topInset: root.tabVerticalPadding + root.tabVerticalPadding / 2
+        bottomInset: root.tabVerticalPadding - root.tabVerticalPadding / 2
+        topPadding: topInset
+        bottomPadding: bottomInset
+        leftPadding: leftInset
+        rightPadding: rightInset
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
 
