@@ -130,6 +130,7 @@ void WindowStateController::showWindowed() {
         restorePlacement();
     window.setVisible(true);
     if (leaving) {
+        syncWindowIcon();
         // The DWM transitions come back once the restored placement has
         // rested (onPlacementSettled()), so re-maximizing is not animated.
         placementSettleTimer.start();
@@ -228,6 +229,20 @@ void WindowStateController::ensureFramelessMinimizeStyle() {
     SetWindowLongPtrW(hwnd, GWL_STYLE, updated);
     SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
                  SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void WindowStateController::syncWindowIcon() {
+    if (!window.handle())
+        return;
+    const auto hwnd = reinterpret_cast<HWND>(window.winId());
+    if (!hwnd || !IsWindow(hwnd))
+        return;
+    const LRESULT smallIcon = static_cast<LRESULT>(GetClassLongPtrW(hwnd, GCLP_HICONSM));
+    if (smallIcon != 0)
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL, smallIcon);
+    const LRESULT bigIcon = static_cast<LRESULT>(GetClassLongPtrW(hwnd, GCLP_HICON));
+    if (bigIcon != 0)
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG, bigIcon);
 }
 
 void WindowStateController::setTransitionsSuppressed(bool suppressed) {

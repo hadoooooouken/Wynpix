@@ -93,6 +93,9 @@ private:
     // Keeps WS_MINIMIZEBOX and WS_SYSMENU on a frameless HWND without
     // WS_CAPTION so taskbar clicks minimize and restore the window on Windows.
     void ensureFramelessMinimizeStyle();
+    // Re-applies the window class icons via WM_SETICON after leaving frameless
+    // mode so Windows 11 DWM refreshes the title bar icon slot.
+    void syncWindowIcon();
     // Turns the DWM window transitions (minimize, maximize and restore
     // animations) off while the window switches to or from fullscreen.
     void setTransitionsSuppressed(bool suppressed);
