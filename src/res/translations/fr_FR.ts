@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Toggle fullscreen</source>
         <translation>Basculer le plein écran</translation>
     </message>
@@ -188,47 +188,47 @@
         <translation>Supprimer définitivement</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="154"/>
+        <location filename="../../utils/actions.cpp" line="155"/>
         <source>Quick copy</source>
         <translation>Copie rapide</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="155"/>
+        <location filename="../../utils/actions.cpp" line="156"/>
         <source>Quick move</source>
         <translation>Déplacement rapide</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="156"/>
+        <location filename="../../utils/actions.cpp" line="157"/>
         <source>First image</source>
         <translation>Première image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="157"/>
+        <location filename="../../utils/actions.cpp" line="158"/>
         <source>Last image</source>
         <translation>Dernière image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="158"/>
+        <location filename="../../utils/actions.cpp" line="159"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="159"/>
+        <location filename="../../utils/actions.cpp" line="160"/>
         <source>Exit fullscreen or quit</source>
         <translation>Quitter le plein écran ou fermer</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="160"/>
+        <location filename="../../utils/actions.cpp" line="161"/>
         <source>Quit</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="161"/>
+        <location filename="../../utils/actions.cpp" line="162"/>
         <source>Flip horizontal</source>
         <translation>Retourner horizontalement</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="162"/>
+        <location filename="../../utils/actions.cpp" line="163"/>
         <source>Flip vertical</source>
         <translation>Retourner verticalement</translation>
     </message>
@@ -258,272 +258,362 @@
         <translation>Défiler l&apos;image vers la droite</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="163"/>
+        <location filename="../../utils/actions.cpp" line="154"/>
+        <source>Undo delete</source>
+        <translation>Annuler la suppression</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="164"/>
         <source>Go to folder view</source>
         <translation>Aller à l&apos;affichage dossier</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="164"/>
+        <location filename="../../utils/actions.cpp" line="165"/>
         <source>Go to image view</source>
         <translation>Aller à l&apos;affichage image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="165"/>
+        <location filename="../../utils/actions.cpp" line="166"/>
         <source>Toggle folder/image view</source>
         <translation>Basculer l&apos;affichage dossier/image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="166"/>
+        <location filename="../../utils/actions.cpp" line="167"/>
         <source>Move to trash</source>
         <translation>Mettre à la corbeille</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="167"/>
+        <location filename="../../utils/actions.cpp" line="168"/>
         <source>Reload image</source>
         <translation>Recharger l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="168"/>
+        <location filename="../../utils/actions.cpp" line="169"/>
         <source>Copy image to clipboard</source>
         <translation>Copier l&apos;image dans le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="169"/>
+        <location filename="../../utils/actions.cpp" line="170"/>
         <source>Copy file path</source>
         <translation>Copier le chemin du fichier</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="170"/>
+        <location filename="../../utils/actions.cpp" line="171"/>
         <source>Copy visible area to clipboard</source>
         <translation>Copier la zone visible dans le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="171"/>
+        <location filename="../../utils/actions.cpp" line="172"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="172"/>
+        <location filename="../../utils/actions.cpp" line="173"/>
         <source>Context menu</source>
         <translation>Menu contextuel</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="173"/>
+        <location filename="../../utils/actions.cpp" line="174"/>
         <source>Toggle transparency grid</source>
         <translation>Basculer la grille de transparence</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="174"/>
+        <location filename="../../utils/actions.cpp" line="175"/>
         <source>Sort by name</source>
         <translation>Trier par nom</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="175"/>
+        <location filename="../../utils/actions.cpp" line="176"/>
         <source>Sort by date</source>
         <translation>Trier par date</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="176"/>
+        <location filename="../../utils/actions.cpp" line="177"/>
         <source>Sort by size</source>
         <translation>Trier par taille</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="177"/>
+        <location filename="../../utils/actions.cpp" line="178"/>
         <source>Toggle image info</source>
         <translation>Basculer les infos de l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="178"/>
+        <location filename="../../utils/actions.cpp" line="179"/>
         <source>Toggle shuffle</source>
         <translation>Basculer l&apos;ordre aléatoire</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="179"/>
+        <location filename="../../utils/actions.cpp" line="180"/>
         <source>Toggle scaling filter</source>
         <translation>Basculer le filtre de mise à l&apos;échelle</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="180"/>
+        <location filename="../../utils/actions.cpp" line="181"/>
         <source>Next scaling filter</source>
         <translation>Filtre de mise à l&apos;échelle suivant</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="181"/>
+        <location filename="../../utils/actions.cpp" line="182"/>
         <source>Toggle slideshow</source>
         <translation>Basculer le diaporama</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="182"/>
+        <location filename="../../utils/actions.cpp" line="183"/>
         <source>Show in folder</source>
         <translation>Afficher dans le dossier</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="183"/>
+        <location filename="../../utils/actions.cpp" line="184"/>
         <source>Parent folder</source>
         <translation>Dossier parent</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="184"/>
+        <location filename="../../utils/actions.cpp" line="185"/>
         <source>Discard edits</source>
         <translation>Annuler les modifications</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="185"/>
+        <location filename="../../utils/actions.cpp" line="186"/>
         <source>Next folder</source>
         <translation>Dossier suivant</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="186"/>
+        <location filename="../../utils/actions.cpp" line="187"/>
         <source>Previous folder</source>
         <translation>Dossier précédent</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="187"/>
+        <location filename="../../utils/actions.cpp" line="188"/>
         <source>Lock zoom</source>
         <translation>Verrouiller le zoom</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="188"/>
+        <location filename="../../utils/actions.cpp" line="189"/>
         <source>Lock view</source>
         <translation>Verrouiller la vue</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="189"/>
+        <location filename="../../utils/actions.cpp" line="190"/>
         <source>Print</source>
         <translation>Imprimer</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="190"/>
+        <location filename="../../utils/actions.cpp" line="191"/>
         <source>Toggle fullscreen info bar</source>
         <translation>Basculer la barre d&apos;infos en plein écran</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="191"/>
+        <location filename="../../utils/actions.cpp" line="192"/>
+        <source>Paste</source>
+        <translation>Coller</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="193"/>
         <source>Open from clipboard</source>
         <translation>Ouvrir depuis le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="192"/>
+        <location filename="../../utils/actions.cpp" line="194"/>
         <source>Panorama mode</source>
         <translation>Mode panorama</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="193"/>
+        <location filename="../../utils/actions.cpp" line="195"/>
         <source>Color adjustments</source>
         <translation>Ajustements de couleur</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="194"/>
+        <location filename="../../utils/actions.cpp" line="196"/>
         <source>CAS settings</source>
         <translation>Paramètres CAS</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="195"/>
+        <location filename="../../utils/actions.cpp" line="197"/>
         <source>New folder</source>
         <translation>Nouveau dossier</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="196"/>
+        <location filename="../../utils/actions.cpp" line="198"/>
         <source>Next page</source>
         <translation>Page suivante</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="197"/>
+        <location filename="../../utils/actions.cpp" line="199"/>
         <source>Previous page</source>
         <translation>Page précédente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="198"/>
+        <location filename="../../utils/actions.cpp" line="200"/>
         <source>First page</source>
         <translation>Première page</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="199"/>
+        <location filename="../../utils/actions.cpp" line="201"/>
         <source>Last page</source>
         <translation>Dernière page</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="200"/>
+        <location filename="../../utils/actions.cpp" line="202"/>
+        <source>Page overview</source>
+        <translation>Aperçu des pages</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="203"/>
         <source>Toggle AI upscale</source>
         <translation>Basculer l&apos;agrandissement IA</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="201"/>
+        <location filename="../../utils/actions.cpp" line="204"/>
         <source>Next AI upscale model</source>
         <translation>Modèle d&apos;agrandissement IA suivant</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="202"/>
+        <location filename="../../utils/actions.cpp" line="205"/>
         <source>Toggle HDR tone mapping</source>
         <translation>Basculer le mappage de tons HDR</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="203"/>
+        <location filename="../../utils/actions.cpp" line="206"/>
         <source>Name filter</source>
         <translation>Filtre par nom</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="204"/>
+        <location filename="../../utils/actions.cpp" line="207"/>
         <source>Toggle masonry view</source>
         <translation>Basculer la vue en mosaïque</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="205"/>
+        <location filename="../../utils/actions.cpp" line="208"/>
         <source>Open selected</source>
         <translation>Ouvrir la sélection</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="206"/>
+        <location filename="../../utils/actions.cpp" line="209"/>
+        <source>Quick preview</source>
+        <translation>Aperçu rapide</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Select all</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="207"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Back</source>
         <translation>Précédent</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="208"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Forward</source>
         <translation>Suivant</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
+        <source>New tab</source>
+        <translation>Nouvel onglet</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="214"/>
+        <source>Close tab</source>
+        <translation>Fermer l&apos;onglet</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="215"/>
+        <source>Next tab</source>
+        <translation>Onglet suivant</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="216"/>
+        <source>Previous tab</source>
+        <translation>Onglet précédent</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="217"/>
+        <source>Switch to tab 1</source>
+        <translation>Aller à l&apos;onglet 1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="218"/>
+        <source>Switch to tab 2</source>
+        <translation>Aller à l&apos;onglet 2</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="219"/>
+        <source>Switch to tab 3</source>
+        <translation>Aller à l&apos;onglet 3</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="220"/>
+        <source>Switch to tab 4</source>
+        <translation>Aller à l&apos;onglet 4</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="221"/>
+        <source>Switch to tab 5</source>
+        <translation>Aller à l&apos;onglet 5</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="222"/>
+        <source>Switch to tab 6</source>
+        <translation>Aller à l&apos;onglet 6</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="223"/>
+        <source>Switch to tab 7</source>
+        <translation>Aller à l&apos;onglet 7</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="224"/>
+        <source>Switch to tab 8</source>
+        <translation>Aller à l&apos;onglet 8</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="225"/>
+        <source>Switch to last tab</source>
+        <translation>Aller au dernier onglet</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="227"/>
+        <source>Cut selected items</source>
+        <translation>Couper les éléments sélectionnés</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Move selection left</source>
         <translation>Déplacer la sélection vers la gauche</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection right</source>
         <translation>Déplacer la sélection vers la droite</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection up</source>
         <translation>Déplacer la sélection vers le haut</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection down</source>
         <translation>Déplacer la sélection vers le bas</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection a page up</source>
         <translation>Déplacer la sélection d&apos;une page vers le haut</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page down</source>
         <translation>Déplacer la sélection d&apos;une page vers le bas</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>First item</source>
         <translation>Premier élément</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>Last item</source>
         <translation>Dernier élément</translation>
     </message>
@@ -598,6 +688,14 @@
         <location filename="../../gui/quick/ui/AnimationPlaybackOverlay.qml" line="489"/>
         <source>Preserve playback settings across images</source>
         <translation>Conserver les paramètres de lecture d&apos;une image à l&apos;autre</translation>
+    </message>
+</context>
+<context>
+    <name>AppFolderPeekLoader</name>
+    <message>
+        <location filename="../../gui/quick/adapters/appfolderpeekloader.cpp" line="57"/>
+        <source>Could not open &quot;%1&quot;.</source>
+        <translation>Impossible d&apos;ouvrir « %1 ».</translation>
     </message>
 </context>
 <context>
@@ -1199,6 +1297,118 @@ Total des fichiers : %3</translation>
     </message>
 </context>
 <context>
+    <name>ClipboardController</name>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="109"/>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File copied</source>
+        <translation>Fichier copié</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="161"/>
+        <source>%n item(s) cut</source>
+        <translation>
+            <numerusform>%n élément coupé</numerusform>
+            <numerusform>%n éléments coupés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="162"/>
+        <source>%n item(s) copied</source>
+        <translation>
+            <numerusform>%n élément copié</numerusform>
+            <numerusform>%n éléments copiés</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder cut</source>
+        <translation>Dossier coupé</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder copied</source>
+        <translation>Dossier copié</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="167"/>
+        <source>%n folder(s) cut</source>
+        <translation>
+            <numerusform>%n dossier coupé</numerusform>
+            <numerusform>%n dossiers coupés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="168"/>
+        <source>%n folder(s) copied</source>
+        <translation>
+            <numerusform>%n dossier copié</numerusform>
+            <numerusform>%n dossiers copiés</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File cut</source>
+        <translation>Fichier coupé</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="172"/>
+        <source>%n file(s) cut</source>
+        <translation>
+            <numerusform>%n fichier coupé</numerusform>
+            <numerusform>%n fichiers coupés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="173"/>
+        <source>%n file(s) copied</source>
+        <translation>
+            <numerusform>%n fichier copié</numerusform>
+            <numerusform>%n fichiers copiés</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="192"/>
+        <source>Only local files and images can be pasted</source>
+        <translation>Seuls les fichiers locaux et les images peuvent être collés</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="235"/>
+        <source>No destination folder is open</source>
+        <translation>Aucun dossier de destination n&apos;est ouvert</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="243"/>
+        <source>Destination folder does not exist</source>
+        <translation>Le dossier de destination n&apos;existe pas</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="248"/>
+        <source>Destination folder is not writable</source>
+        <translation>Le dossier de destination n&apos;est pas accessible en écriture</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="267"/>
+        <source>Selected items are already in this folder</source>
+        <translation>Les éléments sélectionnés sont déjà dans ce dossier</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="289"/>
+        <source>Clipboard does not contain a valid image</source>
+        <translation>Le presse-papiers ne contient pas d&apos;image valide</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="301"/>
+        <source>Could not generate a unique file name</source>
+        <translation>Impossible de générer un nom de fichier unique</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="322"/>
+        <source>Saved clipboard image as %1</source>
+        <translation>Image du presse-papiers enregistrée sous %1</translation>
+    </message>
+</context>
+<context>
     <name>ColorAdjustmentsOverlay</name>
     <message>
         <location filename="../../gui/quick/ui/ColorAdjustmentsOverlay.qml" line="41"/>
@@ -1292,147 +1502,157 @@ Total des fichiers : %3</translation>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="92"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="95"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="96"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
         <source>Print</source>
         <translation>Imprimer</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="75"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="76"/>
         <source>Quick copy</source>
         <translation>Copie rapide</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="77"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="78"/>
         <source>Quick move</source>
         <translation>Déplacement rapide</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <source>Undo delete</source>
+        <translation>Annuler la suppression</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="105"/>
         <source>Move to trash</source>
         <translation>Déplacer vers la corbeille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="66"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="67"/>
         <source>Color adjustments</source>
         <translation>Ajustements de couleur</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="36"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="37"/>
         <source>Fit to window</source>
         <translation>Ajuster à la fenêtre</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="38"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="39"/>
         <source>Fit to width</source>
         <translation>Ajuster à la largeur</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="40"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="41"/>
         <source>Fit to height</source>
         <translation>Ajuster à la hauteur</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="42"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="43"/>
         <source>Original size</source>
         <translation>Taille d’origine</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="44"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="45"/>
         <source>Zoom in</source>
         <translation>Zoom avant</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="46"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="47"/>
         <source>Zoom out</source>
         <translation>Zoom arrière</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="51"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="52"/>
         <source>Rotate left</source>
         <translation>Pivoter à gauche</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="53"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="54"/>
         <source>Rotate right</source>
         <translation>Pivoter à droite</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="55"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="56"/>
         <source>Flip vertical</source>
         <translation>Retourner verticalement</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="57"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="58"/>
         <source>Flip horizontal</source>
         <translation>Retourner horizontalement</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="59"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="60"/>
         <source>Crop</source>
         <translation>Rogner</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="61"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="62"/>
         <source>Resize</source>
         <translation>Redimensionner</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="68"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="69"/>
         <source>Panorama mode</source>
         <translation>Mode panorama</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="70"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="71"/>
         <source>AI Upscale</source>
         <translation>Mise à l&apos;échelle IA</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="72"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="73"/>
         <source>CAS Settings</source>
         <translation>Paramètres CAS</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="79"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="80"/>
         <source>Folder View</source>
         <translation>Vue dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="83"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="84"/>
         <source>Image info</source>
         <translation>Informations sur l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="86"/>
+        <source>Fullscreen mode</source>
+        <translation>Mode plein écran</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="91"/>
         <source>More</source>
         <translation>Plus</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="94"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="97"/>
         <source>Set as wallpaper</source>
         <translation>Définir comme fond d&apos;écran</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="85"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="90"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="93"/>
         <source>Open with...</source>
         <translation>Ouvrir avec...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="81"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="82"/>
         <source>Show in folder</source>
         <translation>Afficher dans le dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="108"/>
         <source>Delete permanently</source>
         <translation>Supprimer définitivement</translation>
     </message>
@@ -1445,27 +1665,17 @@ Total des fichiers : %3</translation>
 <context>
     <name>ControlsOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="75"/>
-        <source>Folder view</source>
-        <translation>Affichage dossier</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="86"/>
-        <source>Settings</source>
-        <translation>Paramètres</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="87"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Réduire</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="100"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
         <source>Exit</source>
         <translation>Quitter</translation>
     </message>
@@ -1492,288 +1702,326 @@ Total des fichiers : %3</translation>
 <context>
     <name>Core</name>
     <message>
-        <location filename="../../core.cpp" line="780"/>
+        <location filename="../../core.cpp" line="957"/>
         <source>Updated: </source>
         <translation>Mise à jour : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="787"/>
+        <location filename="../../core.cpp" line="964"/>
         <source>Welcome to </source>
         <translation>Bienvenue dans </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="788"/>
+        <location filename="../../core.cpp" line="965"/>
         <source> version </source>
         <translation> version </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="806"/>
+        <location filename="../../core.cpp" line="983"/>
         <source>Shuffle mode: OFF</source>
         <translation>Mode aléatoire : DÉSACTIVÉ</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="809"/>
+        <location filename="../../core.cpp" line="986"/>
         <source>Shuffle mode: ON</source>
         <translation>Mode aléatoire : ACTIVÉ</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="818"/>
+        <location filename="../../core.cpp" line="995"/>
         <source>Slideshow: OFF</source>
         <translation>Diaporama : DÉSACTIVÉ</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="822"/>
+        <location filename="../../core.cpp" line="999"/>
         <source>Slideshow: ON</source>
         <translation>Diaporama : ACTIVÉ</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Delete </source>
         <translation>Effacer </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders permanently?</source>
         <translation> dossiers définitivement?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files permanently?</source>
         <translation> fichiers définitivement?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items permanently?</source>
         <translation> les éléments de façon définitive ?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Delete permanently</source>
         <translation>Supprimer définitivement</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1071"/>
+        <location filename="../../core.cpp" line="1415"/>
         <source>File removed</source>
         <translation>Élément supprimé</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Removed: </source>
         <translation>Supprimé : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1081"/>
+        <location filename="../../core.cpp" line="1427"/>
         <source> files</source>
         <translation> fichiers</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Move </source>
         <translation>Déplacer </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items to trash?</source>
         <translation> éléments vers la corbeille ?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Move to trash</source>
         <translation>Déplacer vers la corbeille</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1067"/>
+        <location filename="../../core.cpp" line="1411"/>
         <source>Folder moved to trash</source>
         <translation>Dossier déplacé vers la corbeille</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1070"/>
+        <location filename="../../core.cpp" line="1414"/>
         <source>Moved to trash</source>
         <translation>Déplacé vers la corbeille</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Moved to trash: </source>
         <translation>Déplacé(s) vers la corbeille : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1171"/>
-        <source>File copied</source>
-        <translation>Fichier copié</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1178"/>
+        <location filename="../../core.cpp" line="1549"/>
         <source>Path copied</source>
         <translation>Chemin copié</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
-        <location filename="../../core.cpp" line="1477"/>
-        <location filename="../../core.cpp" line="1500"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>File exists</source>
         <translation>Le fichier existe</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>Overwrite file?</source>
         <translation>Écraser le fichier ?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Add folder</source>
         <translation>Ajouter un dossier</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Folder name:</source>
         <translation>Nom du dossier :</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1392"/>
+        <location filename="../../core.cpp" line="1820"/>
         <source>Folder already exists</source>
         <translation>Le dossier existe déjà</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1401"/>
+        <location filename="../../core.cpp" line="1829"/>
         <source>Failed to create folder</source>
         <translation>Impossible de créer le dossier</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1475"/>
+        <location filename="../../core.cpp" line="1981"/>
         <source>File moved.</source>
         <translation>Fichier déplacé.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1478"/>
-        <location filename="../../core.cpp" line="1501"/>
-        <source>Destination file exists. Overwrite?</source>
-        <translation>Le fichier de destination existe déjà. L&apos;écraser ?</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1498"/>
+        <location filename="../../core.cpp" line="2018"/>
         <source>File copied.</source>
         <translation>Fichier copié.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1666"/>
+        <location filename="../../core.cpp" line="2193"/>
         <source>Perform action &quot;</source>
         <translation>Exécuter action &quot;</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1667"/>
+        <location filename="../../core.cpp" line="2194"/>
         <source>Changes will be saved immediately.</source>
         <translation>Les modifications seront immédiatement enregistrées.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1732"/>
+        <location filename="../../core.cpp" line="2259"/>
         <source>Flip horizontal</source>
         <translation>Renversement horizontal</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1737"/>
+        <location filename="../../core.cpp" line="2264"/>
         <source>Flip vertical</source>
         <translation>Renversement vertical</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1742"/>
+        <location filename="../../core.cpp" line="2269"/>
         <source>Rotate</source>
         <translation>Tourner</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1723"/>
+        <location filename="../../core.cpp" line="2250"/>
         <source>Resize</source>
         <translation>Redimensionner</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1873"/>
+        <location filename="../../core.cpp" line="2400"/>
         <source>AI resize finished, but the image has changed.</source>
         <translation>Redimensionnement par l&apos;IA terminé, mais l&apos;image a changé.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1894"/>
-        <location filename="../../core.cpp" line="1905"/>
+        <location filename="../../core.cpp" line="2421"/>
+        <location filename="../../core.cpp" line="2432"/>
         <source>Crop</source>
         <translation>Recadrer</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1995"/>
+        <location filename="../../core.cpp" line="2524"/>
         <source>File saved</source>
         <translation>Fichier enregistré</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="158"/>
+        <location filename="../../core.cpp" line="242"/>
         <source>Could not save file</source>
         <translation>Impossible d&apos;enregistrer le fichier</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="145"/>
+        <location filename="../../core.cpp" line="229"/>
         <source>Could not save file: the destination could not be replaced (Windows error %1)</source>
         <translation>Impossible d&apos;enregistrer le fichier : la destination n&apos;a pas pu être remplacée (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="150"/>
+        <location filename="../../core.cpp" line="234"/>
         <source>Could not save file: automatic recovery failed (Windows error %1)</source>
         <translation>Impossible d&apos;enregistrer le fichier : la récupération automatique a échoué (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2084"/>
-        <location filename="../../core.cpp" line="2090"/>
+        <location filename="../../core.cpp" line="2614"/>
+        <location filename="../../core.cpp" line="2620"/>
         <source>Set wallpaper: file not supported</source>
         <translation>Définir le fond d&apos;écran : fichier non pris en charge</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2114"/>
-        <location filename="../../core.cpp" line="2123"/>
+        <location filename="../../core.cpp" line="2645"/>
+        <location filename="../../core.cpp" line="2654"/>
         <source>Could not open image</source>
         <translation>Impossible d&apos;ouvrir l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2118"/>
+        <location filename="../../core.cpp" line="2649"/>
         <source>Can only print static images</source>
         <translation>Ne peut imprimer que des images statiques</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="315"/>
+        <location filename="../../core.cpp" line="399"/>
         <source>AI Upscaling...</source>
         <translation>Mise à l&apos;échelle IA...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="63"/>
+        <location filename="../../core.cpp" line="72"/>
         <source>Set wallpaper: failed to create application data directory</source>
         <translation>Définir le fond d&apos;écran : échec de création du dossier de données de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="66"/>
+        <location filename="../../core.cpp" line="75"/>
         <source>Set wallpaper: failed to open desktop settings (Windows error %1)</source>
         <translation>Définir le fond d&apos;écran : échec d&apos;ouverture des paramètres du bureau (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="71"/>
+        <location filename="../../core.cpp" line="80"/>
         <source>Set wallpaper: failed to write wallpaper style (Windows error %1)</source>
         <translation>Définir le fond d&apos;écran : échec d&apos;écriture du style du fond d&apos;écran (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="76"/>
+        <location filename="../../core.cpp" line="85"/>
         <source>Set wallpaper: failed to write wallpaper tiling (Windows error %1)</source>
         <translation>Définir le fond d&apos;écran : échec d&apos;écriture de la mosaïque du fond d&apos;écran (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="81"/>
+        <location filename="../../core.cpp" line="90"/>
         <source>Set wallpaper: failed to close desktop settings (Windows error %1)</source>
         <translation>Définir le fond d&apos;écran : échec de fermeture des paramètres du bureau (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="86"/>
+        <location filename="../../core.cpp" line="95"/>
         <source>Set wallpaper: Windows wallpaper update failed (Windows error %1)</source>
         <translation>Définir le fond d&apos;écran : échec de la mise à jour du fond d&apos;écran Windows (erreur Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="94"/>
+        <location filename="../../core.cpp" line="103"/>
         <source>Set wallpaper: unknown error</source>
         <translation>Définir le fond d&apos;écran : erreur inconnue</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="100"/>
+        <location filename="../../core.cpp" line="124"/>
+        <source>Restored to %1</source>
+        <translation>Restauré dans %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="125"/>
+        <source>Restored %1 items to %2</source>
+        <translation>%1 éléments restaurés dans %2</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="132"/>
+        <source>Restored from trash</source>
+        <translation>Restauré depuis la corbeille</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="155"/>
+        <source>Restored: %1</source>
+        <translation>Restaurés : %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="143"/>
+        <source>Already exists</source>
+        <translation>Existe déjà</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="147"/>
+        <source>Missing from trash</source>
+        <translation>Absent de la corbeille</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="150"/>
+        <source>Failed to restore</source>
+        <translation>Échec de la restauration</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="159"/>
+        <source>Already exists: %1</source>
+        <translation>Existe déjà : %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="163"/>
+        <source>Missing from trash: %1</source>
+        <translation>Absent de la corbeille : %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="167"/>
+        <source>Failed: %1</source>
+        <translation>Échecs : %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="184"/>
         <source>Could not save file. Recovery files were retained:
 Original backup:
 %1
@@ -1788,174 +2036,184 @@ Copie intermédiaire :
 %2</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="109"/>
+        <location filename="../../core.cpp" line="193"/>
         <source>Could not save file. A staged recovery copy was retained at:
 %1</source>
         <translation>Impossible d&apos;enregistrer le fichier. Une copie intermédiaire de récupération a été conservée dans :
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="116"/>
+        <location filename="../../core.cpp" line="200"/>
         <source>Could not save file. A recovery backup was retained at:
 %1</source>
         <translation>Impossible d&apos;enregistrer le fichier. Une sauvegarde de récupération a été conservée dans :
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="124"/>
+        <location filename="../../core.cpp" line="208"/>
         <source>Could not save file: the image is invalid</source>
         <translation>Impossible d&apos;enregistrer le fichier : l&apos;image n&apos;est pas valide</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="127"/>
+        <location filename="../../core.cpp" line="211"/>
         <source>Could not save file: the destination path is invalid</source>
         <translation>Impossible d&apos;enregistrer le fichier : le chemin de destination n&apos;est pas valide</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="130"/>
+        <location filename="../../core.cpp" line="214"/>
         <source>Could not save file: the source is unavailable</source>
         <translation>Impossible d&apos;enregistrer le fichier : la source n&apos;est pas disponible</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="217"/>
         <source>Could not save file: a temporary file could not be created</source>
         <translation>Impossible d&apos;enregistrer le fichier : impossible de créer un fichier temporaire</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="136"/>
+        <location filename="../../core.cpp" line="220"/>
         <source>Could not save file: the image could not be encoded</source>
         <translation>Impossible d&apos;enregistrer le fichier : impossible d&apos;encoder l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="139"/>
+        <location filename="../../core.cpp" line="223"/>
         <source>Could not save file: the temporary file could not be written</source>
         <translation>Impossible d&apos;enregistrer le fichier : impossible d&apos;écrire le fichier temporaire</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="142"/>
+        <location filename="../../core.cpp" line="226"/>
         <source>Could not save file: the file copy failed</source>
         <translation>Impossible d&apos;enregistrer le fichier : la copie du fichier a échoué</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="162"/>
+        <location filename="../../core.cpp" line="246"/>
         <source>File saved, but a backup could not be removed:
 %1</source>
         <translation>Fichier enregistré, mais une sauvegarde n&apos;a pas pu être supprimée :
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="170"/>
+        <location filename="../../core.cpp" line="254"/>
         <source>Could not prepare image transfer: the image is unavailable</source>
         <translation>Impossible de préparer le transfert de l&apos;image : l&apos;image n&apos;est pas disponible</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="173"/>
+        <location filename="../../core.cpp" line="257"/>
         <source>Could not prepare image transfer: the source path is unavailable</source>
         <translation>Impossible de préparer le transfert de l&apos;image : le chemin source n&apos;est pas disponible</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="177"/>
+        <location filename="../../core.cpp" line="261"/>
         <source>Could not prepare image transfer: temporary storage is unavailable</source>
         <translation>Impossible de préparer le transfert de l&apos;image : le stockage temporaire n&apos;est pas disponible</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="181"/>
+        <location filename="../../core.cpp" line="265"/>
         <source>Could not prepare image transfer: the temporary directory could not be created</source>
         <translation>Impossible de préparer le transfert de l&apos;image : impossible de créer le dossier temporaire</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="186"/>
+        <location filename="../../core.cpp" line="270"/>
         <source>Could not prepare image transfer: the temporary file could not be created</source>
         <translation>Impossible de préparer le transfert de l&apos;image : impossible de créer le fichier temporaire</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="191"/>
+        <location filename="../../core.cpp" line="275"/>
         <source>Could not prepare image transfer: the image could not be encoded</source>
         <translation>Impossible de préparer le transfert de l&apos;image : impossible d&apos;encoder l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="194"/>
+        <location filename="../../core.cpp" line="278"/>
         <source>Could not prepare image transfer: the temporary file could not be written</source>
         <translation>Impossible de préparer le transfert de l&apos;image : impossible d&apos;écrire le fichier temporaire</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="202"/>
+        <location filename="../../core.cpp" line="286"/>
         <source>Could not prepare image transfer</source>
         <translation>Impossible de préparer le transfert de l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="282"/>
+        <location filename="../../core.cpp" line="366"/>
         <source>Failed to clean up temporary image-transfer data: %1</source>
         <translation>Impossible de nettoyer les données temporaires du transfert d&apos;image : %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="310"/>
+        <location filename="../../core.cpp" line="394"/>
         <source>Set wallpaper: failed to clean up wallpaper file: %1</source>
         <translation>Définir le fond d&apos;écran : échec du nettoyage du fichier du fond d&apos;écran : %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="433"/>
-        <location filename="../../core.cpp" line="1442"/>
+        <location filename="../../core.cpp" line="587"/>
+        <location filename="../../core.cpp" line="1882"/>
         <source>Failed to clear thumbnail cache</source>
         <translation>Impossible de vider le cache des miniatures</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1044"/>
+        <location filename="../../core.cpp" line="1360"/>
         <source>Delete folder permanently?</source>
         <translation>Supprimer le dossier définitivement?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Delete file permanently?</source>
         <translation>Supprimer le fichier définitivement?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1068"/>
+        <location filename="../../core.cpp" line="1401"/>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1412"/>
         <source>Folder removed</source>
         <translation>Dossier supprimé</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1079"/>
+        <location filename="../../core.cpp" line="1425"/>
         <source> folders</source>
         <translation> dossiers</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1083"/>
+        <location filename="../../core.cpp" line="1429"/>
         <source> items</source>
         <translation> éléments</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="3484"/>
+        <source>Could not load folder: %1</source>
+        <translation>Impossible de charger le dossier : %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders to trash?</source>
         <translation> dossiers vers la corbeille?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files to trash?</source>
         <translation> fichiers vers la corbeille?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1043"/>
+        <location filename="../../core.cpp" line="1359"/>
         <source>Move folder to trash?</source>
         <translation>Déplacer le dossier vers la corbeille?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Move file to trash?</source>
         <translation>Déplacer le fichier vers la corbeille?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1424"/>
+        <location filename="../../core.cpp" line="1852"/>
         <source>Moving: %1 (%2)</source>
         <translation>Déplacement : %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1425"/>
+        <location filename="../../core.cpp" line="1853"/>
         <source>Copying: %1 (%2)</source>
         <translation>Copie : %1 (%2)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1434"/>
+        <location filename="../../core.cpp" line="1868"/>
         <source>Moved %n file(s)</source>
         <translation>
             <numerusform>%n fichier déplacé</numerusform>
@@ -1963,115 +2221,150 @@ Copie intermédiaire :
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1435"/>
+        <location filename="../../core.cpp" line="1869"/>
         <source>Copied %n file(s)</source>
         <translation>
             <numerusform>%n fichier copié</numerusform>
             <numerusform>%n fichiers copiés</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1874"/>
+        <source>Moved %n folder(s)</source>
+        <translation>
+            <numerusform>%n dossier déplacé</numerusform>
+            <numerusform>%n dossiers déplacés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1875"/>
+        <source>Copied %n folder(s)</source>
+        <translation>
+            <numerusform>%n dossier copié</numerusform>
+            <numerusform>%n dossiers copiés</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../../core.cpp" line="1680"/>
-        <location filename="../../core.cpp" line="1808"/>
+        <location filename="../../core.cpp" line="1963"/>
+        <location filename="../../core.cpp" line="1989"/>
+        <location filename="../../core.cpp" line="2004"/>
+        <location filename="../../core.cpp" line="2022"/>
+        <source>Already in target folder</source>
+        <translation>Déjà dans le dossier cible</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1983"/>
+        <source>File moved as &quot;%1&quot;.</source>
+        <translation>Fichier déplacé sous « %1 ».</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2020"/>
+        <source>File copied as &quot;%1&quot;.</source>
+        <translation>Fichier copié sous « %1 ».</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2335"/>
         <source>%1 failed: the image could not be edited.</source>
         <translation>Échec de %1 : impossible de modifier l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1757"/>
-        <location filename="../../core.cpp" line="1782"/>
+        <location filename="../../core.cpp" line="2284"/>
+        <location filename="../../core.cpp" line="2309"/>
         <source>AI resize is already running.</source>
         <translation>Le redimensionnement IA est déjà en cours.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1766"/>
+        <location filename="../../core.cpp" line="2293"/>
         <source>AI resize supports one image at a time.</source>
         <translation>Le redimensionnement IA ne supporte qu&apos;une seule image à la fois.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1788"/>
-        <location filename="../../core.cpp" line="1794"/>
+        <location filename="../../core.cpp" line="2315"/>
+        <location filename="../../core.cpp" line="2321"/>
         <source>Could not resize image.</source>
         <translation>Impossible de redimensionner l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1829"/>
+        <location filename="../../core.cpp" line="2356"/>
         <source>AI resizing...</source>
         <translation>Redimensionnement par l&apos;IA...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1860"/>
+        <location filename="../../core.cpp" line="2387"/>
         <source>AI resize failed.</source>
         <translation>Le redimensionnement par l&apos;IA a échoué.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1865"/>
+        <location filename="../../core.cpp" line="2392"/>
         <source>AI resize finished, but the image is no longer in the list.</source>
         <translation>Redimensionnement par l&apos;IA terminé, mais l&apos;image n&apos;est plus dans la liste.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1883"/>
+        <location filename="../../core.cpp" line="2410"/>
         <source>AI resize finished.</source>
         <translation>Redimensionnement par l&apos;IA terminé.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1885"/>
+        <location filename="../../core.cpp" line="2412"/>
         <source>AI resize finished for %1.</source>
         <translation>Redimensionnement par l&apos;IA terminé pour %1.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1931"/>
+        <location filename="../../core.cpp" line="2459"/>
         <source>Could not adjust the image colors.</source>
         <translation>Impossible d&apos;ajuster les couleurs de l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2096"/>
+        <location filename="../../core.cpp" line="2626"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>Définir le fond d&apos;écran : échec de récupération de l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="298"/>
+        <location filename="../../core.cpp" line="382"/>
         <source>Wallpaper set</source>
         <translation>Fond d&apos;écran défini</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2744"/>
+        <location filename="../../core.cpp" line="2809"/>
         <source>Could not open path: </source>
         <translation>Impossible d&apos;ouvrir le chemin : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2274"/>
+        <location filename="../../core.cpp" line="2853"/>
         <source>Could not load folder: </source>
         <translation>Impossible de charger le dossier : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2369"/>
-        <location filename="../../core.cpp" line="2395"/>
+        <location filename="../../core.cpp" line="2949"/>
+        <location filename="../../core.cpp" line="2975"/>
         <source>Could not enumerate sibling folders: </source>
         <translation>Impossible d&apos;énumérer les dossiers voisins : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2524"/>
+        <location filename="../../core.cpp" line="3121"/>
         <source>End of directory.</source>
         <translation>Fin du répertoire.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2558"/>
+        <location filename="../../core.cpp" line="3162"/>
         <source>Load failed: </source>
         <translation>Échec du chargement : </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2639"/>
-        <location filename="../../core.cpp" line="2646"/>
+        <location filename="../../core.cpp" line="3245"/>
+        <location filename="../../core.cpp" line="3252"/>
         <source>Error: could not load image.</source>
         <translation>Erreur : impossible de charger l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2663"/>
+        <location filename="../../core.cpp" line="3269"/>
         <source>HDR Profile</source>
         <translation>Profil HDR</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2669"/>
+        <location filename="../../core.cpp" line="3275"/>
         <source>MaxCLL / MaxFALL</source>
         <translation>MaxCLL / MaxFALL</translation>
     </message>
@@ -2182,31 +2475,66 @@ Copie intermédiaire :
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="812"/>
+        <location filename="../../components/directorypresenter.cpp" line="977"/>
         <source>Directory expansion failed: %1</source>
         <translation>Échec du parcours du dossier : %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="856"/>
+        <location filename="../../components/directorypresenter.cpp" line="1021"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>Le parcours des dossiers a été arrêté, car la sélection contient plus de %1 fichiers pris en charge. Réduisez la sélection et réessayez.</translation>
     </message>
 </context>
 <context>
+    <name>FileNameValidation</name>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="79"/>
+        <source>Enter a file name.</source>
+        <translation>Saisissez un nom de fichier.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="81"/>
+        <source>Name cannot contain \ / : * ? &quot; &lt; &gt; | or control characters.</source>
+        <translation>Le nom ne peut pas contenir \ / : * ? &quot; &lt; &gt; | ni de caractères de contrôle.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="85"/>
+        <source>Name cannot end with a space or a period.</source>
+        <translation>Le nom ne peut pas se terminer par un espace ou un point.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="88"/>
+        <source>This name is reserved by Windows.</source>
+        <translation>Ce nom est réservé par Windows.</translation>
+    </message>
+</context>
+<context>
     <name>FileOperationTask</name>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="225"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="237"/>
         <source>Cannot copy a directory into itself or a subdirectory of itself.</source>
         <translation>Impossible de copier un dossier dans lui-même ou dans l&apos;un de ses sous-dossiers.</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="289"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="387"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="252"/>
+        <source>Could not generate a unique copy name.</source>
+        <translation>Impossible de générer un nom de copie unique.</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="304"/>
+        <source>Could not generate a unique directory copy name.</source>
+        <translation>Impossible de générer un nom unique pour la copie du dossier.</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="334"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="342"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="452"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="460"/>
         <source>Could not create directory </source>
         <translation>Impossible de créer le répertoire </translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="320"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="381"/>
         <source>Cannot move a directory into itself or a subdirectory of itself.</source>
         <translation>Impossible de déplacer un dossier dans lui-même ou dans l&apos;un de ses sous-dossiers.</translation>
     </message>
@@ -2214,220 +2542,418 @@ Copie intermédiaire :
 <context>
     <name>FileReplaceDialog</name>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="61"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="146"/>
+        <source>A file with the same name already exists in the destination.</source>
+        <translation>Un fichier portant le même nom existe déjà dans la destination.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="159"/>
+        <source>Source</source>
+        <translation>Source</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="166"/>
+        <source>Existing</source>
+        <translation>Existant</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="251"/>
         <source>Source:</source>
         <translation>Source :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="74"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="264"/>
         <source>&gt;&gt;&gt;</source>
         <translation>&gt;&gt;&gt;</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="78"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="268"/>
         <source>Destination:</source>
         <translation>Destination :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="103"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="287"/>
+        <source>New name:</source>
+        <translation>Nouveau nom :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="320"/>
         <source>Apply to all</source>
         <translation>Appliquer à tout</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="122"/>
-        <source>Yes</source>
-        <translation>Oui</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="330"/>
+        <source>Keep both</source>
+        <translation>Conserver les deux</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="128"/>
-        <source>No</source>
-        <translation>Non</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="338"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="346"/>
+        <source>Rename</source>
+        <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="132"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="354"/>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="362"/>
+        <source>Merge</source>
+        <translation>Fusionner</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="363"/>
+        <source>Replace</source>
+        <translation>Remplacer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="371"/>
+        <source>Skip</source>
+        <translation>Ignorer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="377"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="29"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="47"/>
         <source>File already exists</source>
         <translation>Le fichier existe déjà</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="55"/>
-        <source>Replace destination file?</source>
-        <translation>Remplacer le fichier de destination ?</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="24"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="42"/>
         <source>Directory already exists</source>
         <translation>Le dossier existe déjà</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="49"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="140"/>
         <source>Merge directories?</source>
         <translation>Fusionner les dossiers ?</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="27"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="45"/>
         <source>Destination already exists</source>
         <translation>La destination existe déjà</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="53"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="144"/>
         <source>There is a file with that name. Replace?</source>
         <translation>Un fichier porte déjà ce nom. Le remplacer ?</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="51"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="142"/>
         <source>There is a folder with that name. Replace?</source>
         <translation>Un dossier porte déjà ce nom. Le remplacer ?</translation>
     </message>
 </context>
 <context>
+    <name>FileReplaceDialogModel</name>
+    <message>
+        <location filename="../../gui/quick/ui/dialogs/filereplacedialogmodel.cpp" line="208"/>
+        <source>A file or folder with this name already exists.</source>
+        <translation>Un fichier ou dossier portant ce nom existe déjà.</translation>
+    </message>
+</context>
+<context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="362"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="412"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="337"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="382"/>
         <source>Open only selected</source>
         <translation>Ouvrir uniquement la sélection</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="366"/>
+        <source>Open in new tab</source>
+        <translation>Ouvrir dans un nouvel onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="374"/>
+        <source>Open in player</source>
+        <translation>Ouvrir dans le lecteur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="390"/>
         <source>Add to Batch Converter</source>
         <translation>Ajouter au convertisseur par lots</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="349"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
         <source>Add folder</source>
         <translation>Ajouter un dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="355"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="405"/>
         <source>Show in folder</source>
         <translation>Afficher dans le dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="369"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="420"/>
+        <source>Undo delete (%1)</source>
+        <translation>Annuler la suppression (%1)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <source>Undo delete</source>
+        <translation>Annuler la suppression</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
         <source>Move to trash</source>
         <translation>Placer dans la corbeille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="438"/>
         <source>Delete permanently</source>
         <translation>Supprimer définitivement</translation>
     </message>
 </context>
 <context>
+    <name>FolderPeekController</name>
+    <message>
+        <location filename="../../gui/quick/ui/folderview/folderpeekcontroller.cpp" line="178"/>
+        <source>Could not display the selected image.</source>
+        <translation>Impossible d&apos;afficher l&apos;image sélectionnée.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabBar</name>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="452"/>
+        <source>Folder tabs</source>
+        <translation>Onglets de dossiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="543"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="544"/>
+        <source>All tabs</source>
+        <translation>Tous les onglets</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="563"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="564"/>
+        <source>Scroll tabs left</source>
+        <translation>Faire défiler les onglets vers la gauche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="829"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="833"/>
+        <source>Close tab</source>
+        <translation>Fermer l&apos;onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="920"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="921"/>
+        <source>Scroll tabs right</source>
+        <translation>Faire défiler les onglets vers la droite</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="930"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="931"/>
+        <source>New tab</source>
+        <translation>Nouvel onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1308"/>
+        <source>Open in new tab</source>
+        <translation>Ouvrir dans un nouvel onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1323"/>
+        <source>Copy here</source>
+        <translation>Copier ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1335"/>
+        <source>Move here</source>
+        <translation>Déplacer ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1347"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1377"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1387"/>
+        <source>Close other tabs</source>
+        <translation>Fermer les autres onglets</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1398"/>
+        <source>Close tabs to the left</source>
+        <translation>Fermer les onglets à gauche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1409"/>
+        <source>Close tabs to the right</source>
+        <translation>Fermer les onglets à droite</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1420"/>
+        <source>Duplicate tab</source>
+        <translation>Dupliquer l&apos;onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1429"/>
+        <source>Copy folder path</source>
+        <translation>Copier le chemin du dossier</translation>
+    </message>
+</context>
+<context>
     <name>FolderView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="121"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="201"/>
         <source>Toggle side panel</source>
         <translation>Afficher/masquer le panneau latéral</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="155"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="242"/>
         <source>Go up</source>
         <translation>Dossier parent</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="237"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
         <source>Batch convert</source>
         <translation>Conversion par lot</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="252"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
         <source>Grid size</source>
         <translation>Taille de la grille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>A - Z</source>
         <translation>A &gt; Z</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Z - A</source>
         <translation>Z &gt; A</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size (desc)</source>
         <translation>Taille (descendante)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Oldest</source>
         <translation>Plus ancien</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="66"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="99"/>
         <source>Newest</source>
         <translation>Plus récent</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="318"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="410"/>
         <source>Folder icon sorting</source>
         <translation>Tri des icônes de dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="327"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="419"/>
         <source>Sort folders and images</source>
         <translation>Trier les dossiers et les images</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="435"/>
         <source>Filter by file format</source>
         <translation>Filtrer par format de fichier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="360"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="455"/>
         <source>Name filter</source>
         <translation>Filtre par nom</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="381"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="476"/>
         <source>Filter folders and images by name</source>
         <translation>Filtrer les dossiers et les images par nom</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="390"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
         <source>Masonry view</source>
         <translation>Vue en mosaïque</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="398"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="493"/>
         <source>Viewer</source>
         <translation>Visionneuse</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="406"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="503"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="414"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="513"/>
         <source>Quit Wynpix</source>
         <translation>Quitter Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="546"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="549"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Réduire</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="564"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="567"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="586"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="589"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="668"/>
+        <source>Folder is unavailable</source>
+        <translation>Le dossier est indisponible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="695"/>
+        <source>Retry</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="704"/>
+        <source>Close tab</source>
+        <translation>Fermer l&apos;onglet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="895"/>
+        <source>Copy here</source>
+        <translation>Copier ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="906"/>
+        <source>Move here</source>
+        <translation>Déplacer ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="917"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
@@ -2440,22 +2966,17 @@ Copie intermédiaire :
         <translation>Système de fichiers</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="146"/>
-        <source>Home</source>
-        <translation>Accueil</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="232"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="311"/>
         <source>Select directory</source>
         <translation>Sélectionner un dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="204"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="293"/>
         <source>1 image selected</source>
         <translation>1 image sélectionnée</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="205"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="294"/>
         <source>%1 images selected</source>
         <translation>%1 images sélectionnées</translation>
     </message>
@@ -2473,34 +2994,39 @@ Copie intermédiaire :
         <translation>Personnalisé</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="5"/>
+        <location filename="../../utils/formatgroups.cpp" line="33"/>
         <source>Common</source>
         <translation>Courants</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="17"/>
+        <location filename="../../utils/formatgroups.cpp" line="45"/>
         <source>Specialized</source>
         <translation>Spécialisés</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="42"/>
+        <location filename="../../utils/formatgroups.cpp" line="70"/>
         <source>Vector / Design</source>
         <translation>Vecteur / Design</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="50"/>
+        <location filename="../../utils/formatgroups.cpp" line="78"/>
         <source>Documents / Archives</source>
         <translation>Documents / Archives</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="60"/>
+        <location filename="../../utils/formatgroups.cpp" line="88"/>
         <source>Other</source>
         <translation>Autres</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="63"/>
+        <location filename="../../utils/formatgroups.cpp" line="91"/>
         <source>Fonts</source>
         <translation>Polices</translation>
+    </message>
+    <message>
+        <location filename="../../utils/formatgroups.cpp" line="92"/>
+        <source>Video</source>
+        <translation>Vidéo</translation>
     </message>
 </context>
 <context>
@@ -2660,72 +3186,72 @@ Copie intermédiaire :
         <translation>Aucun fichier ouvert.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="43"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="44"/>
         <source>End of directory</source>
         <translation>Fin du dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="41"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="42"/>
         <source>Start of directory</source>
         <translation>Début du dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="52"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="53"/>
         <source>Sorting: By Name</source>
         <translation>Tri : Par nom</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="54"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="55"/>
         <source>Sorting: By Name (desc.)</source>
         <translation>Tri : Par nom (desc.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="56"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="57"/>
         <source>Sorting: By Time</source>
         <translation>Tri : Par date</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="58"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="59"/>
         <source>Sorting: By Time (desc.)</source>
         <translation>Tri : Par date (desc.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="60"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="61"/>
         <source>Sorting: By File Size</source>
         <translation>Tri : Par taille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="62"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="63"/>
         <source>Sorting: By File Size (desc.)</source>
         <translation>Tri : Par taille (desc.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="71"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
         <source>Folder Thumbnails: By Name</source>
         <translation>Miniatures de dossiers : par nom</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="73"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
         <source>Folder Thumbnails: By Name (desc.)</source>
         <translation>Miniatures de dossiers : par nom (desc.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="75"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
         <source>Folder Thumbnails: Oldest</source>
         <translation>Miniatures de dossiers : les plus anciennes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="77"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
         <source>Folder Thumbnails: Newest</source>
         <translation>Miniatures de dossiers : les plus récentes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="79"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
         <source>Folder Thumbnails: By File Size</source>
         <translation>Miniatures de dossiers : par taille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="81"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
         <source>Folder Thumbnails: By File Size (desc.)</source>
         <translation>Miniatures de dossiers : par taille (desc.)</translation>
     </message>
@@ -2746,28 +3272,34 @@ Copie intermédiaire :
 <context>
     <name>PageNavigationOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="98"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="115"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="99"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="116"/>
         <source>First page</source>
         <translation>Première page</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="134"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="150"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="135"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="151"/>
         <source>Previous page</source>
         <translation>Page précédente</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="169"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="185"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="170"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="186"/>
         <source>Next page</source>
         <translation>Page suivante</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="204"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="220"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="205"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="221"/>
         <source>Last page</source>
         <translation>Dernière page</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="288"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="305"/>
+        <source>Page overview</source>
+        <translation>Aperçu des pages</translation>
     </message>
 </context>
 <context>
@@ -2861,169 +3393,169 @@ Copie intermédiaire :
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="392"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
         <source>Make</source>
         <translation>Faire</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="404"/>
         <source>Date/Time</source>
         <translation>Date/Heure</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source>ExposureTime</source>
         <translation>Temps d&apos;exposition</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source> sec</source>
         <translation> seconde(s)</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="418"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="422"/>
         <source>F Number</source>
         <translation>Ouverture (f)</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="423"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
         <source>ISO Speed ratings</source>
         <translation>Indices de vitesse ISO</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="431"/>
         <source>Flash</source>
         <translation>Flash</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source>Focal Length</source>
         <translation>Longueur focale</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source> mm</source>
         <translation> millimètre(s)</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="441"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="445"/>
         <source>UserComment</source>
         <translation>Commentaire</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="482"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="32"/>
         <source>Checkpoint</source>
         <translation>Checkpoint</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="484"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="34"/>
         <source>CLIP</source>
         <translation>CLIP</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="486"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="36"/>
         <source>VAE</source>
         <translation>VAE</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="488"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="38"/>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="490"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="40"/>
         <source>Scheduler</source>
         <translation>Scheduler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="491"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="41"/>
         <source>Seed</source>
         <translation>Seed</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="492"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="42"/>
         <source>CFG</source>
         <translation>CFG</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="493"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="43"/>
         <source>Denoise</source>
         <translation>Denoise</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="494"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="44"/>
         <source>Steps</source>
         <translation>Steps</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="496"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="46"/>
         <source>LoRA</source>
         <translation>LoRA</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="498"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="48"/>
         <source>Prompt</source>
         <translation>Prompt</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="266"/>
+        <location filename="../../utils/fileoperations.cpp" line="267"/>
         <source>Operation completed succesfully.</source>
         <translation>L&apos;opération s&apos;est déroulée avec succès.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="268"/>
+        <location filename="../../utils/fileoperations.cpp" line="269"/>
         <source>Destination file exists.</source>
         <translation>Le fichier de destination existe déjà.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="270"/>
+        <location filename="../../utils/fileoperations.cpp" line="271"/>
         <source>Destination directory exists.</source>
         <translation>Le répertoire de destination existe déjà.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="272"/>
+        <location filename="../../utils/fileoperations.cpp" line="273"/>
         <source>Source file is not writable.</source>
         <translation>Le fichier source n&apos;est pas accessible en écriture.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="274"/>
+        <location filename="../../utils/fileoperations.cpp" line="275"/>
         <source>Destination is not writable.</source>
         <translation>La destination n&apos;est pas accessible en écriture.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="276"/>
+        <location filename="../../utils/fileoperations.cpp" line="277"/>
         <source>Source file does not exist.</source>
         <translation>Le fichier source n&apos;existe pas.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="278"/>
+        <location filename="../../utils/fileoperations.cpp" line="279"/>
         <source>Destination does not exist.</source>
         <translation>La destination n&apos;existe pas.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="280"/>
+        <location filename="../../utils/fileoperations.cpp" line="281"/>
         <source>Directory is not empty.</source>
         <translation>Le répertoire n&apos;est pas vide.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="282"/>
+        <location filename="../../utils/fileoperations.cpp" line="283"/>
         <source>Nothing to do.</source>
         <translation>Il n&apos;y a rien à faire.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="284"/>
+        <location filename="../../utils/fileoperations.cpp" line="285"/>
         <source>Other error.</source>
         <translation>Autre erreur.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="495"/>
+        <location filename="../../utils/fileoperations.cpp" line="484"/>
         <source>Rename failed: %1 (Error %2)</source>
         <translation>Échec du renommage : %1 (Erreur %2)</translation>
     </message>
@@ -3321,7 +3853,7 @@ Copie intermédiaire :
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="29"/>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="110"/>
         <source>Requires application restart</source>
         <translation>Nécessite le redémarrage de l&apos;application</translation>
     </message>
@@ -3333,17 +3865,22 @@ Copie intermédiaire :
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
         <source>Show taskbar in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher la barre des tâches en plein écran</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="44"/>
         <source>Start in folder view by default</source>
         <translation>Démarrage en mode dossier par défaut</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
         <source>User interface</source>
         <translation>Interface utilisateur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <source>Drag &amp; drop action:</source>
+        <translation>Action de glisser-déposer :</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="139"/>
@@ -3361,12 +3898,12 @@ Copie intermédiaire :
         <translation>Masquer automatiquement le curseur</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
         <source>Turn this off if you are using a touchpad with libinput driver.</source>
         <translation>Désactivez cette option si vous utilisez un pavé tactile avec le pilote libinput.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
         <source>Smooth thumbnail scrolling</source>
         <translation>Défilement fluide des miniatures</translation>
     </message>
@@ -3396,23 +3933,23 @@ Copie intermédiaire :
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="64"/>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="96"/>
         <source>Automatic window resize</source>
         <translation>Redimensionnement automatique de la fenêtre</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="101"/>
         <source>Match displayed content</source>
         <translation>Faire correspondre le contenu affiché</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="90"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
         <source>Screen area limit for auto resize:</source>
         <translation>Limite de la surface de l&apos;écran pour le redimensionnement automatique :</translation>
     </message>
@@ -3422,7 +3959,7 @@ Copie intermédiaire :
         <translation>Panneau des vignettes</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="123"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="131"/>
         <source>Smart sharpen (GPU)</source>
         <translation>Netteté intelligente (GPU)</translation>
     </message>
@@ -3432,23 +3969,23 @@ Copie intermédiaire :
         <translation>Aucun modèle d&apos;IA trouvé dans le dossier models/.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="93"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="94"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="95"/>
         <source>Unlimited</source>
         <translation>Illimité</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="46"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
         <source>Enable standby mode on close</source>
         <translation>Activer le mode veille à la fermeture</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
         <source>Keeps the application running in the background when closed. Subsequent launches will be instant.</source>
         <translation>Garde l&apos;application en arrière-plan lorsqu&apos;elle est fermée. Les lancements ultérieurs seront instantanés.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="61"/>
         <source>Remember last opened folder</source>
         <translation>Se souvenir du dernier dossier ouvert</translation>
     </message>
@@ -3519,7 +4056,7 @@ Copie intermédiaire :
     </message>
     <message>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="74"/>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="119"/>
         <source>Top</source>
         <translation>Haut</translation>
     </message>
@@ -3539,7 +4076,7 @@ Copie intermédiaire :
         <translation>Droite</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
         <source>Files &amp; folders</source>
         <translation>Fichiers et dossiers</translation>
     </message>
@@ -3564,7 +4101,7 @@ Copie intermédiaire :
         <translation>Après avoir atteint la fin :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="120"/>
         <source>Default sorting mode:</source>
         <translation>Mode de tri par défaut :</translation>
     </message>
@@ -3599,32 +4136,32 @@ Copie intermédiaire :
         <translation>Plus récent</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
         <source>Apply sorting to folders</source>
         <translation>Appliquer le tri aux dossiers</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="110"/>
         <source>Fit to window</source>
         <translation>Adapter à la fenêtre</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
         <source>Fit to width</source>
         <translation>Adapter à la largeur</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="105"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
         <source>Fit to height</source>
         <translation>Adapter à la hauteur</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="82"/>
         <source>Thumbnail cache size limit:</source>
         <translation>Limite de taille du cache des miniatures</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="295"/>
         <source>This is a fast and easy to use image viewer
 
 **Github page:** [https://github.com/hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix)
@@ -3657,7 +4194,12 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Utiliser le noir pour l&apos;arrière-plan et la barre de miniatures</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="34"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="90"/>
+        <source>Show opaque background in fullscreen</source>
+        <translation>Afficher un arrière-plan opaque en plein écran</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="35"/>
         <source>Thumbnailer thread count:</source>
         <translation>Nombre de threads de miniatures :</translation>
     </message>
@@ -3697,27 +4239,27 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>À propos de Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="119"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
         <source>Show hidden files</source>
         <translation>Afficher les fichiers cachés</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="126"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="153"/>
         <source>Slideshow</source>
         <translation>Diaporama</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="159"/>
         <source>Switch interval:</source>
         <translation>Intervalle de changement :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="168"/>
         <source>ms</source>
         <translation>millisecondes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="173"/>
         <source>Loop slideshow</source>
         <translation>Diaporama en boucle</translation>
     </message>
@@ -3737,7 +4279,7 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Ajustement de l&apos;image :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
         <source>1:1</source>
         <translation>1:1</translation>
     </message>
@@ -3752,12 +4294,12 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Mise au point en mode 1:1 :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
         <source>Center</source>
         <translation>Centrer</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
         <source>At cursor</source>
         <translation>Au curseur</translation>
     </message>
@@ -3837,7 +4379,7 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Filtre de mise à l&apos;échelle :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="129"/>
         <source>Bilinear</source>
         <translation>Bilinéaire</translation>
     </message>
@@ -3847,12 +4389,12 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Thème</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
         <source>Light</source>
         <translation>Lumineux</translation>
     </message>
@@ -3918,17 +4460,17 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>Faire défiler l&apos;image avec :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="183"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="192"/>
         <source>None</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="193"/>
         <source>Touchpad</source>
         <translation>Pavé tactile</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="195"/>
         <source>Touchpad &amp; Mouse Wheel</source>
         <translation>Pavé tactile et molette de souris</translation>
     </message>
@@ -4019,96 +4561,116 @@ Signalez les problèmes / proposez des fonctionnalités [ici](https://github.com
         <translation>De plus, vous pouvez attribuer des raccourcis à des scripts (dans la section &quot;Contrôles&quot;).</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="15"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="16"/>
         <source>Advanced</source>
         <translation>Avancé</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="21"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="22"/>
         <source>Use preloader (recommended)</source>
         <translation>Utiliser préchargement (recommandé)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="31"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="32"/>
         <source>Load adjacent images in background</source>
         <translation>Chargement d&apos;images « voisines » en arrière-plan</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="53"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="54"/>
         <source>Thumbnail cache resolution:</source>
         <translation>Résolution du cache des miniatures:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="26"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="27"/>
         <source>Preload the next/previous image.
 Results in a much faster image switching (at the expense of wasting more RAM).</source>
         <translation>Précharger l&apos;image suivante/précédente. Permet un changement d&apos;image beaucoup plus rapide (au détriment d&apos;une consommation accrue de RAM).</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="42"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="43"/>
         <source>Use thumbnail cache (recommended)</source>
         <translation>Utiliser le cache des vignettes (recommandé)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="69"/>
         <source>Automatically match tile resolution (1:1) up to 2048 px, using the slider value as the minimum</source>
         <translation>Adapter automatiquement la résolution de la tuile (1:1) jusqu&apos;à 2048 px, en utilisant la valeur du curseur comme minimum</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="128"/>
         <source>Paths to folders that should not be cached, separated by &apos;;&apos;.
 Example: %1</source>
         <translation>Chemins des dossiers à ne pas mettre en cache, séparés par &apos;;&apos;. Exemple : %1</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="133"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="134"/>
         <source>Unload off-screen thumbnails</source>
         <translation>« Décharger » les vignettes hors écran</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="138"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="139"/>
         <source>Dynamically unload items to save memory</source>
         <translation>« Décharger » dynamiquement les éléments pour économiser de la mémoire</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="143"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="144"/>
         <source>Saving</source>
         <translation>Enregistrement</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="147"/>
         <source>Show save overlay when editing images</source>
         <translation>Afficher la fenêtre d&apos;enregistrement lors de l&apos;édition d&apos;images</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="151"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="152"/>
         <source>Skip save overlay for rotate/flip only</source>
         <translation>Ignorer la fenêtre d&apos;enregistrement uniquement pour pivoter/retourner</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="157"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="158"/>
         <source>JPEG save quality:</source>
         <translation>Qualité d&apos;enregistrement JPEG :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="184"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="185"/>
         <source>Confirm moving to trash</source>
         <translation>Confirmer le déplacement vers la corbeille</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="189"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="190"/>
         <source>Confirm file delete (!)</source>
         <translation>Confirmer la suppression du fichier (!)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="194"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="195"/>
         <source>Allow multiple instances</source>
         <translation>Autoriser plusieurs instances</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="202"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="203"/>
         <source>Memory allocation limit per image, MB:</source>
         <translation>Limite d&apos;allocation de mémoire par image, en MB :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="220"/>
+        <source>Video</source>
+        <translation>Vidéo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="225"/>
+        <source>Show video files</source>
+        <translation>Afficher les fichiers vidéo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="237"/>
+        <source>Video player:</source>
+        <translation>Lecteur vidéo :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="244"/>
+        <source>System default</source>
+        <translation>Par défaut du système</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsDialog.qml" line="241"/>
@@ -4126,7 +4688,7 @@ Example: %1</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="287"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
         <source>Settings — </source>
         <translation>Paramètres — </translation>
     </message>
@@ -4136,27 +4698,27 @@ Example: %1</source>
         <translation>Mode de thème :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
         <source>System Default (Auto)</source>
         <translation>Par défaut du système (Auto)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="96"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="102"/>
         <source>Text rendering:</source>
         <translation>Rendu du texte :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="185"/>
         <source>Native</source>
         <translation>Natif</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
         <source>Curve</source>
         <translation>Courbe</translation>
     </message>
@@ -4168,12 +4730,12 @@ Example: %1</source>
         <translation>Couleur d&apos;accentuation</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="128"/>
         <source>Nearest</source>
         <translation>Plus proche voisin</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="122"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="130"/>
         <source>FidelityFX-CAS (GPU)</source>
         <translation>FidelityFX-CAS (GPU)</translation>
     </message>
@@ -4188,12 +4750,12 @@ Example: %1</source>
         <translation>Contraste :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="165"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="166"/>
         <source>Modern formats quality (WebP, JXL, AVIF):</source>
         <translation>Qualité des formats modernes (WebP, JXL, AVIF) :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="173"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="174"/>
         <source>PNG compression level:</source>
         <translation>Niveau de compression PNG :</translation>
     </message>
@@ -4213,49 +4775,69 @@ Example: %1</source>
         <translation>Profil du moniteur :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="125"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <source>Always ask</source>
+        <translation>Toujours demander</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <source>Move</source>
+        <translation>Déplacer</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="133"/>
         <source>Magic Kernel Sharp 2021 (GPU)</source>
         <translation>Magic Kernel Sharp 2021 (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="134"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
         <source>System / Auto (Recommended)</source>
         <translation>Système / Auto (Recommandé)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="135"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="143"/>
         <source>sRGB</source>
         <translation>sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="136"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="144"/>
         <source>Display P3</source>
         <translation>Display P3</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="137"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="145"/>
         <source>Adobe RGB</source>
         <translation>Adobe RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="138"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="146"/>
         <source>Rec. 2020</source>
         <translation>Rec. 2020</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="139"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="147"/>
         <source>ProPhoto RGB</source>
         <translation>ProPhoto RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="140"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
         <source>Linear sRGB</source>
         <translation>sRGB linéaire</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
         <source>Custom Profile (.icc/.icm)...</source>
         <translation>Profil personnalisé (.icc/.icm)...</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="178"/>
+        <source>Black</source>
+        <translation>Noir</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="306"/>
@@ -4263,19 +4845,30 @@ Example: %1</source>
         <translation>Fichier de profil :</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="263"/>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="314"/>
         <source>Browse...</source>
         <translation>Parcourir...</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="313"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
         <source>Select Monitor Color Profile</source>
         <translation>Sélectionner le profil de couleur du moniteur</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="321"/>
         <source>Color Profiles (*.icc *.icm)</source>
         <translation>Profils de couleur (*.icc *.icm)</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="325"/>
+        <source>Select Video Player</source>
+        <translation>Sélectionner le lecteur vidéo</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="329"/>
+        <source>Executables (*.exe *.bat *.cmd)</source>
+        <translation>Exécutables (*.exe *.bat *.cmd)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="321"/>
@@ -4293,22 +4886,22 @@ Example: %1</source>
         <translation>Opérateur de mappage tonal :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="156"/>
         <source>ITU-R BT.2408 (Recommended)</source>
         <translation>ITU-R BT.2408 (Recommandé)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="149"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="157"/>
         <source>Reinhard-Jodie</source>
         <translation>Reinhard-Jodie</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
         <source>ACES Filmic</source>
         <translation>ACES Filmic</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="151"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
         <source>Hable (Uncharted 2)</source>
         <translation>Hable (Uncharted 2)</translation>
     </message>
@@ -4318,22 +4911,22 @@ Example: %1</source>
         <translation>Niveau de blanc cible :</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="166"/>
         <source>203 nits (ITU-R BT.2408 Default)</source>
         <translation>203 nits (Par défaut ITU-R BT.2408)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
         <source>100 nits (Standard sRGB)</source>
         <translation>100 nits (sRGB standard)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="160"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
         <source>80 nits (Dim Environment)</source>
         <translation>80 nits (Environnement sombre)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="161"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
         <source>300 nits (Bright Room)</source>
         <translation>300 nits (Pièce lumineuse)</translation>
     </message>
@@ -4363,17 +4956,18 @@ Example: %1</source>
         <translation>Maximum</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="105"/>
         <source>Current cache size:</source>
         <translation>Taille actuelle du cache :</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="110"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="111"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="269"/>
         <source>Clear</source>
         <translation>Vider</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="116"/>
         <source>Exclude paths from caching (separated by semicolon &apos;;&apos;):</source>
         <translation>Exclure des chemins du cache (séparés par un point-virgule &apos;;&apos;) :</translation>
     </message>
@@ -4381,6 +4975,19 @@ Example: %1</source>
         <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="36"/>
         <source>Script: %1</source>
         <translation>Script : %1</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneralPage</name>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <source>Hide tab bar when only one tab is open</source>
+        <translation>Masquer la barre d&apos;onglets lorsqu&apos;un seul onglet est ouvert</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="88"/>
+        <source>Open new tabs in background</source>
+        <translation>Ouvrir les nouveaux onglets en arrière-plan</translation>
     </message>
 </context>
 <context>
@@ -4478,44 +5085,67 @@ Example: %1</source>
     </message>
 </context>
 <context>
+    <name>VideoLauncher</name>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="22"/>
+        <source>Video file path is empty.</source>
+        <translation>Le chemin du fichier vidéo est vide.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="41"/>
+        <source>Failed to open video with the system default player (error %1).</source>
+        <translation>Impossible d&apos;ouvrir la vidéo avec le lecteur par défaut du système (erreur %1).</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="53"/>
+        <source>Video player not found: %1</source>
+        <translation>Lecteur vidéo introuvable : %1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="60"/>
+        <source>Failed to launch video player: %1</source>
+        <translation>Échec du lancement du lecteur vidéo : %1</translation>
+    </message>
+</context>
+<context>
     <name>WallpaperController</name>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="267"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="322"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>Définir le fond d&apos;écran : échec de récupération de l&apos;image</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="274"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="329"/>
         <source>Set wallpaper: screen not found</source>
         <translation>Définir le fond d&apos;écran : écran non trouvé</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="296"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="351"/>
         <source>Setting wallpaper...</source>
         <translation>Définition du fond d&apos;écran...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="333"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="388"/>
         <source>Set wallpaper: invalid monitor size</source>
         <translation>Définir le fond d&apos;écran : taille de moniteur non valide</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="375"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="430"/>
         <source>Set wallpaper: cropping failed</source>
         <translation>Définir le fond d&apos;écran : échec du recadrage</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="391"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="446"/>
         <source>AI upscaling...</source>
         <translation>Mise à l&apos;échelle par IA...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="440"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="495"/>
         <source>Set wallpaper: scaling failed</source>
         <translation>Définir le fond d&apos;écran : échec de la mise à l&apos;échelle</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="447"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="502"/>
         <source>Set wallpaper: failed to save PNG</source>
         <translation>Définir le fond d&apos;écran : échec de sauvegarde du PNG</translation>
     </message>
@@ -4523,32 +5153,32 @@ Example: %1</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../../main.cpp" line="151"/>
+        <location filename="../../main.cpp" line="152"/>
         <source>File or directory path.</source>
         <translation>Chemin d&apos;accès au fichier ou au répertoire.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="154"/>
+        <location filename="../../main.cpp" line="155"/>
         <source>Generate all thumbnails for directory.</source>
         <translation>Générer toutes les vignettes du répertoire.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="156"/>
+        <location filename="../../main.cpp" line="157"/>
         <source>directory-path</source>
         <translation>chemin du répertoire</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="158"/>
+        <location filename="../../main.cpp" line="159"/>
         <source>Thumbnail size. Current size is used if not specified.</source>
         <translation>Taille de la vignette. La taille actuelle est utilisée si elle n&apos;est pas spécifiée.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="160"/>
+        <location filename="../../main.cpp" line="161"/>
         <source>thumbnail-size</source>
         <translation>taille de la vignette</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="162"/>
+        <location filename="../../main.cpp" line="163"/>
         <source>Show build options.</source>
         <translation>Afficher les options de build.</translation>
     </message>

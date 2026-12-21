@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Toggle fullscreen</source>
         <translation>切换全屏</translation>
     </message>
@@ -188,47 +188,47 @@
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="154"/>
+        <location filename="../../utils/actions.cpp" line="155"/>
         <source>Quick copy</source>
         <translation>快速拷贝</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="155"/>
+        <location filename="../../utils/actions.cpp" line="156"/>
         <source>Quick move</source>
         <translation>快速移动</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="156"/>
+        <location filename="../../utils/actions.cpp" line="157"/>
         <source>First image</source>
         <translation>第一张图像</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="157"/>
+        <location filename="../../utils/actions.cpp" line="158"/>
         <source>Last image</source>
         <translation>最后一张图像</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="158"/>
+        <location filename="../../utils/actions.cpp" line="159"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="159"/>
+        <location filename="../../utils/actions.cpp" line="160"/>
         <source>Exit fullscreen or quit</source>
         <translation>退出全屏或关闭</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="160"/>
+        <location filename="../../utils/actions.cpp" line="161"/>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="161"/>
+        <location filename="../../utils/actions.cpp" line="162"/>
         <source>Flip horizontal</source>
         <translation>水平翻转</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="162"/>
+        <location filename="../../utils/actions.cpp" line="163"/>
         <source>Flip vertical</source>
         <translation>垂直翻转</translation>
     </message>
@@ -258,272 +258,362 @@
         <translation>向右滚动图像</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="163"/>
+        <location filename="../../utils/actions.cpp" line="154"/>
+        <source>Undo delete</source>
+        <translation>撤销删除</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="164"/>
         <source>Go to folder view</source>
         <translation>转到文件夹视图</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="164"/>
+        <location filename="../../utils/actions.cpp" line="165"/>
         <source>Go to image view</source>
         <translation>转到图像视图</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="165"/>
+        <location filename="../../utils/actions.cpp" line="166"/>
         <source>Toggle folder/image view</source>
         <translation>切换文件夹/图像视图</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="166"/>
+        <location filename="../../utils/actions.cpp" line="167"/>
         <source>Move to trash</source>
         <translation>移到回收站</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="167"/>
+        <location filename="../../utils/actions.cpp" line="168"/>
         <source>Reload image</source>
         <translation>重新加载图像</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="168"/>
+        <location filename="../../utils/actions.cpp" line="169"/>
         <source>Copy image to clipboard</source>
         <translation>复制图像到剪贴板</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="169"/>
+        <location filename="../../utils/actions.cpp" line="170"/>
         <source>Copy file path</source>
         <translation>复制文件路径</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="170"/>
+        <location filename="../../utils/actions.cpp" line="171"/>
         <source>Copy visible area to clipboard</source>
         <translation>复制可见区域到剪贴板</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="171"/>
+        <location filename="../../utils/actions.cpp" line="172"/>
         <source>Rename</source>
         <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="172"/>
+        <location filename="../../utils/actions.cpp" line="173"/>
         <source>Context menu</source>
         <translation>右键菜单</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="173"/>
+        <location filename="../../utils/actions.cpp" line="174"/>
         <source>Toggle transparency grid</source>
         <translation>切换透明网格</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="174"/>
+        <location filename="../../utils/actions.cpp" line="175"/>
         <source>Sort by name</source>
         <translation>按名称排序</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="175"/>
+        <location filename="../../utils/actions.cpp" line="176"/>
         <source>Sort by date</source>
         <translation>按日期排序</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="176"/>
+        <location filename="../../utils/actions.cpp" line="177"/>
         <source>Sort by size</source>
         <translation>按大小排序</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="177"/>
+        <location filename="../../utils/actions.cpp" line="178"/>
         <source>Toggle image info</source>
         <translation>切换图像信息</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="178"/>
+        <location filename="../../utils/actions.cpp" line="179"/>
         <source>Toggle shuffle</source>
         <translation>切换随机顺序</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="179"/>
+        <location filename="../../utils/actions.cpp" line="180"/>
         <source>Toggle scaling filter</source>
         <translation>切换缩放滤镜</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="180"/>
+        <location filename="../../utils/actions.cpp" line="181"/>
         <source>Next scaling filter</source>
         <translation>下一个缩放滤镜</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="181"/>
+        <location filename="../../utils/actions.cpp" line="182"/>
         <source>Toggle slideshow</source>
         <translation>切换幻灯片</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="182"/>
+        <location filename="../../utils/actions.cpp" line="183"/>
         <source>Show in folder</source>
         <translation>在文件夹中显示</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="183"/>
+        <location filename="../../utils/actions.cpp" line="184"/>
         <source>Parent folder</source>
         <translation>上级文件夹</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="184"/>
+        <location filename="../../utils/actions.cpp" line="185"/>
         <source>Discard edits</source>
         <translation>放弃编辑</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="185"/>
+        <location filename="../../utils/actions.cpp" line="186"/>
         <source>Next folder</source>
         <translation>下一个文件夹</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="186"/>
+        <location filename="../../utils/actions.cpp" line="187"/>
         <source>Previous folder</source>
         <translation>上一个文件夹</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="187"/>
+        <location filename="../../utils/actions.cpp" line="188"/>
         <source>Lock zoom</source>
         <translation>锁定缩放</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="188"/>
+        <location filename="../../utils/actions.cpp" line="189"/>
         <source>Lock view</source>
         <translation>锁定视图</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="189"/>
+        <location filename="../../utils/actions.cpp" line="190"/>
         <source>Print</source>
         <translation>打印</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="190"/>
+        <location filename="../../utils/actions.cpp" line="191"/>
         <source>Toggle fullscreen info bar</source>
         <translation>切换全屏信息栏</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="191"/>
+        <location filename="../../utils/actions.cpp" line="192"/>
+        <source>Paste</source>
+        <translation>粘贴</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="193"/>
         <source>Open from clipboard</source>
         <translation>从剪贴板打开</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="192"/>
+        <location filename="../../utils/actions.cpp" line="194"/>
         <source>Panorama mode</source>
         <translation>全景模式</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="193"/>
+        <location filename="../../utils/actions.cpp" line="195"/>
         <source>Color adjustments</source>
         <translation>色彩调整</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="194"/>
+        <location filename="../../utils/actions.cpp" line="196"/>
         <source>CAS settings</source>
         <translation>CAS 设置</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="195"/>
+        <location filename="../../utils/actions.cpp" line="197"/>
         <source>New folder</source>
         <translation>新建文件夹</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="196"/>
+        <location filename="../../utils/actions.cpp" line="198"/>
         <source>Next page</source>
         <translation>下一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="197"/>
+        <location filename="../../utils/actions.cpp" line="199"/>
         <source>Previous page</source>
         <translation>上一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="198"/>
+        <location filename="../../utils/actions.cpp" line="200"/>
         <source>First page</source>
         <translation>第一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="199"/>
+        <location filename="../../utils/actions.cpp" line="201"/>
         <source>Last page</source>
         <translation>最后一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="200"/>
+        <location filename="../../utils/actions.cpp" line="202"/>
+        <source>Page overview</source>
+        <translation>页面概览</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="203"/>
         <source>Toggle AI upscale</source>
         <translation>切换 AI 放大</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="201"/>
+        <location filename="../../utils/actions.cpp" line="204"/>
         <source>Next AI upscale model</source>
         <translation>下一个 AI 放大模型</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="202"/>
+        <location filename="../../utils/actions.cpp" line="205"/>
         <source>Toggle HDR tone mapping</source>
         <translation>切换 HDR 色调映射</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="203"/>
+        <location filename="../../utils/actions.cpp" line="206"/>
         <source>Name filter</source>
         <translation>名称筛选</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="204"/>
+        <location filename="../../utils/actions.cpp" line="207"/>
         <source>Toggle masonry view</source>
         <translation>切换瀑布流视图</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="205"/>
+        <location filename="../../utils/actions.cpp" line="208"/>
         <source>Open selected</source>
         <translation>打开所选项</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="206"/>
+        <location filename="../../utils/actions.cpp" line="209"/>
+        <source>Quick preview</source>
+        <translation>快速预览</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Select all</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="207"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="208"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
+        <source>New tab</source>
+        <translation>新建标签页</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="214"/>
+        <source>Close tab</source>
+        <translation>关闭标签页</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="215"/>
+        <source>Next tab</source>
+        <translation>下一个标签页</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="216"/>
+        <source>Previous tab</source>
+        <translation>上一个标签页</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="217"/>
+        <source>Switch to tab 1</source>
+        <translation>切换到标签页 1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="218"/>
+        <source>Switch to tab 2</source>
+        <translation>切换到标签页 2</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="219"/>
+        <source>Switch to tab 3</source>
+        <translation>切换到标签页 3</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="220"/>
+        <source>Switch to tab 4</source>
+        <translation>切换到标签页 4</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="221"/>
+        <source>Switch to tab 5</source>
+        <translation>切换到标签页 5</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="222"/>
+        <source>Switch to tab 6</source>
+        <translation>切换到标签页 6</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="223"/>
+        <source>Switch to tab 7</source>
+        <translation>切换到标签页 7</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="224"/>
+        <source>Switch to tab 8</source>
+        <translation>切换到标签页 8</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="225"/>
+        <source>Switch to last tab</source>
+        <translation>切换到最后一个标签页</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="227"/>
+        <source>Cut selected items</source>
+        <translation>剪切选中项</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Move selection left</source>
         <translation>向左移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection right</source>
         <translation>向右移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection up</source>
         <translation>向上移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection down</source>
         <translation>向下移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection a page up</source>
         <translation>向上移动选择一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page down</source>
         <translation>向下移动选择一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>First item</source>
         <translation>第一项</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>Last item</source>
         <translation>最后一项</translation>
     </message>
@@ -598,6 +688,14 @@
         <location filename="../../gui/quick/ui/AnimationPlaybackOverlay.qml" line="489"/>
         <source>Preserve playback settings across images</source>
         <translation>跨图像保留播放设置</translation>
+    </message>
+</context>
+<context>
+    <name>AppFolderPeekLoader</name>
+    <message>
+        <location filename="../../gui/quick/adapters/appfolderpeekloader.cpp" line="57"/>
+        <source>Could not open &quot;%1&quot;.</source>
+        <translation>无法打开“%1”。</translation>
     </message>
 </context>
 <context>
@@ -1199,6 +1297,112 @@ Total files: %3</source>
     </message>
 </context>
 <context>
+    <name>ClipboardController</name>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="109"/>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File copied</source>
+        <translation>文件已复制</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="161"/>
+        <source>%n item(s) cut</source>
+        <translation>
+            <numerusform>已剪切 %n 个项目</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="162"/>
+        <source>%n item(s) copied</source>
+        <translation>
+            <numerusform>已复制 %n 个项目</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder cut</source>
+        <translation>文件夹已剪切</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder copied</source>
+        <translation>文件夹已复制</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="167"/>
+        <source>%n folder(s) cut</source>
+        <translation>
+            <numerusform>已剪切 %n 个文件夹</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="168"/>
+        <source>%n folder(s) copied</source>
+        <translation>
+            <numerusform>已复制 %n 个文件夹</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File cut</source>
+        <translation>文件已剪切</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="172"/>
+        <source>%n file(s) cut</source>
+        <translation>
+            <numerusform>已剪切 %n 个文件</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="173"/>
+        <source>%n file(s) copied</source>
+        <translation>
+            <numerusform>已复制 %n 个文件</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="192"/>
+        <source>Only local files and images can be pasted</source>
+        <translation>只能粘贴本地文件和图像</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="235"/>
+        <source>No destination folder is open</source>
+        <translation>未打开目标文件夹</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="243"/>
+        <source>Destination folder does not exist</source>
+        <translation>目标文件夹不存在</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="248"/>
+        <source>Destination folder is not writable</source>
+        <translation>目标文件夹不可写</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="267"/>
+        <source>Selected items are already in this folder</source>
+        <translation>选中项已在此文件夹中</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="289"/>
+        <source>Clipboard does not contain a valid image</source>
+        <translation>剪贴板不包含有效图像</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="301"/>
+        <source>Could not generate a unique file name</source>
+        <translation>无法生成唯一的文件名</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="322"/>
+        <source>Saved clipboard image as %1</source>
+        <translation>已将剪贴板图像保存为 %1</translation>
+    </message>
+</context>
+<context>
     <name>ColorAdjustmentsOverlay</name>
     <message>
         <location filename="../../gui/quick/ui/ColorAdjustmentsOverlay.qml" line="41"/>
@@ -1292,147 +1496,157 @@ Total files: %3</source>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="92"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="95"/>
         <source>Rename</source>
         <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="96"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
         <source>Print</source>
         <translation>打印</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="75"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="76"/>
         <source>Quick copy</source>
         <translation>快速拷贝</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="77"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="78"/>
         <source>Quick move</source>
         <translation>快速移动</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <source>Undo delete</source>
+        <translation>撤销删除</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="105"/>
         <source>Move to trash</source>
         <translation>移到回收站</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="66"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="67"/>
         <source>Color adjustments</source>
         <translation>颜色微调</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="36"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="37"/>
         <source>Fit to window</source>
         <translation>适应窗口</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="38"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="39"/>
         <source>Fit to width</source>
         <translation>适应宽度</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="40"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="41"/>
         <source>Fit to height</source>
         <translation>适应高度</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="42"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="43"/>
         <source>Original size</source>
         <translation>原始大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="44"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="45"/>
         <source>Zoom in</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="46"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="47"/>
         <source>Zoom out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="51"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="52"/>
         <source>Rotate left</source>
         <translation>向左旋转</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="53"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="54"/>
         <source>Rotate right</source>
         <translation>向右旋转</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="55"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="56"/>
         <source>Flip vertical</source>
         <translation>垂直翻转</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="57"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="58"/>
         <source>Flip horizontal</source>
         <translation>水平翻转</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="59"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="60"/>
         <source>Crop</source>
         <translation>裁剪</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="61"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="62"/>
         <source>Resize</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="68"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="69"/>
         <source>Panorama mode</source>
         <translation>全景模式</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="70"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="71"/>
         <source>AI Upscale</source>
         <translation>AI 放大</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="72"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="73"/>
         <source>CAS Settings</source>
         <translation>CAS 设置</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="79"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="80"/>
         <source>Folder View</source>
         <translation>文件夹视图</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="83"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="84"/>
         <source>Image info</source>
         <translation>图像信息</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="86"/>
+        <source>Fullscreen mode</source>
+        <translation>全屏模式</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="91"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="94"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="97"/>
         <source>Set as wallpaper</source>
         <translation>设为壁纸</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="85"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="90"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="93"/>
         <source>Open with...</source>
         <translation>打开方式...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="81"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="82"/>
         <source>Show in folder</source>
         <translation>在文件管理器中显示</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="108"/>
         <source>Delete permanently</source>
         <translation>永久删除</translation>
     </message>
@@ -1445,27 +1659,17 @@ Total files: %3</source>
 <context>
     <name>ControlsOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="75"/>
-        <source>Folder view</source>
-        <translation>文件夹视图</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="86"/>
-        <source>Settings</source>
-        <translation>设置</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="87"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="100"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
         <source>Exit</source>
         <translation>退出</translation>
     </message>
@@ -1492,288 +1696,326 @@ Total files: %3</source>
 <context>
     <name>Core</name>
     <message>
-        <location filename="../../core.cpp" line="780"/>
+        <location filename="../../core.cpp" line="957"/>
         <source>Updated: </source>
         <translation>更新到: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="787"/>
+        <location filename="../../core.cpp" line="964"/>
         <source>Welcome to </source>
         <translation>欢迎使用 </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="788"/>
+        <location filename="../../core.cpp" line="965"/>
         <source> version </source>
         <translation> 版本 </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="806"/>
+        <location filename="../../core.cpp" line="983"/>
         <source>Shuffle mode: OFF</source>
         <translation>随机模式: 关闭</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="809"/>
+        <location filename="../../core.cpp" line="986"/>
         <source>Shuffle mode: ON</source>
         <translation>随机模式: 启用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="818"/>
+        <location filename="../../core.cpp" line="995"/>
         <source>Slideshow: OFF</source>
         <translation>幻灯片播放：关闭</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="822"/>
+        <location filename="../../core.cpp" line="999"/>
         <source>Slideshow: ON</source>
         <translation>幻灯片播放：启用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Delete </source>
         <translation>永久删除 </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders permanently?</source>
         <translation> 文件夹吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files permanently?</source>
         <translation> 文件吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items permanently?</source>
         <translation> 个项目?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Delete permanently</source>
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1071"/>
+        <location filename="../../core.cpp" line="1415"/>
         <source>File removed</source>
         <translation>文件已删除</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Removed: </source>
         <translation>成功删除: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1081"/>
+        <location filename="../../core.cpp" line="1427"/>
         <source> files</source>
         <translation> 个文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Move </source>
         <translation>移动 </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items to trash?</source>
         <translation> 个项目到回收站?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Move to trash</source>
         <translation>删除到回收站</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1067"/>
+        <location filename="../../core.cpp" line="1411"/>
         <source>Folder moved to trash</source>
         <translation>文件夹已移至回收站</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1070"/>
+        <location filename="../../core.cpp" line="1414"/>
         <source>Moved to trash</source>
         <translation>删除到回收站</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Moved to trash: </source>
         <translation>移动到回收站： </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1171"/>
-        <source>File copied</source>
-        <translation>文件已拷贝</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1178"/>
+        <location filename="../../core.cpp" line="1549"/>
         <source>Path copied</source>
         <translation>目录已拷贝</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
-        <location filename="../../core.cpp" line="1477"/>
-        <location filename="../../core.cpp" line="1500"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>File exists</source>
         <translation>文件已经存在</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>Overwrite file?</source>
         <translation>覆盖文件吗?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Add folder</source>
         <translation>新建文件夹</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Folder name:</source>
         <translation>文件夹名称:</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1392"/>
+        <location filename="../../core.cpp" line="1820"/>
         <source>Folder already exists</source>
         <translation>文件夹已存在</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1401"/>
+        <location filename="../../core.cpp" line="1829"/>
         <source>Failed to create folder</source>
         <translation>新建文件夹失败</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1475"/>
+        <location filename="../../core.cpp" line="1981"/>
         <source>File moved.</source>
         <translation>文件已移动.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1478"/>
-        <location filename="../../core.cpp" line="1501"/>
-        <source>Destination file exists. Overwrite?</source>
-        <translation>目标文件已经存在. 覆盖吗?</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1498"/>
+        <location filename="../../core.cpp" line="2018"/>
         <source>File copied.</source>
         <translation>文件已拷贝.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1666"/>
+        <location filename="../../core.cpp" line="2193"/>
         <source>Perform action &quot;</source>
         <translation>执行操作 \&quot;</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1667"/>
+        <location filename="../../core.cpp" line="2194"/>
         <source>Changes will be saved immediately.</source>
         <translation>更改将立即保存.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1732"/>
+        <location filename="../../core.cpp" line="2259"/>
         <source>Flip horizontal</source>
         <translation>水平翻转</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1737"/>
+        <location filename="../../core.cpp" line="2264"/>
         <source>Flip vertical</source>
         <translation>垂直翻转</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1742"/>
+        <location filename="../../core.cpp" line="2269"/>
         <source>Rotate</source>
         <translation>旋转</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1723"/>
+        <location filename="../../core.cpp" line="2250"/>
         <source>Resize</source>
         <translation>调整大小</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1873"/>
+        <location filename="../../core.cpp" line="2400"/>
         <source>AI resize finished, but the image has changed.</source>
         <translation>AI缩放已完成，但图像已更改。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1894"/>
-        <location filename="../../core.cpp" line="1905"/>
+        <location filename="../../core.cpp" line="2421"/>
+        <location filename="../../core.cpp" line="2432"/>
         <source>Crop</source>
         <translation>裁剪</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1995"/>
+        <location filename="../../core.cpp" line="2524"/>
         <source>File saved</source>
         <translation>文件已保存</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="158"/>
+        <location filename="../../core.cpp" line="242"/>
         <source>Could not save file</source>
         <translation>不能保存文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="145"/>
+        <location filename="../../core.cpp" line="229"/>
         <source>Could not save file: the destination could not be replaced (Windows error %1)</source>
         <translation>不能保存文件: 无法替换目标文件 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="150"/>
+        <location filename="../../core.cpp" line="234"/>
         <source>Could not save file: automatic recovery failed (Windows error %1)</source>
         <translation>不能保存文件: 自动恢复失败 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2084"/>
-        <location filename="../../core.cpp" line="2090"/>
+        <location filename="../../core.cpp" line="2614"/>
+        <location filename="../../core.cpp" line="2620"/>
         <source>Set wallpaper: file not supported</source>
         <translation>设为壁纸: 不支持的文件格式</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2114"/>
-        <location filename="../../core.cpp" line="2123"/>
+        <location filename="../../core.cpp" line="2645"/>
+        <location filename="../../core.cpp" line="2654"/>
         <source>Could not open image</source>
         <translation>不能打开图片</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2118"/>
+        <location filename="../../core.cpp" line="2649"/>
         <source>Can only print static images</source>
         <translation>只能打印静态图片</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="315"/>
+        <location filename="../../core.cpp" line="399"/>
         <source>AI Upscaling...</source>
         <translation>AI 放大中...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="63"/>
+        <location filename="../../core.cpp" line="72"/>
         <source>Set wallpaper: failed to create application data directory</source>
         <translation>设为壁纸: 无法创建应用程序数据目录</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="66"/>
+        <location filename="../../core.cpp" line="75"/>
         <source>Set wallpaper: failed to open desktop settings (Windows error %1)</source>
         <translation>设为壁纸: 无法打开桌面设置 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="71"/>
+        <location filename="../../core.cpp" line="80"/>
         <source>Set wallpaper: failed to write wallpaper style (Windows error %1)</source>
         <translation>设为壁纸: 无法写入壁纸样式 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="76"/>
+        <location filename="../../core.cpp" line="85"/>
         <source>Set wallpaper: failed to write wallpaper tiling (Windows error %1)</source>
         <translation>设为壁纸: 无法写入壁纸平铺设置 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="81"/>
+        <location filename="../../core.cpp" line="90"/>
         <source>Set wallpaper: failed to close desktop settings (Windows error %1)</source>
         <translation>设为壁纸: 无法关闭桌面设置 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="86"/>
+        <location filename="../../core.cpp" line="95"/>
         <source>Set wallpaper: Windows wallpaper update failed (Windows error %1)</source>
         <translation>设为壁纸: Windows 壁纸更新失败 (Windows 错误 %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="94"/>
+        <location filename="../../core.cpp" line="103"/>
         <source>Set wallpaper: unknown error</source>
         <translation>设为壁纸: 未知错误</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="100"/>
+        <location filename="../../core.cpp" line="124"/>
+        <source>Restored to %1</source>
+        <translation>已还原到 %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="125"/>
+        <source>Restored %1 items to %2</source>
+        <translation>已将 %1 个项目还原到 %2</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="132"/>
+        <source>Restored from trash</source>
+        <translation>已从回收站还原</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="155"/>
+        <source>Restored: %1</source>
+        <translation>已还原：%1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="143"/>
+        <source>Already exists</source>
+        <translation>已存在</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="147"/>
+        <source>Missing from trash</source>
+        <translation>回收站中未找到</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="150"/>
+        <source>Failed to restore</source>
+        <translation>还原失败</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="159"/>
+        <source>Already exists: %1</source>
+        <translation>已存在：%1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="163"/>
+        <source>Missing from trash: %1</source>
+        <translation>回收站中未找到：%1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="167"/>
+        <source>Failed: %1</source>
+        <translation>失败：%1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="184"/>
         <source>Could not save file. Recovery files were retained:
 Original backup:
 %1
@@ -1788,288 +2030,331 @@ Staged copy:
 %2</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="109"/>
+        <location filename="../../core.cpp" line="193"/>
         <source>Could not save file. A staged recovery copy was retained at:
 %1</source>
         <translation>不能保存文件。用于恢复的中间副本保留在:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="116"/>
+        <location filename="../../core.cpp" line="200"/>
         <source>Could not save file. A recovery backup was retained at:
 %1</source>
         <translation>不能保存文件。恢复备份保留在:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="124"/>
+        <location filename="../../core.cpp" line="208"/>
         <source>Could not save file: the image is invalid</source>
         <translation>不能保存文件: 图像无效</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="127"/>
+        <location filename="../../core.cpp" line="211"/>
         <source>Could not save file: the destination path is invalid</source>
         <translation>不能保存文件: 目标路径无效</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="130"/>
+        <location filename="../../core.cpp" line="214"/>
         <source>Could not save file: the source is unavailable</source>
         <translation>不能保存文件: 源不可用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="217"/>
         <source>Could not save file: a temporary file could not be created</source>
         <translation>不能保存文件: 无法创建临时文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="136"/>
+        <location filename="../../core.cpp" line="220"/>
         <source>Could not save file: the image could not be encoded</source>
         <translation>不能保存文件: 无法编码图像</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="139"/>
+        <location filename="../../core.cpp" line="223"/>
         <source>Could not save file: the temporary file could not be written</source>
         <translation>不能保存文件: 无法写入临时文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="142"/>
+        <location filename="../../core.cpp" line="226"/>
         <source>Could not save file: the file copy failed</source>
         <translation>不能保存文件: 文件复制失败</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="162"/>
+        <location filename="../../core.cpp" line="246"/>
         <source>File saved, but a backup could not be removed:
 %1</source>
         <translation>文件已保存，但无法删除备份:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="170"/>
+        <location filename="../../core.cpp" line="254"/>
         <source>Could not prepare image transfer: the image is unavailable</source>
         <translation>无法准备图像传输: 图像不可用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="173"/>
+        <location filename="../../core.cpp" line="257"/>
         <source>Could not prepare image transfer: the source path is unavailable</source>
         <translation>无法准备图像传输: 源路径不可用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="177"/>
+        <location filename="../../core.cpp" line="261"/>
         <source>Could not prepare image transfer: temporary storage is unavailable</source>
         <translation>无法准备图像传输: 临时存储不可用</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="181"/>
+        <location filename="../../core.cpp" line="265"/>
         <source>Could not prepare image transfer: the temporary directory could not be created</source>
         <translation>无法准备图像传输: 无法创建临时目录</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="186"/>
+        <location filename="../../core.cpp" line="270"/>
         <source>Could not prepare image transfer: the temporary file could not be created</source>
         <translation>无法准备图像传输: 无法创建临时文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="191"/>
+        <location filename="../../core.cpp" line="275"/>
         <source>Could not prepare image transfer: the image could not be encoded</source>
         <translation>无法准备图像传输: 无法编码图像</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="194"/>
+        <location filename="../../core.cpp" line="278"/>
         <source>Could not prepare image transfer: the temporary file could not be written</source>
         <translation>无法准备图像传输: 无法写入临时文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="202"/>
+        <location filename="../../core.cpp" line="286"/>
         <source>Could not prepare image transfer</source>
         <translation>无法准备图像传输</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="282"/>
+        <location filename="../../core.cpp" line="366"/>
         <source>Failed to clean up temporary image-transfer data: %1</source>
         <translation>无法清理图像传输的临时数据: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="310"/>
+        <location filename="../../core.cpp" line="394"/>
         <source>Set wallpaper: failed to clean up wallpaper file: %1</source>
         <translation>设为壁纸: 无法清理壁纸文件: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="433"/>
-        <location filename="../../core.cpp" line="1442"/>
+        <location filename="../../core.cpp" line="587"/>
+        <location filename="../../core.cpp" line="1882"/>
         <source>Failed to clear thumbnail cache</source>
         <translation>无法清除缩略图缓存</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1044"/>
+        <location filename="../../core.cpp" line="1360"/>
         <source>Delete folder permanently?</source>
         <translation>永久删除文件夹吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Delete file permanently?</source>
         <translation>永久删除文件吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1068"/>
+        <location filename="../../core.cpp" line="1401"/>
+        <source>Undo</source>
+        <translation>撤销</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1412"/>
         <source>Folder removed</source>
         <translation>文件夹已移除</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1079"/>
+        <location filename="../../core.cpp" line="1425"/>
         <source> folders</source>
         <translation> 文件夹</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1083"/>
+        <location filename="../../core.cpp" line="1429"/>
         <source> items</source>
         <translation> 项</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="3484"/>
+        <source>Could not load folder: %1</source>
+        <translation>无法加载文件夹：%1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders to trash?</source>
         <translation> 文件夹至回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files to trash?</source>
         <translation> 文件至回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1043"/>
+        <location filename="../../core.cpp" line="1359"/>
         <source>Move folder to trash?</source>
         <translation>移动文件夹至回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Move file to trash?</source>
         <translation>移动文件至回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1424"/>
+        <location filename="../../core.cpp" line="1852"/>
         <source>Moving: %1 (%2)</source>
         <translation>正在移动: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1425"/>
+        <location filename="../../core.cpp" line="1853"/>
         <source>Copying: %1 (%2)</source>
         <translation>正在复制: %1 (%2)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1434"/>
+        <location filename="../../core.cpp" line="1868"/>
         <source>Moved %n file(s)</source>
         <translation>
             <numerusform>已移动 %n 个文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1435"/>
+        <location filename="../../core.cpp" line="1869"/>
         <source>Copied %n file(s)</source>
         <translation>
             <numerusform>已复制 %n 个文件</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1874"/>
+        <source>Moved %n folder(s)</source>
+        <translation>
+            <numerusform>已移动 %n 个文件夹</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1875"/>
+        <source>Copied %n folder(s)</source>
+        <translation>
+            <numerusform>已复制 %n 个文件夹</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../../core.cpp" line="1680"/>
-        <location filename="../../core.cpp" line="1808"/>
+        <location filename="../../core.cpp" line="1963"/>
+        <location filename="../../core.cpp" line="1989"/>
+        <location filename="../../core.cpp" line="2004"/>
+        <location filename="../../core.cpp" line="2022"/>
+        <source>Already in target folder</source>
+        <translation>已在目标文件夹中</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1983"/>
+        <source>File moved as &quot;%1&quot;.</source>
+        <translation>文件已移动为“%1”。</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2020"/>
+        <source>File copied as &quot;%1&quot;.</source>
+        <translation>文件已复制为“%1”。</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2335"/>
         <source>%1 failed: the image could not be edited.</source>
         <translation>%1 失败: 无法编辑图像。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1757"/>
-        <location filename="../../core.cpp" line="1782"/>
+        <location filename="../../core.cpp" line="2284"/>
+        <location filename="../../core.cpp" line="2309"/>
         <source>AI resize is already running.</source>
         <translation>AI缩放已在运行中。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1766"/>
+        <location filename="../../core.cpp" line="2293"/>
         <source>AI resize supports one image at a time.</source>
         <translation>AI缩放一次仅支持一张图像。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1788"/>
-        <location filename="../../core.cpp" line="1794"/>
+        <location filename="../../core.cpp" line="2315"/>
+        <location filename="../../core.cpp" line="2321"/>
         <source>Could not resize image.</source>
         <translation>无法缩放图像。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1829"/>
+        <location filename="../../core.cpp" line="2356"/>
         <source>AI resizing...</source>
         <translation>正在进行AI缩放...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1860"/>
+        <location filename="../../core.cpp" line="2387"/>
         <source>AI resize failed.</source>
         <translation>AI缩放失败。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1865"/>
+        <location filename="../../core.cpp" line="2392"/>
         <source>AI resize finished, but the image is no longer in the list.</source>
         <translation>AI缩放已完成，但该图像已不再列表中。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1883"/>
+        <location filename="../../core.cpp" line="2410"/>
         <source>AI resize finished.</source>
         <translation>AI缩放已完成。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1885"/>
+        <location filename="../../core.cpp" line="2412"/>
         <source>AI resize finished for %1.</source>
         <translation>%1 的AI缩放已完成。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1931"/>
+        <location filename="../../core.cpp" line="2459"/>
         <source>Could not adjust the image colors.</source>
         <translation>无法调整图像颜色。</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2096"/>
+        <location filename="../../core.cpp" line="2626"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>设置壁纸：获取图像失败</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="298"/>
+        <location filename="../../core.cpp" line="382"/>
         <source>Wallpaper set</source>
         <translation>壁纸已设置</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2744"/>
+        <location filename="../../core.cpp" line="2809"/>
         <source>Could not open path: </source>
         <translation>不能打开的路径: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2274"/>
+        <location filename="../../core.cpp" line="2853"/>
         <source>Could not load folder: </source>
         <translation>不能载入的目录: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2369"/>
-        <location filename="../../core.cpp" line="2395"/>
+        <location filename="../../core.cpp" line="2949"/>
+        <location filename="../../core.cpp" line="2975"/>
         <source>Could not enumerate sibling folders: </source>
         <translation>无法枚举同级文件夹: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2524"/>
+        <location filename="../../core.cpp" line="3121"/>
         <source>End of directory.</source>
         <translation>目录末尾.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2558"/>
+        <location filename="../../core.cpp" line="3162"/>
         <source>Load failed: </source>
         <translation>加载失败: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2639"/>
-        <location filename="../../core.cpp" line="2646"/>
+        <location filename="../../core.cpp" line="3245"/>
+        <location filename="../../core.cpp" line="3252"/>
         <source>Error: could not load image.</source>
         <translation>错误: 不能载入图片.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2663"/>
+        <location filename="../../core.cpp" line="3269"/>
         <source>HDR Profile</source>
         <translation>HDR 配置文件</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2669"/>
+        <location filename="../../core.cpp" line="3275"/>
         <source>MaxCLL / MaxFALL</source>
         <translation>MaxCLL / MaxFALL</translation>
     </message>
@@ -2180,31 +2465,66 @@ Staged copy:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="812"/>
+        <location filename="../../components/directorypresenter.cpp" line="977"/>
         <source>Directory expansion failed: %1</source>
         <translation>展开目录失败: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="856"/>
+        <location filename="../../components/directorypresenter.cpp" line="1021"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>所选内容包含超过 %1 个受支持的文件，已停止展开目录。请缩小选择范围后重试。</translation>
     </message>
 </context>
 <context>
+    <name>FileNameValidation</name>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="79"/>
+        <source>Enter a file name.</source>
+        <translation>请输入文件名。</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="81"/>
+        <source>Name cannot contain \ / : * ? &quot; &lt; &gt; | or control characters.</source>
+        <translation>名称不能包含 \ / : * ? &quot; &lt; &gt; | 或控制字符。</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="85"/>
+        <source>Name cannot end with a space or a period.</source>
+        <translation>名称不能以空格或句点结尾。</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="88"/>
+        <source>This name is reserved by Windows.</source>
+        <translation>此名称由 Windows 保留。</translation>
+    </message>
+</context>
+<context>
     <name>FileOperationTask</name>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="225"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="237"/>
         <source>Cannot copy a directory into itself or a subdirectory of itself.</source>
         <translation>无法将目录复制到其自身或其子目录中。</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="289"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="387"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="252"/>
+        <source>Could not generate a unique copy name.</source>
+        <translation>无法生成唯一的副本名称。</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="304"/>
+        <source>Could not generate a unique directory copy name.</source>
+        <translation>无法生成唯一的文件夹副本名称。</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="334"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="342"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="452"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="460"/>
         <source>Could not create directory </source>
         <translation>无法创建目录 </translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="320"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="381"/>
         <source>Cannot move a directory into itself or a subdirectory of itself.</source>
         <translation>无法将目录移动到其自身或其子目录中。</translation>
     </message>
@@ -2212,220 +2532,418 @@ Staged copy:
 <context>
     <name>FileReplaceDialog</name>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="61"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="146"/>
+        <source>A file with the same name already exists in the destination.</source>
+        <translation>目标位置已存在同名文件。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="159"/>
+        <source>Source</source>
+        <translation>来源</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="166"/>
+        <source>Existing</source>
+        <translation>现有</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="251"/>
         <source>Source:</source>
         <translation>来自:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="74"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="264"/>
         <source>&gt;&gt;&gt;</source>
         <translation>&gt;&gt;&gt;</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="78"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="268"/>
         <source>Destination:</source>
         <translation>目标:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="103"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="287"/>
+        <source>New name:</source>
+        <translation>新名称：</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="320"/>
         <source>Apply to all</source>
         <translation>适用于所有</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="122"/>
-        <source>Yes</source>
-        <translation>是</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="330"/>
+        <source>Keep both</source>
+        <translation>保留两者</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="128"/>
-        <source>No</source>
-        <translation>否</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="338"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="346"/>
+        <source>Rename</source>
+        <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="132"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="354"/>
+        <source>Back</source>
+        <translation>返回</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="362"/>
+        <source>Merge</source>
+        <translation>合并</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="363"/>
+        <source>Replace</source>
+        <translation>替换</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="371"/>
+        <source>Skip</source>
+        <translation>跳过</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="377"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="29"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="47"/>
         <source>File already exists</source>
         <translation>文件已存在</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="55"/>
-        <source>Replace destination file?</source>
-        <translation>是否替换目标文件？</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="24"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="42"/>
         <source>Directory already exists</source>
         <translation>目录已存在</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="49"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="140"/>
         <source>Merge directories?</source>
         <translation>是否合并目录？</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="27"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="45"/>
         <source>Destination already exists</source>
         <translation>目标已存在</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="53"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="144"/>
         <source>There is a file with that name. Replace?</source>
         <translation>已存在同名文件。是否替换？</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="51"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="142"/>
         <source>There is a folder with that name. Replace?</source>
         <translation>已存在同名文件夹。是否替换？</translation>
     </message>
 </context>
 <context>
+    <name>FileReplaceDialogModel</name>
+    <message>
+        <location filename="../../gui/quick/ui/dialogs/filereplacedialogmodel.cpp" line="208"/>
+        <source>A file or folder with this name already exists.</source>
+        <translation>已存在同名的文件或文件夹。</translation>
+    </message>
+</context>
+<context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="362"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="412"/>
         <source>Rename</source>
         <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="337"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="382"/>
         <source>Open only selected</source>
         <translation>仅打开选中项</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="366"/>
+        <source>Open in new tab</source>
+        <translation>在新标签页中打开</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="374"/>
+        <source>Open in player</source>
+        <translation>在播放器中打开</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="390"/>
         <source>Add to Batch Converter</source>
         <translation>添加到批量转换器</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="349"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
         <source>Add folder</source>
         <translation>新建文件夹</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="355"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="405"/>
         <source>Show in folder</source>
         <translation>在文件夹中显示</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="369"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="420"/>
+        <source>Undo delete (%1)</source>
+        <translation>撤销删除 (%1)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <source>Undo delete</source>
+        <translation>撤销删除</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
         <source>Move to trash</source>
         <translation>移至回收站</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="438"/>
         <source>Delete permanently</source>
         <translation>永久删除</translation>
     </message>
 </context>
 <context>
+    <name>FolderPeekController</name>
+    <message>
+        <location filename="../../gui/quick/ui/folderview/folderpeekcontroller.cpp" line="178"/>
+        <source>Could not display the selected image.</source>
+        <translation>无法显示所选图像。</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabBar</name>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="452"/>
+        <source>Folder tabs</source>
+        <translation>文件夹标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="543"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="544"/>
+        <source>All tabs</source>
+        <translation>所有标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="563"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="564"/>
+        <source>Scroll tabs left</source>
+        <translation>向左滚动标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="829"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="833"/>
+        <source>Close tab</source>
+        <translation>关闭标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="920"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="921"/>
+        <source>Scroll tabs right</source>
+        <translation>向右滚动标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="930"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="931"/>
+        <source>New tab</source>
+        <translation>新建标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1308"/>
+        <source>Open in new tab</source>
+        <translation>在新标签页中打开</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1323"/>
+        <source>Copy here</source>
+        <translation>复制到此处</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1335"/>
+        <source>Move here</source>
+        <translation>移动到此处</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1347"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1377"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1387"/>
+        <source>Close other tabs</source>
+        <translation>关闭其他标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1398"/>
+        <source>Close tabs to the left</source>
+        <translation>关闭左侧标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1409"/>
+        <source>Close tabs to the right</source>
+        <translation>关闭右侧标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1420"/>
+        <source>Duplicate tab</source>
+        <translation>复制标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1429"/>
+        <source>Copy folder path</source>
+        <translation>复制文件夹路径</translation>
+    </message>
+</context>
+<context>
     <name>FolderView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="121"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="201"/>
         <source>Toggle side panel</source>
         <translation>切换侧边栏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="155"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="242"/>
         <source>Go up</source>
         <translation>向上</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="237"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
         <source>Batch convert</source>
         <translation>批量转换</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="252"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
         <source>Grid size</source>
         <translation>网格大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>A - Z</source>
         <translation>A - Z</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Z - A</source>
         <translation>Z - A</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size</source>
         <translation>大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size (desc)</source>
         <translation>大小 (降序)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Oldest</source>
         <translation>最旧</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="66"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="99"/>
         <source>Newest</source>
         <translation>最新</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="318"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="410"/>
         <source>Folder icon sorting</source>
         <translation>文件夹图标排序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="327"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="419"/>
         <source>Sort folders and images</source>
         <translation>对文件夹和图像进行排序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="435"/>
         <source>Filter by file format</source>
         <translation>按文件格式筛选</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="360"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="455"/>
         <source>Name filter</source>
         <translation>名称筛选</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="381"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="476"/>
         <source>Filter folders and images by name</source>
         <translation>按名称筛选文件夹和图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="390"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
         <source>Masonry view</source>
         <translation>瀑布流视图</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="398"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="493"/>
         <source>Viewer</source>
         <translation>查看器</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="406"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="503"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="414"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="513"/>
         <source>Quit Wynpix</source>
         <translation>退出 Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="546"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="549"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="564"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="567"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="586"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="589"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="668"/>
+        <source>Folder is unavailable</source>
+        <translation>文件夹不可用</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="695"/>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="704"/>
+        <source>Close tab</source>
+        <translation>关闭标签页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="895"/>
+        <source>Copy here</source>
+        <translation>复制到此处</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="906"/>
+        <source>Move here</source>
+        <translation>移动到此处</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="917"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
@@ -2438,22 +2956,17 @@ Staged copy:
         <translation>文件系统</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="146"/>
-        <source>Home</source>
-        <translation>主页</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="232"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="311"/>
         <source>Select directory</source>
         <translation>选择目录</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="204"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="293"/>
         <source>1 image selected</source>
         <translation>已选择 1 张图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="205"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="294"/>
         <source>%1 images selected</source>
         <translation>已选择 %1 张图像</translation>
     </message>
@@ -2471,34 +2984,39 @@ Staged copy:
         <translation>定制比例</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="5"/>
+        <location filename="../../utils/formatgroups.cpp" line="33"/>
         <source>Common</source>
         <translation>常见</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="17"/>
+        <location filename="../../utils/formatgroups.cpp" line="45"/>
         <source>Specialized</source>
         <translation>专业</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="42"/>
+        <location filename="../../utils/formatgroups.cpp" line="70"/>
         <source>Vector / Design</source>
         <translation>矢量 / 设计</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="50"/>
+        <location filename="../../utils/formatgroups.cpp" line="78"/>
         <source>Documents / Archives</source>
         <translation>文档 / 压缩包</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="60"/>
+        <location filename="../../utils/formatgroups.cpp" line="88"/>
         <source>Other</source>
         <translation>其他</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="63"/>
+        <location filename="../../utils/formatgroups.cpp" line="91"/>
         <source>Fonts</source>
         <translation>字体</translation>
+    </message>
+    <message>
+        <location filename="../../utils/formatgroups.cpp" line="92"/>
+        <source>Video</source>
+        <translation>视频</translation>
     </message>
 </context>
 <context>
@@ -2658,72 +3176,72 @@ Staged copy:
         <translation>没有文件被打开.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="43"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="44"/>
         <source>End of directory</source>
         <translation>目录已到末尾</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="41"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="42"/>
         <source>Start of directory</source>
         <translation>目录已到起始</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="52"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="53"/>
         <source>Sorting: By Name</source>
         <translation>排序: 按名称</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="54"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="55"/>
         <source>Sorting: By Name (desc.)</source>
         <translation>排序: 按名称 (降序)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="56"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="57"/>
         <source>Sorting: By Time</source>
         <translation>排序: 按修改时间</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="58"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="59"/>
         <source>Sorting: By Time (desc.)</source>
         <translation>排序: 按修改时间 (降序)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="60"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="61"/>
         <source>Sorting: By File Size</source>
         <translation>排序: 按文件大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="62"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="63"/>
         <source>Sorting: By File Size (desc.)</source>
         <translation>排序: 按文件大小 (降序)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="71"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
         <source>Folder Thumbnails: By Name</source>
         <translation>文件夹缩略图：按名称</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="73"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
         <source>Folder Thumbnails: By Name (desc.)</source>
         <translation>文件夹缩略图：按名称（降序）</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="75"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
         <source>Folder Thumbnails: Oldest</source>
         <translation>文件夹缩略图：最早</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="77"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
         <source>Folder Thumbnails: Newest</source>
         <translation>文件夹缩略图：最新</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="79"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
         <source>Folder Thumbnails: By File Size</source>
         <translation>文件夹缩略图：按大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="81"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
         <source>Folder Thumbnails: By File Size (desc.)</source>
         <translation>文件夹缩略图：按大小（降序）</translation>
     </message>
@@ -2744,28 +3262,34 @@ Staged copy:
 <context>
     <name>PageNavigationOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="98"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="115"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="99"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="116"/>
         <source>First page</source>
         <translation>第一页</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="134"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="150"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="135"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="151"/>
         <source>Previous page</source>
         <translation>上一页</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="169"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="185"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="170"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="186"/>
         <source>Next page</source>
         <translation>下一页</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="204"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="220"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="205"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="221"/>
         <source>Last page</source>
         <translation>最后一页</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="288"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="305"/>
+        <source>Page overview</source>
+        <translation>页面概览</translation>
     </message>
 </context>
 <context>
@@ -2859,170 +3383,170 @@ Staged copy:
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="392"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
         <source>Make</source>
         <translation>相机制造商</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
         <source>Model</source>
         <translation>相机型号</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="404"/>
         <source>Date/Time</source>
         <translation>拍摄日期</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source>ExposureTime</source>
         <translation>曝光时间</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source> sec</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="418"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="422"/>
         <source>F Number</source>
         <translation>光圈值</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="423"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
         <source>ISO Speed ratings</source>
         <translation>ISO速度</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="431"/>
         <source>Flash</source>
         <translation>闪光灯</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source>Focal Length</source>
         <translation>焦距</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source> mm</source>
         <translation> 毫米</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="441"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="445"/>
         <source>UserComment</source>
         <translation>注释</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="482"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="32"/>
         <source>Checkpoint</source>
         <translation>Checkpoint</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="484"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="34"/>
         <source>CLIP</source>
         <translation>CLIP</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="486"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="36"/>
         <source>VAE</source>
         <translation>VAE</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="488"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="38"/>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="490"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="40"/>
         <source>Scheduler</source>
         <translation>Scheduler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="491"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="41"/>
         <source>Seed</source>
         <translation>Seed</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="492"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="42"/>
         <source>CFG</source>
         <translation>CFG</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="493"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="43"/>
         <source>Denoise</source>
         <translation>Denoise</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="494"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="44"/>
         <source>Steps</source>
         <translation>Steps</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="496"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="46"/>
         <source>LoRA</source>
         <translation>LoRA</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="498"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="48"/>
         <source>Prompt</source>
         <translation>Prompt</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="266"/>
+        <location filename="../../utils/fileoperations.cpp" line="267"/>
         <source>Operation completed succesfully.</source>
         <translatorcomment>操作成功完成.</translatorcomment>
         <translation>操作成功完成。</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="268"/>
+        <location filename="../../utils/fileoperations.cpp" line="269"/>
         <source>Destination file exists.</source>
         <translation>目标文件已经存在.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="270"/>
+        <location filename="../../utils/fileoperations.cpp" line="271"/>
         <source>Destination directory exists.</source>
         <translation>目标目录已经存在.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="272"/>
+        <location filename="../../utils/fileoperations.cpp" line="273"/>
         <source>Source file is not writable.</source>
         <translation>源文件不可写.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="274"/>
+        <location filename="../../utils/fileoperations.cpp" line="275"/>
         <source>Destination is not writable.</source>
         <translation>目标位置不可写.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="276"/>
+        <location filename="../../utils/fileoperations.cpp" line="277"/>
         <source>Source file does not exist.</source>
         <translation>源文件不存在.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="278"/>
+        <location filename="../../utils/fileoperations.cpp" line="279"/>
         <source>Destination does not exist.</source>
         <translation>目标位置不存在.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="280"/>
+        <location filename="../../utils/fileoperations.cpp" line="281"/>
         <source>Directory is not empty.</source>
         <translation>目录不为空.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="282"/>
+        <location filename="../../utils/fileoperations.cpp" line="283"/>
         <source>Nothing to do.</source>
         <translation>没什么可做的.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="284"/>
+        <location filename="../../utils/fileoperations.cpp" line="285"/>
         <source>Other error.</source>
         <translation>其它错误.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="495"/>
+        <location filename="../../utils/fileoperations.cpp" line="484"/>
         <source>Rename failed: %1 (Error %2)</source>
         <translation>重命名失败: %1 (错误 %2)</translation>
     </message>
@@ -3370,7 +3894,7 @@ Staged copy:
         <translation>其他</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="15"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="16"/>
         <source>Advanced</source>
         <translation>高级</translation>
     </message>
@@ -3387,10 +3911,10 @@ Staged copy:
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
         <source>Show taskbar in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>全屏时显示任务栏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="44"/>
         <source>Start in folder view by default</source>
         <translation>默认在文件夹视图中启动</translation>
     </message>
@@ -3410,23 +3934,38 @@ Staged copy:
         <translation>图像匹配:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
         <source>1:1</source>
         <translation>1:1</translation>
     </message>
     <message>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="74"/>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="119"/>
         <source>Top</source>
         <translation>顶部</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <source>Always ask</source>
+        <translation>始终询问</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <source>Move</source>
+        <translation>移动</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
         <source>Center</source>
         <translation>中间</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
         <source>At cursor</source>
         <translation>光标处</translation>
     </message>
@@ -3481,7 +4020,7 @@ Staged copy:
         <translation>扩展</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
         <source>Files &amp; folders</source>
         <translation>文件和文件夹</translation>
     </message>
@@ -3516,27 +4055,32 @@ Staged copy:
         <translation>最新</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="120"/>
         <source>Default sorting mode:</source>
         <translation>标准排序模式:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="126"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <source>Drag &amp; drop action:</source>
+        <translation>拖放操作：</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="153"/>
         <source>Slideshow</source>
         <translation>幻灯片</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="173"/>
         <source>Loop slideshow</source>
         <translation>循环幻灯片放映</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="159"/>
         <source>Switch interval:</source>
         <translation>切换间隔:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="168"/>
         <source>ms</source>
         <translation>毫秒</translation>
     </message>
@@ -3551,7 +4095,7 @@ Staged copy:
         <translation>全屏信息栏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="64"/>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>自动</translation>
@@ -3578,12 +4122,12 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="29"/>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="110"/>
         <source>Requires application restart</source>
         <translation>需要重启应用程序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
         <source>User interface</source>
         <translation>用户界面</translation>
     </message>
@@ -3598,17 +4142,17 @@ Staged copy:
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="96"/>
         <source>Automatic window resize</source>
         <translation>自动调整窗口大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="101"/>
         <source>Match displayed content</source>
         <translation>匹配显示内容</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="90"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
         <source>Screen area limit for auto resize:</source>
         <translation>自动调整大小的屏幕区域限制：</translation>
     </message>
@@ -3638,12 +4182,12 @@ Staged copy:
         <translation>到达末尾后：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
         <source>Apply sorting to folders</source>
         <translation>对文件夹应用排序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="119"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
         <source>Show hidden files</source>
         <translation>显示隐藏文件</translation>
     </message>
@@ -3703,12 +4247,12 @@ Staged copy:
         <translation>主题</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
         <source>Dark</source>
         <translation>深黑</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
         <source>Light</source>
         <translation>光亮</translation>
     </message>
@@ -3721,6 +4265,11 @@ Staged copy:
         <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="85"/>
         <source>Use black for background and thumbnail bar</source>
         <translation>背景和缩略图栏使用黑色</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="90"/>
+        <source>Show opaque background in fullscreen</source>
+        <translation>全屏时显示不透明背景</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsUpscalePage.qml" line="16"/>
@@ -3768,7 +4317,7 @@ Staged copy:
         <translation>缩放过滤器:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="129"/>
         <source>Bilinear</source>
         <translation>双线性</translation>
     </message>
@@ -3793,17 +4342,17 @@ Staged copy:
         <translation>缩放倍数:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="183"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="192"/>
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="193"/>
         <source>Touchpad</source>
         <translation>触摸板</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="195"/>
         <source>Touchpad &amp; Mouse Wheel</source>
         <translation>触摸板与鼠标中键</translation>
     </message>
@@ -3869,32 +4418,32 @@ Staged copy:
         <translation>如果鼠标滚动遇到问题请禁用此项</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="21"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="22"/>
         <source>Use preloader (recommended)</source>
         <translation>使用预加载程序 (推荐)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="31"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="32"/>
         <source>Load adjacent images in background</source>
         <translation>在后台加载相邻的图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="157"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="158"/>
         <source>JPEG save quality:</source>
         <translation>JPEG 保存质量:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="138"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="139"/>
         <source>Dynamically unload items to save memory</source>
         <translation>动态卸载图像以节省内存</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="34"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="35"/>
         <source>Thumbnailer thread count:</source>
         <translation>创建略缩图的线程数:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="53"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="54"/>
         <source>Thumbnail cache resolution:</source>
         <translation>缩略图缓存分辨率:</translation>
     </message>
@@ -3924,42 +4473,42 @@ Staged copy:
         <translation>预览图大小：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="133"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="134"/>
         <source>Unload off-screen thumbnails</source>
         <translation>卸载屏幕外的缩略图</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="143"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="144"/>
         <source>Saving</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="147"/>
         <source>Show save overlay when editing images</source>
         <translation>在编辑图像时显示保存覆盖</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="151"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="152"/>
         <source>Skip save overlay for rotate/flip only</source>
         <translation>仅在旋转/翻转时跳过保存覆盖</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="42"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="43"/>
         <source>Use thumbnail cache (recommended)</source>
         <translation>使用缩略图缓存 (推荐)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="202"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="203"/>
         <source>Memory allocation limit per image, MB:</source>
         <translation>单张图片最大内存分配限制 (MB)：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
         <source>Turn this off if you are using a touchpad with libinput driver.</source>
         <translation>如果使用带libinput驱动程序的触摸板,请关闭此选项.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
         <source>Smooth thumbnail scrolling</source>
         <translation>开启缩略图平滑滚动</translation>
     </message>
@@ -3999,38 +4548,58 @@ Staged copy:
         <translation>此外，您还可以为脚本分配快捷键（在“控制”部分）。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="26"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="27"/>
         <source>Preload the next/previous image.
 Results in a much faster image switching (at the expense of wasting more RAM).</source>
         <translation>预加载下一张/上一张图片。
 这会使图片切换更加迅速（以消耗更多内存为代价）。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="69"/>
         <source>Automatically match tile resolution (1:1) up to 2048 px, using the slider value as the minimum</source>
         <translation>将滑块值作为最小值，自动匹配图块分辨率 (1:1)，最高 2048 px</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="128"/>
         <source>Paths to folders that should not be cached, separated by &apos;;&apos;.
 Example: %1</source>
         <translation>不进行缓存 of 文件夹路径（用分号“;”分隔）。
 例如：%1</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="184"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="185"/>
         <source>Confirm moving to trash</source>
         <translation>删除到回收站时需确认</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="189"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="190"/>
         <source>Confirm file delete (!)</source>
         <translation>确认删除文件 (!)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="194"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="195"/>
         <source>Allow multiple instances</source>
         <translation>允许多个实例</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="220"/>
+        <source>Video</source>
+        <translation>视频</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="225"/>
+        <source>Show video files</source>
+        <translation>显示视频文件</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="237"/>
+        <source>Video player:</source>
+        <translation>视频播放器：</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="244"/>
+        <source>System default</source>
+        <translation>系统默认</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsDialog.qml" line="241"/>
@@ -4048,7 +4617,7 @@ Example: %1</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="287"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
         <source>Settings — </source>
         <translation>设置 — </translation>
     </message>
@@ -4058,27 +4627,27 @@ Example: %1</source>
         <translation>主题模式:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
         <source>System Default (Auto)</source>
         <translation>系统默认 (自动)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="96"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="102"/>
         <source>Text rendering:</source>
         <translation>文本渲染:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="185"/>
         <source>Native</source>
         <translation>原生</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
         <source>Curve</source>
         <translation>曲线</translation>
     </message>
@@ -4090,17 +4659,17 @@ Example: %1</source>
         <translation>重点色</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="128"/>
         <source>Nearest</source>
         <translation>最近邻</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="122"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="130"/>
         <source>FidelityFX-CAS (GPU)</source>
         <translation>FidelityFX-CAS (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="123"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="131"/>
         <source>Smart sharpen (GPU)</source>
         <translation>智能锐化 (GPU)</translation>
     </message>
@@ -4115,12 +4684,12 @@ Example: %1</source>
         <translation>对比度:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="165"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="166"/>
         <source>Modern formats quality (WebP, JXL, AVIF):</source>
         <translation>现代格式质量 (WebP, JXL, AVIF)：</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="173"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="174"/>
         <source>PNG compression level:</source>
         <translation>PNG 压缩级别：</translation>
     </message>
@@ -4140,49 +4709,54 @@ Example: %1</source>
         <translation>显示器配置文件:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="125"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="133"/>
         <source>Magic Kernel Sharp 2021 (GPU)</source>
         <translation>Magic Kernel Sharp 2021 (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="134"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
         <source>System / Auto (Recommended)</source>
         <translation>系统 / 自动 (推荐)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="135"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="143"/>
         <source>sRGB</source>
         <translation>sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="136"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="144"/>
         <source>Display P3</source>
         <translation>Display P3</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="137"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="145"/>
         <source>Adobe RGB</source>
         <translation>Adobe RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="138"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="146"/>
         <source>Rec. 2020</source>
         <translation>Rec. 2020</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="139"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="147"/>
         <source>ProPhoto RGB</source>
         <translation>ProPhoto RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="140"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
         <source>Linear sRGB</source>
         <translation>线性 sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
         <source>Custom Profile (.icc/.icm)...</source>
         <translation>自定义配置文件 (.icc/.icm)...</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="178"/>
+        <source>Black</source>
+        <translation>纯黑</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="306"/>
@@ -4190,19 +4764,30 @@ Example: %1</source>
         <translation>配置文件:</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="263"/>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="314"/>
         <source>Browse...</source>
         <translation>浏览...</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="313"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
         <source>Select Monitor Color Profile</source>
         <translation>选择显示器色彩配置文件</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="321"/>
         <source>Color Profiles (*.icc *.icm)</source>
         <translation>色彩配置文件 (*.icc *.icm)</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="325"/>
+        <source>Select Video Player</source>
+        <translation>选择视频播放器</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="329"/>
+        <source>Executables (*.exe *.bat *.cmd)</source>
+        <translation>可执行文件 (*.exe *.bat *.cmd)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="321"/>
@@ -4220,22 +4805,22 @@ Example: %1</source>
         <translation>色调映射算子:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="156"/>
         <source>ITU-R BT.2408 (Recommended)</source>
         <translation>ITU-R BT.2408 (推荐)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="149"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="157"/>
         <source>Reinhard-Jodie</source>
         <translation>Reinhard-Jodie</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
         <source>ACES Filmic</source>
         <translation>ACES Filmic</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="151"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
         <source>Hable (Uncharted 2)</source>
         <translation>Hable (Uncharted 2)</translation>
     </message>
@@ -4245,22 +4830,22 @@ Example: %1</source>
         <translation>目标白电平:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="166"/>
         <source>203 nits (ITU-R BT.2408 Default)</source>
         <translation>203 尼特 (ITU-R BT.2408 默认)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
         <source>100 nits (Standard sRGB)</source>
         <translation>100 尼特 (标准 sRGB)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="160"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
         <source>80 nits (Dim Environment)</source>
         <translation>80 尼特 (较暗环境)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="161"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
         <source>300 nits (Bright Room)</source>
         <translation>300 尼特 (明亮房间)</translation>
     </message>
@@ -4295,58 +4880,59 @@ Example: %1</source>
         <translation>最大</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="93"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="94"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="95"/>
         <source>Unlimited</source>
         <translation>无限制</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="46"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
         <source>Enable standby mode on close</source>
         <translation>关闭时启用待机模式</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
         <source>Keeps the application running in the background when closed. Subsequent launches will be instant.</source>
         <translation>关闭时使应用程序在后台运行。后续启动将是瞬时的。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="61"/>
         <source>Remember last opened folder</source>
         <translation>记住上次打开的文件夹</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="110"/>
         <source>Fit to window</source>
         <translation>适应窗口</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
         <source>Fit to width</source>
         <translation>适应宽度</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="105"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
         <source>Fit to height</source>
         <translation>适应高度</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="82"/>
         <source>Thumbnail cache size limit:</source>
         <translation>缩略图缓存大小限制</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="105"/>
         <source>Current cache size:</source>
         <translation>当前缓存大小:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="110"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="111"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="269"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="116"/>
         <source>Exclude paths from caching (separated by semicolon &apos;;&apos;):</source>
         <translation>从缓存中排除以下路径（用分号“;”分隔）：</translation>
     </message>
@@ -4356,7 +4942,7 @@ Example: %1</source>
         <translation>使用 Upscayl</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="295"/>
         <source>This is a fast and easy to use image viewer
 
 **Github page:** [https://github.com/hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix)
@@ -4382,6 +4968,19 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
         <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="36"/>
         <source>Script: %1</source>
         <translation>脚本：%1</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneralPage</name>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <source>Hide tab bar when only one tab is open</source>
+        <translation>仅打开一个标签页时隐藏标签栏</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="88"/>
+        <source>Open new tabs in background</source>
+        <translation>在后台打开新标签页</translation>
     </message>
 </context>
 <context>
@@ -4479,44 +5078,67 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
     </message>
 </context>
 <context>
+    <name>VideoLauncher</name>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="22"/>
+        <source>Video file path is empty.</source>
+        <translation>视频文件路径为空。</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="41"/>
+        <source>Failed to open video with the system default player (error %1).</source>
+        <translation>无法使用系统默认播放器打开视频（错误 %1）。</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="53"/>
+        <source>Video player not found: %1</source>
+        <translation>未找到视频播放器：%1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="60"/>
+        <source>Failed to launch video player: %1</source>
+        <translation>无法启动视频播放器：%1</translation>
+    </message>
+</context>
+<context>
     <name>WallpaperController</name>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="267"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="322"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>设为壁纸: 无法获取图像</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="274"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="329"/>
         <source>Set wallpaper: screen not found</source>
         <translation>设为壁纸: 未找到屏幕</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="296"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="351"/>
         <source>Setting wallpaper...</source>
         <translation>正在设置壁纸...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="333"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="388"/>
         <source>Set wallpaper: invalid monitor size</source>
         <translation>设为壁纸: 显示器尺寸无效</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="375"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="430"/>
         <source>Set wallpaper: cropping failed</source>
         <translation>设为壁纸: 裁剪失败</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="391"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="446"/>
         <source>AI upscaling...</source>
         <translation>AI 放大中...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="440"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="495"/>
         <source>Set wallpaper: scaling failed</source>
         <translation>设为壁纸: 缩放失败</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="447"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="502"/>
         <source>Set wallpaper: failed to save PNG</source>
         <translation>设为壁纸: 无法保存 PNG</translation>
     </message>
@@ -4524,32 +5146,32 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
 <context>
     <name>main</name>
     <message>
-        <location filename="../../main.cpp" line="151"/>
+        <location filename="../../main.cpp" line="152"/>
         <source>File or directory path.</source>
         <translation>文件或目录所在路径.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="154"/>
+        <location filename="../../main.cpp" line="155"/>
         <source>Generate all thumbnails for directory.</source>
         <translation>为该目录下的所有文件生成略缩图.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="156"/>
+        <location filename="../../main.cpp" line="157"/>
         <source>directory-path</source>
         <translation>目录所在路径</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="158"/>
+        <location filename="../../main.cpp" line="159"/>
         <source>Thumbnail size. Current size is used if not specified.</source>
         <translation>缩略图大小. 如果未指定, 则使用当前大小.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="160"/>
+        <location filename="../../main.cpp" line="161"/>
         <source>thumbnail-size</source>
         <translation>略缩图大小</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="162"/>
+        <location filename="../../main.cpp" line="163"/>
         <source>Show build options.</source>
         <translation>显示编译选项.</translation>
     </message>

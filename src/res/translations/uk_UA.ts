@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Toggle fullscreen</source>
         <translation>Перемкнути повноекранний режим</translation>
     </message>
@@ -188,47 +188,47 @@
         <translation>Видалити назавжди</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="154"/>
+        <location filename="../../utils/actions.cpp" line="155"/>
         <source>Quick copy</source>
         <translation>Швидке копіювання</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="155"/>
+        <location filename="../../utils/actions.cpp" line="156"/>
         <source>Quick move</source>
         <translation>Швидке переміщення</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="156"/>
+        <location filename="../../utils/actions.cpp" line="157"/>
         <source>First image</source>
         <translation>Перше зображення</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="157"/>
+        <location filename="../../utils/actions.cpp" line="158"/>
         <source>Last image</source>
         <translation>Останнє зображення</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="158"/>
+        <location filename="../../utils/actions.cpp" line="159"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="159"/>
+        <location filename="../../utils/actions.cpp" line="160"/>
         <source>Exit fullscreen or quit</source>
         <translation>Вийти з повноекранного режиму або закрити</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="160"/>
+        <location filename="../../utils/actions.cpp" line="161"/>
         <source>Quit</source>
         <translation>Вихід</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="161"/>
+        <location filename="../../utils/actions.cpp" line="162"/>
         <source>Flip horizontal</source>
         <translation>Віддзеркалити горизонтально</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="162"/>
+        <location filename="../../utils/actions.cpp" line="163"/>
         <source>Flip vertical</source>
         <translation>Віддзеркалити вертикально</translation>
     </message>
@@ -258,272 +258,362 @@
         <translation>Прокрутити зображення праворуч</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="163"/>
+        <location filename="../../utils/actions.cpp" line="154"/>
+        <source>Undo delete</source>
+        <translation>Скасувати видалення</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="164"/>
         <source>Go to folder view</source>
         <translation>Перейти до режиму галереї</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="164"/>
+        <location filename="../../utils/actions.cpp" line="165"/>
         <source>Go to image view</source>
         <translation>Перейти до режиму перегляду</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="165"/>
+        <location filename="../../utils/actions.cpp" line="166"/>
         <source>Toggle folder/image view</source>
         <translation>Перемкнути режим галереї/перегляду</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="166"/>
+        <location filename="../../utils/actions.cpp" line="167"/>
         <source>Move to trash</source>
         <translation>Перемістити до кошика</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="167"/>
+        <location filename="../../utils/actions.cpp" line="168"/>
         <source>Reload image</source>
         <translation>Перезавантажити зображення</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="168"/>
+        <location filename="../../utils/actions.cpp" line="169"/>
         <source>Copy image to clipboard</source>
         <translation>Копіювати зображення в буфер обміну</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="169"/>
+        <location filename="../../utils/actions.cpp" line="170"/>
         <source>Copy file path</source>
         <translation>Копіювати шлях до файлу</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="170"/>
+        <location filename="../../utils/actions.cpp" line="171"/>
         <source>Copy visible area to clipboard</source>
         <translation>Копіювати видиму область у буфер обміну</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="171"/>
+        <location filename="../../utils/actions.cpp" line="172"/>
         <source>Rename</source>
         <translation>Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="172"/>
+        <location filename="../../utils/actions.cpp" line="173"/>
         <source>Context menu</source>
         <translation>Контекстне меню</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="173"/>
+        <location filename="../../utils/actions.cpp" line="174"/>
         <source>Toggle transparency grid</source>
         <translation>Перемкнути сітку прозорості</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="174"/>
+        <location filename="../../utils/actions.cpp" line="175"/>
         <source>Sort by name</source>
         <translation>Сортувати за назвою</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="175"/>
+        <location filename="../../utils/actions.cpp" line="176"/>
         <source>Sort by date</source>
         <translation>Сортувати за датою</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="176"/>
+        <location filename="../../utils/actions.cpp" line="177"/>
         <source>Sort by size</source>
         <translation>Сортувати за розміром</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="177"/>
+        <location filename="../../utils/actions.cpp" line="178"/>
         <source>Toggle image info</source>
         <translation>Перемкнути інформацію про зображення</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="178"/>
+        <location filename="../../utils/actions.cpp" line="179"/>
         <source>Toggle shuffle</source>
         <translation>Перемкнути випадковий порядок</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="179"/>
+        <location filename="../../utils/actions.cpp" line="180"/>
         <source>Toggle scaling filter</source>
         <translation>Перемкнути фільтр масштабування</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="180"/>
+        <location filename="../../utils/actions.cpp" line="181"/>
         <source>Next scaling filter</source>
         <translation>Наступний фільтр масштабування</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="181"/>
+        <location filename="../../utils/actions.cpp" line="182"/>
         <source>Toggle slideshow</source>
         <translation>Перемкнути слайд-шоу</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="182"/>
+        <location filename="../../utils/actions.cpp" line="183"/>
         <source>Show in folder</source>
         <translation>Показати в теці</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="183"/>
+        <location filename="../../utils/actions.cpp" line="184"/>
         <source>Parent folder</source>
         <translation>Батьківська тека</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="184"/>
+        <location filename="../../utils/actions.cpp" line="185"/>
         <source>Discard edits</source>
         <translation>Скасувати зміни</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="185"/>
+        <location filename="../../utils/actions.cpp" line="186"/>
         <source>Next folder</source>
         <translation>Наступна тека</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="186"/>
+        <location filename="../../utils/actions.cpp" line="187"/>
         <source>Previous folder</source>
         <translation>Попередня тека</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="187"/>
+        <location filename="../../utils/actions.cpp" line="188"/>
         <source>Lock zoom</source>
         <translation>Зафіксувати масштаб</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="188"/>
+        <location filename="../../utils/actions.cpp" line="189"/>
         <source>Lock view</source>
         <translation>Зафіксувати вигляд</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="189"/>
+        <location filename="../../utils/actions.cpp" line="190"/>
         <source>Print</source>
         <translation>Друк</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="190"/>
+        <location filename="../../utils/actions.cpp" line="191"/>
         <source>Toggle fullscreen info bar</source>
         <translation>Перемкнути інфопанель у повноекранному режимі</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="191"/>
+        <location filename="../../utils/actions.cpp" line="192"/>
+        <source>Paste</source>
+        <translation>Вставити</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="193"/>
         <source>Open from clipboard</source>
         <translation>Відкрити з буфера обміну</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="192"/>
+        <location filename="../../utils/actions.cpp" line="194"/>
         <source>Panorama mode</source>
         <translation>Панорамний режим</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="193"/>
+        <location filename="../../utils/actions.cpp" line="195"/>
         <source>Color adjustments</source>
         <translation>Корекція кольорів</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="194"/>
+        <location filename="../../utils/actions.cpp" line="196"/>
         <source>CAS settings</source>
         <translation>Налаштування CAS</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="195"/>
+        <location filename="../../utils/actions.cpp" line="197"/>
         <source>New folder</source>
         <translation>Нова тека</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="196"/>
+        <location filename="../../utils/actions.cpp" line="198"/>
         <source>Next page</source>
         <translation>Наступна сторінка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="197"/>
+        <location filename="../../utils/actions.cpp" line="199"/>
         <source>Previous page</source>
         <translation>Попередня сторінка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="198"/>
+        <location filename="../../utils/actions.cpp" line="200"/>
         <source>First page</source>
         <translation>Перша сторінка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="199"/>
+        <location filename="../../utils/actions.cpp" line="201"/>
         <source>Last page</source>
         <translation>Остання сторінка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="200"/>
+        <location filename="../../utils/actions.cpp" line="202"/>
+        <source>Page overview</source>
+        <translation>Огляд сторінок</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="203"/>
         <source>Toggle AI upscale</source>
         <translation>Перемкнути масштабування ШІ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="201"/>
+        <location filename="../../utils/actions.cpp" line="204"/>
         <source>Next AI upscale model</source>
         <translation>Наступна модель масштабування ШІ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="202"/>
+        <location filename="../../utils/actions.cpp" line="205"/>
         <source>Toggle HDR tone mapping</source>
         <translation>Перемкнути тональну компресію HDR</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="203"/>
+        <location filename="../../utils/actions.cpp" line="206"/>
         <source>Name filter</source>
         <translation>Фільтр за назвою</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="204"/>
+        <location filename="../../utils/actions.cpp" line="207"/>
         <source>Toggle masonry view</source>
         <translation>Перемкнути плитковий вигляд</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="205"/>
+        <location filename="../../utils/actions.cpp" line="208"/>
         <source>Open selected</source>
         <translation>Відкрити виділене</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="206"/>
+        <location filename="../../utils/actions.cpp" line="209"/>
+        <source>Quick preview</source>
+        <translation>Швидкий перегляд</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Select all</source>
         <translation>Виділити все</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="207"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="208"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Forward</source>
         <translation>Вперед</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
+        <source>New tab</source>
+        <translation>Нова вкладка</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="214"/>
+        <source>Close tab</source>
+        <translation>Закрити вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="215"/>
+        <source>Next tab</source>
+        <translation>Наступна вкладка</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="216"/>
+        <source>Previous tab</source>
+        <translation>Попередня вкладка</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="217"/>
+        <source>Switch to tab 1</source>
+        <translation>Перемкнутися на вкладку 1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="218"/>
+        <source>Switch to tab 2</source>
+        <translation>Перемкнутися на вкладку 2</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="219"/>
+        <source>Switch to tab 3</source>
+        <translation>Перемкнутися на вкладку 3</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="220"/>
+        <source>Switch to tab 4</source>
+        <translation>Перемкнутися на вкладку 4</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="221"/>
+        <source>Switch to tab 5</source>
+        <translation>Перемкнутися на вкладку 5</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="222"/>
+        <source>Switch to tab 6</source>
+        <translation>Перемкнутися на вкладку 6</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="223"/>
+        <source>Switch to tab 7</source>
+        <translation>Перемкнутися на вкладку 7</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="224"/>
+        <source>Switch to tab 8</source>
+        <translation>Перемкнутися на вкладку 8</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="225"/>
+        <source>Switch to last tab</source>
+        <translation>Перемкнутися на останню вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="227"/>
+        <source>Cut selected items</source>
+        <translation>Вирізати вибрані елементи</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Move selection left</source>
         <translation>Перемістити виділення ліворуч</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection right</source>
         <translation>Перемістити виділення праворуч</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection up</source>
         <translation>Перемістити виділення вгору</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection down</source>
         <translation>Перемістити виділення вниз</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection a page up</source>
         <translation>Перемістити виділення на сторінку вгору</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page down</source>
         <translation>Перемістити виділення на сторінку вниз</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>First item</source>
         <translation>Перший елемент</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>Last item</source>
         <translation>Останній елемент</translation>
     </message>
@@ -598,6 +688,14 @@
         <location filename="../../gui/quick/ui/AnimationPlaybackOverlay.qml" line="489"/>
         <source>Preserve playback settings across images</source>
         <translation>Зберігати налаштування відтворення між зображеннями</translation>
+    </message>
+</context>
+<context>
+    <name>AppFolderPeekLoader</name>
+    <message>
+        <location filename="../../gui/quick/adapters/appfolderpeekloader.cpp" line="57"/>
+        <source>Could not open &quot;%1&quot;.</source>
+        <translation>Не вдалося відкрити «%1».</translation>
     </message>
 </context>
 <context>
@@ -1199,6 +1297,124 @@ Total files: %3</source>
     </message>
 </context>
 <context>
+    <name>ClipboardController</name>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="109"/>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File copied</source>
+        <translation>Файл скопійовано</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="161"/>
+        <source>%n item(s) cut</source>
+        <translation>
+            <numerusform>Вирізано %n елемент</numerusform>
+            <numerusform>Вирізано %n елементи</numerusform>
+            <numerusform>Вирізано %n елементів</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="162"/>
+        <source>%n item(s) copied</source>
+        <translation>
+            <numerusform>Скопійовано %n елемент</numerusform>
+            <numerusform>Скопійовано %n елементи</numerusform>
+            <numerusform>Скопійовано %n елементів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder cut</source>
+        <translation>Папку вирізано</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="165"/>
+        <source>Folder copied</source>
+        <translation>Папку скопійовано</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="167"/>
+        <source>%n folder(s) cut</source>
+        <translation>
+            <numerusform>Вирізано %n папку</numerusform>
+            <numerusform>Вирізано %n папки</numerusform>
+            <numerusform>Вирізано %n папок</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="168"/>
+        <source>%n folder(s) copied</source>
+        <translation>
+            <numerusform>Скопійовано %n папку</numerusform>
+            <numerusform>Скопійовано %n папки</numerusform>
+            <numerusform>Скопійовано %n папок</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="170"/>
+        <source>File cut</source>
+        <translation>Файл вирізано</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="172"/>
+        <source>%n file(s) cut</source>
+        <translation>
+            <numerusform>Вирізано %n файл</numerusform>
+            <numerusform>Вирізано %n файли</numerusform>
+            <numerusform>Вирізано %n файлів</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="173"/>
+        <source>%n file(s) copied</source>
+        <translation>
+            <numerusform>Скопійовано %n файл</numerusform>
+            <numerusform>Скопійовано %n файли</numerusform>
+            <numerusform>Скопійовано %n файлів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="192"/>
+        <source>Only local files and images can be pasted</source>
+        <translation>Вставляти можна лише локальні файли та зображення</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="235"/>
+        <source>No destination folder is open</source>
+        <translation>Папку призначення не відкрито</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="243"/>
+        <source>Destination folder does not exist</source>
+        <translation>Папки призначення не існує</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="248"/>
+        <source>Destination folder is not writable</source>
+        <translation>Немає прав на запис у папку призначення</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="267"/>
+        <source>Selected items are already in this folder</source>
+        <translation>Вибрані елементи вже містяться в цій папці</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="289"/>
+        <source>Clipboard does not contain a valid image</source>
+        <translation>Буфер обміну не містить коректного зображення</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="301"/>
+        <source>Could not generate a unique file name</source>
+        <translation>Не вдалося створити унікальну назву файлу</translation>
+    </message>
+    <message>
+        <location filename="../../components/clipboard/clipboardcontroller.cpp" line="322"/>
+        <source>Saved clipboard image as %1</source>
+        <translation>Зображення з буфера обміну збережено як %1</translation>
+    </message>
+</context>
+<context>
     <name>ColorAdjustmentsOverlay</name>
     <message>
         <location filename="../../gui/quick/ui/ColorAdjustmentsOverlay.qml" line="41"/>
@@ -1292,147 +1508,157 @@ Total files: %3</source>
 <context>
     <name>ContextMenu</name>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="92"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="95"/>
         <source>Rename</source>
         <translation>Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="96"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
         <source>Print</source>
         <translation>Друк</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="75"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="76"/>
         <source>Quick copy</source>
         <translation>Шв. копіювання</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="77"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="78"/>
         <source>Quick move</source>
         <translation>Шв. переміщення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="99"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <source>Undo delete</source>
+        <translation>Скасувати видалення</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="105"/>
         <source>Move to trash</source>
         <translation>Помістити в корзину</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="66"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="67"/>
         <source>Color adjustments</source>
         <translation>Налаштування кольору</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="36"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="37"/>
         <source>Fit to window</source>
         <translation>За розміром вікна</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="38"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="39"/>
         <source>Fit to width</source>
         <translation>За шириною</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="40"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="41"/>
         <source>Fit to height</source>
         <translation>За висотою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="42"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="43"/>
         <source>Original size</source>
         <translation>Початковий розмір</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="44"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="45"/>
         <source>Zoom in</source>
         <translation>Збільшити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="46"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="47"/>
         <source>Zoom out</source>
         <translation>Зменшити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="51"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="52"/>
         <source>Rotate left</source>
         <translation>Повернути ліворуч</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="53"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="54"/>
         <source>Rotate right</source>
         <translation>Повернути праворуч</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="55"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="56"/>
         <source>Flip vertical</source>
         <translation>Віддзеркалити вертикально</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="57"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="58"/>
         <source>Flip horizontal</source>
         <translation>Віддзеркалити горизонтально</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="59"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="60"/>
         <source>Crop</source>
         <translation>Обрізати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="61"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="62"/>
         <source>Resize</source>
         <translation>Змінити розмір</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="68"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="69"/>
         <source>Panorama mode</source>
         <translation>Панорамний режим</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="70"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="71"/>
         <source>AI Upscale</source>
         <translation>ШІ-масштабування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="72"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="73"/>
         <source>CAS Settings</source>
         <translation>Налаштування CAS</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="79"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="80"/>
         <source>Folder View</source>
         <translation>Перегляд теки</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="83"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="84"/>
         <source>Image info</source>
         <translation>Інформація про зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="86"/>
+        <source>Fullscreen mode</source>
+        <translation>Повноекранний режим</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="91"/>
         <source>More</source>
         <translation>Більше</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="94"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="97"/>
         <source>Set as wallpaper</source>
         <translation>Встановити як шпалери</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="85"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="88"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="90"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="93"/>
         <source>Open with...</source>
         <translation>Відкрити в...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="81"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="82"/>
         <source>Show in folder</source>
         <translation>Показати в теці</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="102"/>
+        <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="108"/>
         <source>Delete permanently</source>
         <translation>Видалити назавжди</translation>
     </message>
@@ -1445,27 +1671,17 @@ Total files: %3</source>
 <context>
     <name>ControlsOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="75"/>
-        <source>Folder view</source>
-        <translation>Галерея</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="86"/>
-        <source>Settings</source>
-        <translation>Налаштування</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="96"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="87"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="107"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="100"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="97"/>
+        <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
         <source>Exit</source>
         <translation>Вихід</translation>
     </message>
@@ -1492,288 +1708,326 @@ Total files: %3</source>
 <context>
     <name>Core</name>
     <message>
-        <location filename="../../core.cpp" line="780"/>
+        <location filename="../../core.cpp" line="957"/>
         <source>Updated: </source>
         <translation>Оновлено: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="787"/>
+        <location filename="../../core.cpp" line="964"/>
         <source>Welcome to </source>
         <translation>Ласкаво просимо до </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="788"/>
+        <location filename="../../core.cpp" line="965"/>
         <source> version </source>
         <translation> версія </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="806"/>
+        <location filename="../../core.cpp" line="983"/>
         <source>Shuffle mode: OFF</source>
         <translation>Режим перемішування: Вимкнено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="809"/>
+        <location filename="../../core.cpp" line="986"/>
         <source>Shuffle mode: ON</source>
         <translation>Режим перемішування: Увімкнено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="818"/>
+        <location filename="../../core.cpp" line="995"/>
         <source>Slideshow: OFF</source>
         <translation>Слайд-шоу: Вимкнено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="822"/>
+        <location filename="../../core.cpp" line="999"/>
         <source>Slideshow: ON</source>
         <translation>Слайд-шоу: Увімкнено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Delete </source>
         <translation>Видалити </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders permanently?</source>
         <translation> папок назавжди?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files permanently?</source>
         <translation> файлів назавжди?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items permanently?</source>
         <translation> елементів остаточно?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Delete permanently</source>
         <translation>Видалити остаточно</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1071"/>
+        <location filename="../../core.cpp" line="1415"/>
         <source>File removed</source>
         <translation>Файл видалено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Removed: </source>
         <translation>Видалено: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1081"/>
+        <location filename="../../core.cpp" line="1427"/>
         <source> files</source>
         <translation> файлів</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1030"/>
+        <location filename="../../core.cpp" line="1346"/>
         <source>Move </source>
         <translation>Помістити </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1039"/>
+        <location filename="../../core.cpp" line="1355"/>
         <source> items to trash?</source>
         <translation> елементів до кошику?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1048"/>
+        <location filename="../../core.cpp" line="1364"/>
         <source>Move to trash</source>
         <translation>Помістити в кошик</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1067"/>
+        <location filename="../../core.cpp" line="1411"/>
         <source>Folder moved to trash</source>
         <translation>Папку поміщено в кошик</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1070"/>
+        <location filename="../../core.cpp" line="1414"/>
         <source>Moved to trash</source>
         <translation>Переміщено в кошик</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1076"/>
+        <location filename="../../core.cpp" line="1421"/>
         <source>Moved to trash: </source>
         <translation>Переміщено в кошик: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1171"/>
-        <source>File copied</source>
-        <translation>Файл скопійовано</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1178"/>
+        <location filename="../../core.cpp" line="1549"/>
         <source>Path copied</source>
         <translation>Шлях скопійовано</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
-        <location filename="../../core.cpp" line="1477"/>
-        <location filename="../../core.cpp" line="1500"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>File exists</source>
         <translation>Файл існує</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1293"/>
+        <location filename="../../core.cpp" line="1671"/>
         <source>Overwrite file?</source>
         <translation>Перезаписати файл?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Add folder</source>
         <translation>Додати папку</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1385"/>
+        <location filename="../../core.cpp" line="1813"/>
         <source>Folder name:</source>
         <translation>Назва папки:</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1392"/>
+        <location filename="../../core.cpp" line="1820"/>
         <source>Folder already exists</source>
         <translation>Папка вже існує</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1401"/>
+        <location filename="../../core.cpp" line="1829"/>
         <source>Failed to create folder</source>
         <translation>Не вдалося створити папку</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1475"/>
+        <location filename="../../core.cpp" line="1981"/>
         <source>File moved.</source>
         <translation>Файл переміщено.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1478"/>
-        <location filename="../../core.cpp" line="1501"/>
-        <source>Destination file exists. Overwrite?</source>
-        <translation>Файл існує. Перезаписати?</translation>
-    </message>
-    <message>
-        <location filename="../../core.cpp" line="1498"/>
+        <location filename="../../core.cpp" line="2018"/>
         <source>File copied.</source>
         <translation>Файл скопійовано.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1666"/>
+        <location filename="../../core.cpp" line="2193"/>
         <source>Perform action &quot;</source>
         <translation>Виконати дію &quot;</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1667"/>
+        <location filename="../../core.cpp" line="2194"/>
         <source>Changes will be saved immediately.</source>
         <translation>Зміни будуть збережені негайно.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1732"/>
+        <location filename="../../core.cpp" line="2259"/>
         <source>Flip horizontal</source>
         <translation>Перевернути горизонтально</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1737"/>
+        <location filename="../../core.cpp" line="2264"/>
         <source>Flip vertical</source>
         <translation>Перевернути вертикально</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1742"/>
+        <location filename="../../core.cpp" line="2269"/>
         <source>Rotate</source>
         <translation>Повернути</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1723"/>
+        <location filename="../../core.cpp" line="2250"/>
         <source>Resize</source>
         <translation>Змінити розмір</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1873"/>
+        <location filename="../../core.cpp" line="2400"/>
         <source>AI resize finished, but the image has changed.</source>
         <translation>Масштабування ШІ завершено, але зображення змінилося.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1894"/>
-        <location filename="../../core.cpp" line="1905"/>
+        <location filename="../../core.cpp" line="2421"/>
+        <location filename="../../core.cpp" line="2432"/>
         <source>Crop</source>
         <translation>Обрізати</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1995"/>
+        <location filename="../../core.cpp" line="2524"/>
         <source>File saved</source>
         <translation>Файл збережено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="158"/>
+        <location filename="../../core.cpp" line="242"/>
         <source>Could not save file</source>
         <translation>Не вдалос зберегти файл</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="145"/>
+        <location filename="../../core.cpp" line="229"/>
         <source>Could not save file: the destination could not be replaced (Windows error %1)</source>
         <translation>Не вдалося зберегти файл: неможливо замінити файл призначення (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="150"/>
+        <location filename="../../core.cpp" line="234"/>
         <source>Could not save file: automatic recovery failed (Windows error %1)</source>
         <translation>Не вдалося зберегти файл: збій автоматичного відновлення (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2084"/>
-        <location filename="../../core.cpp" line="2090"/>
+        <location filename="../../core.cpp" line="2614"/>
+        <location filename="../../core.cpp" line="2620"/>
         <source>Set wallpaper: file not supported</source>
         <translation>Встановлення шпалер: файл не підтримується</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2114"/>
-        <location filename="../../core.cpp" line="2123"/>
+        <location filename="../../core.cpp" line="2645"/>
+        <location filename="../../core.cpp" line="2654"/>
         <source>Could not open image</source>
         <translation>Не вдалося відкрити зображення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2118"/>
+        <location filename="../../core.cpp" line="2649"/>
         <source>Can only print static images</source>
         <translation>Можливий друк лише статичних зображень</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="315"/>
+        <location filename="../../core.cpp" line="399"/>
         <source>AI Upscaling...</source>
         <translation>Масштабування ШІ...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="63"/>
+        <location filename="../../core.cpp" line="72"/>
         <source>Set wallpaper: failed to create application data directory</source>
         <translation>Встановлення шпалер: не вдалося створити папку даних програми</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="66"/>
+        <location filename="../../core.cpp" line="75"/>
         <source>Set wallpaper: failed to open desktop settings (Windows error %1)</source>
         <translation>Встановлення шпалер: не вдалося відкрити параметри робочого столу (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="71"/>
+        <location filename="../../core.cpp" line="80"/>
         <source>Set wallpaper: failed to write wallpaper style (Windows error %1)</source>
         <translation>Встановлення шпалер: не вдалося записати стиль шпалер (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="76"/>
+        <location filename="../../core.cpp" line="85"/>
         <source>Set wallpaper: failed to write wallpaper tiling (Windows error %1)</source>
         <translation>Встановлення шпалер: не вдалося записати режим мозаїки шпалер (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="81"/>
+        <location filename="../../core.cpp" line="90"/>
         <source>Set wallpaper: failed to close desktop settings (Windows error %1)</source>
         <translation>Встановлення шпалер: не вдалося закрити параметри робочого столу (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="86"/>
+        <location filename="../../core.cpp" line="95"/>
         <source>Set wallpaper: Windows wallpaper update failed (Windows error %1)</source>
         <translation>Встановлення шпалер: не вдалося оновити шпалери Windows (помилка Windows %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="94"/>
+        <location filename="../../core.cpp" line="103"/>
         <source>Set wallpaper: unknown error</source>
         <translation>Встановлення шпалер: невідома помилка</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="100"/>
+        <location filename="../../core.cpp" line="124"/>
+        <source>Restored to %1</source>
+        <translation>Відновлено в %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="125"/>
+        <source>Restored %1 items to %2</source>
+        <translation>Відновлено елементів: %1 → %2</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="132"/>
+        <source>Restored from trash</source>
+        <translation>Відновлено з кошика</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="155"/>
+        <source>Restored: %1</source>
+        <translation>Відновлено: %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="143"/>
+        <source>Already exists</source>
+        <translation>Уже існує</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="147"/>
+        <source>Missing from trash</source>
+        <translation>Відсутнє в кошику</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="150"/>
+        <source>Failed to restore</source>
+        <translation>Не вдалося відновити</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="159"/>
+        <source>Already exists: %1</source>
+        <translation>Уже існує: %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="163"/>
+        <source>Missing from trash: %1</source>
+        <translation>Відсутнє в кошику: %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="167"/>
+        <source>Failed: %1</source>
+        <translation>Помилок: %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="184"/>
         <source>Could not save file. Recovery files were retained:
 Original backup:
 %1
@@ -1788,174 +2042,184 @@ Staged copy:
 %2</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="109"/>
+        <location filename="../../core.cpp" line="193"/>
         <source>Could not save file. A staged recovery copy was retained at:
 %1</source>
         <translation>Не вдалося зберегти файл. Проміжну копію для відновлення збережено в:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="116"/>
+        <location filename="../../core.cpp" line="200"/>
         <source>Could not save file. A recovery backup was retained at:
 %1</source>
         <translation>Не вдалося зберегти файл. Резервну копію для відновлення збережено в:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="124"/>
+        <location filename="../../core.cpp" line="208"/>
         <source>Could not save file: the image is invalid</source>
         <translation>Не вдалося зберегти файл: зображення недійсне</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="127"/>
+        <location filename="../../core.cpp" line="211"/>
         <source>Could not save file: the destination path is invalid</source>
         <translation>Не вдалося зберегти файл: недійсний шлях призначення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="130"/>
+        <location filename="../../core.cpp" line="214"/>
         <source>Could not save file: the source is unavailable</source>
         <translation>Не вдалося зберегти файл: джерело недоступне</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="133"/>
+        <location filename="../../core.cpp" line="217"/>
         <source>Could not save file: a temporary file could not be created</source>
         <translation>Не вдалося зберегти файл: неможливо створити тимчасовий файл</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="136"/>
+        <location filename="../../core.cpp" line="220"/>
         <source>Could not save file: the image could not be encoded</source>
         <translation>Не вдалося зберегти файл: неможливо закодувати зображення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="139"/>
+        <location filename="../../core.cpp" line="223"/>
         <source>Could not save file: the temporary file could not be written</source>
         <translation>Не вдалося зберегти файл: неможливо записати тимчасовий файл</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="142"/>
+        <location filename="../../core.cpp" line="226"/>
         <source>Could not save file: the file copy failed</source>
         <translation>Не вдалося зберегти файл: збій копіювання файлу</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="162"/>
+        <location filename="../../core.cpp" line="246"/>
         <source>File saved, but a backup could not be removed:
 %1</source>
         <translation>Файл збережено, але не вдалося видалити резервну копію:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="170"/>
+        <location filename="../../core.cpp" line="254"/>
         <source>Could not prepare image transfer: the image is unavailable</source>
         <translation>Не вдалося підготувати передавання зображення: зображення недоступне</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="173"/>
+        <location filename="../../core.cpp" line="257"/>
         <source>Could not prepare image transfer: the source path is unavailable</source>
         <translation>Не вдалося підготувати передавання зображення: шлях до джерела недоступний</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="177"/>
+        <location filename="../../core.cpp" line="261"/>
         <source>Could not prepare image transfer: temporary storage is unavailable</source>
         <translation>Не вдалося підготувати передавання зображення: тимчасове сховище недоступне</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="181"/>
+        <location filename="../../core.cpp" line="265"/>
         <source>Could not prepare image transfer: the temporary directory could not be created</source>
         <translation>Не вдалося підготувати передавання зображення: неможливо створити тимчасову папку</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="186"/>
+        <location filename="../../core.cpp" line="270"/>
         <source>Could not prepare image transfer: the temporary file could not be created</source>
         <translation>Не вдалося підготувати передавання зображення: неможливо створити тимчасовий файл</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="191"/>
+        <location filename="../../core.cpp" line="275"/>
         <source>Could not prepare image transfer: the image could not be encoded</source>
         <translation>Не вдалося підготувати передавання зображення: неможливо закодувати зображення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="194"/>
+        <location filename="../../core.cpp" line="278"/>
         <source>Could not prepare image transfer: the temporary file could not be written</source>
         <translation>Не вдалося підготувати передавання зображення: неможливо записати тимчасовий файл</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="202"/>
+        <location filename="../../core.cpp" line="286"/>
         <source>Could not prepare image transfer</source>
         <translation>Не вдалося підготувати передавання зображення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="282"/>
+        <location filename="../../core.cpp" line="366"/>
         <source>Failed to clean up temporary image-transfer data: %1</source>
         <translation>Не вдалося очистити тимчасові дані передавання зображення: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="310"/>
+        <location filename="../../core.cpp" line="394"/>
         <source>Set wallpaper: failed to clean up wallpaper file: %1</source>
         <translation>Встановлення шпалер: не вдалося видалити файл шпалер: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="433"/>
-        <location filename="../../core.cpp" line="1442"/>
+        <location filename="../../core.cpp" line="587"/>
+        <location filename="../../core.cpp" line="1882"/>
         <source>Failed to clear thumbnail cache</source>
         <translation>Не вдалося очистити кеш ескізів</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1044"/>
+        <location filename="../../core.cpp" line="1360"/>
         <source>Delete folder permanently?</source>
         <translation>Видалити папку назавжди?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Delete file permanently?</source>
         <translation>Видалити файл назавжди?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1068"/>
+        <location filename="../../core.cpp" line="1401"/>
+        <source>Undo</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1412"/>
         <source>Folder removed</source>
         <translation>Папку видалено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1079"/>
+        <location filename="../../core.cpp" line="1425"/>
         <source> folders</source>
         <translation> папок</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1083"/>
+        <location filename="../../core.cpp" line="1429"/>
         <source> items</source>
         <translation> елементів</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1033"/>
+        <location filename="../../core.cpp" line="3484"/>
+        <source>Could not load folder: %1</source>
+        <translation>Не вдалося завантажити папку: %1</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1349"/>
         <source> folders to trash?</source>
         <translation> папок у кошик?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1036"/>
+        <location filename="../../core.cpp" line="1352"/>
         <source> files to trash?</source>
         <translation> файлів у кошик?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1043"/>
+        <location filename="../../core.cpp" line="1359"/>
         <source>Move folder to trash?</source>
         <translation>Помістити папку в кошик?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1046"/>
+        <location filename="../../core.cpp" line="1362"/>
         <source>Move file to trash?</source>
         <translation>Помістити файл у кошик?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1424"/>
+        <location filename="../../core.cpp" line="1852"/>
         <source>Moving: %1 (%2)</source>
         <translation>Переміщення: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1425"/>
+        <location filename="../../core.cpp" line="1853"/>
         <source>Copying: %1 (%2)</source>
         <translation>Копіювання: %1 (%2)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1434"/>
+        <location filename="../../core.cpp" line="1868"/>
         <source>Moved %n file(s)</source>
         <translation>
             <numerusform>Переміщено %n файл</numerusform>
@@ -1964,7 +2228,7 @@ Staged copy:
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1435"/>
+        <location filename="../../core.cpp" line="1869"/>
         <source>Copied %n file(s)</source>
         <translation>
             <numerusform>Скопійовано %n файл</numerusform>
@@ -1972,108 +2236,145 @@ Staged copy:
             <numerusform>Скопійовано %n файлів</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1874"/>
+        <source>Moved %n folder(s)</source>
+        <translation>
+            <numerusform>Переміщено %n папку</numerusform>
+            <numerusform>Переміщено %n папки</numerusform>
+            <numerusform>Переміщено %n папок</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="1875"/>
+        <source>Copied %n folder(s)</source>
+        <translation>
+            <numerusform>Скопійовано %n папку</numerusform>
+            <numerusform>Скопійовано %n папки</numerusform>
+            <numerusform>Скопійовано %n папок</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../../core.cpp" line="1680"/>
-        <location filename="../../core.cpp" line="1808"/>
+        <location filename="../../core.cpp" line="1963"/>
+        <location filename="../../core.cpp" line="1989"/>
+        <location filename="../../core.cpp" line="2004"/>
+        <location filename="../../core.cpp" line="2022"/>
+        <source>Already in target folder</source>
+        <translation>Уже в цільовій папці</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1983"/>
+        <source>File moved as &quot;%1&quot;.</source>
+        <translation>Файл переміщено як «%1».</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2020"/>
+        <source>File copied as &quot;%1&quot;.</source>
+        <translation>Файл скопійовано як «%1».</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2335"/>
         <source>%1 failed: the image could not be edited.</source>
         <translation>%1: помилка, не вдалося змінити зображення.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1757"/>
-        <location filename="../../core.cpp" line="1782"/>
+        <location filename="../../core.cpp" line="2284"/>
+        <location filename="../../core.cpp" line="2309"/>
         <source>AI resize is already running.</source>
         <translation>Масштабування ШІ вже запущено.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1766"/>
+        <location filename="../../core.cpp" line="2293"/>
         <source>AI resize supports one image at a time.</source>
         <translation>Масштабування ШІ підтримує лише одне зображення за раз.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1788"/>
-        <location filename="../../core.cpp" line="1794"/>
+        <location filename="../../core.cpp" line="2315"/>
+        <location filename="../../core.cpp" line="2321"/>
         <source>Could not resize image.</source>
         <translation>Не вдалося змінити розмір зображення.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1829"/>
+        <location filename="../../core.cpp" line="2356"/>
         <source>AI resizing...</source>
         <translation>Масштабування ШІ...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1860"/>
+        <location filename="../../core.cpp" line="2387"/>
         <source>AI resize failed.</source>
         <translation>Помилка масштабування ШІ.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1865"/>
+        <location filename="../../core.cpp" line="2392"/>
         <source>AI resize finished, but the image is no longer in the list.</source>
         <translation>Масштабування ШІ завершено, але зображення більше немає в списку.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1883"/>
+        <location filename="../../core.cpp" line="2410"/>
         <source>AI resize finished.</source>
         <translation>Масштабування ШІ завершено.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1885"/>
+        <location filename="../../core.cpp" line="2412"/>
         <source>AI resize finished for %1.</source>
         <translation>Масштабування ШІ для %1 завершено.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1931"/>
+        <location filename="../../core.cpp" line="2459"/>
         <source>Could not adjust the image colors.</source>
         <translation>Не вдалося налаштувати кольори зображення.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2096"/>
+        <location filename="../../core.cpp" line="2626"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>Встановлення шпалер: не вдалося отримати зображення</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="298"/>
+        <location filename="../../core.cpp" line="382"/>
         <source>Wallpaper set</source>
         <translation>Шпалери встановлено</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2207"/>
+        <location filename="../../core.cpp" line="2744"/>
+        <location filename="../../core.cpp" line="2809"/>
         <source>Could not open path: </source>
         <translation>Не вдалося відкрити шлях: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2274"/>
+        <location filename="../../core.cpp" line="2853"/>
         <source>Could not load folder: </source>
         <translation>Не вдалося завантажити теку: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2369"/>
-        <location filename="../../core.cpp" line="2395"/>
+        <location filename="../../core.cpp" line="2949"/>
+        <location filename="../../core.cpp" line="2975"/>
         <source>Could not enumerate sibling folders: </source>
         <translation>Не вдалося отримати список сусідніх папок: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2524"/>
+        <location filename="../../core.cpp" line="3121"/>
         <source>End of directory.</source>
         <translation>Кінець директорії.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2558"/>
+        <location filename="../../core.cpp" line="3162"/>
         <source>Load failed: </source>
         <translation>Завантаження не вдалося: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2639"/>
-        <location filename="../../core.cpp" line="2646"/>
+        <location filename="../../core.cpp" line="3245"/>
+        <location filename="../../core.cpp" line="3252"/>
         <source>Error: could not load image.</source>
         <translation>Помилка: не вдалося завантажити зображення.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2663"/>
+        <location filename="../../core.cpp" line="3269"/>
         <source>HDR Profile</source>
         <translation>Профіль HDR</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2669"/>
+        <location filename="../../core.cpp" line="3275"/>
         <source>MaxCLL / MaxFALL</source>
         <translation>MaxCLL / MaxFALL</translation>
     </message>
@@ -2184,31 +2485,66 @@ Staged copy:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="812"/>
+        <location filename="../../components/directorypresenter.cpp" line="977"/>
         <source>Directory expansion failed: %1</source>
         <translation>Не вдалося розгорнути папку: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="856"/>
+        <location filename="../../components/directorypresenter.cpp" line="1021"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>Розгортання папок зупинено: виділення містить понад %1 підтримуваних файлів. Зменште виділення та спробуйте ще раз.</translation>
     </message>
 </context>
 <context>
+    <name>FileNameValidation</name>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="79"/>
+        <source>Enter a file name.</source>
+        <translation>Введіть назву файлу.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="81"/>
+        <source>Name cannot contain \ / : * ? &quot; &lt; &gt; | or control characters.</source>
+        <translation>Назва не може містити символи \ / : * ? &quot; &lt; &gt; | або керуючі символи.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="85"/>
+        <source>Name cannot end with a space or a period.</source>
+        <translation>Назва не може закінчуватися пробілом або крапкою.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/filenamevalidation.cpp" line="88"/>
+        <source>This name is reserved by Windows.</source>
+        <translation>Цю назву зарезервовано системою Windows.</translation>
+    </message>
+</context>
+<context>
     <name>FileOperationTask</name>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="225"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="237"/>
         <source>Cannot copy a directory into itself or a subdirectory of itself.</source>
         <translation>Не можна скопіювати папку в саму себе або в її підпапку.</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="289"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="387"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="252"/>
+        <source>Could not generate a unique copy name.</source>
+        <translation>Не вдалося створити унікальну назву копії.</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="304"/>
+        <source>Could not generate a unique directory copy name.</source>
+        <translation>Не вдалося створити унікальну назву копії папки.</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="334"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="342"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="452"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="460"/>
         <source>Could not create directory </source>
         <translation>Не вдалося створити папку </translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="320"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="381"/>
         <source>Cannot move a directory into itself or a subdirectory of itself.</source>
         <translation>Не можна перемістити папку в саму себе або в її підпапку.</translation>
     </message>
@@ -2216,220 +2552,418 @@ Staged copy:
 <context>
     <name>FileReplaceDialog</name>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="61"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="146"/>
+        <source>A file with the same name already exists in the destination.</source>
+        <translation>У папці призначення вже існує файл із такою назвою.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="159"/>
+        <source>Source</source>
+        <translation>Джерело</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="166"/>
+        <source>Existing</source>
+        <translation>Наявний</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="251"/>
         <source>Source:</source>
         <translation>Джерело:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="74"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="264"/>
         <source>&gt;&gt;&gt;</source>
         <translation>&gt;&gt;&gt;</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="78"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="268"/>
         <source>Destination:</source>
         <translation>Призначення:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="103"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="287"/>
+        <source>New name:</source>
+        <translation>Нова назва:</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="320"/>
         <source>Apply to all</source>
         <translation>Застосувати для всіх</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="122"/>
-        <source>Yes</source>
-        <translation>Так</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="330"/>
+        <source>Keep both</source>
+        <translation>Залишити обидва</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="128"/>
-        <source>No</source>
-        <translation>Ні</translation>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="338"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="346"/>
+        <source>Rename</source>
+        <translation>Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="132"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="354"/>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="362"/>
+        <source>Merge</source>
+        <translation>Об&apos;єднати</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="363"/>
+        <source>Replace</source>
+        <translation>Замінити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="371"/>
+        <source>Skip</source>
+        <translation>Пропустити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="377"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="29"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="47"/>
         <source>File already exists</source>
         <translation>Файл вже існує</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="55"/>
-        <source>Replace destination file?</source>
-        <translation>Замінити цільовий файл?</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="24"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="42"/>
         <source>Directory already exists</source>
         <translation>Папка вже існує</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="49"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="140"/>
         <source>Merge directories?</source>
         <translation>Об&apos;єднати папки?</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="27"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="45"/>
         <source>Destination already exists</source>
         <translation>Цільовий об&apos;єкт вже існує</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="53"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="144"/>
         <source>There is a file with that name. Replace?</source>
         <translation>Файл з таким ім&apos;ям вже існує. Замінити?</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="51"/>
+        <location filename="../../gui/quick/ui/FileReplaceDialog.qml" line="142"/>
         <source>There is a folder with that name. Replace?</source>
         <translation>Папка з таким ім&apos;ям вже існує. Замінити?</translation>
     </message>
 </context>
 <context>
+    <name>FileReplaceDialogModel</name>
+    <message>
+        <location filename="../../gui/quick/ui/dialogs/filereplacedialogmodel.cpp" line="208"/>
+        <source>A file or folder with this name already exists.</source>
+        <translation>Файл або папку з такою назвою вже існує.</translation>
+    </message>
+</context>
+<context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="362"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="412"/>
         <source>Rename</source>
         <translation>Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="337"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="382"/>
         <source>Open only selected</source>
         <translation>Відкрити тільки виділені</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="366"/>
+        <source>Open in new tab</source>
+        <translation>Відкрити в новій вкладці</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="374"/>
+        <source>Open in player</source>
+        <translation>Відкрити в плеєрі</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="390"/>
         <source>Add to Batch Converter</source>
         <translation>Додати до пакетного конвертера</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="349"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
         <source>Add folder</source>
         <translation>Додати папку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="355"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="405"/>
         <source>Show in folder</source>
         <translation>Показати в папці</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="369"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="420"/>
+        <source>Undo delete (%1)</source>
+        <translation>Скасувати видалення (%1)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <source>Undo delete</source>
+        <translation>Скасувати видалення</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
         <source>Move to trash</source>
         <translation>Помістити в корзину</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="438"/>
         <source>Delete permanently</source>
         <translation>Видалити назавжди</translation>
     </message>
 </context>
 <context>
+    <name>FolderPeekController</name>
+    <message>
+        <location filename="../../gui/quick/ui/folderview/folderpeekcontroller.cpp" line="178"/>
+        <source>Could not display the selected image.</source>
+        <translation>Не вдалося відобразити вибране зображення.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTabBar</name>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="452"/>
+        <source>Folder tabs</source>
+        <translation>Вкладки папок</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="543"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="544"/>
+        <source>All tabs</source>
+        <translation>Усі вкладки</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="563"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="564"/>
+        <source>Scroll tabs left</source>
+        <translation>Прокрутити вкладки ліворуч</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="829"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="833"/>
+        <source>Close tab</source>
+        <translation>Закрити вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="920"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="921"/>
+        <source>Scroll tabs right</source>
+        <translation>Прокрутити вкладки праворуч</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="930"/>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="931"/>
+        <source>New tab</source>
+        <translation>Нова вкладка</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1308"/>
+        <source>Open in new tab</source>
+        <translation>Відкрити в новій вкладці</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1323"/>
+        <source>Copy here</source>
+        <translation>Копіювати сюди</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1335"/>
+        <source>Move here</source>
+        <translation>Перемістити сюди</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1347"/>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1377"/>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1387"/>
+        <source>Close other tabs</source>
+        <translation>Закрити інші вкладки</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1398"/>
+        <source>Close tabs to the left</source>
+        <translation>Закрити вкладки ліворуч</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1409"/>
+        <source>Close tabs to the right</source>
+        <translation>Закрити вкладки праворуч</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1420"/>
+        <source>Duplicate tab</source>
+        <translation>Дублювати вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderTabBar.qml" line="1429"/>
+        <source>Copy folder path</source>
+        <translation>Копіювати шлях до папки</translation>
+    </message>
+</context>
+<context>
     <name>FolderView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="121"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="201"/>
         <source>Toggle side panel</source>
         <translation>Приховати/показати бічну панель</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="155"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="242"/>
         <source>Go up</source>
         <translation>Вгору</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="237"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
         <source>Batch convert</source>
         <translation>Пакетне конвертування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="252"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
         <source>Grid size</source>
         <translation>Розмір сітки</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>A - Z</source>
         <translation>A - Z</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Z - A</source>
         <translation>Z - A</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size</source>
         <translation>Розмір</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Size (desc)</source>
         <translation>Розмір (зв.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="65"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Oldest</source>
         <translation>Найстаріші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="66"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="99"/>
         <source>Newest</source>
         <translation>Найновіші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="318"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="410"/>
         <source>Folder icon sorting</source>
         <translation>Сортування значків папок</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="327"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="419"/>
         <source>Sort folders and images</source>
         <translation>Сортувати папки та зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="435"/>
         <source>Filter by file format</source>
         <translation>Фільтр за форматом файлу</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="360"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="455"/>
         <source>Name filter</source>
         <translation>Фільтр за назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="381"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="476"/>
         <source>Filter folders and images by name</source>
         <translation>Фільтрувати папки та зображення за назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="390"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
         <source>Masonry view</source>
         <translation>Плитковий вигляд</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="398"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="493"/>
         <source>Viewer</source>
         <translation>Перегляд</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="406"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="503"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="414"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="513"/>
         <source>Quit Wynpix</source>
         <translation>Вийти з Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="470"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="546"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="549"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="479"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="564"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="567"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="586"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="589"/>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="668"/>
+        <source>Folder is unavailable</source>
+        <translation>Папка недоступна</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="695"/>
+        <source>Retry</source>
+        <translation>Повторити</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="704"/>
+        <source>Close tab</source>
+        <translation>Закрити вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="895"/>
+        <source>Copy here</source>
+        <translation>Копіювати сюди</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="906"/>
+        <source>Move here</source>
+        <translation>Перемістити сюди</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="917"/>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
@@ -2442,22 +2976,17 @@ Staged copy:
         <translation>Файлова система</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="146"/>
-        <source>Home</source>
-        <translation>Додому</translation>
-    </message>
-    <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="232"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="311"/>
         <source>Select directory</source>
         <translation>Вибрати папку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="204"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="293"/>
         <source>1 image selected</source>
         <translation>вибрано 1 зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="205"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="294"/>
         <source>%1 images selected</source>
         <translation>вибрано зображень: %1</translation>
     </message>
@@ -2475,34 +3004,39 @@ Staged copy:
         <translation>Користувацьке</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="5"/>
+        <location filename="../../utils/formatgroups.cpp" line="33"/>
         <source>Common</source>
         <translation>Загальні</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="17"/>
+        <location filename="../../utils/formatgroups.cpp" line="45"/>
         <source>Specialized</source>
         <translation>Спеціалізовані</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="42"/>
+        <location filename="../../utils/formatgroups.cpp" line="70"/>
         <source>Vector / Design</source>
         <translation>Векторні / Дизайн</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="50"/>
+        <location filename="../../utils/formatgroups.cpp" line="78"/>
         <source>Documents / Archives</source>
         <translation>Документи / Архіви</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="60"/>
+        <location filename="../../utils/formatgroups.cpp" line="88"/>
         <source>Other</source>
         <translation>Інше</translation>
     </message>
     <message>
-        <location filename="../../utils/formatgroups.cpp" line="63"/>
+        <location filename="../../utils/formatgroups.cpp" line="91"/>
         <source>Fonts</source>
         <translation>Шрифти</translation>
+    </message>
+    <message>
+        <location filename="../../utils/formatgroups.cpp" line="92"/>
+        <source>Video</source>
+        <translation>Відео</translation>
     </message>
 </context>
 <context>
@@ -2662,72 +3196,72 @@ Staged copy:
         <translation>Файл не відкрито.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="43"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="44"/>
         <source>End of directory</source>
         <translation>Кінець папки</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="41"/>
+        <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="42"/>
         <source>Start of directory</source>
         <translation>Початок папки</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="52"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="53"/>
         <source>Sorting: By Name</source>
         <translation>Сортування: За назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="54"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="55"/>
         <source>Sorting: By Name (desc.)</source>
         <translation>Сортування: За назвою (зворот.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="56"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="57"/>
         <source>Sorting: By Time</source>
         <translation>Сортування: За часом</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="58"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="59"/>
         <source>Sorting: By Time (desc.)</source>
         <translation>Сортування: За часом (зворот.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="60"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="61"/>
         <source>Sorting: By File Size</source>
         <translation>Сортування: За розміром</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="62"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="63"/>
         <source>Sorting: By File Size (desc.)</source>
         <translation>Сортування: За розміром (зворот.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="71"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
         <source>Folder Thumbnails: By Name</source>
         <translation>Ескізи тек: За назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="73"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
         <source>Folder Thumbnails: By Name (desc.)</source>
         <translation>Ескізи тек: За назвою (зв.)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="75"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
         <source>Folder Thumbnails: Oldest</source>
         <translation>Ескізи тек: Найстаріші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="77"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
         <source>Folder Thumbnails: Newest</source>
         <translation>Ескізи тек: Найновіші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="79"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
         <source>Folder Thumbnails: By File Size</source>
         <translation>Ескізи тек: За розміром файлу</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="81"/>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
         <source>Folder Thumbnails: By File Size (desc.)</source>
         <translation>Ескізи тек: За розміром файлу (зв.)</translation>
     </message>
@@ -2748,28 +3282,34 @@ Staged copy:
 <context>
     <name>PageNavigationOverlay</name>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="98"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="115"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="99"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="116"/>
         <source>First page</source>
         <translation>Перша сторінка</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="134"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="150"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="135"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="151"/>
         <source>Previous page</source>
         <translation>Попередня сторінка</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="169"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="185"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="170"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="186"/>
         <source>Next page</source>
         <translation>Наступна сторінка</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="204"/>
-        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="220"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="205"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="221"/>
         <source>Last page</source>
         <translation>Остання сторінка</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="288"/>
+        <location filename="../../gui/quick/ui/PageNavigationOverlay.qml" line="305"/>
+        <source>Page overview</source>
+        <translation>Огляд сторінок</translation>
     </message>
 </context>
 <context>
@@ -2863,169 +3403,169 @@ Staged copy:
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="392"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
         <source>Make</source>
         <translation>Виробник</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="396"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
         <source>Model</source>
         <translation>Модель</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="400"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="404"/>
         <source>Date/Time</source>
         <translation>Дата/Час</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source>ExposureTime</source>
         <translation>Час експозиції</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="407"/>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="410"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="411"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="414"/>
         <source> sec</source>
         <translation> сек</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="418"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="422"/>
         <source>F Number</source>
         <translation>F номер</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="423"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
         <source>ISO Speed ratings</source>
         <translation>Швидкість ISO</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="427"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="431"/>
         <source>Flash</source>
         <translation>Спалах</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source>Focal Length</source>
         <translation>Фокусна відстань</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="433"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="437"/>
         <source> mm</source>
         <translation> мм</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="441"/>
+        <location filename="../../sourcecontainers/documentinfo.cpp" line="445"/>
         <source>UserComment</source>
         <translation>Коментар</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="482"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="32"/>
         <source>Checkpoint</source>
         <translation>Checkpoint</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="484"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="34"/>
         <source>CLIP</source>
         <translation>CLIP</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="486"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="36"/>
         <source>VAE</source>
         <translation>VAE</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="488"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="38"/>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="490"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="40"/>
         <source>Scheduler</source>
         <translation>Scheduler</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="491"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="41"/>
         <source>Seed</source>
         <translation>Seed</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="492"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="42"/>
         <source>CFG</source>
         <translation>CFG</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="493"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="43"/>
         <source>Denoise</source>
         <translation>Denoise</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="494"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="44"/>
         <source>Steps</source>
         <translation>Steps</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="496"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="46"/>
         <source>LoRA</source>
         <translation>LoRA</translation>
     </message>
     <message>
-        <location filename="../../sourcecontainers/documentinfo.cpp" line="498"/>
+        <location filename="../../sourcecontainers/documentgenerationinfo.cpp" line="48"/>
         <source>Prompt</source>
         <translation>Prompt</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="266"/>
+        <location filename="../../utils/fileoperations.cpp" line="267"/>
         <source>Operation completed succesfully.</source>
         <translation>Операція виконана успішно.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="268"/>
+        <location filename="../../utils/fileoperations.cpp" line="269"/>
         <source>Destination file exists.</source>
         <translation>Файл призначення вже існує.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="270"/>
+        <location filename="../../utils/fileoperations.cpp" line="271"/>
         <source>Destination directory exists.</source>
         <translation>Директорія призначення вже існує.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="272"/>
+        <location filename="../../utils/fileoperations.cpp" line="273"/>
         <source>Source file is not writable.</source>
         <translation>Файл неможливий для запису.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="274"/>
+        <location filename="../../utils/fileoperations.cpp" line="275"/>
         <source>Destination is not writable.</source>
         <translation>Файл неможливий для запису.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="276"/>
+        <location filename="../../utils/fileoperations.cpp" line="277"/>
         <source>Source file does not exist.</source>
         <translation>Файл не існує.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="278"/>
+        <location filename="../../utils/fileoperations.cpp" line="279"/>
         <source>Destination does not exist.</source>
         <translation>Файл призначення не існує.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="280"/>
+        <location filename="../../utils/fileoperations.cpp" line="281"/>
         <source>Directory is not empty.</source>
         <translation>Директорія не порожня.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="282"/>
+        <location filename="../../utils/fileoperations.cpp" line="283"/>
         <source>Nothing to do.</source>
         <translation>Нічого робити.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="284"/>
+        <location filename="../../utils/fileoperations.cpp" line="285"/>
         <source>Other error.</source>
         <translation>Інша помилка.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="495"/>
+        <location filename="../../utils/fileoperations.cpp" line="484"/>
         <source>Rename failed: %1 (Error %2)</source>
         <translation>Помилка перейменування: %1 (Помилка %2)</translation>
     </message>
@@ -3373,7 +3913,7 @@ Staged copy:
         <translation>Інше</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="15"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="16"/>
         <source>Advanced</source>
         <translation>Продвинуті</translation>
     </message>
@@ -3390,10 +3930,10 @@ Staged copy:
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
         <source>Show taskbar in fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Показувати панель завдань у повноекранному режимі</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="39"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="44"/>
         <source>Start in folder view by default</source>
         <translation>Відкривати в галереї за замовчуванням</translation>
     </message>
@@ -3413,13 +3953,13 @@ Staged copy:
         <translation>Підігнати зображення:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
         <source>1:1</source>
         <translation>1:1</translation>
     </message>
     <message>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="74"/>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="119"/>
         <source>Top</source>
         <translation>Зверху</translation>
     </message>
@@ -3429,12 +3969,27 @@ Staged copy:
         <translation>Зупинитись</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="112"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <source>Always ask</source>
+        <translation>Завжди питати</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="104"/>
+        <source>Move</source>
+        <translation>Перемістити</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
         <source>Center</source>
         <translation>По центру</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
         <source>At cursor</source>
         <translation>На курсор</translation>
     </message>
@@ -3529,7 +4084,7 @@ Staged copy:
         <translation>Розмір превью:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
         <source>Files &amp; folders</source>
         <translation>Файли та папки</translation>
     </message>
@@ -3564,27 +4119,32 @@ Staged copy:
         <translation>Найновіші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="120"/>
         <source>Default sorting mode:</source>
         <translation>Сортування за замовчуванням:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="126"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <source>Drag &amp; drop action:</source>
+        <translation>Дія при перетягуванні:</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="153"/>
         <source>Slideshow</source>
         <translation>Слайд-шоу</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="173"/>
         <source>Loop slideshow</source>
         <translation>Зациклити слайд-шоу</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="132"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="159"/>
         <source>Switch interval:</source>
         <translation>Інтервал перемикання:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="168"/>
         <source>ms</source>
         <translation>мс</translation>
     </message>
@@ -3599,7 +4159,7 @@ Staged copy:
         <translation>Повноекранна панель з інфо</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="64"/>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>Авто</translation>
@@ -3611,12 +4171,12 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="29"/>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="110"/>
         <source>Requires application restart</source>
         <translation>Потребує перезапуск програми</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="63"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
         <source>User interface</source>
         <translation>Інтерфейс користувача</translation>
     </message>
@@ -3631,17 +4191,17 @@ Staged copy:
         <translation>Вимк</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="96"/>
         <source>Automatic window resize</source>
         <translation>Авто розмір вікна</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="101"/>
         <source>Match displayed content</source>
         <translation>Підігнати під розмір контенту</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="90"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="105"/>
         <source>Screen area limit for auto resize:</source>
         <translation>Обмеження щодо розміру екрана:</translation>
     </message>
@@ -3666,12 +4226,12 @@ Staged copy:
         <translation>При досягненні кінця теки:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="114"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
         <source>Apply sorting to folders</source>
         <translation>Застосовувати сортування до тек</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="119"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="146"/>
         <source>Show hidden files</source>
         <translation>Показувати приховані файли</translation>
     </message>
@@ -3731,12 +4291,12 @@ Staged copy:
         <translation>Тема</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
         <source>Dark</source>
         <translation>Темний</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
         <source>Light</source>
         <translation>Світлий</translation>
     </message>
@@ -3749,6 +4309,11 @@ Staged copy:
         <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="85"/>
         <source>Use black for background and thumbnail bar</source>
         <translation>Використовувати чорний для фону та панелі мініатюр</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="90"/>
+        <source>Show opaque background in fullscreen</source>
+        <translation>Непрозорий фон у повноекранному режимі</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsUpscalePage.qml" line="16"/>
@@ -3801,7 +4366,7 @@ Staged copy:
         <translation>Фільтр масштабування:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="121"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="129"/>
         <source>Bilinear</source>
         <translation>Білінійна</translation>
     </message>
@@ -3826,17 +4391,17 @@ Staged copy:
         <translation>Крок зуму:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="183"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="192"/>
         <source>None</source>
         <translation>Нічого</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="193"/>
         <source>Touchpad</source>
         <translation>Трекпад</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="195"/>
         <source>Touchpad &amp; Mouse Wheel</source>
         <translation>Трекпад &amp; колесо миші</translation>
     </message>
@@ -3902,34 +4467,34 @@ Staged copy:
         <translation>Вимкніть, якщо виникають проблеми з прокручуванням миші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="26"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="27"/>
         <source>Preload the next/previous image.
 Results in a much faster image switching (at the expense of wasting more RAM).</source>
         <translation>Попереднє завантаження наступного/попереднього зображення.
 Забезпечує набагато швидше перемикання зображень (ціною більшого використання RAM).</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="34"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="35"/>
         <source>Thumbnailer thread count:</source>
         <translation>Кількість потоків для генератора превью:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="53"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="54"/>
         <source>Thumbnail cache resolution:</source>
         <translation>Роздільна здатність кешу прев&apos;ю:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="21"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="22"/>
         <source>Use preloader (recommended)</source>
         <translation>Попереднє завантаження</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
         <source>Turn this off if you are using a touchpad with libinput driver.</source>
         <translation>Вимкніть цю опцію якщо ви використовуєте ОС Linux з драйверами libinput.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="73"/>
         <source>Smooth thumbnail scrolling</source>
         <translation>Увімкнути плавну прокрутку превью</translation>
     </message>
@@ -3969,74 +4534,94 @@ Results in a much faster image switching (at the expense of wasting more RAM).</
         <translation>Також ви можете призначити комбінації клавіш для скриптів (у розділі «Керування»).</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="31"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="32"/>
         <source>Load adjacent images in background</source>
         <translation>Завантажувати в фоні суміжні зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="68"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="69"/>
         <source>Automatically match tile resolution (1:1) up to 2048 px, using the slider value as the minimum</source>
         <translation>Автоматично підбирати роздільну здатність під розмір плитки (1:1) до 2048 px, використовуючи значення повзунка як мінімальне</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="128"/>
         <source>Paths to folders that should not be cached, separated by &apos;;&apos;.
 Example: %1</source>
         <translation>Шляхи до папок, які не потрібно кешувати, розділені &apos;;&apos;.
 Приклад: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="138"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="139"/>
         <source>Dynamically unload items to save memory</source>
         <translation>Динамічно вивантажувати елементи з пам&apos;яті</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="143"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="144"/>
         <source>Saving</source>
         <translation>Збереження</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="146"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="147"/>
         <source>Show save overlay when editing images</source>
         <translation>Показати оверлей збереження при редагуванні зображень</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="151"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="152"/>
         <source>Skip save overlay for rotate/flip only</source>
         <translation>Пропускати оверлей збереження лише при повороті/віддзеркаленні</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="133"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="220"/>
+        <source>Video</source>
+        <translation>Відео</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="225"/>
+        <source>Show video files</source>
+        <translation>Показувати відеофайли</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="237"/>
+        <source>Video player:</source>
+        <translation>Відеоплеєр:</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="244"/>
+        <source>System default</source>
+        <translation>За замовчуванням у системі</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="134"/>
         <source>Unload off-screen thumbnails</source>
         <translation>Вивантажувати превью поза кадром</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="189"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="190"/>
         <source>Confirm file delete (!)</source>
         <translation>Підтвердження для видалення файлів (!)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="194"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="195"/>
         <source>Allow multiple instances</source>
         <translation>Дозволити кілька екземплярів програми</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="202"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="203"/>
         <source>Memory allocation limit per image, MB:</source>
         <translation>Ліміт виділення пам&apos;яті на зображення, МБ:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="157"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="158"/>
         <source>JPEG save quality:</source>
         <translation>Якість JPEG при збереженні:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="42"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="43"/>
         <source>Use thumbnail cache (recommended)</source>
         <translation>Використовувати кеш превью (рекомендовано)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="184"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="185"/>
         <source>Confirm moving to trash</source>
         <translation>Підтвердження видалення у кошик</translation>
     </message>
@@ -4056,7 +4641,7 @@ Example: %1</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="287"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
         <source>Settings — </source>
         <translation>Налаштування — </translation>
     </message>
@@ -4066,27 +4651,27 @@ Example: %1</source>
         <translation>Режим теми:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
         <source>System Default (Auto)</source>
         <translation>Системна (авто)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="96"/>
+        <location filename="../../gui/quick/ui/SettingsThemePage.qml" line="102"/>
         <source>Text rendering:</source>
         <translation>Рендеринг тексту:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="185"/>
         <source>Native</source>
         <translation>Системний</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
         <source>Curve</source>
         <translation>Контурний</translation>
     </message>
@@ -4098,17 +4683,17 @@ Example: %1</source>
         <translation>Колір акценту</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="120"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="128"/>
         <source>Nearest</source>
         <translation>Найближчий сусід</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="122"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="130"/>
         <source>FidelityFX-CAS (GPU)</source>
         <translation>FidelityFX-CAS (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="123"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="131"/>
         <source>Smart sharpen (GPU)</source>
         <translation>Розумна різкість (GPU)</translation>
     </message>
@@ -4123,12 +4708,12 @@ Example: %1</source>
         <translation>Контраст:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="165"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="166"/>
         <source>Modern formats quality (WebP, JXL, AVIF):</source>
         <translation>Якість сучасних форматів (WebP, JXL, AVIF):</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="173"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="174"/>
         <source>PNG compression level:</source>
         <translation>Рівень стиснення PNG:</translation>
     </message>
@@ -4148,49 +4733,54 @@ Example: %1</source>
         <translation>Профіль монітора:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="125"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="133"/>
         <source>Magic Kernel Sharp 2021 (GPU)</source>
         <translation>Magic Kernel Sharp 2021 (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="134"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
         <source>System / Auto (Recommended)</source>
         <translation>Системний / Авто (рекомендовано)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="135"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="143"/>
         <source>sRGB</source>
         <translation>sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="136"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="144"/>
         <source>Display P3</source>
         <translation>Display P3</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="137"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="145"/>
         <source>Adobe RGB</source>
         <translation>Adobe RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="138"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="146"/>
         <source>Rec. 2020</source>
         <translation>Rec. 2020</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="139"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="147"/>
         <source>ProPhoto RGB</source>
         <translation>ProPhoto RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="140"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
         <source>Linear sRGB</source>
         <translation>Лінійний sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
         <source>Custom Profile (.icc/.icm)...</source>
         <translation>Власний профіль (.icc/.icm)...</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="178"/>
+        <source>Black</source>
+        <translation>Чорний</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="306"/>
@@ -4198,19 +4788,30 @@ Example: %1</source>
         <translation>Файл профілю:</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="263"/>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="314"/>
         <source>Browse...</source>
         <translation>Огляд...</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="313"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
         <source>Select Monitor Color Profile</source>
         <translation>Виберіть колірний профіль монітора</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="317"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="321"/>
         <source>Color Profiles (*.icc *.icm)</source>
         <translation>Колірні профілі (*.icc *.icm)</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="325"/>
+        <source>Select Video Player</source>
+        <translation>Виберіть відеоплеєр</translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="329"/>
+        <source>Executables (*.exe *.bat *.cmd)</source>
+        <translation>Виконувані файли (*.exe *.bat *.cmd)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="321"/>
@@ -4228,22 +4829,22 @@ Example: %1</source>
         <translation>Оператор тонального відображення:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="156"/>
         <source>ITU-R BT.2408 (Recommended)</source>
         <translation>ITU-R BT.2408 (рекомендовано)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="149"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="157"/>
         <source>Reinhard-Jodie</source>
         <translation>Reinhard-Jodie</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
         <source>ACES Filmic</source>
         <translation>ACES Filmic</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="151"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
         <source>Hable (Uncharted 2)</source>
         <translation>Hable (Uncharted 2)</translation>
     </message>
@@ -4253,22 +4854,22 @@ Example: %1</source>
         <translation>Цільовий рівень білого:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="166"/>
         <source>203 nits (ITU-R BT.2408 Default)</source>
         <translation>203 ніт (ITU-R BT.2408 за замовчуванням)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
         <source>100 nits (Standard sRGB)</source>
         <translation>100 ніт (стандартний sRGB)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="160"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
         <source>80 nits (Dim Environment)</source>
         <translation>80 ніт (тьмяне оточення)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="161"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
         <source>300 nits (Bright Room)</source>
         <translation>300 ніт (яскраве приміщення)</translation>
     </message>
@@ -4303,63 +4904,64 @@ Example: %1</source>
         <translation>Максимальне</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="93"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="94"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="95"/>
         <source>Unlimited</source>
         <translation>Без обмежень</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="46"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
         <source>Enable standby mode on close</source>
         <translation>Режим очікування при закритті</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="51"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
         <source>Keeps the application running in the background when closed. Subsequent launches will be instant.</source>
         <translation>Додаток продовжить роботу у фоновом режимі після закриття. Наступні запуски будуть миттєвими.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="56"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="61"/>
         <source>Remember last opened folder</source>
         <translation>Запам&apos;ятовувати останню відкриту папку</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="102"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="110"/>
         <source>Fit to window</source>
         <translation>За розміром вікна</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="103"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="111"/>
         <source>Fit to width</source>
         <translation>За шириною</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="105"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="113"/>
         <source>Fit to height</source>
         <translation>За висотою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="81"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="82"/>
         <source>Thumbnail cache size limit:</source>
         <translation>Обмеження розміру кешу ескізів</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="104"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="105"/>
         <source>Current cache size:</source>
         <translation>Поточний розмір кешу:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="110"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="111"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="269"/>
         <source>Clear</source>
         <translation>Очистити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="116"/>
         <source>Exclude paths from caching (separated by semicolon &apos;;&apos;):</source>
         <translation>Виключити шляхи з кешування (через крапку з комою «;»):</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="291"/>
+        <location filename="../../components/settingseditor/settingseditormodel.cpp" line="295"/>
         <source>This is a fast and easy to use image viewer
 
 **Github page:** [https://github.com/hadoooooouken/wynpix](https://github.com/hadoooooouken/wynpix)
@@ -4385,6 +4987,19 @@ Wynpix розповсюджується за ліцензією [GNU GPL вер�
         <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="36"/>
         <source>Script: %1</source>
         <translation>Скрипт: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsGeneralPage</name>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <source>Hide tab bar when only one tab is open</source>
+        <translation>Приховувати панель вкладок, якщо відкрито лише одну вкладку</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="88"/>
+        <source>Open new tabs in background</source>
+        <translation>Відкривати нові вкладки у фоні</translation>
     </message>
 </context>
 <context>
@@ -4482,44 +5097,67 @@ Wynpix розповсюджується за ліцензією [GNU GPL вер�
     </message>
 </context>
 <context>
+    <name>VideoLauncher</name>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="22"/>
+        <source>Video file path is empty.</source>
+        <translation>Шлях до відеофайлу порожній.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="41"/>
+        <source>Failed to open video with the system default player (error %1).</source>
+        <translation>Не вдалося відкрити відео в системному плеєрі за замовчуванням (помилка %1).</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="53"/>
+        <source>Video player not found: %1</source>
+        <translation>Відеоплеєр не знайдено: %1</translation>
+    </message>
+    <message>
+        <location filename="../../utils/videolauncher.cpp" line="60"/>
+        <source>Failed to launch video player: %1</source>
+        <translation>Не вдалося запустити відеоплеєр: %1</translation>
+    </message>
+</context>
+<context>
     <name>WallpaperController</name>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="267"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="322"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>Встановлення шпалер: не вдалося отримати зображення</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="274"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="329"/>
         <source>Set wallpaper: screen not found</source>
         <translation>Встановлення шпалер: екран не знайдено</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="296"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="351"/>
         <source>Setting wallpaper...</source>
         <translation>Встановлення шпалер...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="333"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="388"/>
         <source>Set wallpaper: invalid monitor size</source>
         <translation>Встановлення шпалер: недійсний розмір монітора</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="375"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="430"/>
         <source>Set wallpaper: cropping failed</source>
         <translation>Встановлення шпалер: помилка обрізання</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="391"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="446"/>
         <source>AI upscaling...</source>
         <translation>Масштабування ШІ...</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="440"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="495"/>
         <source>Set wallpaper: scaling failed</source>
         <translation>Встановлення шпалер: помилка масштабування</translation>
     </message>
     <message>
-        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="447"/>
+        <location filename="../../components/wallpaper/wallpapercontroller.cpp" line="502"/>
         <source>Set wallpaper: failed to save PNG</source>
         <translation>Встановлення шпалер: не вдалося зберегти PNG</translation>
     </message>
@@ -4527,32 +5165,32 @@ Wynpix розповсюджується за ліцензією [GNU GPL вер�
 <context>
     <name>main</name>
     <message>
-        <location filename="../../main.cpp" line="151"/>
+        <location filename="../../main.cpp" line="152"/>
         <source>File or directory path.</source>
         <translation>Шлях до файлу або директорії.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="154"/>
+        <location filename="../../main.cpp" line="155"/>
         <source>Generate all thumbnails for directory.</source>
         <translation>Згенерувати превью для дикерторії.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="156"/>
+        <location filename="../../main.cpp" line="157"/>
         <source>directory-path</source>
         <translation>шлях-до-папки</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="158"/>
+        <location filename="../../main.cpp" line="159"/>
         <source>Thumbnail size. Current size is used if not specified.</source>
         <translation>Розмір превью. За замовчуванням буде використано поточний розмір.</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="160"/>
+        <location filename="../../main.cpp" line="161"/>
         <source>thumbnail-size</source>
         <translation>розмір-ескізу</translation>
     </message>
     <message>
-        <location filename="../../main.cpp" line="162"/>
+        <location filename="../../main.cpp" line="163"/>
         <source>Show build options.</source>
         <translation>Показати опції зборки.</translation>
     </message>
