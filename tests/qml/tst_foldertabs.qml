@@ -173,6 +173,18 @@ Item {
             verify(popup !== null);
             mouseClick(allBtn);
             tryVerify(() => popup.opened);
+            verify(allBtn.toolTipSuppressed);
+            let allTip = null;
+            for (let i = 0; i < allBtn.resources.length; ++i) {
+                const res = allBtn.resources[i];
+                if (res && res.toString().startsWith("ToolTip")) {
+                    allTip = res;
+                    break;
+                }
+            }
+            verify(allTip !== null);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!allTip.visible);
             verify(popup.height > 0 && popup.width > 0);
             verify(popup.background !== null && popup.background.height >= popup.height);
             verify(findByType(popup.contentItem, "SearchField") === null);

@@ -541,6 +541,7 @@ Rectangle {
                 glyph: FluentIcons.ChevronDown12
                 glyphSize: StyleConstants.chevronSize
                 toolTip: qsTr("All tabs")
+                toolTipSuppressed: allTabsPopup.opened
                 accessibleName: qsTr("All tabs")
                 onClicked: {
                     if (allTabsPopup.opened) {
@@ -1525,6 +1526,7 @@ Rectangle {
         property int glyphSize: Theme.compactIconSize
         property real glyphRotation: 0
         property string toolTip
+        property bool toolTipSuppressed: false
         property string accessibleName
         property bool dropTarget: false
 
@@ -1546,7 +1548,7 @@ Rectangle {
         Accessible.name: accessibleName
 
         ToolTip {
-            visible: barButton.hovered && text.length > 0
+            visible: barButton.hovered && !barButton.toolTipSuppressed && text.length > 0
             text: barButton.toolTip
         }
 
