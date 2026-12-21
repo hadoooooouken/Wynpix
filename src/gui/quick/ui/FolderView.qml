@@ -61,11 +61,24 @@ FocusScope {
     readonly property int splitterHandleWidth: 6
     readonly property int contentsBorderWidth: 1
 
+    // Single fullscreen window-control cluster anchored at (top: 0, right: 0)
+    // of FolderView. It overlays FolderTabBar when visible, or the raised
+    // FolderView top bar otherwise, and only the active top strip reserves
+    // space on its right edge (including the compactButtonSize separator gap
+    // in single-tab mode, matching the previous top-bar layout).
+    readonly property int windowControlsWidth: compactButtonSize * 3 + topBarRightMargin
+    readonly property int windowControlsTopBarGap: compactButtonSize
+    readonly property real windowControlsHeight: tabBar.visible
+                                                 ? tabBar.height : Theme.metrics.topPanelHeight
+    readonly property real topBarTrailingReservedWidth: (root.controller.fullscreen && !tabBar.visible)
+                                                        ? (windowControlsWidth + windowControlsTopBarGap) : 0
+
     // The width the top bar groups share (see topBarFlow). The path bar may
     // shrink to its minimum before the groups wrap; the other groups keep
     // their natural widths.
-    readonly property real topBarWidth: width
-    readonly property real topBarWrappedWidth: Math.max(0, width - topBarRightMargin)
+    readonly property real topBarWidth: Math.max(0, width - topBarTrailingReservedWidth)
+    readonly property real topBarWrappedWidth: Math.max(
+        0, topBarWidth - (topBarTrailingReservedWidth > 0 ? 0 : topBarRightMargin))
     readonly property int navigationMinimumWidth: placesButtonLeftMargin + placesButtonWidth
                                                   + controlMarginH + controlMarginH
                                                   + pathBarMinimumWidth + controlMarginH
@@ -145,6 +158,7 @@ FocusScope {
         anchors.right: parent.right
         anchors.top: parent.top
         visible: root.tabManager !== null && root.tabManager.tabBarVisible
+        trailingReservedWidth: (root.controller.fullscreen && visible) ? root.windowControlsWidth : 0
         tabManager: root.tabManager
         folderViewController: root.controller
         returnFocusTarget: folderGrid
@@ -153,6 +167,7 @@ FocusScope {
     Rectangle {
         id: topBar
 
+        objectName: "topBar"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: tabBar.visible ? tabBar.bottom : parent.top
@@ -167,6 +182,7 @@ FocusScope {
 
             anchors.left: parent.left
             anchors.right: parent.right
+            anchors.rightMargin: root.topBarTrailingReservedWidth
             spacing: 0
 
             TopBarGroup {
@@ -480,7 +496,8 @@ FocusScope {
 
                 TopBarButton {
                     compact: true
-                    rightInset: !root.controller.fullscreen && !root.controller.exitButtonVisible
+                    rightInset: !(root.controller.fullscreen && !tabBar.visible)
+                                && !root.controller.exitButtonVisible
                                 ? root.topBarRightMargin : 0
                     glyph: FluentIcons.Settings20
                     toolTip: qsTr("Settings")
@@ -490,41 +507,88 @@ FocusScope {
                 TopBarButton {
                     compact: true
                     visible: root.controller.exitButtonVisible
-                    rightInset: !root.controller.fullscreen ? root.topBarRightMargin : 0
+                    rightInset: !(root.controller.fullscreen && !tabBar.visible)
+                                ? root.topBarRightMargin : 0
                     glyph: FluentIcons.ArrowExit20
                     toolTip: qsTr("Quit Wynpix")
                     onClicked: Actions.invoke("exit")
                 }
+            }
+        }
+    }
 
-                TopBarButton {
-                    compact: true
-                    visible: root.controller.fullscreen
-                    Layout.leftMargin: root.compactButtonSize
-                    glyph: FluentIcons.Subtract16
-                    glyphSize: Theme.compactIconSize
-                    glyphVerticalOffset: root.minimizeGlyphOffset
-                    toolTip: qsTr("Minimize")
-                    onClicked: root.controller.requestMinimize()
-                }
+    Item {
+        id: windowControls
 
-                TopBarButton {
-                    compact: true
-                    visible: root.controller.fullscreen
-                    glyph: FluentIcons.SquareMultiple16
-                    glyphSize: Theme.compactIconSize
-                    toolTip: qsTr("Restore")
-                    onClicked: root.controller.requestRestoreWindowed()
-                }
+        objectName: "windowControls"
+        anchors.top: parent.top
+        anchors.right: parent.right
+        z: 1
+        visible: root.controller.fullscreen
+        width: root.windowControlsWidth
+        height: root.windowControlsHeight
 
-                TopBarButton {
-                    compact: true
-                    visible: root.controller.fullscreen
-                    rightInset: root.topBarRightMargin
-                    glyph: FluentIcons.Dismiss16
-                    glyphSize: Theme.compactIconSize
-                    toolTip: qsTr("Close")
-                    onClicked: root.controller.requestWindowClose()
+        Row {
+            anchors.fill: parent
+            spacing: 0
+
+            OverlayHeaderButton {
+                id: minimizeWindowButton
+
+                width: root.compactButtonSize
+                height: parent.height
+                topInset: root.controlMarginV
+                bottomInset: root.controlMarginV
+                glyph: FluentIcons.Subtract16
+                glyphSize: Theme.compactIconSize
+                glyphVerticalOffset: root.minimizeGlyphOffset
+                surfaceInset: 0
+                Accessible.name: qsTr("Minimize")
+                ToolTip {
+                    visible: minimizeWindowButton.hovered
+                    text: qsTr("Minimize")
                 }
+                onClicked: root.controller.requestMinimize()
+            }
+
+            OverlayHeaderButton {
+                id: restoreWindowButton
+
+                width: root.compactButtonSize
+                height: parent.height
+                topInset: root.controlMarginV
+                bottomInset: root.controlMarginV
+                glyph: FluentIcons.SquareMultiple16
+                glyphSize: Theme.compactIconSize
+                surfaceInset: 0
+                Accessible.name: qsTr("Restore")
+                ToolTip {
+                    visible: restoreWindowButton.hovered
+                    text: qsTr("Restore")
+                }
+                onClicked: root.controller.requestRestoreWindowed()
+            }
+
+            OverlayHeaderButton {
+                id: closeWindowButton
+
+                width: root.compactButtonSize + root.topBarRightMargin
+                height: parent.height
+                // Match ControlsOverlay and neighboring top-bar buttons;
+                // insets keep the hover square rounded while the button's
+                // hitbox still covers the corner pixel (window.width - 1, 0).
+                topInset: root.controlMarginV
+                bottomInset: root.controlMarginV
+                rightInset: root.topBarRightMargin
+                glyph: FluentIcons.Dismiss16
+                glyphSize: Theme.compactIconSize
+                surfaceInset: 0
+                Accessible.name: qsTr("Close")
+                ToolTip {
+                    visible: closeWindowButton.hovered
+                    text: qsTr("Close")
+                }
+                onClicked: root.controller.requestWindowClose()
             }
         }
     }
@@ -709,6 +773,7 @@ FocusScope {
         id: peekOverlayLoader
 
         anchors.fill: parent
+        z: 2
         active: root.peekController !== null && root.peekController.active
         asynchronous: false
         sourceComponent: PeekOverlay {}

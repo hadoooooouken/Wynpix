@@ -46,7 +46,9 @@ Rectangle {
 
     readonly property int tabCount: tabManager ? tabManager.count : 0
     readonly property int activeIndex: tabManager ? tabManager.activeIndex : -1
-    readonly property real outerMargins: StyleConstants.topBarLeftMargin + StyleConstants.topBarRightMargin
+    // Width reserved on the right edge for FolderView's shared fullscreen window controls.
+    property real trailingReservedWidth: 0
+    readonly property real outerMargins: StyleConstants.topBarLeftMargin + StyleConstants.topBarRightMargin + trailingReservedWidth
     readonly property real baseReservedWidth: outerMargins + actionButtonSize * 2 + buttonSpacing * 3
     readonly property real availableStripNoScroll: Math.max(0, root.width - baseReservedWidth)
     readonly property bool overflowing: tabCount > 0
@@ -515,6 +517,8 @@ Rectangle {
         id: dragScope
 
         anchors.fill: parent
+        anchors.rightMargin: root.trailingReservedWidth
+        clip: true
         z: 1
         Keys.onEscapePressed: event => {
             if (root.dragging) {
@@ -963,7 +967,7 @@ Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             z: -1
-            enabled: !root.dragging && root.visible
+            enabled: !root.dragging && root.visible && dragScope.width > 0
             onEntered: drag => root.evaluateUrlDrag(drag)
             onPositionChanged: drag => root.evaluateUrlDrag(drag)
             onExited: root.clearTabStripDropState()
@@ -979,9 +983,9 @@ Rectangle {
 
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            x: tabRowLayout.x + newTabButton.x - root.buttonSpacing
-            width: newTabButton.width + root.buttonSpacing * 2
-            enabled: !root.dragging && root.visible
+            x: Math.min(dragScope.width, Math.max(0, tabRowLayout.x + newTabButton.x - root.buttonSpacing))
+            width: Math.max(0, Math.min(newTabButton.width + root.buttonSpacing * 2, dragScope.width - x))
+            enabled: !root.dragging && root.visible && width > 0
             onEntered: drag => root.evaluateStripFolderDrag(drag, true)
             onPositionChanged: drag => root.evaluateStripFolderDrag(drag, true)
             onExited: {
@@ -1000,10 +1004,10 @@ Rectangle {
 
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            x: tabRowLayout.x + emptyStripArea.x
-            width: emptyStripArea.width
+            x: Math.min(dragScope.width, Math.max(0, tabRowLayout.x + emptyStripArea.x))
+            width: Math.max(0, Math.min(emptyStripArea.width, dragScope.width - x))
             enabled: !root.dragging && root.visible
-                     && emptyStripArea.visible && emptyStripArea.width > 0
+                     && emptyStripArea.visible && width > 0
             onEntered: drag => root.evaluateStripFolderDrag(drag, false)
             onPositionChanged: drag => root.evaluateStripFolderDrag(drag, false)
             onExited: {

@@ -1021,6 +1021,155 @@ Item {
             }
         }
 
+        function test_fullscreenWindowControlsStayTopRightAcrossTabBarToggle() {
+            const lightSchemeId = 0;
+            const darkSchemeId = 1;
+            const findObject = (item, objectName) => {
+                if (!item)
+                    return null;
+                if (item.objectName === objectName)
+                    return item;
+                for (let i = 0; i < item.children.length; ++i) {
+                    const found = findObject(item.children[i], objectName);
+                    if (found)
+                        return found;
+                }
+                return null;
+            };
+            const findAccessible = (item, nameValue) => {
+                if (!item)
+                    return null;
+                if (item.Accessible && item.Accessible.name === nameValue)
+                    return item;
+                for (let i = 0; i < item.children.length; ++i) {
+                    const found = findAccessible(item.children[i], nameValue);
+                    if (found)
+                        return found;
+                }
+                return null;
+            };
+
+            const tabBar = findType(view, "FolderTabBar");
+            const topBar = findObject(view, "topBar");
+            const windowControls = findObject(view, "windowControls");
+            verify(tabBar !== null);
+            verify(topBar !== null);
+            verify(windowControls !== null);
+            const minimizeBtn = findAccessible(windowControls, qsTr("Minimize"));
+            const restoreBtn = findAccessible(windowControls, qsTr("Restore"));
+            const closeBtn = findAccessible(windowControls, qsTr("Close"));
+            const settingsBtn = findAccessible(topBar, qsTr("Settings"));
+            verify(minimizeBtn !== null && restoreBtn !== null && closeBtn !== null);
+            verify(settingsBtn !== null);
+
+            const manager = Fixture.resetFolderTabManager(true);
+            try {
+                // Windowed: custom fullscreen controls are hidden and neither bar reserves width.
+                Fixture.setFullscreen(false);
+                waitForRendering(view);
+                verify(!tabBar.visible);
+                verify(!windowControls.visible);
+                compare(tabBar.trailingReservedWidth, 0);
+                compare(view.topBarTrailingReservedWidth, 0);
+
+                // Fullscreen with 1 tab (tab bar hidden): controls sit on topBar at (right, top = 0)
+                // with the compactButtonSize separator gap before Minimize.
+                Fixture.setFullscreen(true);
+                waitForRendering(view);
+                verify(!tabBar.visible);
+                verify(windowControls.visible);
+                const singleTabX = windowControls.x;
+                const singleTabY = windowControls.y;
+                compare(singleTabY, 0);
+                compare(singleTabX + windowControls.width, view.width);
+                compare(windowControls.height, Theme.metrics.topPanelHeight);
+                compare(tabBar.trailingReservedWidth, 0);
+                compare(view.topBarTrailingReservedWidth,
+                        windowControls.width + view.windowControlsTopBarGap);
+                compare(topBar.y, 0);
+                const settingsRightSingle = settingsBtn.mapToItem(view, settingsBtn.width, 0).x;
+                verify(settingsRightSingle <= windowControls.x - view.windowControlsTopBarGap + 0.5);
+                compare(settingsBtn.rightInset, 0);
+
+                // Close button keeps the rounded 30x30 hover square matching neighboring buttons
+                // and ControlsOverlay, while its hitbox still covers (view.width - 1, 0).
+                const closeFill = closeBtn.background.children[0];
+                verify(closeFill !== null);
+                compare(closeFill.radius, StyleConstants.controlRadius);
+                compare(closeFill.width, view.compactButtonSize);
+                compare(closeFill.height, view.compactButtonSize);
+                const closeFillOrigin = closeFill.mapToItem(view, 0, 0);
+                compare(closeFillOrigin.y, StyleConstants.toolButtonVerticalInset);
+                compare(closeFillOrigin.x + closeFill.width, view.width - StyleConstants.topBarRightMargin);
+                compare(closeBtn.rightInset, StyleConstants.topBarRightMargin);
+                compare(closeBtn.topInset, StyleConstants.toolButtonVerticalInset);
+                compare(closeBtn.bottomInset, StyleConstants.toolButtonVerticalInset);
+                for (const schemeId of [lightSchemeId, darkSchemeId]) {
+                    Fixture.applyThemeVariant(schemeId);
+                    waitForRendering(view);
+                    mouseMove(root, root.width / 2, root.height / 2);
+                    tryVerify(() => !closeBtn.hovered);
+                    compare(closeFill.color.a, 0);
+                    mouseMove(root, root.width - 1, 0);
+                    tryVerify(() => closeBtn.hovered);
+                    verify(closeFill.color.a > 0);
+                }
+                closeWindowSpy.clear();
+                mouseClick(root, root.width - 1, 0);
+                compare(closeWindowSpy.count, 1);
+
+                // Open 2nd tab: tab bar appears at y = 0, controls stay pinned without jumping,
+                // tab bar takes the reserve and topBar releases it so Settings shifts right.
+                const secondFolder = Fixture.createTempFolder("FullscreenSecondTab");
+                manager.openPathInNewTab(secondFolder);
+                waitForRendering(view);
+                verify(tabBar.visible);
+                compare(topBar.y, tabBar.height);
+                verify(windowControls.visible);
+                compare(windowControls.x, singleTabX);
+                compare(windowControls.y, singleTabY);
+                compare(windowControls.x + windowControls.width, view.width);
+                compare(windowControls.height, tabBar.height);
+                compare(closeBtn.bottomInset, StyleConstants.toolButtonVerticalInset);
+                compare(tabBar.trailingReservedWidth, windowControls.width);
+                compare(view.topBarTrailingReservedWidth, 0);
+                compare(settingsBtn.rightInset, StyleConstants.topBarRightMargin);
+                const settingsRightTwoTabs = settingsBtn.mapToItem(view, settingsBtn.width, 0).x;
+                verify(settingsRightTwoTabs > settingsRightSingle);
+                verify(Math.abs(settingsRightTwoTabs - view.width) <= 0.5);
+
+                // Top-right pixel still hits Close above the visible tab strip.
+                mouseMove(root, root.width / 2, root.height / 2);
+                closeWindowSpy.clear();
+                mouseMove(root, root.width - 1, 0);
+                tryVerify(() => closeBtn.hovered);
+                mouseClick(root, root.width - 1, 0);
+                compare(closeWindowSpy.count, 1);
+
+                // Closing back to 1 tab returns the reserve to topBar without moving controls.
+                manager.closeActiveTab();
+                waitForRendering(view);
+                verify(!tabBar.visible);
+                compare(windowControls.x, singleTabX);
+                compare(windowControls.y, singleTabY);
+                compare(tabBar.trailingReservedWidth, 0);
+                compare(view.topBarTrailingReservedWidth,
+                        windowControls.width + view.windowControlsTopBarGap);
+
+                // Exiting fullscreen hides controls and clears both reserves.
+                Fixture.setFullscreen(false);
+                waitForRendering(view);
+                verify(!windowControls.visible);
+                compare(tabBar.trailingReservedWidth, 0);
+                compare(view.topBarTrailingReservedWidth, 0);
+            } finally {
+                Fixture.applyThemeVariant(darkSchemeId);
+                Fixture.setFullscreen(false);
+                Fixture.clearFolderTabManager();
+                mouseMove(root, root.width / 2, root.height / 2);
+            }
+        }
+
         function test_videoBadgePlaceholderAndMasonryRole() {
             Fixture.populateFolder(6, 0, "C:/");
             Fixture.setFolderVideoItems([1, 2]);

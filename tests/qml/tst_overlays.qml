@@ -352,5 +352,25 @@ Item {
             mouseClick(root, root.width - 1, 0);
             compare(Fixture.lastInvoked, "exit");
         }
+
+        function test_fullscreenControlsDisabledInFolderView() {
+            Fixture.setFullscreen(true);
+            verify(Fixture.overlays.fullscreenChrome.controlsActive);
+            overlay(controlsLoader);
+
+            // Switching to Folder View disables ControlsOverlay so FolderView owns the single cluster.
+            Fixture.setFolderViewActive(true);
+            verify(!Fixture.overlays.fullscreenChrome.controlsActive);
+            tryVerify(() => loader(controlsLoader).item === null);
+
+            // Switching back to Document View restores ControlsOverlay cleanly.
+            Fixture.setFolderViewActive(false);
+            verify(Fixture.overlays.fullscreenChrome.controlsActive);
+            overlay(controlsLoader);
+
+            Fixture.setFullscreen(false);
+            verify(!Fixture.overlays.fullscreenChrome.controlsActive);
+            tryVerify(() => loader(controlsLoader).item === null);
+        }
     }
 }

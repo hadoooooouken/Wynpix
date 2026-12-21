@@ -34,6 +34,13 @@ Item {
         name: "FolderTabs"
         when: windowShown
 
+        SignalSpy {
+            id: closeWindowSpy
+
+            target: Fixture.folderView
+            signalName: "closeWindowRequested"
+        }
+
         function findByType(item, prefix) {
             if (!item)
                 return null;
@@ -791,6 +798,97 @@ Item {
             Fixture.dragLeaveExternal(root.Window.window);
             verify(!tabBar.urlDragActive);
             compare(tabBar.dropTargetIndex, -1);
+        }
+
+        function test_fullscreenWindowControlsReserveSpaceAndDropArea() {
+            const findObject = (item, objectName) => {
+                if (!item)
+                    return null;
+                if (item.objectName === objectName)
+                    return item;
+                for (let i = 0; i < item.children.length; ++i) {
+                    const found = findObject(item.children[i], objectName);
+                    if (found)
+                        return found;
+                }
+                return null;
+            };
+
+            const manager = Fixture.folderTabManager;
+            const tabBar = findByType(view, "FolderTabBar");
+            const windowControls = findObject(view, "windowControls");
+            verify(tabBar !== null);
+            verify(windowControls !== null);
+
+            const dragScope = findByType(tabBar, "QQuickFocusScope");
+            verify(dragScope !== null);
+            const dropAreas = [];
+            for (let i = 0; i < dragScope.children.length; ++i) {
+                const child = dragScope.children[i];
+                if (child && child.toString().startsWith("QQuickDropArea"))
+                    dropAreas.push(child);
+            }
+            compare(dropAreas.length, 3);
+
+            const folder = Fixture.createTempFolder("FullscreenDropFolder");
+            const folderUrl = Qt.resolvedUrl("file:///" + folder);
+            manager.hideWhenSingleTab = true;
+            Fixture.setFullscreen(true);
+            try {
+                // Open 2nd tab so FolderTabBar is visible alongside the shared window controls.
+                manager.openPathInNewTab(Fixture.createTempFolder("SecondFullscreenTab"));
+                waitForRendering(view);
+                verify(tabBar.visible);
+                verify(windowControls.visible);
+                compare(windowControls.y, 0);
+                compare(windowControls.x + windowControls.width, view.width);
+                compare(tabBar.trailingReservedWidth, windowControls.width);
+
+                // Every drop area in FolderTabBar ends strictly before windowControls.
+                for (let i = 0; i < dropAreas.length; ++i) {
+                    const area = dropAreas[i];
+                    const rightEdge = area.mapToItem(view, area.width, 0).x;
+                    verify(rightEdge <= windowControls.x,
+                           "drop area " + i + " overlaps windowControls: " + rightEdge + " > " + windowControls.x);
+                }
+
+                // Dragging a folder over the window controls area is not accepted by FolderTabBar.
+                const controlsPt = Qt.point(view.width - 10, tabBar.height / 2);
+                verify(!Fixture.dragEnterExternalUrls(root.Window.window, controlsPt, [folderUrl]));
+                verify(!tabBar.dropTargetEmptyStrip);
+                verify(!tabBar.dropTargetNewTab);
+                compare(tabBar.dropTargetIndex, -1);
+                Fixture.dragLeaveExternal(root.Window.window);
+
+                // Clicking top-right corner hits Close above FolderTabBar.
+                closeWindowSpy.clear();
+                mouseMove(view, view.width - 1, 0);
+                mouseClick(view, view.width - 1, 0);
+                compare(closeWindowSpy.count, 1);
+
+                // Overflow tabs, scroll buttons, '+' and all-tabs button all stop before windowControls.
+                for (let i = 0; i < overflowTabCount; ++i)
+                    manager.openPathInNewTab(Fixture.createTempFolder("FsOverflow_" + i));
+                waitForRendering(view);
+                verify(tabBar.overflowing);
+
+                const tabList = findByType(tabBar, "QQuickListView");
+                const scrollRightBtn = findAccessibleItem(tabBar, qsTr("Scroll tabs right"));
+                const newBtn = findAccessibleItem(tabBar, qsTr("New tab"));
+                const allBtn = findAccessibleItem(tabBar, qsTr("All tabs"));
+                verify(tabList !== null && scrollRightBtn !== null && newBtn !== null && allBtn !== null);
+                verify(scrollRightBtn.visible && newBtn.visible && allBtn.visible);
+
+                for (const item of [tabList, scrollRightBtn, newBtn, allBtn]) {
+                    const rightEdge = item.mapToItem(view, item.width, 0).x;
+                    verify(rightEdge <= windowControls.x,
+                           "tab bar item overlaps windowControls: " + rightEdge + " > " + windowControls.x);
+                }
+            } finally {
+                Fixture.dragLeaveExternal(root.Window.window);
+                Fixture.setFullscreen(false);
+                mouseMove(view, view.width / 2, view.height / 2);
+            }
         }
 
         function test_gridRubberBandWithTabBarPresent() {
