@@ -49,12 +49,12 @@ private slots:
     void tabManager_caseInsensitiveDeduplicationAndExplicitExceptions();
     void tabManager_moveTabPreservesActiveAndOrder();
     void tabManager_independentTabStateSaveAndRestore();
-    void tabManager_thirtyTabsNavigationAndFilter();
+    void tabManager_thirtyTabsNavigation();
     void tabManager_hideWhenSingleTabVisibility();
     void tabManager_sessionPersistenceAndMissingFolderRecovery();
     void settings_persistsTabSessionAndSingleTabBarOption();
     void shortcutRules_folderTabShortcutsPreserveViewerCtrlW();
-    void tabManager_activateFirstFilteredAndExternalBackStackIsolation();
+    void tabManager_externalOpenBackStackIsolation();
     void tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad();
     void folderGridController_applyGlobalSettingsPreservesPerTabView();
     void tabDrop_validationRulesAndErrorRejection();
@@ -394,7 +394,7 @@ void FolderTabsTests::tabManager_independentTabStateSaveAndRestore() {
     QCOMPARE(restoredTab.forwardStack, QStringList({subA}));
 }
 
-void FolderTabsTests::tabManager_thirtyTabsNavigationAndFilter() {
+void FolderTabsTests::tabManager_thirtyTabsNavigation() {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
 
@@ -425,16 +425,6 @@ void FolderTabsTests::tabManager_thirtyTabsNavigationAndFilter() {
     QCOMPARE(manager.activeIndex(), kShortcutTargetFifth - 1);
     manager.activateTabByNumber(kShortcutTargetLast);
     QCOMPARE(manager.activeIndex(), kThirtyTabCount - 1);
-
-    // All-tabs filter matches title and native path.
-    manager.setSearchQuery(u"Folder_17"_s);
-    QCOMPARE(manager.filteredTabs()->rowCount(), 1);
-    QCOMPARE(manager.filteredTabs()->index(0, 0).data(TabModel::TitleRole).toString(),
-             u"Folder_17"_s);
-    manager.setSearchQuery(QDir::toNativeSeparators(dirs.at(5)));
-    QCOMPARE(manager.filteredTabs()->rowCount(), 1);
-    manager.setSearchQuery({});
-    QCOMPARE(manager.filteredTabs()->rowCount(), kThirtyTabCount);
 }
 
 void FolderTabsTests::tabManager_hideWhenSingleTabVisibility() {
@@ -580,7 +570,7 @@ void FolderTabsTests::shortcutRules_folderTabShortcutsPreserveViewerCtrlW() {
     QCOMPARE(ShortcutRules::actionFor(shortcuts, u"Ctrl+T"_s, false), QString());
 }
 
-void FolderTabsTests::tabManager_activateFirstFilteredAndExternalBackStackIsolation() {
+void FolderTabsTests::tabManager_externalOpenBackStackIsolation() {
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QString dirA = temp.filePath(u"Alpha"_s);
@@ -599,14 +589,8 @@ void FolderTabsTests::tabManager_activateFirstFilteredAndExternalBackStackIsolat
     manager.openPathInNewTab(dirC);
     QCOMPARE(manager.activeIndex(), 2);
 
-    // Filtering then activating first match picks Beta and resets filter cleanly via UI later.
-    manager.setSearchQuery(u"Beta"_s);
-    QVERIFY(manager.activateFirstFilteredTab());
+    manager.activateTab(1);
     QCOMPARE(manager.activeIndex(), 1);
-    manager.setSearchQuery(u"NoSuchFolder"_s);
-    QVERIFY(!manager.activateFirstFilteredTab());
-    QCOMPARE(manager.activeIndex(), 1);
-    manager.setSearchQuery({});
 
     // External open on a file's folder creates/activates its tab next to active (idx 2)
     // with requestLoad = false while leaving tab A's backStack isolated and tab D's empty.

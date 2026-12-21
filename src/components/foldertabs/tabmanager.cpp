@@ -46,14 +46,11 @@ TabManager::TabManager(QString defaultHomePath, bool hideWhenSingleTab,
     : QObject(parent),
       mDefaultHomePath(normalizeTabPath(defaultHomePath)),
       mHideWhenSingleTab(hideWhenSingleTab) {
-    mFilterModel.setSourceModel(&mModel);
     connect(&mModel, &TabModel::countChanged, this, &TabManager::countChanged);
     connect(&mModel, &TabModel::countChanged, this, &TabManager::tabBarVisibleChanged);
     connect(&mModel, &TabModel::activeIndexChanged, this, &TabManager::activeIndexChanged);
     connect(&mModel, &TabModel::activeIndexChanged, this, &TabManager::activeTabChanged);
     connect(&mModel, &TabModel::activeIndexChanged, this, &TabManager::activeTabErrorChanged);
-    connect(&mFilterModel, &TabFilterModel::searchQueryChanged, this,
-            &TabManager::searchQueryChanged);
 }
 
 TabModel *TabManager::tabs() {
@@ -62,10 +59,6 @@ TabModel *TabManager::tabs() {
 
 const TabModel *TabManager::tabs() const {
     return &mModel;
-}
-
-TabFilterModel *TabManager::filteredTabs() {
-    return &mFilterModel;
 }
 
 int TabManager::count() const {
@@ -108,10 +101,6 @@ QString TabManager::activeTabErrorMessage() const {
     return tab ? tab->errorMessage : QString();
 }
 
-QString TabManager::searchQuery() const {
-    return mFilterModel.searchQuery();
-}
-
 QString TabManager::defaultHomePath() const {
     return mDefaultHomePath;
 }
@@ -137,10 +126,6 @@ void TabManager::setOpenTabsInBackground(bool background) {
         return;
     mOpenTabsInBackground = background;
     emit openTabsInBackgroundChanged();
-}
-
-void TabManager::setSearchQuery(const QString &query) {
-    mFilterModel.setSearchQuery(query);
 }
 
 void TabManager::setViewDefaults(const TabViewDefaults &defaults) {
@@ -371,16 +356,6 @@ void TabManager::activateTabByNumber(int number) {
     const int targetIndex = number - 1;
     if (targetIndex < total)
         activateTab(targetIndex);
-}
-
-bool TabManager::activateFirstFilteredTab() {
-    if (mFilterModel.rowCount() <= 0)
-        return false;
-    const QModelIndex sourceIndex = mFilterModel.mapToSource(mFilterModel.index(0, 0));
-    if (!sourceIndex.isValid())
-        return false;
-    activateTab(sourceIndex.row());
-    return true;
 }
 
 int TabManager::createNewTab() {

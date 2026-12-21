@@ -336,34 +336,3 @@ QString TabModel::tooltipFor(int index) const {
     }
     return native;
 }
-
-//------------------------------------------------------------------------------
-
-TabFilterModel::TabFilterModel(QObject *parent) : QSortFilterProxyModel(parent) {}
-
-QString TabFilterModel::searchQuery() const {
-    return mSearchQuery;
-}
-
-void TabFilterModel::setSearchQuery(const QString &query) {
-    if (mSearchQuery == query)
-        return;
-    mSearchQuery = query;
-    emit searchQueryChanged();
-    invalidateFilter();
-}
-
-bool TabFilterModel::filterAcceptsRow(int sourceRow,
-                                      const QModelIndex &sourceParent) const {
-    if (mSearchQuery.trimmed().isEmpty())
-        return true;
-    const QAbstractItemModel *src = sourceModel();
-    if (!src)
-        return true;
-    const QModelIndex idx = src->index(sourceRow, 0, sourceParent);
-    const QString needle = mSearchQuery.trimmed();
-    const QString title = src->data(idx, TabModel::TitleRole).toString();
-    const QString path = src->data(idx, TabModel::PathRole).toString();
-    return title.contains(needle, Qt::CaseInsensitive) ||
-           path.contains(needle, Qt::CaseInsensitive);
-}

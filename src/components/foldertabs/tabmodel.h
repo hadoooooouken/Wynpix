@@ -2,7 +2,6 @@
 
 #include <QAbstractListModel>
 #include <QList>
-#include <QSortFilterProxyModel>
 #include <QString>
 #include <QStringList>
 
@@ -77,26 +76,4 @@ private:
     QList<TabState> mTabs;
     QStringList mTitles;
     int mActiveIndex = -1;
-};
-
-// Filters TabModel by title or native folder path for the all-tabs popup menu.
-class TabFilterModel : public QSortFilterProxyModel {
-    Q_OBJECT
-    Q_PROPERTY(QString searchQuery READ searchQuery WRITE setSearchQuery NOTIFY searchQueryChanged FINAL)
-
-public:
-    explicit TabFilterModel(QObject *parent = nullptr);
-
-    [[nodiscard]] QString searchQuery() const;
-    void setSearchQuery(const QString &query);
-
-signals:
-    void searchQueryChanged();
-
-protected:
-    [[nodiscard]] bool filterAcceptsRow(int sourceRow,
-                                        const QModelIndex &sourceParent) const override;
-
-private:
-    QString mSearchQuery;
 };

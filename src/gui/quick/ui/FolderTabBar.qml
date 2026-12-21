@@ -8,7 +8,7 @@ import wynpix.style
 
 // Single-row horizontal folder tab bar shown at the top of FolderView.
 // Handles tab switching, middle-click closing, horizontal overflow scrolling,
-// searchable all-tabs dropdown, drag-to-reorder, context menu, and Qt Quick
+// all-tabs dropdown, drag-to-reorder, context menu, and Qt Quick
 // accessibility without creating multiple FolderView instances.
 Rectangle {
     id: root

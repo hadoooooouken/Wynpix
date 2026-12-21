@@ -21,10 +21,3 @@ struct TabModelForeign {
     QML_NAMED_ELEMENT(TabModel)
     QML_UNCREATABLE("Provided by TabManager")
 };
-
-struct TabFilterModelForeign {
-    Q_GADGET
-    QML_FOREIGN(TabFilterModel)
-    QML_NAMED_ELEMENT(TabFilterModel)
-    QML_UNCREATABLE("Provided by TabManager")
-};

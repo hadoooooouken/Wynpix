@@ -139,7 +139,7 @@ Item {
             verify(!tabBar.visible);
         }
 
-        function test_manyTabsOverflowAndAllTabsSearchMenu() {
+        function test_manyTabsOverflowAndAllTabsMenu() {
             const manager = Fixture.folderTabManager;
             const tabBar = findByType(view, "FolderTabBar");
             verify(tabBar !== null);
@@ -183,20 +183,23 @@ Item {
                 }
             }
             verify(allTip !== null);
-            verify(allBtn.hovered);
+            const allPt = allBtn.mapToItem(view, allBtn.width * 0.5, allBtn.height * 0.5);
+            mouseMove(view, allPt.x, allPt.y);
+            tryVerify(() => allBtn.hovered);
             wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
             verify(!allTip.visible);
             const popupTabList = findByType(tabBar, "QQuickListView");
             verify(popupTabList !== null);
-            const firstTab = popupTabList.itemAtIndex(0);
-            verify(firstTab !== null);
-            const firstTabTip = findTabTip(firstTab);
-            verify(firstTabTip !== null);
-            const firstTabPt = firstTab.mapToItem(view, firstTab.width * 0.3, firstTab.height * 0.5);
-            mouseMove(view, firstTabPt.x, firstTabPt.y);
-            tryVerify(() => tabBar.hoveredIndex === 0);
+            const activeTabIndex = manager.activeIndex;
+            const visibleTab = popupTabList.itemAtIndex(activeTabIndex);
+            verify(visibleTab !== null);
+            const visibleTabTip = findTabTip(visibleTab);
+            verify(visibleTabTip !== null);
+            const visibleTabPt = visibleTab.mapToItem(view, visibleTab.width * 0.3, visibleTab.height * 0.5);
+            mouseMove(view, visibleTabPt.x, visibleTabPt.y);
+            tryVerify(() => tabBar.hoveredIndex === activeTabIndex);
             wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
-            verify(!firstTabTip.visible);
+            verify(!visibleTabTip.visible);
             verify(popup.height > 0 && popup.width > 0);
             verify(popup.background !== null && popup.background.height >= popup.height);
             verify(findByType(popup.contentItem, "SearchField") === null);

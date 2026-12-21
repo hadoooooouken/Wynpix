@@ -18,7 +18,6 @@
 class TabManager final : public QObject {
     Q_OBJECT
     Q_PROPERTY(TabModel *tabs READ tabs CONSTANT FINAL)
-    Q_PROPERTY(TabFilterModel *filteredTabs READ filteredTabs CONSTANT FINAL)
     Q_PROPERTY(int count READ count NOTIFY countChanged FINAL)
     Q_PROPERTY(int activeIndex READ activeIndex NOTIFY activeIndexChanged FINAL)
     Q_PROPERTY(bool hideWhenSingleTab READ hideWhenSingleTab WRITE setHideWhenSingleTab NOTIFY hideWhenSingleTabChanged FINAL)
@@ -27,7 +26,6 @@ class TabManager final : public QObject {
     Q_PROPERTY(bool activeTabHasError READ activeTabHasError NOTIFY activeTabErrorChanged FINAL)
     Q_PROPERTY(QString activeTabPath READ activeTabPath NOTIFY activeTabChanged FINAL)
     Q_PROPERTY(QString activeTabErrorMessage READ activeTabErrorMessage NOTIFY activeTabErrorChanged FINAL)
-    Q_PROPERTY(QString searchQuery READ searchQuery WRITE setSearchQuery NOTIFY searchQueryChanged FINAL)
 
 public:
     enum class TabInsertPosition {
@@ -43,7 +41,6 @@ public:
 
     [[nodiscard]] TabModel *tabs();
     [[nodiscard]] const TabModel *tabs() const;
-    [[nodiscard]] TabFilterModel *filteredTabs();
 
     [[nodiscard]] int count() const;
     [[nodiscard]] int activeIndex() const;
@@ -54,14 +51,12 @@ public:
     [[nodiscard]] bool activeTabHasError() const;
     [[nodiscard]] QString activeTabPath() const;
     [[nodiscard]] QString activeTabErrorMessage() const;
-    [[nodiscard]] QString searchQuery() const;
     [[nodiscard]] QString defaultHomePath() const;
     [[nodiscard]] bool hasRestoredSession() const;
 
     void setDefaultHomePath(const QString &path);
     void setHideWhenSingleTab(bool hide);
     void setOpenTabsInBackground(bool background);
-    void setSearchQuery(const QString &query);
     void setViewDefaults(const TabViewDefaults &defaults);
     void setSnapshotProvider(SnapshotProvider provider);
 
@@ -100,7 +95,6 @@ public:
     Q_INVOKABLE void activatePreviousTab();
     // 1..8 selects tab index 0..7 when present; 9 selects the last tab.
     Q_INVOKABLE void activateTabByNumber(int number);
-    Q_INVOKABLE bool activateFirstFilteredTab();
 
     // Explicit creation without deduplication (button '+' and Ctrl+T).
     Q_INVOKABLE int createNewTab();
@@ -139,7 +133,6 @@ signals:
     void tabBarVisibleChanged();
     void activeTabChanged();
     void activeTabErrorChanged();
-    void searchQueryChanged();
 
     void scrollToTabRequested(int index);
     void activeTabLoadRequested(const TabState &tab);
@@ -155,7 +148,6 @@ private:
     void emitActiveTabLoad();
 
     TabModel mModel;
-    TabFilterModel mFilterModel;
     QString mDefaultHomePath;
     TabViewDefaults mViewDefaults;
     SnapshotProvider mSnapshotProvider;
