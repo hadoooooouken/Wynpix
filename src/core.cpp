@@ -3375,6 +3375,10 @@ bool Core::hasActiveState() const {
 bool Core::loadDefaultPath() {
     if (ui.shell.hasRestoredTabs()) {
         if (settings->defaultViewMode() == MODE_FOLDERVIEW) {
+            if (ui.shell.activeTabState().has_value() &&
+                ui.viewMode.currentViewMode() != MODE_FOLDERVIEW) {
+                ui.viewMode.enableFolderView();
+            }
             ui.shell.loadInitialRestoredTab();
             return ui.shell.activeTabState().has_value();
         }

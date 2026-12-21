@@ -2,11 +2,13 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -15,6 +17,7 @@
 #include "components/actionmanager/actionmanager.h"
 #include "components/directorymodel.h"
 #include "components/directorypresenter.h"
+#include "components/foldertabs/tabstate.h"
 #include "components/thumbnailer/thumbnailerrunnable.h"
 #include "core.h"
 #include "gui/idirectoryview.h"
@@ -164,6 +167,9 @@ public:
   bool folderViewHasImages = true;
   int hasImagesUpdates = 0;
   ShellFileInfo lastInfo;
+  std::optional<TabState> restoredTab;
+  int loadInitialRestoredTabCalls = 0;
+  std::function<void(const TabState &)> onLoadInitialRestoredTab;
 
   void setDirectoryPath(const QString &path) override { directoryPath = path; }
   void setFolderViewHasImages(bool hasImages) override {
@@ -181,11 +187,15 @@ public:
   void toggleCropPanel() override {}
   void toggleFullscreenInfoBar() override {}
   void toggleRenamePrompt(const QString &) override {}
-  bool hasRestoredTabs() const override { return false; }
-  void loadInitialRestoredTab() override {}
+  bool hasRestoredTabs() const override { return restoredTab.has_value(); }
+  void loadInitialRestoredTab() override {
+    ++loadInitialRestoredTabCalls;
+    if (onLoadInitialRestoredTab && restoredTab.has_value())
+      onLoadInitialRestoredTab(*restoredTab);
+  }
   void activateOrOpenTabForPath(const QString &, bool) override {}
   void openFolderInNewTab(const QString &, bool, int) override {}
-  std::optional<TabState> activeTabState() const override { return std::nullopt; }
+  std::optional<TabState> activeTabState() const override { return restoredTab; }
   void syncActiveTabNavigation(const QString &, const QStringList &,
                                const QStringList &) override {}
   void setActiveTabError(quint64, bool, const QString &) override {}
@@ -200,11 +210,17 @@ public:
 
 class FakeWindow final : public IWindowPort {
 public:
-  void showWindow() override {}
-  void hideWindow() override {}
-  bool isWindowVisible() const override { return true; }
-  void setWindowConcealed(bool) override {}
-  void revealWindowAfterComposition() override {}
+  bool visible = true;
+  bool revealed = false;
+
+  void showWindow() override { visible = true; }
+  void hideWindow() override { visible = false; }
+  bool isWindowVisible() const override { return visible; }
+  void setWindowConcealed(bool concealed) override {
+    if (concealed)
+      revealed = false;
+  }
+  void revealWindowAfterComposition() override { revealed = true; }
   bool isWindowMinimized() const override { return false; }
   void raiseAndActivateWindow() override {}
   void saveWindowGeometry() override {}
@@ -213,9 +229,14 @@ public:
 class FakeViewMode final : public IViewModePort {
 public:
   ViewMode mode = MODE_DOCUMENT;
+  int enableFolderViewCalls = 0;
+
   ViewMode currentViewMode() const override { return mode; }
   void enableDocumentView() override { mode = MODE_DOCUMENT; }
-  void enableFolderView() override { mode = MODE_FOLDERVIEW; }
+  void enableFolderView() override {
+    ++enableFolderViewCalls;
+    mode = MODE_FOLDERVIEW;
+  }
 };
 
 struct CoreHarness {
@@ -485,6 +506,75 @@ private slots:
     QCOMPARE(harness.thumbView->totalCount, 0);
     QCOMPARE(harness.folderView->totalCount, 2);
     QVERIFY(!harness.shell.folderViewHasImages);
+  }
+
+  void standbyResumeWithEmptyPathRestoresFolderViewForSavedTab() {
+    const ViewMode savedDefaultViewMode = settings->defaultViewMode();
+    const bool savedRememberLastFolder = settings->rememberLastFolder();
+    const QString savedLastFolder = settings->lastFolder();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setDefaultViewMode(savedDefaultViewMode);
+      settings->setRememberLastFolder(savedRememberLastFolder);
+      settings->setLastFolder(savedLastFolder);
+    });
+
+    settings->setDefaultViewMode(MODE_FOLDERVIEW);
+    settings->setRememberLastFolder(false);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString imgPath = dir.filePath(u"01_a.png"_s);
+    writeTinyPng(imgPath, {32, 20});
+
+    CoreHarness harness;
+    TabState tab;
+    tab.id = 1;
+    tab.path = dir.path();
+    harness.shell.restoredTab = tab;
+
+    ViewMode viewModeDuringTabLoad = MODE_DOCUMENT;
+    harness.shell.onLoadInitialRestoredTab = [&](const TabState &activeTab) {
+      viewModeDuringTabLoad = harness.viewMode.currentViewMode();
+      emit harness.events.tabLoadRequested(0, activeTab);
+    };
+
+    // Cold-start path: already in MODE_FOLDERVIEW, so loadDefaultPath() must
+    // not emit a redundant enableFolderView() call.
+    harness.viewMode.mode = MODE_FOLDERVIEW;
+    harness.viewMode.enableFolderViewCalls = 0;
+    QVERIFY(harness.core->loadDefaultPath());
+    QCOMPARE(harness.viewMode.enableFolderViewCalls, 0);
+    QCOMPARE(harness.shell.loadInitialRestoredTabCalls, 1);
+    QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+
+    // Open a file in viewer, suspend to standby, then wake with an empty path.
+    harness.shell.loadInitialRestoredTabCalls = 0;
+    harness.viewMode.enableFolderViewCalls = 0;
+    QVERIFY(harness.core->loadPath(imgPath));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, imgPath, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+
+    harness.core->suspendToStandby();
+    QVERIFY(!harness.core->hasActiveState());
+    QVERIFY(!harness.window.visible);
+    QVERIFY(harness.shell.directoryPath.isEmpty());
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+
+    // Clear recorded view state and phase trackers so post-wake assertions
+    // cannot pass on leftovers from the cold-start phase.
+    // (DirectoryManager::setDirectory("") clears the model without emitting loaded.)
+    harness.folderView->totalCount = 0;
+    viewModeDuringTabLoad = MODE_DOCUMENT;
+
+    harness.core->raiseWindow(QString());
+    QVERIFY(harness.window.visible);
+    QCOMPARE(harness.shell.loadInitialRestoredTabCalls, 1);
+    QCOMPARE(harness.viewMode.enableFolderViewCalls, 1);
+    QCOMPARE(viewModeDuringTabLoad, MODE_FOLDERVIEW);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+    QCOMPARE(harness.shell.directoryPath, nativeTabPath(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(harness.window.revealed, kWaitMs);
   }
 };
 
