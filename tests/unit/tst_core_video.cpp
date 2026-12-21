@@ -21,6 +21,7 @@
 #include "components/directorymodel.h"
 #include "components/directorypresenter.h"
 #include "components/foldertabs/tabstate.h"
+#include "components/thumbnailer/thumbnailer.h"
 #include "components/thumbnailer/thumbnailerrunnable.h"
 #include "core.h"
 #include "gui/idirectoryview.h"
@@ -57,10 +58,13 @@ public:
   QList<int> removedIndices;
   QList<int> reloadedIndices;
   QString directoryPath;
+  bool wantsImageSizes = false;
+  QList<QSize> lastKnownSizes;
 
-  void populate(int count, int dirs = 0, const QList<QSize> & = {}) override {
+  void populate(int count, int dirs = 0, const QList<QSize> &knownSizes = {}) override {
     totalCount = count;
     dirCount = dirs;
+    lastKnownSizes = knownSizes;
     videoItems.clear();
   }
   void setThumbnail(int, std::shared_ptr<Thumbnail>) override {}
@@ -93,6 +97,7 @@ public:
     else if (!isVideo)
       videoItems.removeAll(pos);
   }
+  bool imageSizesWanted() const override { return wantsImageSizes; }
 
   void itemActivated(int) override {}
   void thumbnailsRequested(QList<ThumbnailItemRequest>, bool, bool) override {}
@@ -471,6 +476,51 @@ private slots:
     QVERIFY(view->videoItems.isEmpty());
     QCOMPARE(presenter.pathAtViewIndex(0), a);
     QCOMPARE(presenter.pathAtViewIndex(1), dir.filePath(u"02_b.png"_s));
+  }
+
+  void directoryPresenterReusesCachedVideoSizesOnReload() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString videoPath = dir.filePath(u"01_clip.mp4"_s);
+    writeDummyFile(videoPath);
+
+    auto model = std::make_shared<DirectoryModel>();
+    model->setSortingMode(SORT_NAME);
+    model->setShowVideoFiles(true);
+    QSignalSpy loadedSpy(model.get(), &DirectoryModel::loaded);
+    QVERIFY(model->setDirectory(dir.path()));
+    QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+
+    auto thumbnailer = std::make_shared<Thumbnailer>();
+    auto view = std::make_shared<RecordingDirectoryView>();
+    view->wantsImageSizes = true;
+
+    DirectoryPresenter presenter;
+    presenter.setShowVideos(true);
+    presenter.setThumbnailer(thumbnailer);
+    presenter.setView(view);
+    presenter.setModel(model);
+
+    QCOMPARE(view->lastKnownSizes.size(), 1);
+    QVERIFY(!view->lastKnownSizes.at(0).isValid());
+
+    QImage scaledVideo(QSize(304, 171), QImage::Format_RGB32);
+    scaledVideo.fill(Qt::darkBlue);
+    auto thumb = std::make_shared<Thumbnail>(
+        u"01_clip.mp4"_s, QString(), QSize(304, 171), scaledVideo, QSize(512, 288));
+    emit thumbnailer->thumbnailReady(thumb, videoPath);
+
+    // Simulating switching back to the tab: cached video frame size must be
+    // supplied immediately in populate() knownSizes to prevent masonry reflow.
+    presenter.reloadModel();
+    QCOMPARE(view->lastKnownSizes.size(), 1);
+    QCOMPARE(view->lastKnownSizes.at(0), QSize(512, 288));
+
+    // Modifying the video invalidates its cached frame size.
+    emit model->fileModified(videoPath);
+    presenter.reloadModel();
+    QCOMPARE(view->lastKnownSizes.size(), 1);
+    QVERIFY(!view->lastKnownSizes.at(0).isValid());
   }
 
   void coreRefusesViewerForVideoOnlyFolder() {

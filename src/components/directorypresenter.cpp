@@ -233,10 +233,14 @@ QList<QSize> DirectoryPresenter::collectKnownSizes() const {
     knownSizes.append(QSize());
   for (int i = 0; i < fileCount; ++i) {
     const int fileIndex = mShowVideos ? i : model->fileIndexForImageIndex(i);
-    if (fileIndex < 0 || model->isVideoAt(fileIndex))
+    if (fileIndex < 0) {
       knownSizes.append(QSize());
-    else
-      knownSizes.append(imageSizeProvider->cachedSize(model->filePathAt(fileIndex)));
+      continue;
+    }
+    // Reuse sizes already learned from thumbnails (including video frame sizes
+    // inserted by onThumbnailReady()) so revisiting a folder avoids a masonry
+    // placeholder-to-actual relayout; header reads still skip videos elsewhere.
+    knownSizes.append(imageSizeProvider->cachedSize(model->filePathAt(fileIndex)));
   }
   return knownSizes;
 }
