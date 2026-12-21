@@ -653,7 +653,7 @@ void FolderTabsTests::folderGridController_applyGlobalSettingsUpdatesSharedView(
     QVERIFY(QDir().mkpath(home));
     FolderViewController view(grid, updatedGlobal, home);
     view.setSortingMode(SettingsEnums::SortingMode::SizeDescending);
-    view.setFolderSortingMode(SettingsEnums::SortingMode::TimeAscending);
+    view.setFolderSortingMode(SettingsEnums::SortingMode::Time);
     view.formatFilter()->setCheckedExtensions({u"png"_s});
     grid.setMasonryEnabled(true);
     grid.setIconSize(kLargeIconSize);
@@ -671,8 +671,8 @@ void FolderTabsTests::folderGridController_applyGlobalSettingsUpdatesSharedView(
     QCOMPARE(grid.masonryEnabled(), true);
     QCOMPARE(grid.iconSize(), kLargeIconSize);
     QCOMPARE(view.sortingMode(), static_cast<int>(SettingsEnums::SortingMode::SizeDescending));
-    QCOMPARE(view.folderSortingMode(), static_cast<int>(SettingsEnums::SortingMode::TimeAscending));
-    QCOMPARE(view.formatFilter()->checkedExtensions(), QStringList({u"png"_s}));
+    QCOMPARE(view.folderSortingMode(), static_cast<int>(SettingsEnums::SortingMode::Time));
+    QCOMPARE(view.formatFilter()->checkedExtensions(), QStringList({u"png"_s, u"apng"_s}));
 
     // Legacy JSON containing removed per-tab view keys still restores cleanly.
     const QByteArray legacyJson =
