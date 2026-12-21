@@ -32,10 +32,10 @@ Item {
         // Rows of ContextMenuModel.items.
         readonly property int panoramaRow: 1
         readonly property int copyRow: 5
-        readonly property int expanderRow: 12
-        readonly property int submenuRow: 13
-        readonly property int renameRow: 14
-        readonly property int rowCount: 21
+        readonly property int expanderRow: 13
+        readonly property int submenuRow: 14
+        readonly property int renameRow: 15
+        readonly property int rowCount: 22
         readonly property int timeout: 3000
 
         name: "ContextMenu"

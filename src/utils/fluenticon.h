@@ -97,6 +97,7 @@ enum class FluentIcon {
     ArrowUndo20,
     Copy20,
     Video20,
+    FullScreenMaximize20,
 };
 Q_ENUM_NS(FluentIcon)
 

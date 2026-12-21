@@ -42,6 +42,7 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::Crop20,                        0xE42B }, // ic_fluent_crop_20_regular <- Crop action
         { FluentIcon::FlipHorizontal20,             0xF02A1 }, // ic_fluent_arrow_bidirectional_left_right_20_regular <- Flip horizontally
         { FluentIcon::FlipVertical20,                0xE084 }, // ic_fluent_arrow_bidirectional_up_down_20_regular <- Flip vertically
+        { FluentIcon::FullScreenMaximize20,          0xE684 }, // ic_fluent_full_screen_maximize_20_regular <- Fullscreen mode
         { FluentIcon::OpenWith20,                    0xF582 }, // ic_fluent_open_20_regular <- Open With action
         { FluentIcon::Panorama20,                   0xF08F5 }, // ic_fluent_planet_20_regular <- Panorama mode
         { FluentIcon::Print20,                       0xF62A }, // ic_fluent_print_20_regular <- Print action

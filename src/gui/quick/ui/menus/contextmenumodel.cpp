@@ -83,6 +83,8 @@ constexpr EntrySpec kItems[] = {
      .icon = FluentIcon::ShowInFolder20, .requiresImage = true},
     {.action = "toggleImageInfo", .text = QT_TRANSLATE_NOOP("ContextMenu", "Image info"),
      .icon = FluentIcon::Info20, .requiresImage = true},
+    {.action = "toggleFullscreen", .text = QT_TRANSLATE_NOOP("ContextMenu", "Fullscreen mode"),
+     .icon = FluentIcon::FullScreenMaximize20},
     {.action = "openSettings", .text = QT_TRANSLATE_NOOP("ContextMenu", "Settings"),
      .icon = FluentIcon::Settings20},
     {.kind = Kind::Separator},

@@ -18,9 +18,9 @@ using Tone = ContextMenuModel::Tone;
 // Rows of items(): "Quick copy", "More" and "Rename" (one of the rows under
 // "More").
 constexpr int kCopyRow = 5;
-constexpr int kMoreRow = 12;
-constexpr int kRenameRow = 14;
-constexpr int kUndoTrashRow = 18;
+constexpr int kMoreRow = 13;
+constexpr int kRenameRow = 15;
+constexpr int kUndoTrashRow = 19;
 
 // Runs nothing; records the invoked actions and answers shortcuts from a
 // map, like ActionManager::shortcutForAction() (scripts included).
@@ -106,13 +106,16 @@ private slots:
              QStringList({u"colorAdjustments"_s, u"togglePanorama"_s, u"toggleUpscayl"_s,
                           u"casSettings"_s, QString(), u"copyFile"_s, u"moveFile"_s,
                           u"folderView"_s, u"showInDirectory"_s, u"toggleImageInfo"_s,
-                          u"openSettings"_s, QString(), QString(), QString(),
+                          u"toggleFullscreen"_s, u"openSettings"_s, QString(), QString(), QString(),
                           u"renameFile"_s, u"setWallpaper"_s, u"print"_s, QString(),
                           u"undoTrash"_s, u"moveToTrash"_s, u"removeFile"_s}));
     const std::vector<ContextMenuEntry> &items = menu.itemEntries();
     QCOMPARE(items.at(4).kind, static_cast<int>(Kind::Separator));
-    QCOMPARE(items.at(12).kind, static_cast<int>(Kind::Expander));
-    QCOMPARE(items.at(13).kind, static_cast<int>(Kind::Submenu));
+    QCOMPARE(items.at(13).kind, static_cast<int>(Kind::Expander));
+    QCOMPARE(items.at(14).kind, static_cast<int>(Kind::Submenu));
+    QCOMPARE(entryFor(items, u"toggleFullscreen"_s).text, u"Fullscreen mode"_s);
+    QCOMPARE(entryFor(items, u"toggleFullscreen"_s).icon,
+             static_cast<int>(FluentIcon::FullScreenMaximize20));
     QCOMPARE(entryFor(items, u"moveToTrash"_s).tone, static_cast<int>(Tone::Trash));
     QCOMPARE(entryFor(items, u"removeFile"_s).tone, static_cast<int>(Tone::Danger));
     QCOMPARE(entryFor(items, u"copyFile"_s).tone, static_cast<int>(Tone::Normal));
@@ -168,6 +171,7 @@ private slots:
       QVERIFY(entry.enabled);
     QVERIFY(!entryFor(menu.itemEntries(), u"copyFile"_s).enabled);
     QVERIFY(entryFor(menu.itemEntries(), u"folderView"_s).enabled);
+    QVERIFY(entryFor(menu.itemEntries(), u"toggleFullscreen"_s).enabled);
     QVERIFY(entryFor(menu.itemEntries(), u"print"_s).enabled);
     QVERIFY(!entryOfKind(menu.itemEntries(), Kind::Submenu).enabled);
 
