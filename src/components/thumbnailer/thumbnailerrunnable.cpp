@@ -464,6 +464,10 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   if (request.decodeContext.isCancellationRequested())
     return {};
 
+  // Preserve the unscaled video bucket frame dimensions so Thumbnail::sourceSize()
+  // does not vary with targetSize and cause masonry layout feedback loops.
+  const QSize unscaledVideoFrameSize = isVideo ? image->size() : QSize();
+
   // scale and crop to the requested target box; a cropped thumbnail is the
   // square of the box's shorter side. In manual mode, clamp to baseResolution.
   const QSize effectiveTarget =
@@ -528,7 +532,8 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
             image->text(QStringLiteral("label"));
   }
   return {
-      std::make_shared<Thumbnail>(fileName, label, targetSize, colorManaged),
+      std::make_shared<Thumbnail>(fileName, label, targetSize, colorManaged,
+                                  unscaledVideoFrameSize),
       std::move(cacheCandidate),
       std::move(accessTouch),
       false,

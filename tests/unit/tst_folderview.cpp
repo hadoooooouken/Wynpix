@@ -1503,6 +1503,55 @@ private slots:
     QVERIFY(std::abs(afterAspect - (9.0 / 16.0)) < 0.05);
   }
 
+  void masonryDoesNotChurnLayoutForStableVideoSourceSize() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.masonry = true;
+    settings.panel.autoThumbnailResolution = true;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1000);
+    model.populate(1);
+    model.setVideoItems({0});
+    model.setViewport(0.0, kViewHeight);
+    grid.tiles()->setViewport(0.0, kViewHeight);
+    model.setActive(true);
+
+    QSignalSpy sourceSizeSpy(&model, &ThumbnailListModel::sourceSizesChanged);
+
+    const auto makeEntry = [](QSize targetSize, QSize imageSize, QSize sourceSize) {
+      QImage img(imageSize, QImage::Format_RGB32);
+      img.fill(Qt::darkGray);
+      ThumbnailEntry entry;
+      entry.handle.image = img;
+      entry.handle.sourceSize = sourceSize;
+      entry.cropped = false;
+      entry.targetSize = targetSize;
+      return entry;
+    };
+
+    const QSize firstTarget = model.requestConfig().targetSizeFor(0, 0);
+    QVERIFY(firstTarget.isValid() && !firstTarget.isEmpty());
+    model.setThumbnail(0, makeEntry(firstTarget, firstTarget, QSize(512, 288)));
+    QCOMPARE(sourceSizeSpy.count(), 1);
+    QCOMPARE(model.sourceSizes().at(0), QSize(512, 288));
+
+    // Change the icon size so the requested targetSize differs, then deliver
+    // a new scaled image with the same unscaled sourceSize: it must be accepted
+    // without emitting sourceSizesChanged() or re-triggering layout churn.
+    grid.setIconSize(300);
+    const QSize secondTarget = model.requestConfig().targetSizeFor(0, 0);
+    QVERIFY(secondTarget.isValid() && !secondTarget.isEmpty());
+    QVERIFY(secondTarget != firstTarget);
+    model.setThumbnail(0, makeEntry(secondTarget, secondTarget, QSize(512, 288)));
+    QCOMPARE(sourceSizeSpy.count(), 1);
+    QCOMPARE(model.sourceSizes().at(0), QSize(512, 288));
+    QCOMPARE(model.data(model.index(0, 0), ThumbnailListModel::ThumbnailRole)
+                 .value<ThumbnailHandle>()
+                 .pixelSize(),
+             secondTarget);
+  }
+
   void documentInfoAndSizeProviderSkipVideoFiles() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());

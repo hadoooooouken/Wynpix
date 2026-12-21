@@ -10,7 +10,8 @@
 class Thumbnail {
 public:
     Thumbnail(QString _name, QString _info, QSize _targetSize, std::shared_ptr<QPixmap> _pixmap);
-    Thumbnail(QString _name, QString _info, QSize _targetSize, QImage _image);
+    Thumbnail(QString _name, QString _info, QSize _targetSize, QImage _image,
+              QSize _sourceSize = {});
     QString name();
     QString info();
     // The target box (device pixels) of the request this thumbnail answers.

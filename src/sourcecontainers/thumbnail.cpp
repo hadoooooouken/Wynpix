@@ -18,19 +18,24 @@ Thumbnail::Thumbnail(QString _name, QString _info, QSize _targetSize, std::share
     }
 }
 
-Thumbnail::Thumbnail(QString _name, QString _info, QSize _targetSize, QImage _image)
+Thumbnail::Thumbnail(QString _name, QString _info, QSize _targetSize, QImage _image,
+                     QSize _sourceSize)
     : mName(_name),
       mInfo(_info),
       mImage(_image),
       mTargetSize(_targetSize),
       mHasAlphaChannel(_image.hasAlphaChannel())
 {
-    const QSize metadataSourceSize(
-        _image.text(kOriginalWidthMetadataKey).toInt(),
-        _image.text(kOriginalHeightMetadataKey).toInt());
-    mSourceSize = _image.size();
-    if (metadataSourceSize.isValid() && !metadataSourceSize.isEmpty())
-        mSourceSize = metadataSourceSize;
+    if (_sourceSize.isValid() && !_sourceSize.isEmpty()) {
+        mSourceSize = _sourceSize;
+    } else {
+        const QSize metadataSourceSize(
+            _image.text(kOriginalWidthMetadataKey).toInt(),
+            _image.text(kOriginalHeightMetadataKey).toInt());
+        mSourceSize = _image.size();
+        if (metadataSourceSize.isValid() && !metadataSourceSize.isEmpty())
+            mSourceSize = metadataSourceSize;
+    }
 }
 
 QString Thumbnail::name() {

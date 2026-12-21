@@ -1,3 +1,4 @@
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -15,6 +16,8 @@
 
 #include "appservices.h"
 #include "components/actionmanager/actionmanager.h"
+#include "components/cache/thumbnailcache.h"
+#include "components/cache/thumbnailsourcestamp.h"
 #include "components/directorymodel.h"
 #include "components/directorypresenter.h"
 #include "components/foldertabs/tabstate.h"
@@ -281,6 +284,75 @@ private slots:
     settings->setFolderEndAction(FOLDER_END_NO_ACTION);
     settings->setConfirmDelete(false);
     settings->setConfirmTrash(false);
+  }
+
+  void videoThumbnailKeepsUnscaledFrameSizeAcrossTargetsAndCrop() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString videoPath = dir.filePath(u"clip.mp4"_s);
+    writeDummyFile(videoPath);
+    const std::optional<ThumbnailSourceStamp> stamp = ThumbnailSourceStamp::fromPath(videoPath);
+    QVERIFY(stamp.has_value());
+
+    const int savedResolution = settings->thumbnailResolution();
+    const bool savedAutoResolution = settings->autoThumbnailResolution();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setThumbnailResolution(savedResolution);
+      settings->setAutoThumbnailResolution(savedAutoResolution);
+    });
+    settings->setThumbnailResolution(256);
+    settings->setAutoThumbnailResolution(true);
+
+    // Explicit sourceSize overrides both missing metadata (0x0) and scaled image dimensions.
+    QImage scaledVideo(QSize(304, 171), QImage::Format_RGB32);
+    scaledVideo.fill(Qt::darkGray);
+    scaledVideo.setText(u"originalWidth"_s, u"0"_s);
+    scaledVideo.setText(u"originalHeight"_s, u"0"_s);
+    const Thumbnail explicitThumb(u"clip.mp4"_s, QString(), QSize(304, 171), scaledVideo,
+                                  QSize(512, 288));
+    QCOMPARE(explicitThumb.sourceSize(), QSize(512, 288));
+    const Thumbnail fallbackThumb(u"clip.mp4"_s, QString(), QSize(304, 171), scaledVideo);
+    QCOMPARE(fallbackThumb.sourceSize(), QSize(304, 171));
+
+    // Seed the thumbnail cache with an unscaled 512x288 video bucket frame.
+    ThumbnailCache cache(dir.filePath(u"thumbnails.db"_s));
+    QImage bucketFrame(QSize(512, 288), QImage::Format_RGB32);
+    bucketFrame.fill(Qt::darkBlue);
+    bucketFrame.setText(u"originalWidth"_s, u"0"_s);
+    bucketFrame.setText(u"originalHeight"_s, u"0"_s);
+    bucketFrame.setText(u"label"_s,
+                        ThumbnailerRunnable::formatVideoCacheLabel(
+                            WinVideoThumbnail::kMediumBucketPx, false));
+    const QString cacheId = QString::fromLatin1(
+        QCryptographicHash::hash((videoPath + QString::number(256)).toUtf8(),
+                                 QCryptographicHash::Md5)
+            .toHex());
+    cache.storeDecodedThumbnail(cacheId, *stamp, bucketFrame, false, false, false, 0, 0);
+
+    const auto runFor = [&](QSize targetSize, bool crop) {
+      ThumbnailRequest req;
+      req.cache = &cache;
+      req.path = videoPath;
+      req.sourceStamp = stamp;
+      req.targetSize = targetSize;
+      req.crop = crop;
+      return ThumbnailerRunnable::generate(req);
+    };
+
+    const ThumbnailTaskResult first = runFor(QSize(319, 180), false);
+    QVERIFY(first.thumbnail != nullptr);
+    QCOMPARE(first.thumbnail->image().size(), QSize(319, 179));
+    QCOMPARE(first.thumbnail->sourceSize(), QSize(512, 288));
+
+    const ThumbnailTaskResult second = runFor(QSize(304, 171), false);
+    QVERIFY(second.thumbnail != nullptr);
+    QCOMPARE(second.thumbnail->image().size(), QSize(304, 171));
+    QCOMPARE(second.thumbnail->sourceSize(), QSize(512, 288));
+
+    const ThumbnailTaskResult cropped = runFor(QSize(180, 180), true);
+    QVERIFY(cropped.thumbnail != nullptr);
+    QCOMPARE(cropped.thumbnail->image().size(), QSize(180, 180));
+    QCOMPARE(cropped.thumbnail->sourceSize(), QSize(512, 288));
   }
 
   void thumbnailVideoCacheHelpersAndEffectiveBucket() {
