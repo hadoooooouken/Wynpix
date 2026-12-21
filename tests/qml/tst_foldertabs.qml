@@ -173,7 +173,7 @@ Item {
             verify(popup !== null);
             mouseClick(allBtn);
             tryVerify(() => popup.opened);
-            verify(allBtn.toolTipSuppressed);
+            verify(tabBar.suppressTooltips);
             let allTip = null;
             for (let i = 0; i < allBtn.resources.length; ++i) {
                 const res = allBtn.resources[i];
@@ -183,8 +183,20 @@ Item {
                 }
             }
             verify(allTip !== null);
+            verify(allBtn.hovered);
             wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
             verify(!allTip.visible);
+            const popupTabList = findByType(tabBar, "QQuickListView");
+            verify(popupTabList !== null);
+            const firstTab = popupTabList.itemAtIndex(0);
+            verify(firstTab !== null);
+            const firstTabTip = findTabTip(firstTab);
+            verify(firstTabTip !== null);
+            const firstTabPt = firstTab.mapToItem(view, firstTab.width * 0.3, firstTab.height * 0.5);
+            mouseMove(view, firstTabPt.x, firstTabPt.y);
+            tryVerify(() => tabBar.hoveredIndex === 0);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!firstTabTip.visible);
             verify(popup.height > 0 && popup.width > 0);
             verify(popup.background !== null && popup.background.height >= popup.height);
             verify(findByType(popup.contentItem, "SearchField") === null);
@@ -370,7 +382,7 @@ Item {
             compare(tabBar.width, view.width);
             verify(tabBar.height >= expectedTabBarMinHeight && tabBar.height <= expectedTabBarMaxHeight);
 
-            // Short tab tooltip stays hidden when hovered; truncated long tab tooltip shows.
+            // Non-truncated short tab and truncated long tab both show tooltips when hovered.
             const tabList = findByType(tabBar, "QQuickListView");
             verify(tabList !== null);
             const shortTab = tabList.itemAtIndex(0);
@@ -379,32 +391,58 @@ Item {
             const shortVisual = findByType(shortTab, "TabVisual");
             const longVisual = findByType(longTab, "TabVisual");
             verify(shortVisual !== null && longVisual !== null);
-            verify(!shortVisual.truncated);
-            verify(longVisual.truncated);
+            const shortLabel = findTextItem(shortVisual, shortTab.title);
+            const longLabel = findTextItem(longVisual, longTab.title);
+            verify(shortLabel !== null && longLabel !== null);
+            verify(!shortLabel.truncated);
+            verify(longLabel.truncated);
+            verify(shortTab.tooltip.length > 0);
+            verify(longTab.tooltip.length > 0);
 
-            const findTabTip = tab => {
-                const slide = tab.children[0];
-                for (let i = 0; i < slide.resources.length; ++i) {
-                    const r = slide.resources[i];
-                    if (r && r.toString().startsWith("ToolTip"))
-                        return r;
-                }
-                return null;
-            };
             const tooltipWaitMs = Math.max(1000, Application.styleHints.toolTipWakeUpDelayAsMSec + 500);
             const shortPt = shortTab.mapToItem(view, shortTab.width * 0.3, shortTab.height * 0.5);
             mouseMove(view, shortPt.x, shortPt.y);
             tryVerify(() => tabBar.hoveredIndex === 0);
-            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
             const shortTip = findTabTip(shortTab);
-            verify(shortTip !== null && !shortTip.visible);
+            verify(shortTip !== null);
+            tryVerify(() => shortTip.visible, tooltipWaitMs);
 
+            // Hovering the close button keeps the tab tooltip hidden.
+            const closeBtn = findAccessibleItem(shortTab, qsTr("Close tab"));
+            verify(closeBtn !== null);
+            const closePt = closeBtn.mapToItem(view, closeBtn.width * 0.5, closeBtn.height * 0.5);
+            mouseMove(view, closePt.x, closePt.y);
+            tryVerify(() => closeBtn.hovered);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!shortTip.visible);
+
+            // Dragging a tab keeps its tooltip hidden.
+            const dragOffset = Qt.styleHints.startDragDistance + 4;
+            mouseMove(view, shortPt.x, shortPt.y);
+            tryVerify(() => tabBar.hoveredIndex === 0 && !closeBtn.hovered);
+            mousePress(view, shortPt.x, shortPt.y, Qt.LeftButton);
+            mouseMove(view, shortPt.x + dragOffset, shortPt.y, 0, Qt.LeftButton);
+            verify(tabBar.dragging);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!shortTip.visible);
+            keyClick(Qt.Key_Escape);
+            verify(!tabBar.dragging);
+            mouseRelease(view, shortPt.x + dragOffset, shortPt.y, Qt.LeftButton);
+
+            // Truncated long tab tooltip also shows when hovered.
             const longPt = longTab.mapToItem(view, longTab.width * 0.3, longTab.height * 0.5);
             mouseMove(view, longPt.x, longPt.y);
             tryVerify(() => tabBar.hoveredIndex === 1);
             const longTip = findTabTip(longTab);
             verify(longTip !== null);
             tryVerify(() => longTip.visible, tooltipWaitMs);
+
+            // Empty tooltip stays hidden when hovered.
+            shortTab.tooltip = "";
+            mouseMove(view, shortPt.x, shortPt.y);
+            tryVerify(() => tabBar.hoveredIndex === 0);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!shortTip.visible);
 
             // Hovering tab 1 hides tab 0's right divider so no extra line shows to the left of tab 1.
             manager.openPathInNewTab(Fixture.createTempFolder("Third"));
@@ -462,22 +500,36 @@ Item {
             dlg.destroy();
         }
 
-        function findTabDropMenu(tabBar) {
+        function findTabTip(tab) {
+            const slide = tab.children[0];
+            for (let i = 0; i < slide.resources.length; ++i) {
+                const r = slide.resources[i];
+                if (r && r.toString().startsWith("ToolTip"))
+                    return r;
+            }
+            return null;
+        }
+
+        function findLoadedTabMenu(tabBar, typePrefix) {
             for (let i = 0; i < tabBar.resources.length; ++i) {
                 const res = tabBar.resources[i];
                 if (res && res.toString().startsWith("QQuickLoader")
-                        && res.item && res.item.toString().startsWith("TabDropActionMenu")) {
+                        && res.item && res.item.toString().startsWith(typePrefix)) {
                     return res.item;
                 }
             }
             for (let i = 0; i < tabBar.children.length; ++i) {
                 const child = tabBar.children[i];
                 if (child && child.toString().startsWith("QQuickLoader")
-                        && child.item && child.item.toString().startsWith("TabDropActionMenu")) {
+                        && child.item && child.item.toString().startsWith(typePrefix)) {
                     return child.item;
                 }
             }
             return null;
+        }
+
+        function findTabDropMenu(tabBar) {
+            return findLoadedTabMenu(tabBar, "TabDropActionMenu");
         }
 
         function test_tabDropHighlightValidationAndMenu() {
@@ -526,9 +578,16 @@ Item {
             const pt5 = item5.mapToItem(view, item5.width * 0.4, item5.height * 0.5);
             const pt6 = item6.mapToItem(view, item6.width * 0.4, item6.height * 0.5);
 
-            // Hover valid file over TabB -> highlighted, active tab unchanged, bar height unchanged.
+            // Hover valid file over TabB -> highlighted, active tab unchanged, bar height unchanged, tooltip suppressed.
+            const item3Tip = findTabTip(item3);
+            verify(item3Tip !== null);
+            mouseMove(view, pt3.x, pt3.y);
+            tryVerify(() => tabBar.hoveredIndex === 3);
             verify(Fixture.dragEnterExternalUrls(root.Window.window, pt3, [fileUrl]));
             compare(tabBar.dropTargetIndex, 3);
+            verify(tabBar.suppressTooltips);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!item3Tip.visible);
             compare(manager.activeIndex, 1);
             compare(tabBar.height, Theme.metrics.topPanelHeight);
 
@@ -581,6 +640,9 @@ Item {
             const menu = findTabDropMenu(tabBar);
             verify(menu !== null);
             tryVerify(() => menu.opened);
+            verify(tabBar.suppressTooltips);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!item3Tip.visible);
             waitForRendering(menu.contentItem);
 
             const openInNewTabItem = menu.itemAt(0);
@@ -637,6 +699,19 @@ Item {
             manager.closeTab(4);
             manager.activateTab(1);
             waitForRendering(view);
+
+            // Context menu on a tab also suppresses tab tooltips while open.
+            mouseMove(view, pt3.x, pt3.y);
+            mouseClick(view, pt3.x, pt3.y, Qt.RightButton);
+            tryVerify(() => tabBar.contextMenuCreated);
+            const ctxMenu = findLoadedTabMenu(tabBar, "TabContextMenu");
+            verify(ctxMenu !== null);
+            tryVerify(() => ctxMenu.opened);
+            verify(tabBar.suppressTooltips);
+            wait(Application.styleHints.toolTipWakeUpDelayAsMSec + 100);
+            verify(!item3Tip.visible);
+            ctxMenu.close();
+            tryVerify(() => !ctxMenu.visible);
 
             // Copy and Move settings dispatch immediately without opening the menu.
             Fixture.setFolderDropAction(SettingsEnums.FolderDropAction.Copy);

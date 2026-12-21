@@ -93,6 +93,19 @@ Rectangle {
     property point dropMenuPosition
     property bool dropMenuCanOpenInNewTab: false
 
+    // Suppress all bar tooltips while dragging tabs or external URLs, or while
+    // any tab bar popup/menu is visible (so tooltips cannot draw above menus).
+    readonly property bool suppressTooltips: dragging
+                                             || urlDragActive
+                                             || dropTargetIndex >= 0
+                                             || dropTargetNewTab
+                                             || dropTargetEmptyStrip
+                                             || allTabsPopup.visible
+                                             || (tabContextMenuLoader.item !== null
+                                                 && (tabContextMenuLoader.item as TabContextMenu).visible)
+                                             || (tabDropMenuLoader.item !== null
+                                                 && (tabDropMenuLoader.item as TabDropActionMenu).visible)
+
     function clampContentX(value: real): real {
         const maxX = Math.max(0, tabList.contentWidth - tabList.width);
         return Math.max(0, Math.min(maxX, value));
@@ -541,7 +554,6 @@ Rectangle {
                 glyph: FluentIcons.ChevronDown12
                 glyphSize: StyleConstants.chevronSize
                 toolTip: qsTr("All tabs")
-                toolTipSuppressed: allTabsPopup.opened
                 accessibleName: qsTr("All tabs")
                 onClicked: {
                     if (allTabsPopup.opened) {
@@ -805,8 +817,7 @@ Rectangle {
                             ToolTip {
                                 visible: tabMouseArea.containsMouse
                                          && !closeButton.hovered
-                                         && !root.dragging
-                                         && (tabVisualItem.truncated || tabDelegate.hasError)
+                                         && !root.suppressTooltips
                                          && tabDelegate.tooltip.length > 0
                                 text: tabDelegate.tooltip
                             }
@@ -830,7 +841,7 @@ Rectangle {
                                 Accessible.name: qsTr("Close tab")
 
                                 ToolTip {
-                                    visible: closeButton.hovered && !root.dragging
+                                    visible: closeButton.hovered && !root.suppressTooltips
                                     text: qsTr("Close tab")
                                 }
 
@@ -1445,7 +1456,6 @@ Rectangle {
         required property bool pressed
         required property bool keyboardFocused
         property bool dropTarget: false
-        readonly property bool truncated: titleLabel.truncated
         readonly property bool showFocusOrDropBorder: tabVisual.keyboardFocused || tabVisual.dropTarget
         readonly property int activeBorderThickness: StyleConstants.separatorThickness
 
@@ -1526,7 +1536,6 @@ Rectangle {
         property int glyphSize: Theme.compactIconSize
         property real glyphRotation: 0
         property string toolTip
-        property bool toolTipSuppressed: false
         property string accessibleName
         property bool dropTarget: false
 
@@ -1548,7 +1557,7 @@ Rectangle {
         Accessible.name: accessibleName
 
         ToolTip {
-            visible: barButton.hovered && !barButton.toolTipSuppressed && text.length > 0
+            visible: barButton.hovered && !root.suppressTooltips && text.length > 0
             text: barButton.toolTip
         }
 
