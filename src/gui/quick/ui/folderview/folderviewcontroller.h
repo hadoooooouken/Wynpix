@@ -119,7 +119,6 @@ public:
     void applySettings(const UiSettingsSnapshot &settings);
     void applyGlobalSettings(const UiSettingsSnapshot &settings);
     void applyTabState(const TabState &tab);
-    [[nodiscard]] bool isApplyingTabState() const;
     void setPeek(FolderPeekController *peek);
     void setTabManager(TabManager *tabManager);
     // The folder view is the window's view; the first activation creates
@@ -261,7 +260,6 @@ private:
     bool mActive = false;
     bool mCreated = false;
     bool mFullscreen = false;
-    bool mApplyingTabState = false;
     QString mDirectoryPath;
     SettingsEnums::SortingMode mSortingMode = SettingsEnums::SortingMode::Name;
     SettingsEnums::SortingMode mFolderSortingMode = SettingsEnums::SortingMode::Name;

@@ -63,8 +63,7 @@ public:
                    QString *pathInTrash = nullptr);
 
     bool setDirectory(QString);
-    bool setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
-                                QStringList formatFilter, QString nameFilter);
+    bool setDirectoryWithNameFilter(QString dirPath, QString nameFilter);
     bool setFileList(const QStringList &filePaths);
 
     void unload(int index);
@@ -81,6 +80,7 @@ public:
     void setShowVideoFiles(bool show);
     bool showVideoFiles() const;
     void setNameFilter(QString nameFilter);
+    void setNameFilterQuiet(QString nameFilter);
 
     QString directoryPath() const;
     void unload(QString filePath);

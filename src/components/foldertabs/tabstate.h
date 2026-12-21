@@ -10,8 +10,6 @@
 // Compact per-tab state owned by TabModel/TabManager. Inactive tabs keep only
 // this value-object without live QML delegates or filesystem watchers.
 struct TabState {
-    static constexpr int kDefaultIconSize = 256;
-
     quint64 id = 0;
     QString path;
     QStringList backStack;
@@ -20,11 +18,6 @@ struct TabState {
     qreal scrollFallbackY = 0.0;
     QStringList selectedPaths;
     QString nameFilter;
-    QStringList formatFilter;
-    int sortingMode = 0;
-    int folderSortingMode = 0;
-    int iconSize = kDefaultIconSize;
-    bool masonryEnabled = false;
     bool hasError = false;
     QString errorMessage;
 
@@ -39,19 +32,6 @@ struct TabActiveSnapshot {
     QStringList selectedPaths;
     bool hasSelectionAndAnchor = true;
     QString nameFilter;
-    QStringList formatFilter;
-    int sortingMode = 0;
-    int folderSortingMode = 0;
-    int iconSize = TabState::kDefaultIconSize;
-    bool masonryEnabled = false;
-};
-
-// Defaults inherited by newly opened tabs that do not duplicate an existing tab.
-struct TabViewDefaults {
-    int sortingMode = 0;
-    int folderSortingMode = 0;
-    int iconSize = TabState::kDefaultIconSize;
-    bool masonryEnabled = false;
 };
 
 // Serializable session payload stored between application launches.

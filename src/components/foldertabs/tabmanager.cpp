@@ -33,11 +33,6 @@ void applySnapshotToTab(TabState &tab, const TabActiveSnapshot &snapshot) {
         tab.scrollFallbackY = std::max<qreal>(0.0, snapshot.scrollFallbackY);
     }
     tab.nameFilter = snapshot.nameFilter;
-    tab.formatFilter = snapshot.formatFilter;
-    tab.sortingMode = snapshot.sortingMode;
-    tab.folderSortingMode = snapshot.folderSortingMode;
-    tab.iconSize = snapshot.iconSize;
-    tab.masonryEnabled = snapshot.masonryEnabled;
 }
 } // namespace
 
@@ -126,10 +121,6 @@ void TabManager::setOpenTabsInBackground(bool background) {
         return;
     mOpenTabsInBackground = background;
     emit openTabsInBackgroundChanged();
-}
-
-void TabManager::setViewDefaults(const TabViewDefaults &defaults) {
-    mViewDefaults = defaults;
 }
 
 void TabManager::setSnapshotProvider(SnapshotProvider provider) {
@@ -362,12 +353,6 @@ int TabManager::createNewTab() {
     captureActiveTabState();
     const std::optional<TabState> current = mModel.activeTab();
     TabState newTab = makeDefaultTab(current ? current->path : mDefaultHomePath);
-    if (current) {
-        newTab.sortingMode = current->sortingMode;
-        newTab.folderSortingMode = current->folderSortingMode;
-        newTab.iconSize = current->iconSize;
-        newTab.masonryEnabled = current->masonryEnabled;
-    }
 
     const int insertAt = mModel.isEmpty() ? 0 : mModel.activeIndex() + 1;
     const int insertedIndex = mModel.insertTab(insertAt, std::move(newTab));
@@ -405,13 +390,6 @@ int TabManager::openPathInNewTabImpl(const QString &path, int insertAt) {
 
     captureActiveTabState();
     TabState newTab = makeDefaultTab(normalized);
-    const std::optional<TabState> current = mModel.activeTab();
-    if (current) {
-        newTab.sortingMode = current->sortingMode;
-        newTab.folderSortingMode = current->folderSortingMode;
-        newTab.iconSize = current->iconSize;
-        newTab.masonryEnabled = current->masonryEnabled;
-    }
 
     const bool activateNewTab = !mOpenTabsInBackground || mModel.isEmpty();
     const int clampedInsertAt = std::clamp(insertAt, 0, mModel.count());
@@ -463,10 +441,6 @@ void TabManager::closeTab(int index) {
             return;
 
         TabState resetTab = makeDefaultTab(mDefaultHomePath);
-        resetTab.sortingMode = onlyTab->sortingMode;
-        resetTab.folderSortingMode = onlyTab->folderSortingMode;
-        resetTab.iconSize = onlyTab->iconSize;
-        resetTab.masonryEnabled = onlyTab->masonryEnabled;
         mModel.setTabs({std::move(resetTab)}, 0);
         emit activeTabChanged();
         emit activeTabErrorChanged();
@@ -603,10 +577,6 @@ TabState TabManager::makeDefaultTab(const QString &path) {
     TabState tab;
     tab.id = nextTabId();
     tab.path = normalizeTabPath(path);
-    tab.sortingMode = mViewDefaults.sortingMode;
-    tab.folderSortingMode = mViewDefaults.folderSortingMode;
-    tab.iconSize = mViewDefaults.iconSize;
-    tab.masonryEnabled = mViewDefaults.masonryEnabled;
     return tab;
 }
 

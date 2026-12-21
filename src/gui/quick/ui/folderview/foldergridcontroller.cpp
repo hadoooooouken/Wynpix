@@ -187,33 +187,11 @@ void FolderGridController::applySettings(const UiSettingsSnapshot &settings) {
 }
 
 void FolderGridController::applyGlobalSettings(const UiSettingsSnapshot &settings) {
-    mFolderView = settings.folderView;
-    mFolderView.masonry = mMasonry;
-    mPanel = settings.panel;
-    mViewer = settings.viewer;
-    updateLayout();
+    applySettings(settings);
 }
 
-void FolderGridController::applyTabViewState(int iconSize, bool masonryEnabled) {
+void FolderGridController::clearPendingScrollRestore() {
     mPendingScrollRestore.reset();
-    const int boundedSize = boundedFolderIconSize(iconSize);
-    bool changed = false;
-    if (boundedSize != mIconSize) {
-        mIconSize = boundedSize;
-        emit iconSizeChanged();
-        changed = true;
-    }
-    if (masonryEnabled != mMasonry) {
-        mMasonry = masonryEnabled;
-        mFolderView.masonry = masonryEnabled;
-        mModel.setImageSizesWanted(masonryEnabled);
-        resetColumnMemory();
-        resetMasonryReadiness();
-        emit masonryEnabledChanged();
-        changed = true;
-    }
-    if (changed)
-        updateLayout();
 }
 
 void FolderGridController::restoreScrollPosition(int anchorIndex, qreal fallbackY) {

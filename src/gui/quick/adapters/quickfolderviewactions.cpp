@@ -176,17 +176,9 @@ void QuickFolderViewActions::connectTabs(TabManager *tabManager) {
 
     connect(tabManager, &TabManager::tabLoadRequested, &events, &UiEvents::tabLoadRequested);
 
-    FolderViewController *fv = &folderView;
-    const auto syncActiveTabState = [tabManager, fv]() {
-        if (fv->isApplyingTabState())
-            return;
+    const auto syncActiveTabState = [tabManager]() {
         tabManager->captureActiveTabState();
         emit tabManager->sessionChanged();
     };
-    connect(&folderView, &FolderViewController::sortingSelected, tabManager, syncActiveTabState);
-    connect(&folderView, &FolderViewController::folderSortingSelected, tabManager, syncActiveTabState);
-    connect(&folderView, &FolderViewController::formatFilterSelected, tabManager, syncActiveTabState);
     connect(&folderView, &FolderViewController::nameFilterSelected, tabManager, syncActiveTabState);
-    connect(&grid, &FolderGridController::masonryEnabledChanged, tabManager, syncActiveTabState);
-    connect(&grid, &FolderGridController::iconSizeCommitted, tabManager, syncActiveTabState);
 }

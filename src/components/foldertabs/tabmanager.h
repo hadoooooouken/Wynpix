@@ -57,7 +57,6 @@ public:
     void setDefaultHomePath(const QString &path);
     void setHideWhenSingleTab(bool hide);
     void setOpenTabsInBackground(bool background);
-    void setViewDefaults(const TabViewDefaults &defaults);
     void setSnapshotProvider(SnapshotProvider provider);
 
     // Captures current UI state into the active tab via SnapshotProvider or
@@ -149,7 +148,6 @@ private:
 
     TabModel mModel;
     QString mDefaultHomePath;
-    TabViewDefaults mViewDefaults;
     SnapshotProvider mSnapshotProvider;
     quint64 mNextId = 1;
     quint64 mLastLoadedTabId = 0;

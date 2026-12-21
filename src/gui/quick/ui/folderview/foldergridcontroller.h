@@ -122,8 +122,8 @@ public:
     [[nodiscard]] MasonryTilesModel *tiles();
     // Lays the images out in the masonry layout, or in the uniform grid.
     void setMasonryEnabled(bool enabled);
-    // Applies per-tab visual settings without emitting persistence requests.
-    void applyTabViewState(int iconSize, bool masonryEnabled);
+    // Discards any pending scroll restore queued for the outgoing tab.
+    void clearPendingScrollRestore();
     // Restores scroll position after a directory load (first by anchor item,
     // falling back to fallbackY when the anchor is unavailable).
     void restoreScrollPosition(int anchorIndex, qreal fallbackY);

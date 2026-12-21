@@ -292,12 +292,6 @@ void QuickUiHost::connectThumbnailPanel() {
 void QuickUiHost::connectFolderView() {
   mFolderView.setPeek(&mFolderPeek);
   mFolderView.setTabManager(&mTabManager);
-  mTabManager.setViewDefaults({
-      .sortingMode = static_cast<int>(mSettings.sortingMode()),
-      .folderSortingMode = static_cast<int>(mSettings.folderIconSortingMode()),
-      .iconSize = mSettings.folderViewIconSize(),
-      .masonryEnabled = mSettings.folderViewMasonry(),
-  });
   if (const std::optional<TabSessionData> session =
           TabSessionData::fromJson(mSettings.folderTabSession())) {
     mTabManager.restoreSession(*session, true);
@@ -309,11 +303,6 @@ void QuickUiHost::connectFolderView() {
         .selectedPaths = {},
         .hasSelectionAndAnchor = false,
         .nameFilter = mFolderView.nameFilter(),
-        .formatFilter = mFolderView.formatFilter()->checkedExtensions(),
-        .sortingMode = mFolderView.sortingMode(),
-        .folderSortingMode = mFolderView.folderSortingMode(),
-        .iconSize = mFolderGrid.iconSize(),
-        .masonryEnabled = mFolderGrid.masonryEnabled(),
     };
   });
   NotificationOverlayModel *messages = mOverlays.messages();
@@ -366,12 +355,6 @@ void QuickUiHost::onSettingsChanged() {
   mFolderPeek.applySettings(snapshot);
   mTabManager.setHideWhenSingleTab(snapshot.folderView.hideTabBarWhenSingle);
   mTabManager.setOpenTabsInBackground(snapshot.folderView.openTabsInBackground);
-  mTabManager.setViewDefaults({
-      .sortingMode = static_cast<int>(mSettings.sortingMode()),
-      .folderSortingMode = static_cast<int>(mSettings.folderIconSortingMode()),
-      .iconSize = mSettings.folderViewIconSize(),
-      .masonryEnabled = mSettings.folderViewMasonry(),
-  });
   mFolderView.applyGlobalSettings(snapshot);
   mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
   mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());

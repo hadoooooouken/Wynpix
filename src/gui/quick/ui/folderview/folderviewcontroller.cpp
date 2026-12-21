@@ -5,7 +5,6 @@
 #include <QFileInfo>
 #include <QFileSystemModel>
 #include <QGuiApplication>
-#include <QScopeGuard>
 
 #include <utility>
 
@@ -203,6 +202,7 @@ void FolderViewController::applySettings(const UiSettingsSnapshot &settings) {
     const FolderViewSettings &folderView = settings.folderView;
     setPlacesPanelState(folderView.placesPanel, folderView.placesPanelWidth,
                         folderView.bookmarksExpanded, folderView.treeExpanded);
+    setSortingMode(folderView.sortingMode);
     setFolderSortingMode(folderView.folderSortingMode);
     mDropAction = folderView.dropAction;
     mFormatFilter.setVideoFormatsVisible(folderView.showVideoFiles);
@@ -216,36 +216,16 @@ void FolderViewController::applySettings(const UiSettingsSnapshot &settings) {
 }
 
 void FolderViewController::applyGlobalSettings(const UiSettingsSnapshot &settings) {
-    const FolderViewSettings &folderView = settings.folderView;
-    setPlacesPanelState(folderView.placesPanel, folderView.placesPanelWidth,
-                        folderView.bookmarksExpanded, folderView.treeExpanded);
-    mDropAction = folderView.dropAction;
-    mFormatFilter.setVideoFormatsVisible(folderView.showVideoFiles);
-    mBookmarks.setPaths(folderView.bookmarks);
-    if (mExitButtonVisible != folderView.standbyMode) {
-        mExitButtonVisible = folderView.standbyMode;
-        emit exitButtonVisibleChanged();
-    }
-    mGrid.applyGlobalSettings(settings);
-}
-
-bool FolderViewController::isApplyingTabState() const {
-    return mApplyingTabState;
+    applySettings(settings);
 }
 
 void FolderViewController::applyTabState(const TabState &tab) {
-    mApplyingTabState = true;
-    const auto resetApplying = qScopeGuard([this]() { mApplyingTabState = false; });
-
     mNameFilterTimer.stop();
     if (mNameFilter != tab.nameFilter) {
         mNameFilter = tab.nameFilter;
         emit nameFilterChanged();
     }
-    mFormatFilter.setCheckedExtensions(tab.formatFilter);
-    setSortingMode(static_cast<SettingsEnums::SortingMode>(tab.sortingMode));
-    setFolderSortingMode(static_cast<SettingsEnums::SortingMode>(tab.folderSortingMode));
-    mGrid.applyTabViewState(tab.iconSize, tab.masonryEnabled);
+    mGrid.clearPendingScrollRestore();
     setDirectoryPath(nativeTabPath(tab.path));
 }
 

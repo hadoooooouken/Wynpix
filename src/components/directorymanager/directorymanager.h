@@ -54,8 +54,7 @@ public:
     DirectoryManager();
     ~DirectoryManager();
     bool setDirectory(QString);
-    bool setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
-                                QStringList formatFilter, QString nameFilter);
+    bool setDirectoryWithNameFilter(QString dirPath, QString nameFilter);
     bool setDirectoryRecursive(QString);
     bool setFileList(const QStringList &filePaths);
     QString directoryPath() const;

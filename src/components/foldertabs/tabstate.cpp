@@ -16,11 +16,6 @@ constexpr auto kVersionKey = "version"_L1;
 constexpr auto kActiveIndexKey = "activeIndex"_L1;
 constexpr auto kTabsKey = "tabs"_L1;
 constexpr auto kPathKey = "path"_L1;
-constexpr auto kSortingModeKey = "sortingMode"_L1;
-constexpr auto kFolderSortingModeKey = "folderSortingMode"_L1;
-constexpr auto kIconSizeKey = "iconSize"_L1;
-constexpr auto kMasonryEnabledKey = "masonryEnabled"_L1;
-constexpr auto kFormatFilterKey = "formatFilter"_L1;
 constexpr auto kNameFilterKey = "nameFilter"_L1;
 constexpr auto kScrollAnchorPathKey = "scrollAnchorPath"_L1;
 constexpr auto kScrollFallbackYKey = "scrollFallbackY"_L1;
@@ -156,12 +151,6 @@ QByteArray TabSessionData::toJson() const {
             continue;
         QJsonObject obj;
         obj.insert(kPathKey, normalized);
-        obj.insert(kSortingModeKey, tab.sortingMode);
-        obj.insert(kFolderSortingModeKey, tab.folderSortingMode);
-        obj.insert(kIconSizeKey, tab.iconSize);
-        obj.insert(kMasonryEnabledKey, tab.masonryEnabled);
-        if (!tab.formatFilter.isEmpty())
-            obj.insert(kFormatFilterKey, stringListToJson(tab.formatFilter));
         if (!tab.nameFilter.isEmpty())
             obj.insert(kNameFilterKey, tab.nameFilter);
         if (!tab.scrollAnchorPath.isEmpty())
@@ -209,11 +198,6 @@ std::optional<TabSessionData> TabSessionData::fromJson(const QByteArray &json) {
 
         TabState tab;
         tab.path = normalized;
-        tab.sortingMode = obj.value(kSortingModeKey).toInt(0);
-        tab.folderSortingMode = obj.value(kFolderSortingModeKey).toInt(0);
-        tab.iconSize = obj.value(kIconSizeKey).toInt(TabState::kDefaultIconSize);
-        tab.masonryEnabled = obj.value(kMasonryEnabledKey).toBool(false);
-        tab.formatFilter = jsonToStringList(obj.value(kFormatFilterKey));
         tab.nameFilter = obj.value(kNameFilterKey).toString();
         tab.scrollAnchorPath = normalizeTabPath(obj.value(kScrollAnchorPathKey).toString());
         tab.scrollFallbackY = std::max<qreal>(0.0, obj.value(kScrollFallbackYKey).toDouble(0.0));

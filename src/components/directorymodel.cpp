@@ -230,6 +230,10 @@ void DirectoryModel::setNameFilter(QString nameFilter) {
     reloadDirectorySource();
 }
 
+void DirectoryModel::setNameFilterQuiet(QString nameFilter) {
+    dirManager.setNameFilter(std::move(nameFilter));
+}
+
 void DirectoryModel::reloadDirectorySource() {
     const QString path = dirManager.directoryPath();
     if (path.isEmpty())
@@ -316,11 +320,9 @@ bool DirectoryModel::setDirectory(QString path) {
     return dirManager.setDirectory(path);
 }
 
-bool DirectoryModel::setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
-                                          QStringList formatFilter, QString nameFilter) {
+bool DirectoryModel::setDirectoryWithNameFilter(QString dirPath, QString nameFilter) {
     cache.clear();
-    return dirManager.setDirectoryWithConfig(
-        std::move(dirPath), sortingMode, std::move(formatFilter), std::move(nameFilter));
+    return dirManager.setDirectoryWithNameFilter(std::move(dirPath), std::move(nameFilter));
 }
 
 bool DirectoryModel::setFileList(const QStringList &filePaths) {

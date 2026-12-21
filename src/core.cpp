@@ -3408,13 +3408,8 @@ void Core::applyActiveTabModelConfig(const TabState &tab) {
     backHistory = tab.backStack;
     forwardHistory = tab.forwardStack;
     ui.shell.applyTabViewState(tab);
-    folderViewPresenter.setFolderIconSortingMode(
-        static_cast<SortingMode>(tab.folderSortingMode));
-    if (model) {
-        model->setSortingMode(static_cast<SortingMode>(tab.sortingMode));
-        model->setFormatFilter(tab.formatFilter);
-        model->setNameFilter(tab.nameFilter);
-    }
+    if (model)
+        model->setNameFilterQuiet(tab.nameFilter);
 }
 
 void Core::saveActiveTabScrollAndSelection(quint64 tabId) {
@@ -3461,8 +3456,6 @@ void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
     backHistory = incomingTab.backStack;
     forwardHistory = incomingTab.forwardStack;
     ui.shell.applyTabViewState(incomingTab);
-    folderViewPresenter.setFolderIconSortingMode(
-        static_cast<SortingMode>(incomingTab.folderSortingMode));
 
     if (incomingTab.hasError) {
         model->setDirectory("");
@@ -3472,9 +3465,7 @@ void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
         return;
     }
 
-    const bool ok = model->setDirectoryWithConfig(
-        incomingTab.path, static_cast<SortingMode>(incomingTab.sortingMode),
-        incomingTab.formatFilter, incomingTab.nameFilter);
+    const bool ok = model->setDirectoryWithNameFilter(incomingTab.path, incomingTab.nameFilter);
     if (!ok) {
         model->setDirectory("");
         state.directoryPath = incomingTab.path;

@@ -56,7 +56,7 @@ private slots:
     void shortcutRules_folderTabShortcutsPreserveViewerCtrlW();
     void tabManager_externalOpenBackStackIsolation();
     void tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad();
-    void folderGridController_applyGlobalSettingsPreservesPerTabView();
+    void folderGridController_applyGlobalSettingsUpdatesSharedView();
     void tabDrop_validationRulesAndErrorRejection();
     void tabDrop_actionResolutionWithModifiers();
     void tabDrop_stripFolderClassificationAndDeduplication();
@@ -145,7 +145,6 @@ void FolderTabsTests::tabManager_createSwitchAndCloseBehavior() {
     QVERIFY(manager.activeTabId() != betaId);
     QCOMPARE(manager.tabs()->tabAt(2)->path, normalizeTabPath(dirB));
     QVERIFY(manager.tabs()->tabAt(2)->nameFilter.isEmpty());
-    QVERIFY(manager.tabs()->tabAt(2)->formatFilter.isEmpty());
 
     // Closing non-active tab preserves the active tab identity.
     const quint64 activeIdBeforeClose = manager.activeTabId();
@@ -249,14 +248,9 @@ void FolderTabsTests::tabManager_caseInsensitiveDeduplicationAndExplicitExceptio
     QCOMPARE(manager.activateOrOpenExternalPath(variantPath, false), 0);
     QCOMPARE(manager.count(), 2);
 
-    // Duplicate tab copies view settings and filters without deduplicating.
+    // Duplicate tab copies name filter without deduplicating.
     TabActiveSnapshot snapshot;
     snapshot.nameFilter = u"portrait"_s;
-    snapshot.formatFilter = {u"png"_s, u"webp"_s};
-    snapshot.sortingMode = 3;
-    snapshot.folderSortingMode = 2;
-    snapshot.iconSize = kLargeIconSize;
-    snapshot.masonryEnabled = true;
     manager.saveActiveTabSnapshot(snapshot);
 
     const int dupIdx = manager.duplicateTab(0);
@@ -266,11 +260,6 @@ void FolderTabsTests::tabManager_caseInsensitiveDeduplicationAndExplicitExceptio
     QVERIFY(dupTab.has_value());
     QCOMPARE(dupTab->path, normalizeTabPath(exportsDir));
     QCOMPARE(dupTab->nameFilter, u"portrait"_s);
-    QCOMPARE(dupTab->formatFilter, QStringList({u"png"_s, u"webp"_s}));
-    QCOMPARE(dupTab->sortingMode, 3);
-    QCOMPARE(dupTab->folderSortingMode, 2);
-    QCOMPARE(dupTab->iconSize, kLargeIconSize);
-    QCOMPARE(dupTab->masonryEnabled, true);
 
     // Copy folder path uses native Windows separators.
     manager.copyTabPath(dupIdx);
@@ -346,11 +335,6 @@ void FolderTabsTests::tabManager_independentTabStateSaveAndRestore() {
 
     TabActiveSnapshot liveSnapshot;
     liveSnapshot.nameFilter = u"render"_s;
-    liveSnapshot.formatFilter = {u"exr"_s};
-    liveSnapshot.sortingMode = 4;
-    liveSnapshot.folderSortingMode = 1;
-    liveSnapshot.iconSize = kLargeIconSize;
-    liveSnapshot.masonryEnabled = true;
     liveSnapshot.scrollAnchorPath = dirA + u"/anchor.png"_s;
     liveSnapshot.scrollFallbackY = kScrollPositionA;
     liveSnapshot.selectedPaths = {dirA + u"/sel1.png"_s, dirA + u"/sel2.png"_s};
@@ -370,11 +354,6 @@ void FolderTabsTests::tabManager_independentTabStateSaveAndRestore() {
     QCOMPARE(restoredTab.path, normalizeTabPath(dirB));
 
     liveSnapshot.nameFilter = u"draft"_s;
-    liveSnapshot.formatFilter = {u"jpg"_s};
-    liveSnapshot.sortingMode = 1;
-    liveSnapshot.folderSortingMode = 0;
-    liveSnapshot.iconSize = kSmallIconSize;
-    liveSnapshot.masonryEnabled = false;
     liveSnapshot.scrollAnchorPath.clear();
     liveSnapshot.scrollFallbackY = kScrollPositionB;
     liveSnapshot.selectedPaths.clear();
@@ -382,11 +361,6 @@ void FolderTabsTests::tabManager_independentTabStateSaveAndRestore() {
     // Switching back to tab A saves B and loads A's independent state.
     manager.activateTab(0);
     QCOMPARE(restoredTab.nameFilter, u"render"_s);
-    QCOMPARE(restoredTab.formatFilter, QStringList({u"exr"_s}));
-    QCOMPARE(restoredTab.sortingMode, 4);
-    QCOMPARE(restoredTab.folderSortingMode, 1);
-    QCOMPARE(restoredTab.iconSize, kLargeIconSize);
-    QCOMPARE(restoredTab.masonryEnabled, true);
     QCOMPARE(restoredTab.scrollAnchorPath, normalizeTabPath(dirA + u"/anchor.png"_s));
     QCOMPARE(restoredTab.scrollFallbackY, kScrollPositionA);
     QCOMPARE(restoredTab.selectedPaths.size(), 2);
@@ -474,7 +448,6 @@ void FolderTabsTests::tabManager_sessionPersistenceAndMissingFolderRecovery() {
     writer.activateTab(1);         // Active is B.
     TabActiveSnapshot snapB;
     snapB.nameFilter = u"saved"_s;
-    snapB.masonryEnabled = true;
     writer.saveActiveTabSnapshot(snapB);
 
     const QByteArray json = writer.exportSession().toJson();
@@ -493,7 +466,6 @@ void FolderTabsTests::tabManager_sessionPersistenceAndMissingFolderRecovery() {
     QCOMPARE(reader.count(), 3);
     QCOMPARE(reader.activeIndex(), 1);
     QCOMPARE(reader.activeTabHasError(), false);
-    QCOMPARE(reader.tabs()->tabAt(1)->masonryEnabled, true);
     QCOMPARE(reader.tabs()->tabAt(1)->nameFilter, u"saved"_s);
 
     // Missing tab has error flag + message without breaking healthy tabs.
@@ -650,7 +622,7 @@ void FolderTabsTests::tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad
     QCOMPARE(loadSpy.count(), 1);
 }
 
-void FolderTabsTests::folderGridController_applyGlobalSettingsPreservesPerTabView() {
+void FolderTabsTests::folderGridController_applyGlobalSettingsUpdatesSharedView() {
     UiSettingsSnapshot initial;
     initial.folderView.iconSize = kLargeIconSize;
     initial.folderView.masonry = true;
@@ -669,34 +641,49 @@ void FolderTabsTests::folderGridController_applyGlobalSettingsPreservesPerTabVie
     updatedGlobal.folderView.hideTabBarWhenSingle = true;
     grid.applyGlobalSettings(updatedGlobal);
 
-    // Per-tab masonry & iconSize remain isolated from global defaults.
-    QCOMPARE(grid.masonryEnabled(), true);
-    QCOMPARE(grid.iconSize(), kLargeIconSize);
-
-    QSignalSpy masonrySpy(&grid, &FolderGridController::masonryEnabledChanged);
-    grid.setMasonryEnabled(false);
-    QCOMPARE(masonrySpy.count(), 1);
+    // Masonry & iconSize are shared across all tabs and follow global settings.
     QCOMPARE(grid.masonryEnabled(), false);
+    QCOMPARE(grid.iconSize(), kSmallIconSize);
 
-    // FolderViewController::applyTabState scopes isApplyingTabState() around masonry toggle.
+    // FolderViewController::applyTabState updates only per-tab name filter and path
+    // without overriding shared masonry/iconSize/sorting/formatFilter settings.
     QTemporaryDir temp;
     QVERIFY(temp.isValid());
     const QString home = temp.filePath(u"Home"_s);
     QVERIFY(QDir().mkpath(home));
     FolderViewController view(grid, updatedGlobal, home);
-    bool sawApplyingDuringSignal = false;
-    QObject::connect(&grid, &FolderGridController::masonryEnabledChanged, &view,
-                     [&view, &sawApplyingDuringSignal]() {
-                         sawApplyingDuringSignal = view.isApplyingTabState();
-                     });
+    view.setSortingMode(SettingsEnums::SortingMode::SizeDescending);
+    view.setFolderSortingMode(SettingsEnums::SortingMode::TimeAscending);
+    view.formatFilter()->setCheckedExtensions({u"png"_s});
+    grid.setMasonryEnabled(true);
+    grid.setIconSize(kLargeIconSize);
+
     TabState incoming;
     incoming.id = 1;
     incoming.path = home;
-    incoming.masonryEnabled = true;
-    incoming.iconSize = kSmallIconSize;
+    incoming.nameFilter = u"portrait"_s;
+    QSignalSpy masonrySpy(&grid, &FolderGridController::masonryEnabledChanged);
+    QSignalSpy nameFilterSelectedSpy(&view, &FolderViewController::nameFilterSelected);
     view.applyTabState(incoming);
-    QVERIFY(sawApplyingDuringSignal);
-    QVERIFY(!view.isApplyingTabState());
+    QCOMPARE(masonrySpy.count(), 0);
+    QCOMPARE(nameFilterSelectedSpy.count(), 0);
+    QCOMPARE(view.nameFilter(), u"portrait"_s);
+    QCOMPARE(grid.masonryEnabled(), true);
+    QCOMPARE(grid.iconSize(), kLargeIconSize);
+    QCOMPARE(view.sortingMode(), static_cast<int>(SettingsEnums::SortingMode::SizeDescending));
+    QCOMPARE(view.folderSortingMode(), static_cast<int>(SettingsEnums::SortingMode::TimeAscending));
+    QCOMPARE(view.formatFilter()->checkedExtensions(), QStringList({u"png"_s}));
+
+    // Legacy JSON containing removed per-tab view keys still restores cleanly.
+    const QByteArray legacyJson =
+        QByteArrayLiteral(R"({"version":1,"activeIndex":0,"tabs":[{"path":")") +
+        normalizeTabPath(home).toUtf8() +
+        QByteArrayLiteral(
+            R"(","sortingMode":3,"folderSortingMode":2,"iconSize":512,"masonryEnabled":true,"formatFilter":["png"],"nameFilter":"legacy"}]})");
+    const std::optional<TabSessionData> legacySession = TabSessionData::fromJson(legacyJson);
+    QVERIFY(legacySession.has_value());
+    QCOMPARE(legacySession->tabs.size(), 1);
+    QCOMPARE(legacySession->tabs.at(0).nameFilter, u"legacy"_s);
 
     // Error-state tab preserves scrollAnchorPath, scrollFallbackY, and selectedPaths
     // across saveActiveTabSnapshot() and exportSession().

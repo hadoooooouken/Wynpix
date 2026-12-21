@@ -470,10 +470,7 @@ bool DirectoryManager::setDirectory(QString dirPath) {
     return true;
 }
 
-bool DirectoryManager::setDirectoryWithConfig(QString dirPath, SortingMode sortingMode,
-                                              QStringList formatFilter, QString nameFilter) {
-    mSortingMode = sortingMode;
-    setFormatFilter(std::move(formatFilter));
+bool DirectoryManager::setDirectoryWithNameFilter(QString dirPath, QString nameFilter) {
     setNameFilter(std::move(nameFilter));
     return setDirectory(std::move(dirPath));
 }
