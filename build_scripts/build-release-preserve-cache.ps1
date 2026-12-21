@@ -1,5 +1,16 @@
+# Usage:
+#   AVX2 only:
+#     .\build_scripts\build-release-preserve-cache.ps1 -Isa AVX2
+#   SSE2 only:
+#     .\build_scripts\build-release-preserve-cache.ps1 -Isa SSE2
+#   Both AVX2 and SSE2 (default):
+#     .\build_scripts\build-release-preserve-cache.ps1
+
 [CmdletBinding()]
-param()
+param(
+    [ValidateSet("AVX2", "SSE2")]
+    [string[]] $Isa = @("AVX2", "SSE2")
+)
 
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path $PSScriptRoot -Parent
@@ -291,13 +302,12 @@ if ([version]$matches[1] -lt [version]"3.25.0") {
     throw "CMake 3.25 or newer is required; found $($matches[1])."
 }
 
-$isas = @("AVX2", "SSE2")
+$isas = @($Isa | ForEach-Object { $_.ToUpperInvariant() } | Select-Object -Unique)
 New-Item -ItemType Directory -Path $installDir -Force | Out-Null
 
-Write-Host "This release run will build and package both AVX2 and SSE2." -ForegroundColor Cyan
+Write-Host "This release run will build and package: $($isas -join ', ')." -ForegroundColor Cyan
 Assert-ReleaseDirectoriesUnlocked -Paths @(
-    $targets.AVX2.ReleaseDir,
-    $targets.SSE2.ReleaseDir
+    $isas | ForEach-Object { $targets[$_].ReleaseDir }
 )
 foreach ($isaName in $isas) {
     $target = $targets[$isaName]
