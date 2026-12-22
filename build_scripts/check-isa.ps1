@@ -157,6 +157,51 @@ function Ensure-Dumpbin {
 # Allowlist definition
 # ---------------------------------------------------------------------------
 
+$MsvcCrtRedistDlls = @(
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "msvcp140_atomic_wait.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll"
+)
+
+function Test-MicrosoftAuthenticodeSignature {
+    param(
+        [Parameter(Mandatory)]
+        [string] $FilePath
+    )
+
+    try {
+        $signature = Get-AuthenticodeSignature -LiteralPath $FilePath -ErrorAction Stop
+    } catch {
+        return [PSCustomObject]@{
+            IsValid = $false
+            Reason  = "signature check failed: $($_.Exception.Message)"
+        }
+    }
+
+    if ($signature.Status -ne "Valid") {
+        return [PSCustomObject]@{
+            IsValid = $false
+            Reason  = "Authenticode status is '$($signature.Status)'"
+        }
+    }
+
+    $subject = if ($signature.SignerCertificate) { $signature.SignerCertificate.Subject } else { "" }
+    if ($subject -notmatch '(^|,\s*)O=Microsoft Corporation(,|$)') {
+        return [PSCustomObject]@{
+            IsValid = $false
+            Reason  = "unexpected signer '$subject'"
+        }
+    }
+
+    return [PSCustomObject]@{
+        IsValid = $true
+        Reason  = $null
+    }
+}
+
 function Get-AllowlistReason {
     param(
         [string] $RelativePath,
@@ -196,6 +241,9 @@ function Get-AllowlistReason {
     # 4. Microsoft runtime redistributables (shipped by windeployqt / VC redist, SSE2 baseline)
     if ($FileName -in @("d3dcompiler_47.dll", "dxcompiler.dll", "dxil.dll", "vcomp140.dll")) {
         return "Microsoft redistributable (SSE2 baseline with runtime dispatch)"
+    }
+    if ($FileName -in $MsvcCrtRedistDlls) {
+        return "Microsoft VC++ CRT redistributable (signed by Microsoft, runtime dispatch)"
     }
 
     # 5. Qt SDK binaries (official build, SSE2 baseline with CPUID runtime dispatch)
@@ -259,6 +307,55 @@ function Test-AvxInstruction {
             ($Mnemonic -in $BmiMnemonics))
 }
 
+function New-DisasmProcessStartInfo {
+    param(
+        [Parameter(Mandatory)] [string] $DumpbinPath,
+        [Parameter(Mandatory)] [string] $TargetPath
+    )
+
+    # Prefer link.exe /DUMP directly over the dumpbin.exe wrapper: on Windows
+    # PowerShell 5.1, Process.Kill() terminates only dumpbin.exe and orphans
+    # its child link.exe, which stays blocked on stdout and locks the binary.
+    $dumpbinDir = Split-Path $DumpbinPath -Parent
+    $linkPath = Join-Path $dumpbinDir "link.exe"
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    if (Test-Path -LiteralPath $linkPath -PathType Leaf) {
+        $psi.FileName = $linkPath
+        $psi.Arguments = "/DUMP /disasm `"$TargetPath`""
+    } else {
+        $psi.FileName = $DumpbinPath
+        $psi.Arguments = "/disasm `"$TargetPath`""
+    }
+    $psi.WorkingDirectory = $dumpbinDir
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.CreateNoWindow = $true
+    return $psi
+}
+
+function Close-DisasmProcess {
+    param(
+        [System.Diagnostics.Process] $Process,
+        [switch] $Terminate
+    )
+
+    if ($null -eq $Process) {
+        return
+    }
+    if ($Terminate) {
+        try {
+            if (-not $Process.HasExited) {
+                $Process.Kill()
+            }
+        } catch {
+            # Process may have already terminated
+        }
+    }
+    try { $Process.StandardOutput.Close() } catch {}
+    try { $Process.WaitForExit() } catch {}
+    $Process.Dispose()
+}
+
 # ---------------------------------------------------------------------------
 # First-party .obj scan (minimum CPU and CRT dispatch verification)
 # ---------------------------------------------------------------------------
@@ -283,46 +380,42 @@ function Invoke-ObjScan {
     $reviewFiles = @()
 
     foreach ($obj in $objFiles) {
-        $psi = New-Object System.Diagnostics.ProcessStartInfo
-        $psi.FileName = $DumpbinPath
-        $psi.WorkingDirectory = Split-Path $DumpbinPath -Parent
-        $psi.Arguments = "/disasm `"$($obj.FullName)`""
-        $psi.UseShellExecute = $false
-        $psi.RedirectStandardOutput = $true
-        $psi.CreateNoWindow = $true
-
+        $psi = New-DisasmProcessStartInfo -DumpbinPath $DumpbinPath -TargetPath $obj.FullName
         $proc = [System.Diagnostics.Process]::Start($psi)
         $dirtyKind = $null
         $dirtySample = $null
         $reviewSample = $null
         $lineCount = 0
+        $stoppedEarly = $false
 
-        while (-not $proc.StandardOutput.EndOfStream) {
-            $line = $proc.StandardOutput.ReadLine()
-            $lineCount++
+        try {
+            while (-not $proc.StandardOutput.EndOfStream) {
+                $line = $proc.StandardOutput.ReadLine()
+                $lineCount++
 
-            if ($line -match $InstructionLinePattern) {
-                $mnemonic = $Matches['mnemonic']
-                $rest = $Matches['rest']
+                if ($line -match $InstructionLinePattern) {
+                    $mnemonic = $Matches['mnemonic']
+                    $rest = $Matches['rest']
 
-                if (Test-AvxInstruction -Mnemonic $mnemonic -Rest $rest) {
-                    $dirtyKind = "AVX"
-                } elseif ($mnemonic -in $PostCore2Mnemonics) {
-                    $dirtyKind = "newer than Core 2"
-                } elseif (($mnemonic -in $ReviewMnemonics) -and ($null -eq $reviewSample)) {
-                    # Keep scanning: a failing instruction may follow.
-                    $reviewSample = $line.Trim()
-                }
+                    if (Test-AvxInstruction -Mnemonic $mnemonic -Rest $rest) {
+                        $dirtyKind = "AVX"
+                    } elseif ($mnemonic -in $PostCore2Mnemonics) {
+                        $dirtyKind = "newer than Core 2"
+                    } elseif (($mnemonic -in $ReviewMnemonics) -and ($null -eq $reviewSample)) {
+                        # Keep scanning: a failing instruction may follow.
+                        $reviewSample = $line.Trim()
+                    }
 
-                if ($dirtyKind) {
-                    $dirtySample = $line.Trim()
-                    try { $proc.Kill() } catch {}
-                    break
+                    if ($dirtyKind) {
+                        $dirtySample = $line.Trim()
+                        $stoppedEarly = $true
+                        break
+                    }
                 }
             }
+        } finally {
+            Close-DisasmProcess -Process $proc -Terminate:$stoppedEarly
         }
-
-        $proc.WaitForExit()
 
         if ($lineCount -eq 0) {
             Write-Warning "dumpbin produced no output for: $($obj.FullName)"
@@ -355,44 +448,36 @@ function Test-BinaryIsa {
         [switch] $CollectFullCount
     )
 
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $DumpbinPath
-    $psi.WorkingDirectory = Split-Path $DumpbinPath -Parent
-    $psi.Arguments = "/disasm `"$FilePath`""
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardOutput = $true
-    $psi.CreateNoWindow = $true
-
+    $psi = New-DisasmProcessStartInfo -DumpbinPath $DumpbinPath -TargetPath $FilePath
     $proc = [System.Diagnostics.Process]::Start($psi)
 
     $hasAvx = $false
     $matchCount = 0
     $firstSample = $null
+    $stoppedEarly = $false
 
-    while (-not $proc.StandardOutput.EndOfStream) {
-        $line = $proc.StandardOutput.ReadLine()
+    try {
+        while (-not $proc.StandardOutput.EndOfStream) {
+            $line = $proc.StandardOutput.ReadLine()
 
-        if ($line -match $InstructionLinePattern) {
-            if (Test-AvxInstruction -Mnemonic $Matches['mnemonic'] -Rest $Matches['rest']) {
-                $hasAvx = $true
-                $matchCount++
-                if ($null -eq $firstSample) {
-                    $firstSample = $line.Trim()
-                }
-
-                if (-not $CollectFullCount) {
-                    try {
-                        $proc.Kill()
-                    } catch {
-                        # Process might have already terminated
+            if ($line -match $InstructionLinePattern) {
+                if (Test-AvxInstruction -Mnemonic $Matches['mnemonic'] -Rest $Matches['rest']) {
+                    $hasAvx = $true
+                    $matchCount++
+                    if ($null -eq $firstSample) {
+                        $firstSample = $line.Trim()
                     }
-                    break
+
+                    if (-not $CollectFullCount) {
+                        $stoppedEarly = $true
+                        break
+                    }
                 }
             }
         }
+    } finally {
+        Close-DisasmProcess -Process $proc -Terminate:$stoppedEarly
     }
-
-    $proc.WaitForExit()
 
     $fileName = Split-Path $FilePath -Leaf
     $allowlistReason = Get-AllowlistReason -RelativePath $RelativePath -FileName $fileName
@@ -538,17 +623,27 @@ if ($ObjDir -and $Isa -eq "SSE2") {
 # Scanning
 # ---------------------------------------------------------------------------
 
-$passedCount      = 0
-$allowlistCount   = 0
-$crtDispatchCount = 0
-$unexpectedCount  = 0
-$failedBinaries   = @()
+$passedCount        = 0
+$allowlistCount     = 0
+$crtDispatchCount   = 0
+$unexpectedCount    = 0
+$signatureFailCount = 0
+$failedBinaries     = @()
 
 foreach ($target in $targets) {
     $relPath = if ($target.FullName.StartsWith($baseDir, [System.StringComparison]::OrdinalIgnoreCase)) {
         $target.FullName.Substring($baseDir.Length).TrimStart("\/")
     } else {
         $target.Name
+    }
+
+    if ($target.Name -in $MsvcCrtRedistDlls) {
+        $signatureResult = Test-MicrosoftAuthenticodeSignature -FilePath $target.FullName
+        if (-not $signatureResult.IsValid) {
+            Write-Host "  [FAIL]       $relPath (invalid Microsoft signature: $($signatureResult.Reason))" -ForegroundColor Red
+            $signatureFailCount++
+            continue
+        }
     }
 
     $result = Test-BinaryIsa -DumpbinPath $dumpbinExe `
@@ -611,18 +706,27 @@ if ($Isa -eq "SSE2") {
     if ($unexpectedCount -gt 0) {
         Write-Host "  Unexpected AVX:      $unexpectedCount" -ForegroundColor Red
     }
+    if ($signatureFailCount -gt 0) {
+        Write-Host "  Invalid CRT sig:     $signatureFailCount" -ForegroundColor Red
+    }
     if ($objFailCount -gt 0) {
         Write-Host "  Failing .obj files:  $objFailCount" -ForegroundColor Red
     }
 } else {
     Write-Host "  Scanned binaries:    $passedCount" -ForegroundColor Green
+    if ($signatureFailCount -gt 0) {
+        Write-Host "  Invalid CRT sig:     $signatureFailCount" -ForegroundColor Red
+    }
 }
 Write-Host ("-" * 70) -ForegroundColor DarkCyan
 
-if ($unexpectedCount -gt 0 -or $objFailCount -gt 0) {
+if ($unexpectedCount -gt 0 -or $signatureFailCount -gt 0 -or $objFailCount -gt 0) {
     Write-Host ""
     if ($unexpectedCount -gt 0) {
         Write-Host "VERIFICATION FAILED: $unexpectedCount binary/binaries contain unexpected AVX/VEX instructions." -ForegroundColor Red
+    }
+    if ($signatureFailCount -gt 0) {
+        Write-Host "VERIFICATION FAILED: $signatureFailCount MSVC CRT DLL(s) failed Microsoft Authenticode verification." -ForegroundColor Red
     }
     if ($objFailCount -gt 0) {
         Write-Host "VERIFICATION FAILED: $objFailCount first-party .obj file(s) exceed the Core 2 (SSSE3) minimum." -ForegroundColor Red

@@ -191,10 +191,19 @@ Name: "thumbnails"; Description: "{cm:ThumbnailsTaskDesc}"; GroupDescription: "{
 
 [Files]
 Source: "{#MyReleaseDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs uninsrestartdelete; Excludes: "{#MyAppExeName},cache\*,conf\*,thumbnails\*"
+Source: "{#MyReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs uninsrestartdelete; Excludes: "{#MyAppExeName},wynpixshellex.dll,vcomp140.dll,msvcp140.dll,msvcp140_1.dll,msvcp140_2.dll,msvcp140_atomic_wait.dll,vcruntime140.dll,vcruntime140_1.dll,cache\*,conf\*,thumbnails\*"
 Source: "res\icons\common\logo\app\{#MyAppIconName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "res\filetypes\*"; DestDir: "{app}\res\filetypes"; Flags: ignoreversion
-Source: "{#MyReleaseDir}\wynpixshellex.dll"; DestDir: "{app}"; Flags: ignoreversion uninsrestartdelete
+; App-local MSVC runtimes and shell extension DLL are excluded from the wildcard above
+; so each is packaged exactly once without Tasks: gating and with restartreplace.
+Source: "{#MyReleaseDir}\vcomp140.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\msvcp140_1.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\msvcp140_2.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\msvcp140_atomic_wait.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#MyReleaseDir}\wynpixshellex.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppIconName}"

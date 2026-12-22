@@ -577,6 +577,119 @@ if(WIN32)
         message(WARNING "OpenMP runtime (vcomp140.dll) NOT found.")
     endif()
 
+    # 8b. Copy app-local MSVC CRT runtime DLLs (non-Debug builds only).
+    # wynpix.exe, Qt6, plugins and wynpixshellex.dll link dynamically to /MD.
+    # Shipping the matching Microsoft.VC*.CRT DLLs app-local avoids bundling
+    # vc_redist.x64.exe while keeping portable archives and per-user installs
+    # self-contained. windeployqt keeps --no-compiler-runtime so it never drops
+    # vc_redist.x64.exe alongside the application.
+    string(TOLOWER "${CMAKE_BUILD_TYPE}" _wynpix_build_type_lower)
+    if(NOT _wynpix_build_type_lower STREQUAL "debug")
+        set(_vc_crt_required_dlls
+            msvcp140.dll
+            msvcp140_1.dll
+            msvcp140_2.dll
+            msvcp140_atomic_wait.dll
+            vcruntime140.dll
+            vcruntime140_1.dll
+        )
+        set(_vc_crt_dir_patterns "Microsoft.VC*.CRT")
+        if(MSVC_TOOLSET_VERSION)
+            list(PREPEND _vc_crt_dir_patterns "Microsoft.VC${MSVC_TOOLSET_VERSION}.CRT")
+        endif()
+
+        set(_vc_crt_candidates)
+        foreach(_dir_pattern ${_vc_crt_dir_patterns})
+            if(DEFINED ENV{VCToolsRedistDir})
+                file(TO_CMAKE_PATH "$ENV{VCToolsRedistDir}" _vctools_redist_dir)
+                string(REGEX REPLACE "/+$" "" _vctools_redist_dir "${_vctools_redist_dir}")
+                file(GLOB _vc_crt_candidates LIST_DIRECTORIES true
+                    "${_vctools_redist_dir}/x64/${_dir_pattern}")
+            endif()
+            if(NOT _vc_crt_candidates AND CMAKE_CXX_COMPILER)
+                file(TO_CMAKE_PATH "${CMAKE_CXX_COMPILER}" _cxx_compiler_path)
+                string(REGEX REPLACE "/VC/Tools/MSVC/.*" "" _vs_root "${_cxx_compiler_path}")
+                file(GLOB _vc_crt_candidates LIST_DIRECTORIES true
+                    "${_vs_root}/VC/Redist/MSVC/[0-9]*/x64/${_dir_pattern}")
+            endif()
+            if(NOT _vc_crt_candidates AND DEFINED ENV{VSINSTALLDIR})
+                file(TO_CMAKE_PATH "$ENV{VSINSTALLDIR}" _vs_install_dir)
+                string(REGEX REPLACE "/+$" "" _vs_install_dir "${_vs_install_dir}")
+                file(GLOB _vc_crt_candidates LIST_DIRECTORIES true
+                    "${_vs_install_dir}/VC/Redist/MSVC/[0-9]*/x64/${_dir_pattern}")
+            endif()
+            if(NOT _vc_crt_candidates)
+                file(GLOB _vc_crt_candidates LIST_DIRECTORIES true
+                    "C:/Program Files/Microsoft Visual Studio/*/*/VC/Redist/MSVC/[0-9]*/x64/${_dir_pattern}"
+                    "C:/Program Files (x86)/Microsoft Visual Studio/*/*/VC/Redist/MSVC/[0-9]*/x64/${_dir_pattern}"
+                )
+            endif()
+            if(_vc_crt_candidates)
+                break()
+            endif()
+        endforeach()
+
+        set(_vc_crt_valid_dirs)
+        foreach(_candidate ${_vc_crt_candidates})
+            string(TOLOWER "${_candidate}" _candidate_lower)
+            if(IS_DIRECTORY "${_candidate}"
+                AND NOT _candidate_lower MATCHES "/(onecore|debug_nonredist)/")
+                list(APPEND _vc_crt_valid_dirs "${_candidate}")
+            endif()
+        endforeach()
+
+        if(NOT _vc_crt_valid_dirs)
+            message(FATAL_ERROR
+                "MSVC CRT redistributable directory (x64/Microsoft.VC*.CRT) NOT found. "
+                "Ensure VCToolsRedistDir is set or the MSVC Redistributable component is installed.")
+        endif()
+
+        # Compare by the numeric redist version directory (e.g. 14.52.37025)
+        # instead of full path so drive letters and non-numeric aliases like
+        # v143/v145 never outrank a newer numeric version.
+        set(_vc_crt_dir "")
+        set(_vc_crt_best_ver "")
+        foreach(_candidate ${_vc_crt_valid_dirs})
+            cmake_path(GET _candidate PARENT_PATH _candidate_x64)
+            cmake_path(GET _candidate_x64 PARENT_PATH _candidate_ver_dir)
+            cmake_path(GET _candidate_ver_dir FILENAME _candidate_ver)
+            if(_candidate_ver MATCHES "^[0-9]+\\.")
+                if(NOT _vc_crt_dir OR _candidate_ver VERSION_GREATER _vc_crt_best_ver)
+                    set(_vc_crt_dir "${_candidate}")
+                    set(_vc_crt_best_ver "${_candidate_ver}")
+                endif()
+            endif()
+        endforeach()
+        if(NOT _vc_crt_dir)
+            list(SORT _vc_crt_valid_dirs COMPARE NATURAL ORDER DESCENDING)
+            list(GET _vc_crt_valid_dirs 0 _vc_crt_dir)
+        endif()
+
+        set(_vc_crt_missing_dlls)
+        set(_vc_crt_copy_commands)
+        foreach(_crt_dll ${_vc_crt_required_dlls})
+            set(_crt_dll_path "${_vc_crt_dir}/${_crt_dll}")
+            if(EXISTS "${_crt_dll_path}")
+                list(APPEND _vc_crt_copy_commands
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_crt_dll_path}" "$<TARGET_FILE_DIR:wynpix>/"
+                )
+            else()
+                list(APPEND _vc_crt_missing_dlls "${_crt_dll_path}")
+            endif()
+        endforeach()
+
+        if(_vc_crt_missing_dlls)
+            list(JOIN _vc_crt_missing_dlls ", " _vc_crt_missing_joined)
+            message(FATAL_ERROR
+                "Missing required MSVC CRT DLL(s) in '${_vc_crt_dir}': ${_vc_crt_missing_joined}")
+        endif()
+
+        add_custom_command(TARGET wynpix POST_BUILD
+            ${_vc_crt_copy_commands}
+            COMMENT "Deploying app-local MSVC CRT runtime DLLs from ${_vc_crt_dir}..."
+        )
+    endif()
+
 
     # 9b. Copy zlib-ng shared library for qtiff.dll and wynpix.exe
     set(ZLIB_DLL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../formats/zlib-ng/${WYNPIX_DEPS_INSTALL_NAME}/bin/zlib1.dll")
