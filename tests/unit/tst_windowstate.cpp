@@ -357,6 +357,147 @@ private slots:
       QTRY_COMPARE(window.geometry(), expected);
     }
   }
+
+  void tearOffKeepsSavedSizeAndClampsClientTopToFrameHeight() {
+    const QRect geometry = windowGeometryForTearOff({
+        .cursorGlobalPos = QPointF(960, 0),
+        .fullscreenGeometry = QRect(0, 0, 1920, 1080),
+        .savedNormalGeometry = QRect(100, 100, 1000, 700),
+        .availableGeometry = QRect(0, 0, 1920, 1040),
+        .topFrameHeight = 32,
+    });
+
+    QCOMPARE(geometry.size(), QSize(1000, 700));
+    // Client top is offset by topFrameHeight so the title bar stays on-screen.
+    QCOMPARE(geometry.top(), 32);
+    // Mid-screen cursor ratio 0.5 maps to half of the normal width.
+    QCOMPARE(geometry.left(), 960 - 500);
+  }
+
+  void tearOffClampsGrabOffsetInsideTitleBarWithoutClampingWindowEdge() {
+    const QRect rightEdge = windowGeometryForTearOff({
+        .cursorGlobalPos = QPointF(1915, 4),
+        .fullscreenGeometry = QRect(0, 0, 1920, 1080),
+        .savedNormalGeometry = QRect(100, 100, 1000, 700),
+        .availableGeometry = QRect(0, 0, 1920, 1040),
+        .topFrameHeight = 32,
+    });
+    // Cursor stays inside the title bar (left of caption buttons); the window
+    // itself is allowed to extend past the right edge of the display.
+    QVERIFY(rightEdge.right() > 1920);
+    QVERIFY(1915 - rightEdge.left() < 1000);
+    QVERIFY(1915 - rightEdge.left() >= 24);
+
+    const QRect leftEdge = windowGeometryForTearOff({
+        .cursorGlobalPos = QPointF(2, 4),
+        .fullscreenGeometry = QRect(0, 0, 1920, 1080),
+        .savedNormalGeometry = QRect(100, 100, 1000, 700),
+        .availableGeometry = QRect(0, 0, 1920, 1040),
+        .topFrameHeight = 32,
+    });
+    QCOMPARE(leftEdge.left(), 2 - 24);
+  }
+
+  void tearOffFallsBackWhenSavedGeometryIsEmpty() {
+    const QRect geometry = windowGeometryForTearOff({
+        .cursorGlobalPos = QPointF(500, 60),
+        .fullscreenGeometry = QRect(0, 0, 1920, 1080),
+        .savedNormalGeometry = QRect(),
+        .availableGeometry = QRect(0, 0, 1920, 1040),
+        .topFrameHeight = 32,
+    });
+
+    QVERIFY(geometry.isValid());
+    QVERIFY(!geometry.isEmpty());
+    QVERIFY(geometry.width() <= 1920);
+    QVERIFY(geometry.height() <= 1040);
+    QCOMPARE(geometry.top(), 60 - 16 + 32);
+  }
+
+  void tearOffBoundsHeightToWorkAreaMinusTopFrame() {
+    const QRect geometry = windowGeometryForTearOff({
+        .cursorGlobalPos = QPointF(960, 0),
+        .fullscreenGeometry = QRect(0, 0, 1920, 1080),
+        .savedNormalGeometry = QRect(0, 0, 1920, 1040),
+        .availableGeometry = QRect(0, 0, 1920, 1040),
+        .topFrameHeight = 32,
+    });
+
+    QCOMPARE(geometry.top(), 32);
+    QCOMPARE(geometry.height(), 1040 - 32);
+    QCOMPARE(geometry.top() + geometry.height(), 1040);
+  }
+
+  void tearOffExitsMaximizedFullscreenToNormalMode() {
+    QWindow window;
+    WindowPlacement placement = savedPlacement();
+    placement.maximized = true;
+    WindowStateController controller(window, placement);
+    controller.showWindowed();
+    controller.showFullscreen();
+    QSignalSpy fullscreenSpy(&controller, &WindowStateController::fullscreenChanged);
+    QSignalSpy placementSpy(&controller, &WindowStateController::placementChanged);
+
+    controller.tearOffAndStartMove(QPointF(500, 4));
+
+    QVERIFY(!controller.isFullscreen());
+    QVERIFY(!controller.placement().maximized);
+    QVERIFY(!window.flags().testFlag(Qt::FramelessWindowHint));
+    QCOMPARE(window.windowStates(), Qt::WindowStates(Qt::WindowNoState));
+    QTRY_COMPARE(window.geometry().size(), kSavedGeometry.size());
+    QCOMPARE(fullscreenSpy.count(), 1);
+    QCOMPARE(fullscreenSpy.last().first().toBool(), false);
+    QVERIFY(placementSpy.wait());
+    QVERIFY(!placementSpy.last().first().value<WindowPlacement>().maximized);
+  }
+
+  void tearOffIsNoOpWhenWindowed() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.showWindowed();
+    const QRect before = window.geometry();
+    QSignalSpy fullscreenSpy(&controller, &WindowStateController::fullscreenChanged);
+
+    controller.tearOffAndStartMove(QPointF(500, 4));
+
+    QCOMPARE(window.geometry(), before);
+    QCOMPARE(fullscreenSpy.count(), 0);
+  }
+
+  void startDragMoveUnmaximizesWindowToNormalMode() {
+    QWindow window;
+    WindowPlacement placement = savedPlacement();
+    placement.maximized = true;
+    WindowStateController controller(window, placement);
+    controller.showWindowed();
+    QTRY_VERIFY(window.windowStates().testFlag(Qt::WindowMaximized));
+    QSignalSpy placementSpy(&controller, &WindowStateController::placementChanged);
+    QSignalSpy fullscreenSpy(&controller, &WindowStateController::fullscreenChanged);
+
+    controller.startDragMove(QPointF(500, 40));
+
+    QVERIFY(!controller.isFullscreen());
+    QVERIFY(!controller.placement().maximized);
+    QCOMPARE(window.windowStates(), Qt::WindowStates(Qt::WindowNoState));
+    QTRY_COMPARE(window.geometry().size(), kSavedGeometry.size());
+    QCOMPARE(fullscreenSpy.count(), 0);
+    QVERIFY(placementSpy.wait());
+    QVERIFY(!placementSpy.last().first().value<WindowPlacement>().maximized);
+  }
+
+  void startDragMoveKeepsPlainWindowGeometry() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.showWindowed();
+    const QRect before = window.geometry();
+    QSignalSpy fullscreenSpy(&controller, &WindowStateController::fullscreenChanged);
+
+    controller.startDragMove(QPointF(200, 60));
+
+    QCOMPARE(window.geometry(), before);
+    QCOMPARE(window.windowStates(), Qt::WindowStates(Qt::WindowNoState));
+    QCOMPARE(fullscreenSpy.count(), 0);
+  }
 };
 
 int runWindowStateTests(int argc, char **argv) {

@@ -2,6 +2,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QPointF>
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
@@ -48,6 +49,9 @@ public:
     // Files dropped onto the window. source is the object that started the
     // drag (nullptr for drags from other applications).
     Q_INVOKABLE void dropUrls(const QList<QUrl> &urls, QObject *source);
+    // Requests exiting fullscreen into normal windowed mode and starting a
+    // system move at globalPos (Qt logical coordinates).
+    Q_INVOKABLE void requestFullscreenDragMove(const QPointF &globalPos);
 
 signals:
     void folderViewActiveChanged();
@@ -56,6 +60,7 @@ signals:
     void translucentWindowChanged();
     // Never emitted with an empty list.
     void urlsDropped(const QList<QUrl> &urls, QObject *source);
+    void fullscreenDragMoveRequested(const QPointF &globalPos);
 
 private:
     static constexpr qreal opaque = 1.0;

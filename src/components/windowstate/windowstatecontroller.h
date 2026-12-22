@@ -2,6 +2,7 @@
 
 #include <QMetaObject>
 #include <QObject>
+#include <QPointF>
 #include <QPointer>
 #include <QRect>
 #include <QSize>
@@ -39,6 +40,24 @@ struct ContentFitRequest {
 // on that area together with the frame.
 [[nodiscard]] QRect windowGeometryFittingContent(const ContentFitRequest &request);
 
+// Input of windowGeometryForTearOff(). All coordinates are in Qt logical
+// pixels; the returned rectangle is the client geometry for
+// QWindow::setGeometry().
+struct WindowTearOffRequest {
+    QPointF cursorGlobalPos;
+    QRect fullscreenGeometry;
+    QRect savedNormalGeometry;
+    QRect availableGeometry;
+    int topFrameHeight = 0;
+};
+
+// Client geometry of a normal window torn off from fullscreen under the
+// cursor: keeps the saved normal size (bounded to availableGeometry when
+// valid), maps the horizontal cursor ratio into the title bar with its grab
+// offset clamped away from both edges, and clamps the client top to at least
+// availableGeometry.top() + topFrameHeight so the title bar stays on-screen.
+[[nodiscard]] QRect windowGeometryForTearOff(const WindowTearOffRequest &request);
+
 // Window states of a top-level QWindow, independent of the UI toolkit: it
 // restores the saved placement, remembers the maximized state and the
 // display, and switches between the windowed state and pseudo-fullscreen (a
@@ -71,6 +90,17 @@ public:
     void showWindowed();
     void toggleFullscreen();
     void showMinimized();
+
+    // Exits fullscreen into normal (non-maximized) windowed mode positioned
+    // under cursorGlobalPos and hands the active left-button move to the
+    // window system. No-op when not in fullscreen or when the window is hidden.
+    void tearOffAndStartMove(const QPointF &cursorGlobalPos);
+
+    // Starts a system move from an in-window drag area (such as empty tab-bar
+    // space): tears off fullscreen or un-maximizes a maximized window under
+    // cursorGlobalPos, or moves a normal window in place. No-op when hidden
+    // or minimized.
+    void startDragMove(const QPointF &cursorGlobalPos);
 
     // Resizes a plain window (neither fullscreen, maximized nor minimized)
     // to fit a document of contentSize on its display, within limitPercent
@@ -107,6 +137,10 @@ private:
     void onGeometryChanged();
     void onWindowStateChanged(Qt::WindowStates states);
     void onPlacementSettled();
+    void applyTearOffTransition(const QPointF &cursorGlobalPos, bool exitingFullscreen);
+    [[nodiscard]] int resolvedTopFrameHeight(const QScreen *screen) const;
+    void cacheNormalTopFrameHeight();
+    void startWindowSystemMove();
     void updateDisplay();
     [[nodiscard]] QScreen *targetScreen() const;
 
@@ -116,6 +150,9 @@ private:
     bool showTaskbarInFullscreen = false;
     bool minimizedInFullscreen = false;
     bool transitionsSuppressed = false;
+    bool placementDirty = false;
+    int cachedTopFrameHeight = 0;
+    QPointer<QScreen> cachedTopFrameScreen;
     QPointer<QScreen> observedScreen;
     QMetaObject::Connection availableGeometryConnection;
     QMetaObject::Connection screenGeometryConnection;

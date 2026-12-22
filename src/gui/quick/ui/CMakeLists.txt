@@ -172,6 +172,7 @@ qt_add_qml_module(wynpix_ui
         ThumbnailStrip.qml
         ThumbnailWidget.qml
         ViewerContextMenu.qml
+        WindowDragArea.qml
 )
 
 # The generated QML type registrations include the headers by file name.

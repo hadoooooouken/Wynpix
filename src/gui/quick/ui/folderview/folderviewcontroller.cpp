@@ -758,6 +758,10 @@ void FolderViewController::requestRestoreWindowed() {
     emit restoreWindowedRequested();
 }
 
+void FolderViewController::requestWindowDragMove(const QPointF &globalPos) {
+    emit windowDragMoveRequested(globalPos);
+}
+
 void FolderViewController::requestWindowClose() {
     emit closeWindowRequested();
 }

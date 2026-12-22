@@ -6,6 +6,9 @@
 #include <QScreen>
 #include <QWindow>
 
+#include <algorithm>
+#include <cmath>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -14,6 +17,27 @@
 
 namespace {
 constexpr qreal kPercent = 100.0;
+constexpr int kMinTitleBarGrabInsetX = 24;
+constexpr int kTitleBarControlsReserveX = 160;
+constexpr int kDefaultTopFrameHeight = 32;
+constexpr double kDefaultTearOffSizeRatio = 0.75;
+constexpr UINT kDefaultWindowsDpi = 96;
+constexpr SHORT kAsyncKeyDownMask = static_cast<SHORT>(0x8000);
+
+bool isPrimaryMouseButtonDown() {
+    const int button = GetSystemMetrics(SM_SWAPBUTTON) ? VK_RBUTTON : VK_LBUTTON;
+    return (GetAsyncKeyState(button) & kAsyncKeyDownMask) != 0;
+}
+
+int queryTopFrameHeightLogical(const QScreen &screen) {
+    const qreal dpr = screen.devicePixelRatio() > 0.0 ? screen.devicePixelRatio() : 1.0;
+    const UINT dpi = std::max(1U, static_cast<UINT>(qRound(dpr * kDefaultWindowsDpi)));
+    RECT frameRect{0, 0, 0, 0};
+    if (!AdjustWindowRectExForDpi(&frameRect, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi))
+        return 0;
+    const int physicalTop = -static_cast<int>(frameRect.top);
+    return physicalTop > 0 ? qRound(static_cast<qreal>(physicalTop) / dpr) : 0;
+}
 
 // A saved geometry that no longer meets any display (a monitor was removed)
 // is centred on the primary display instead of opening off-screen.
@@ -44,6 +68,47 @@ QRect windowGeometryFittingContent(const ContentFitRequest &request) {
     geometry.moveCenter(request.availableGeometry.center());
     geometry.translate(0, request.frameHeight / 2);
     return geometry;
+}
+
+QRect windowGeometryForTearOff(const WindowTearOffRequest &request) {
+    const int topFrame = std::max(0, request.topFrameHeight);
+    QSize targetSize;
+    const bool hasAvailable = request.availableGeometry.isValid() && !request.availableGeometry.isEmpty();
+    const QSize availableClientSize = hasAvailable
+        ? QSize(request.availableGeometry.width(),
+                std::max(1, request.availableGeometry.height() - topFrame))
+        : QSize();
+    if (request.savedNormalGeometry.isValid() && !request.savedNormalGeometry.isEmpty()) {
+        targetSize = request.savedNormalGeometry.size();
+        if (hasAvailable)
+            targetSize = targetSize.boundedTo(availableClientSize);
+    } else if (hasAvailable) {
+        targetSize = QSize(qRound(availableClientSize.width() * kDefaultTearOffSizeRatio),
+                           qRound(availableClientSize.height() * kDefaultTearOffSizeRatio));
+    } else {
+        targetSize = request.fullscreenGeometry.size();
+    }
+    targetSize = targetSize.expandedTo(QSize(1, 1));
+
+    const qreal cursorX = request.cursorGlobalPos.x();
+    const qreal cursorY = request.cursorGlobalPos.y();
+    qreal ratioX = 0.5;
+    if (request.fullscreenGeometry.width() > 0) {
+        ratioX = (cursorX - request.fullscreenGeometry.left()) / request.fullscreenGeometry.width();
+        ratioX = std::clamp(ratioX, 0.0, 1.0);
+    }
+
+    const int minGrabX = std::min(kMinTitleBarGrabInsetX, targetSize.width() / 2);
+    const int maxGrabX = std::max(minGrabX, targetSize.width() - kTitleBarControlsReserveX);
+    const int grabOffsetX = std::clamp(qRound(ratioX * targetSize.width()), minGrabX, maxGrabX);
+    const int targetLeft = qRound(cursorX) - grabOffsetX;
+
+    const int captionGrabOffset = topFrame / 2;
+    int targetTop = qRound(cursorY) - captionGrabOffset + topFrame;
+    if (hasAvailable)
+        targetTop = std::max(targetTop, request.availableGeometry.top() + topFrame);
+
+    return QRect(QPoint(targetLeft, targetTop), targetSize);
 }
 
 WindowStateController::WindowStateController(QWindow &window,
@@ -99,8 +164,10 @@ void WindowStateController::showFullscreen() {
     }
     // Keep the windowed placement for the way back; not saved on the very
     // first show (the window has no placement of its own yet).
-    if (window.isVisible() && !fullscreen)
+    if (window.isVisible() && !fullscreen) {
+        cacheNormalTopFrameHeight();
         savePlacement();
+    }
 
     const bool entering = !fullscreen;
     // Un-maximizing a shown window plays the DWM restore animation towards
@@ -155,6 +222,77 @@ void WindowStateController::showMinimized() {
     window.showMinimized();
 }
 
+void WindowStateController::tearOffAndStartMove(const QPointF &cursorGlobalPos) {
+    if (!fullscreen || !window.isVisible())
+        return;
+    applyTearOffTransition(cursorGlobalPos, true);
+}
+
+void WindowStateController::startDragMove(const QPointF &cursorGlobalPos) {
+    if (!window.isVisible())
+        return;
+    if (fullscreen) {
+        applyTearOffTransition(cursorGlobalPos, true);
+        return;
+    }
+    const Qt::WindowStates states = window.windowStates();
+    if (states.testFlag(Qt::WindowMinimized))
+        return;
+    if (states.testFlag(Qt::WindowMaximized)) {
+        applyTearOffTransition(cursorGlobalPos, false);
+        return;
+    }
+    // Defer starting the system move until the current DragHandler call stack
+    // has unwound cleanly.
+    QMetaObject::invokeMethod(this, &WindowStateController::startWindowSystemMove,
+                              Qt::QueuedConnection);
+}
+
+void WindowStateController::applyTearOffTransition(const QPointF &cursorGlobalPos,
+                                                   bool exitingFullscreen) {
+    QScreen *screen = QGuiApplication::screenAt(cursorGlobalPos.toPoint());
+    if (!screen)
+        screen = window.screen() ? window.screen() : targetScreen();
+
+    const QRect availableGeometry = screen ? screen->availableGeometry() : QRect();
+    const QRect target = windowGeometryForTearOff({
+        .cursorGlobalPos = cursorGlobalPos,
+        .fullscreenGeometry = window.geometry(),
+        .savedNormalGeometry = current.geometry,
+        .availableGeometry = availableGeometry,
+        .topFrameHeight = resolvedTopFrameHeight(screen),
+    });
+
+    if (exitingFullscreen) {
+        fullscreen = false;
+        minimizedInFullscreen = false;
+    }
+    if (current.maximized) {
+        current.maximized = false;
+        placementDirty = true;
+    }
+    placementSettleTimer.stop();
+    setTransitionsSuppressed(true);
+    if (exitingFullscreen)
+        setFrameless(false);
+    window.setWindowStates(Qt::WindowNoState);
+    window.setGeometry(target);
+    if (exitingFullscreen) {
+        window.setVisible(true);
+        syncWindowIcon();
+    }
+    observeScreen(window.screen() ? window.screen() : screen);
+    updateDisplay();
+    placementSettleTimer.start();
+    if (exitingFullscreen)
+        emit fullscreenChanged(false);
+
+    // Defer starting the system move until the current DragHandler call stack
+    // has unwound and the window restyle/state change settles.
+    QMetaObject::invokeMethod(this, &WindowStateController::startWindowSystemMove,
+                              Qt::QueuedConnection);
+}
+
 void WindowStateController::fitToContent(QSize contentSize, int limitPercent) {
     if (fullscreen || window.windowStates() != Qt::WindowNoState)
         return;
@@ -180,6 +318,7 @@ void WindowStateController::fitToContent(QSize contentSize, int limitPercent) {
 
 void WindowStateController::savePlacement() {
     placementSettleTimer.stop();
+    placementDirty = false;
     if (window.isVisible() && !fullscreen && window.windowStates() == Qt::WindowNoState)
         current.geometry = window.geometry();
     updateDisplay();
@@ -344,11 +483,55 @@ void WindowStateController::onPlacementSettled() {
     if (!window.isVisible())
         return;
     const WindowPlacement previous = current;
-    if (window.windowStates() == Qt::WindowNoState)
+    if (window.windowStates() == Qt::WindowNoState) {
         current.geometry = window.geometry();
+        cacheNormalTopFrameHeight();
+    }
     updateDisplay();
-    if (current != previous)
+    const bool wasDirty = placementDirty;
+    placementDirty = false;
+    if (wasDirty || current != previous)
         emit placementChanged(current);
+}
+
+int WindowStateController::resolvedTopFrameHeight(const QScreen *screen) const {
+    if (screen && cachedTopFrameHeight > 0 && cachedTopFrameScreen == screen)
+        return cachedTopFrameHeight;
+    if (screen) {
+        const int queried = queryTopFrameHeightLogical(*screen);
+        if (queried > 0)
+            return queried;
+    }
+    return cachedTopFrameHeight > 0 ? cachedTopFrameHeight : kDefaultTopFrameHeight;
+}
+
+void WindowStateController::cacheNormalTopFrameHeight() {
+    if (fullscreen || !window.isVisible() || window.windowStates() != Qt::WindowNoState)
+        return;
+    const int topMargin = window.frameMargins().top();
+    if (topMargin <= 0)
+        return;
+    cachedTopFrameHeight = topMargin;
+    cachedTopFrameScreen = window.screen();
+}
+
+void WindowStateController::startWindowSystemMove() {
+    if (fullscreen || !window.isVisible() || window.windowStates() != Qt::WindowNoState)
+        return;
+    if (!isPrimaryMouseButtonDown())
+        return;
+    if (window.startSystemMove())
+        return;
+    const auto hwnd = reinterpret_cast<HWND>(window.winId());
+    if (!hwnd || !IsWindow(hwnd))
+        return;
+    if (!isPrimaryMouseButtonDown())
+        return;
+    POINT cursorPt{};
+    if (!GetCursorPos(&cursorPt))
+        return;
+    ReleaseCapture();
+    PostMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM(cursorPt.x, cursorPt.y));
 }
 
 void WindowStateController::updateDisplay() {

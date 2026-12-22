@@ -955,6 +955,13 @@ Rectangle {
                 Layout.fillHeight: true
                 visible: !root.overflowing
 
+                WindowDragArea {
+                    anchors.fill: parent
+                    dragEnabled: root.folderViewController !== null
+                                 && !root.dragging
+                    onDragStarted: globalPos => root.folderViewController.requestWindowDragMove(globalPos)
+                }
+
                 Rectangle {
                     anchors.left: parent.left
                     anchors.top: parent.top

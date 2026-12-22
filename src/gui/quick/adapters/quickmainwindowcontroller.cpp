@@ -180,8 +180,12 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { windowState.showWindowed(); });
     connect(&folderView, &FolderViewController::minimizeRequested, this,
             [this]() { windowState.showMinimized(); });
+    connect(&shell, &MainWindowShell::fullscreenDragMoveRequested, this,
+            [this](const QPointF &globalPos) { windowState.tearOffAndStartMove(globalPos); });
     connect(&folderView, &FolderViewController::restoreWindowedRequested, this,
             [this]() { windowState.showWindowed(); });
+    connect(&folderView, &FolderViewController::windowDragMoveRequested, this,
+            [this](const QPointF &globalPos) { windowState.startDragMove(globalPos); });
     connect(&folderView, &FolderViewController::closeWindowRequested, this,
             &QuickMainWindowController::onCloseRequested);
 

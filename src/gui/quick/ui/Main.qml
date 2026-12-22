@@ -31,6 +31,21 @@ ApplicationWindow {
     readonly property int initialWidth: 1280
     readonly property int initialHeight: 800
     readonly property real opaqueOpacity: 1.0
+    readonly property int topEdgeDragHeight: 6
+    readonly property bool tabBarVisibleInFolderView: root.windowShell.folderViewActive
+                                                      && root.folderView.tabManager !== null
+                                                      && root.folderView.tabManager.tabBarVisible
+    readonly property bool topPanelBlockingViewer: !root.windowShell.folderViewActive
+                                                   && mainPanel.atTop && mainPanel.visible
+    // Matches FolderView's and ControlsOverlay's fullscreen window controls
+    // widths so Minimize/Restore/Exit stay clickable and never trigger tear-off
+    // drag at y = 0.
+    readonly property int compactWindowButtonSize: Theme.metrics.topPanelHeight - 2 * StyleConstants.toolButtonVerticalInset
+    readonly property int singleTabWindowControlsWidth: compactWindowButtonSize * 3
+                                                        + StyleConstants.topBarRightMargin
+    readonly property int viewerWindowControlsWidth: compactWindowButtonSize * 3
+                                                     + StyleConstants.topBarLeftMargin
+                                                     + StyleConstants.topBarRightMargin
 
     // The background behind the image. When windowShell.backgroundOpacity is
     // translucent, the background item carries the alpha alone and the viewer
@@ -141,6 +156,30 @@ ApplicationWindow {
                 focus: true
             }
         }
+    }
+
+    // Top-edge tear-off drag strip in fullscreen: active in the viewer (when
+    // no top panel, crop mode or keyboard overlay owns input) and in single-tab
+    // folder view where the tab bar is hidden. Multi-tab folder view uses the
+    // empty space in FolderTabBar instead.
+    WindowDragArea {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.rightMargin: {
+            if (root.windowShell.folderViewActive && !root.tabBarVisibleInFolderView)
+                return root.singleTabWindowControlsWidth;
+            if (!root.windowShell.folderViewActive && root.overlays.fullscreenChrome.controlsActive)
+                return root.viewerWindowControlsWidth;
+            return 0;
+        }
+        height: root.topEdgeDragHeight
+        dragEnabled: root.windowShell.fullscreen
+                     && !root.tabBarVisibleInFolderView
+                     && !root.topPanelBlockingViewer
+                     && !root.crop.active
+                     && !root.overlays.keyboardOverlayOpen
+        onDragStarted: globalPos => root.windowShell.requestFullscreenDragMove(globalPos)
     }
 
     OverlayLayer {

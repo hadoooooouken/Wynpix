@@ -86,3 +86,9 @@ void MainWindowShell::dropUrls(const QList<QUrl> &urls, QObject *source) {
     }
     emit urlsDropped(urls, source);
 }
+
+void MainWindowShell::requestFullscreenDragMove(const QPointF &globalPos) {
+    if (!mFullscreen)
+        return;
+    emit fullscreenDragMoveRequested(globalPos);
+}

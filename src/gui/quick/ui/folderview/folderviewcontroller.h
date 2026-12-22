@@ -185,6 +185,7 @@ public:
     Q_INVOKABLE bool dropFoldersOnBookmarks(const QList<QUrl> &urls);
     Q_INVOKABLE void requestMinimize();
     Q_INVOKABLE void requestRestoreWindowed();
+    Q_INVOKABLE void requestWindowDragMove(const QPointF &globalPos);
     Q_INVOKABLE void requestWindowClose();
 
 signals:
@@ -221,6 +222,7 @@ signals:
     void openDirectoryInNewTabRequested(const QString &path, bool appendToEnd, int insertIndex);
     void minimizeRequested();
     void restoreWindowedRequested();
+    void windowDragMoveRequested(const QPointF &globalPos);
     void closeWindowRequested();
     void copyUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
     void moveUrlsRequested(const QList<QString> &paths, const QString &destDirectory);
