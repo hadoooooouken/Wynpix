@@ -631,16 +631,13 @@ private slots:
   }
 
   void standbyResumeWithEmptyPathRestoresFolderViewForSavedTab() {
-    const ViewMode savedDefaultViewMode = settings->defaultViewMode();
     const bool savedRememberLastFolder = settings->rememberLastFolder();
     const QString savedLastFolder = settings->lastFolder();
     const auto restoreSettings = qScopeGuard([&]() {
-      settings->setDefaultViewMode(savedDefaultViewMode);
       settings->setRememberLastFolder(savedRememberLastFolder);
       settings->setLastFolder(savedLastFolder);
     });
 
-    settings->setDefaultViewMode(MODE_FOLDERVIEW);
     settings->setRememberLastFolder(false);
 
     QTemporaryDir dir;
@@ -711,6 +708,53 @@ private slots:
     QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, imgPath, kWaitMs);
     QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
     QCOMPARE(harness.viewMode.enableFolderViewCalls, 0);
+  }
+
+  void loadDefaultPathExplicitlyEnablesFolderViewOnce() {
+    const bool savedRememberLastFolder = settings->rememberLastFolder();
+    const QString savedLastFolder = settings->lastFolder();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setRememberLastFolder(savedRememberLastFolder);
+      settings->setLastFolder(savedLastFolder);
+    });
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString imgPath = dir.filePath(u"01_a.png"_s);
+    writeTinyPng(imgPath, {32, 20});
+
+    settings->setRememberLastFolder(true);
+    settings->setLastFolder(dir.path());
+
+    // Without restored tabs: transitions from MODE_DOCUMENT to MODE_FOLDERVIEW once.
+    {
+      CoreHarness harness;
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+      QVERIFY(harness.core->loadDefaultPath());
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+      QCOMPARE(harness.viewMode.enableFolderViewCalls, 1);
+      QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+    }
+
+    // With restored tabs: transitions from MODE_DOCUMENT to MODE_FOLDERVIEW once.
+    {
+      CoreHarness harness;
+      TabState tab;
+      tab.id = 1;
+      tab.path = dir.path();
+      harness.shell.restoredTab = tab;
+      ViewMode viewModeDuringTabLoad = MODE_DOCUMENT;
+      harness.shell.onLoadInitialRestoredTab = [&](const TabState &activeTab) {
+        viewModeDuringTabLoad = harness.viewMode.currentViewMode();
+        emit harness.events.tabLoadRequested(0, activeTab);
+      };
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+      QVERIFY(harness.core->loadDefaultPath());
+      QCOMPARE(viewModeDuringTabLoad, MODE_FOLDERVIEW);
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+      QCOMPARE(harness.viewMode.enableFolderViewCalls, 1);
+      QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+    }
   }
 };
 

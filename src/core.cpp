@@ -2788,7 +2788,8 @@ bool Core::loadPath(QString path) {
     if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->fileCount() > 0) {
       success = loadFileIndex(0, false, settings->usePreloader());
     } else {
-      ui.viewMode.enableFolderView();
+      if (ui.viewMode.currentViewMode() != MODE_FOLDERVIEW)
+        ui.viewMode.enableFolderView();
       success = true;
     }
   }
@@ -3373,35 +3374,25 @@ bool Core::hasActiveState() const {
 }
 
 bool Core::loadDefaultPath() {
+    const auto ensureFolderView = [this]() {
+        if (ui.viewMode.currentViewMode() != MODE_FOLDERVIEW)
+            ui.viewMode.enableFolderView();
+    };
     if (ui.shell.hasRestoredTabs()) {
-        if (settings->defaultViewMode() == MODE_FOLDERVIEW) {
-            if (ui.shell.activeTabState().has_value() &&
-                ui.viewMode.currentViewMode() != MODE_FOLDERVIEW) {
-                ui.viewMode.enableFolderView();
-            }
-            ui.shell.loadInitialRestoredTab();
-            return ui.shell.activeTabState().has_value();
-        }
-        if (settings->rememberLastFolder() && !settings->lastFolder().isEmpty() && QFileInfo(settings->lastFolder()).exists()) {
-            const QString lastFolder = settings->lastFolder();
-            ui.shell.activateOrOpenTabForPath(lastFolder, false);
-            if (const std::optional<TabState> activeTab = ui.shell.activeTabState())
-                applyActiveTabModelConfig(*activeTab);
-            return loadPath(lastFolder);
-        }
-        return true;
+        if (ui.shell.activeTabState().has_value())
+            ensureFolderView();
+        ui.shell.loadInitialRestoredTab();
+        return ui.shell.activeTabState().has_value();
     }
+    ensureFolderView();
     if (settings->rememberLastFolder() && !settings->lastFolder().isEmpty() && QFileInfo(settings->lastFolder()).exists()) {
         return loadPath(settings->lastFolder());
-    } else if (settings->defaultViewMode() == MODE_FOLDERVIEW) {
-        QStringList bookmarks = settings->bookmarks();
-        if (!bookmarks.isEmpty() && QFileInfo(bookmarks.first()).exists()) {
-            return loadPath(bookmarks.first());
-        } else {
-            return loadPath(QDir::homePath());
-        }
     }
-    return true;
+    QStringList bookmarks = settings->bookmarks();
+    if (!bookmarks.isEmpty() && QFileInfo(bookmarks.first()).exists()) {
+        return loadPath(bookmarks.first());
+    }
+    return loadPath(QDir::homePath());
 }
 
 void Core::applyActiveTabModelConfig(const TabState &tab) {

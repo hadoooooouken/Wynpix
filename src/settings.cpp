@@ -1365,17 +1365,6 @@ void Settings::setImageScrolling(ImageScrolling mode) {
   settings->settingsConf->setValue("imageScrolling", mode);
 }
 //------------------------------------------------------------------------------
-ViewMode Settings::defaultViewMode() {
-  int mode = settings->settingsConf->value("defaultViewMode", 1).toInt();
-  if (mode < 0 || mode > 1)
-    mode = 1;
-  return static_cast<ViewMode>(mode);
-}
-
-void Settings::setDefaultViewMode(ViewMode mode) {
-  settings->settingsConf->setValue("defaultViewMode", mode);
-}
-//------------------------------------------------------------------------------
 FolderEndAction Settings::folderEndAction() {
   int mode = settings->settingsConf->value("folderEndAction", 0).toInt();
   if (mode < 0 || mode > 2)

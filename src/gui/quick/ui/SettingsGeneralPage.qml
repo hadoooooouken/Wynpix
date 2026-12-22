@@ -41,11 +41,6 @@ SettingsPage {
             onToggled: root.editor.general.showTaskbarInFullscreen = checked
         }
         CheckBox {
-            text: qsTranslate("SettingsDialog", "Start in folder view by default")
-            checked: root.editor.general.startInFolderView
-            onToggled: root.editor.general.startInFolderView = checked
-        }
-        CheckBox {
             id: standbyBox
 
             text: qsTranslate("SettingsDialog", "Enable standby mode on close")

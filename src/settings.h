@@ -224,9 +224,6 @@ public:
   int placesPanelWidth();
   void setPlacesPanelWidth(int width);
 
-  ViewMode defaultViewMode();
-  void setDefaultViewMode(ViewMode mode);
-
   FolderEndAction folderEndAction();
   void setFolderEndAction(FolderEndAction mode);
 
