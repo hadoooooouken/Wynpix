@@ -112,7 +112,9 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
     : mSettings(settings),
       mActionManager(actionManager),
       mGraphicsApi(settings.quickGraphicsApi()),
-      mViewMode(settings.defaultViewMode()),
+      // Start in document mode until Core routes the launch target, so opening
+      // a file does not eagerly create the folder view or its directory tree.
+      mViewMode(MODE_DOCUMENT),
       mThumbnailPanelView(std::make_shared<DirectoryViewAdapter>()),
       mFolderGridView(std::make_shared<DirectoryViewAdapter>()),
       mDispatcher(actionManager),

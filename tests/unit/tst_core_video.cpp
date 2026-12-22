@@ -698,6 +698,20 @@ private slots:
     QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
     QTRY_VERIFY_WITH_TIMEOUT(harness.window.revealed, kWaitMs);
   }
+
+  void openingExternalFileDoesNotEnableFolderView() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString imgPath = dir.filePath(u"01_a.png"_s);
+    writeTinyPng(imgPath, {32, 20});
+
+    CoreHarness harness;
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+    QVERIFY(harness.core->openExternalPath(imgPath));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, imgPath, kWaitMs);
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_DOCUMENT);
+    QCOMPARE(harness.viewMode.enableFolderViewCalls, 0);
+  }
 };
 
 int main(int argc, char **argv) {

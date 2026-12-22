@@ -1123,6 +1123,18 @@ private slots:
     QCOMPARE(sorting.count(), 1);
   }
 
+  void inactiveInitKeepsFolderViewUncreated() {
+    ThumbnailListModel model;
+    FolderGridController grid(model, folderSettings());
+    FolderViewController view(grid, folderSettings(), u"C:/home"_s);
+    QSignalSpy created(&view, &FolderViewController::createdChanged);
+    QSignalSpy treeRequests(&view, &FolderViewController::folderTreeRequested);
+    view.setActive(false);
+    QVERIFY(!view.isCreated());
+    QCOMPARE(created.count(), 0);
+    QCOMPARE(treeRequests.count(), 0);
+  }
+
   void firstActivationAsksForTheTree() {
     ThumbnailListModel model;
     FolderGridController grid(model, folderSettings());
