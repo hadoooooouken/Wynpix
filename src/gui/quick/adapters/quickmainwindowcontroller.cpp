@@ -420,6 +420,11 @@ void QuickMainWindowController::restoreFolderViewScroll(int anchorIndex,
 }
 
 void QuickMainWindowController::persistTabSession() {
+    if (!settings.rememberLastSession()) {
+        settings.clearFolderTabSession();
+        settings.sync();
+        return;
+    }
     settings.setFolderTabSession(tabManager.exportSession().toJson());
     settings.sync();
 }

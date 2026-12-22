@@ -356,10 +356,8 @@ public:
   bool multiInstance();
   void setMultiInstance(bool mode);
 
-  bool rememberLastFolder();
-  void setRememberLastFolder(bool mode);
-  QString lastFolder();
-  void setLastFolder(const QString &path);
+  bool rememberLastSession();
+  void setRememberLastSession(bool mode);
 
   bool hideTabBarWhenSingle();
   void setHideTabBarWhenSingle(bool mode);
@@ -367,6 +365,7 @@ public:
   void setOpenTabsInBackground(bool mode);
   QByteArray folderTabSession();
   void setFolderTabSession(const QByteArray &json);
+  void clearFolderTabSession();
 
   QString excludedCachePaths();
   void setExcludedCachePaths(QString paths);

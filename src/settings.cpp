@@ -1571,21 +1571,15 @@ void Settings::setMultiInstance(bool mode) {
   settings->settingsConf->setValue("multiInstance", mode);
 }
 //------------------------------------------------------------------------------
-bool Settings::rememberLastFolder() {
-  return settings->settingsConf->value("rememberLastFolder", false).toBool();
+bool Settings::rememberLastSession() {
+  return settings->settingsConf->value("rememberLastSession", true).toBool();
 }
 
-void Settings::setRememberLastFolder(bool mode) {
-  settings->settingsConf->setValue("rememberLastFolder", mode);
-}
-
-QString Settings::lastFolder() {
-  return settings->settingsConf->value("lastFolder", "").toString();
-}
-
-void Settings::setLastFolder(const QString &path) {
-  settings->settingsConf->setValue("lastFolder", path);
-  settings->settingsConf->sync();
+void Settings::setRememberLastSession(bool mode) {
+  settings->settingsConf->setValue("rememberLastSession", mode);
+  if (!mode) {
+    clearFolderTabSession();
+  }
 }
 //------------------------------------------------------------------------------
 bool Settings::hideTabBarWhenSingle() {
@@ -1610,6 +1604,10 @@ QByteArray Settings::folderTabSession() {
 
 void Settings::setFolderTabSession(const QByteArray &json) {
   settings->stateConf->setValue("folderTabSession", json);
+}
+
+void Settings::clearFolderTabSession() {
+  settings->stateConf->remove("folderTabSession");
 }
 //------------------------------------------------------------------------------
 QString Settings::excludedCachePaths() {

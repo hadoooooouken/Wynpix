@@ -112,6 +112,7 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
     : mSettings(settings),
       mActionManager(actionManager),
       mGraphicsApi(settings.quickGraphicsApi()),
+      mRememberLastSession(settings.rememberLastSession()),
       // Start in document mode until Core routes the launch target, so opening
       // a file does not eagerly create the folder view or its directory tree.
       mViewMode(MODE_DOCUMENT),
@@ -294,9 +295,11 @@ void QuickUiHost::connectThumbnailPanel() {
 void QuickUiHost::connectFolderView() {
   mFolderView.setPeek(&mFolderPeek);
   mFolderView.setTabManager(&mTabManager);
-  if (const std::optional<TabSessionData> session =
-          TabSessionData::fromJson(mSettings.folderTabSession())) {
-    mTabManager.restoreSession(*session, true);
+  if (mSettings.rememberLastSession()) {
+    if (const std::optional<TabSessionData> session =
+            TabSessionData::fromJson(mSettings.folderTabSession())) {
+      mTabManager.restoreSession(*session, true);
+    }
   }
   mTabManager.setSnapshotProvider([this]() -> TabActiveSnapshot {
     return {
@@ -313,7 +316,8 @@ void QuickUiHost::connectFolderView() {
                      messages->showMessage(message);
                    });
   QObject::connect(&mTabManager, &TabManager::sessionChanged, &mSettings, [this]() {
-    mSettings.setFolderTabSession(mTabManager.exportSession().toJson());
+    if (mSettings.rememberLastSession())
+      persistTabSession();
   });
   mFolderGrid.setLabelFont(mThemeBridge.fonts().body);
   mFolderGrid.setDevicePixelRatio(qGuiApp->devicePixelRatio());
@@ -326,6 +330,15 @@ void QuickUiHost::connectFolderView() {
                    &mFolderGrid, [this, batchConverter]() {
                      mFolderGrid.setBatchListPending(batchConverter->isListKept());
                    });
+}
+
+//------------------------------------------------------------------------------
+void QuickUiHost::persistTabSession() {
+  if (!mSettings.rememberLastSession()) {
+    mSettings.clearFolderTabSession();
+    return;
+  }
+  mSettings.setFolderTabSession(mTabManager.exportSession().toJson());
 }
 
 //------------------------------------------------------------------------------
@@ -358,6 +371,14 @@ void QuickUiHost::onSettingsChanged() {
   mTabManager.setHideWhenSingleTab(snapshot.folderView.hideTabBarWhenSingle);
   mTabManager.setOpenTabsInBackground(snapshot.folderView.openTabsInBackground);
   mFolderView.applyGlobalSettings(snapshot);
+  const bool rememberLastSession = mSettings.rememberLastSession();
+  if (rememberLastSession != mRememberLastSession) {
+    mRememberLastSession = rememberLastSession;
+    if (rememberLastSession)
+      persistTabSession();
+    else
+      mSettings.clearFolderTabSession();
+  }
   mWindowShell.setConfiguredBackgroundOpacity(configuredBackgroundOpacity());
   mWindowShell.setOpaqueFullscreenBackground(mSettings.opaqueFullscreenBackground());
   mThemeBridge.apply(BridgeSnapshots::readTheme(mSettings));

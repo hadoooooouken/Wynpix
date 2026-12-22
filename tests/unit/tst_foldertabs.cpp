@@ -489,6 +489,7 @@ void FolderTabsTests::settings_persistsTabSessionAndSingleTabBarOption() {
 
     const bool oldHide = s->hideTabBarWhenSingle();
     const bool oldOpenInBackground = s->openTabsInBackground();
+    const bool oldRememberLastSession = s->rememberLastSession();
     const QByteArray oldSession = s->folderTabSession();
 
     s->setHideTabBarWhenSingle(true);
@@ -503,12 +504,19 @@ void FolderTabsTests::settings_persistsTabSessionAndSingleTabBarOption() {
                     TabState{.id = 2, .path = u"D:/TempB"_s}};
     session.activeIndex = 1;
     const QByteArray payload = session.toJson();
+    s->setRememberLastSession(true);
+    QCOMPARE(s->rememberLastSession(), true);
     s->setFolderTabSession(payload);
     QCOMPARE(s->folderTabSession(), payload);
+
+    s->setRememberLastSession(false);
+    QCOMPARE(s->rememberLastSession(), false);
+    QVERIFY(s->folderTabSession().isEmpty());
 
     // Restore prior test settings state.
     s->setHideTabBarWhenSingle(oldHide);
     s->setOpenTabsInBackground(oldOpenInBackground);
+    s->setRememberLastSession(oldRememberLastSession);
     s->setFolderTabSession(oldSession);
 }
 

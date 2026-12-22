@@ -1138,8 +1138,6 @@ void Core::onThumbPanelDirActivated(QString dirPath) {
   // We cannot call loadFileIndex() yet because fileCount() is still 0;
   // the deferred load is handled via m_pendingDocumentLoad.
   m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
-  if (settings->rememberLastFolder())
-    settings->setLastFolder(absolutePath);
 }
 
 void Core::onDirectoryViewFileActivated(QString filePath) {
@@ -1464,7 +1462,7 @@ void Core::enableFolderView() {
           blockHistory = false;
       }
   } else if (model && model->directoryPath().isEmpty() && !state.hasActiveImage) {
-      if (ui.shell.hasRestoredTabs()) {
+      if (settings->rememberLastSession() && ui.shell.hasRestoredTabs()) {
           ui.shell.loadInitialRestoredTab();
       } else {
           loadDefaultPath();
@@ -2793,9 +2791,6 @@ bool Core::loadPath(QString path) {
       success = true;
     }
   }
-  if (success && settings->rememberLastFolder()) {
-    settings->setLastFolder(state.directoryPath);
-  }
   return success;
 }
 
@@ -2819,8 +2814,6 @@ bool Core::openExternalPath(QString path) {
   if (fileInfo.isDir()) {
     ui.shell.activateOrOpenTabForPath(targetDir, true);
     ui.viewMode.enableFolderView();
-    if (settings->rememberLastFolder())
-      settings->setLastFolder(targetDir);
     const std::optional<TabState> activeTab = ui.shell.activeTabState();
     return activeTab && !activeTab->hasError;
   }
@@ -2958,8 +2951,6 @@ void Core::nextDirectory() {
     m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
     QFileInfo fi(next);
     ui.notifications.showDirectory(fi.baseName());
-    if (settings->rememberLastFolder())
-      settings->setLastFolder(next);
   } else {
     ui.notifications.showDirectoryEnd();
   }
@@ -2984,8 +2975,6 @@ void Core::prevDirectory(bool selectLast) {
     m_pendingDocumentLoad = selectLast ? PendingDocumentLoad::LastImage : PendingDocumentLoad::FirstImage;
     QFileInfo fi(prev);
     ui.notifications.showDirectory(fi.baseName());
-    if (settings->rememberLastFolder())
-      settings->setLastFolder(prev);
   } else {
     ui.notifications.showDirectoryStart();
   }
@@ -3012,8 +3001,6 @@ void Core::historyBack() {
       stopSlideshow();
       setDirectory(path);
       m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
-      if (settings->rememberLastFolder())
-        settings->setLastFolder(path);
     } else {
       loadPath(path);
     }
@@ -3032,8 +3019,6 @@ void Core::historyForward() {
       stopSlideshow();
       setDirectory(path);
       m_pendingDocumentLoad = PendingDocumentLoad::FirstImage;
-      if (settings->rememberLastFolder())
-        settings->setLastFolder(path);
     } else {
       loadPath(path);
     }
@@ -3378,18 +3363,15 @@ bool Core::loadDefaultPath() {
         if (ui.viewMode.currentViewMode() != MODE_FOLDERVIEW)
             ui.viewMode.enableFolderView();
     };
-    if (ui.shell.hasRestoredTabs()) {
+    if (settings->rememberLastSession() && ui.shell.hasRestoredTabs()) {
         if (ui.shell.activeTabState().has_value())
             ensureFolderView();
         ui.shell.loadInitialRestoredTab();
         return ui.shell.activeTabState().has_value();
     }
     ensureFolderView();
-    if (settings->rememberLastFolder() && !settings->lastFolder().isEmpty() && QFileInfo(settings->lastFolder()).exists()) {
-        return loadPath(settings->lastFolder());
-    }
-    QStringList bookmarks = settings->bookmarks();
-    if (!bookmarks.isEmpty() && QFileInfo(bookmarks.first()).exists()) {
+    const QStringList bookmarks = settings->bookmarks();
+    if (!bookmarks.isEmpty() && QFileInfo::exists(bookmarks.first())) {
         return loadPath(bookmarks.first());
     }
     return loadPath(QDir::homePath());
@@ -3477,8 +3459,6 @@ void Core::onTabLoadRequested(quint64 outgoingTabId, TabState incomingTab) {
         .scrollFallbackY = incomingTab.scrollFallbackY,
         .selectedPaths = incomingTab.selectedPaths,
     };
-    if (settings->rememberLastFolder())
-        settings->setLastFolder(incomingTab.path);
     updateInfoString();
 }
 

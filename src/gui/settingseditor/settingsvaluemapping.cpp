@@ -58,7 +58,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.fullscreenMode = s.fullscreenMode();
     general.showTaskbarInFullscreen = s.showTaskbarInFullscreen();
     general.standbyMode = s.standbyMode();
-    general.rememberLastFolder = s.rememberLastFolder();
+    general.rememberLastSession = s.rememberLastSession();
     general.smoothScroll = s.enableSmoothScroll();
     general.autoResizeWindow = s.autoResizeWindow();
     general.autoResizeLimitStep = autoResizeLimitStep(s.autoResizeLimit());
@@ -173,7 +173,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setFullscreenMode(general.fullscreenMode);
     s.setShowTaskbarInFullscreen(general.showTaskbarInFullscreen);
     s.setStandbyMode(general.standbyMode);
-    s.setRememberLastFolder(general.rememberLastFolder);
+    s.setRememberLastSession(general.rememberLastSession);
     s.setEnableSmoothScroll(general.smoothScroll);
     s.setAutoResizeWindow(general.autoResizeWindow);
     s.setAutoResizeLimit(autoResizeLimitPercent(general.autoResizeLimitStep));

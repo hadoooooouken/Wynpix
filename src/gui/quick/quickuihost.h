@@ -101,6 +101,7 @@ private:
   void forwardOverlayEvents();
   void connectThumbnailPanel();
   void connectFolderView();
+  void persistTabSession();
   void connectSettingsDialog();
   void onSettingsChanged();
 
@@ -108,6 +109,7 @@ private:
   ActionManager &mActionManager;
   // Read once: the graphics API applies to the whole session.
   const QuickGraphicsApi mGraphicsApi;
+  bool mRememberLastSession = true;
   UiEvents mEvents;
   ViewModeController mViewMode;
   std::shared_ptr<DirectoryViewAdapter> mThumbnailPanelView;

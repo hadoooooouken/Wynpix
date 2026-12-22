@@ -631,14 +631,14 @@ private slots:
   }
 
   void standbyResumeWithEmptyPathRestoresFolderViewForSavedTab() {
-    const bool savedRememberLastFolder = settings->rememberLastFolder();
-    const QString savedLastFolder = settings->lastFolder();
+    const bool savedRememberLastSession = settings->rememberLastSession();
+    const QByteArray savedFolderTabSession = settings->folderTabSession();
     const auto restoreSettings = qScopeGuard([&]() {
-      settings->setRememberLastFolder(savedRememberLastFolder);
-      settings->setLastFolder(savedLastFolder);
+      settings->setRememberLastSession(savedRememberLastSession);
+      settings->setFolderTabSession(savedFolderTabSession);
     });
 
-    settings->setRememberLastFolder(false);
+    settings->setRememberLastSession(true);
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -711,11 +711,13 @@ private slots:
   }
 
   void loadDefaultPathExplicitlyEnablesFolderViewOnce() {
-    const bool savedRememberLastFolder = settings->rememberLastFolder();
-    const QString savedLastFolder = settings->lastFolder();
+    const bool savedRememberLastSession = settings->rememberLastSession();
+    const QByteArray savedFolderTabSession = settings->folderTabSession();
+    const QStringList savedBookmarks = settings->bookmarks();
     const auto restoreSettings = qScopeGuard([&]() {
-      settings->setRememberLastFolder(savedRememberLastFolder);
-      settings->setLastFolder(savedLastFolder);
+      settings->setRememberLastSession(savedRememberLastSession);
+      settings->setFolderTabSession(savedFolderTabSession);
+      settings->setBookmarks(savedBookmarks);
     });
 
     QTemporaryDir dir;
@@ -723,8 +725,8 @@ private slots:
     const QString imgPath = dir.filePath(u"01_a.png"_s);
     writeTinyPng(imgPath, {32, 20});
 
-    settings->setRememberLastFolder(true);
-    settings->setLastFolder(dir.path());
+    settings->setRememberLastSession(true);
+    settings->setBookmarks({dir.path()});
 
     // Without restored tabs: transitions from MODE_DOCUMENT to MODE_FOLDERVIEW once.
     {
@@ -754,6 +756,54 @@ private slots:
       QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
       QCOMPARE(harness.viewMode.enableFolderViewCalls, 1);
       QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+    }
+  }
+
+  void loadDefaultPathFallsBackWhenRememberLastSessionIsDisabled() {
+    const bool savedRememberLastSession = settings->rememberLastSession();
+    const QByteArray savedFolderTabSession = settings->folderTabSession();
+    const QStringList savedBookmarks = settings->bookmarks();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setRememberLastSession(savedRememberLastSession);
+      settings->setFolderTabSession(savedFolderTabSession);
+      settings->setBookmarks(savedBookmarks);
+    });
+
+    QTemporaryDir savedTabDir;
+    QVERIFY(savedTabDir.isValid());
+    QTemporaryDir bookmarkDir;
+    QVERIFY(bookmarkDir.isValid());
+    writeTinyPng(bookmarkDir.filePath(u"01_b.png"_s), {32, 20});
+
+    settings->setRememberLastSession(false);
+
+    // With an existing bookmark: skips restored tab and opens the bookmark.
+    {
+      settings->setBookmarks({bookmarkDir.path()});
+      CoreHarness harness;
+      TabState tab;
+      tab.id = 1;
+      tab.path = savedTabDir.path();
+      harness.shell.restoredTab = tab;
+      QVERIFY(harness.core->loadDefaultPath());
+      QCOMPARE(harness.shell.loadInitialRestoredTabCalls, 0);
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+      QCOMPARE(harness.shell.directoryPath, bookmarkDir.path());
+      QTRY_COMPARE_WITH_TIMEOUT(harness.folderView->totalCount, 1, kWaitMs);
+    }
+
+    // Without any existing bookmark: skips restored tab and falls back to home.
+    {
+      settings->setBookmarks({});
+      CoreHarness harness;
+      TabState tab;
+      tab.id = 1;
+      tab.path = savedTabDir.path();
+      harness.shell.restoredTab = tab;
+      QVERIFY(harness.core->loadDefaultPath());
+      QCOMPARE(harness.shell.loadInitialRestoredTabCalls, 0);
+      QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+      QCOMPARE(harness.shell.directoryPath, QDir::homePath());
     }
   }
 };

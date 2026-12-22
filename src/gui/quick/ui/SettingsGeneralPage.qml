@@ -53,9 +53,9 @@ SettingsPage {
             }
         }
         CheckBox {
-            text: qsTranslate("SettingsDialog", "Remember last opened folder")
-            checked: root.editor.general.rememberLastFolder
-            onToggled: root.editor.general.rememberLastFolder = checked
+            text: qsTr("Remember last session")
+            checked: root.editor.general.rememberLastSession
+            onToggled: root.editor.general.rememberLastSession = checked
         }
     }
 
