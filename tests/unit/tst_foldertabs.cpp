@@ -244,9 +244,11 @@ void FolderTabsTests::tabManager_caseInsensitiveDeduplicationAndExplicitExceptio
     QCOMPARE(scrollSpy.count(), 1);
     QCOMPARE(scrollSpy.at(0).at(0).toInt(), 0);
 
-    // External open also deduplicates case-insensitively.
+    // External open also deduplicates case-insensitively without mutating history.
     QCOMPARE(manager.activateOrOpenExternalPath(variantPath, false), 0);
     QCOMPARE(manager.count(), 2);
+    QCOMPARE(manager.activeIndex(), 0);
+    QVERIFY(manager.tabs()->tabAt(0)->backStack.isEmpty());
 
     // Duplicate tab copies name filter without deduplicating.
     TabActiveSnapshot snapshot;
@@ -555,31 +557,144 @@ void FolderTabsTests::tabManager_externalOpenBackStackIsolation() {
     QVERIFY(temp.isValid());
     const QString dirA = temp.filePath(u"Alpha"_s);
     const QString prevA = temp.filePath(u"AlphaPrev"_s);
+    const QString fwdA = temp.filePath(u"AlphaFwd"_s);
     const QString dirB = temp.filePath(u"Beta"_s);
+    const QString prevB = temp.filePath(u"BetaPrev"_s);
+    const QString fwdB = temp.filePath(u"BetaFwd"_s);
     const QString dirC = temp.filePath(u"Gamma"_s);
+    const QString prevC = temp.filePath(u"GammaPrev"_s);
+    const QString fwdC = temp.filePath(u"GammaFwd"_s);
+    const QString dirD = temp.filePath(u"Delta"_s);
+    const QString dirD2 = temp.filePath(u"DeltaTwo"_s);
     QVERIFY(QDir().mkpath(dirA));
     QVERIFY(QDir().mkpath(prevA));
+    QVERIFY(QDir().mkpath(fwdA));
     QVERIFY(QDir().mkpath(dirB));
+    QVERIFY(QDir().mkpath(prevB));
+    QVERIFY(QDir().mkpath(fwdB));
     QVERIFY(QDir().mkpath(dirC));
+    QVERIFY(QDir().mkpath(prevC));
+    QVERIFY(QDir().mkpath(fwdC));
+    QVERIFY(QDir().mkpath(dirD));
+    QVERIFY(QDir().mkpath(dirD2));
 
-    TabManager manager(dirA);
+    TabActiveSnapshot liveSnapshot;
+    liveSnapshot.scrollAnchorPath = dirB + u"/anchor.png"_s;
+    liveSnapshot.scrollFallbackY = kScrollPositionA;
+    liveSnapshot.selectedPaths = {dirB + u"/anchor.png"_s};
+    liveSnapshot.nameFilter = u"portrait"_s;
+
+    TabManager manager(dirA, true);
+    manager.setSnapshotProvider([&liveSnapshot]() { return liveSnapshot; });
     manager.initializeWithPath(dirA);
-    manager.setActiveTabNavigationStacks({prevA}, {});
+    manager.setActiveTabNavigationStacks({prevA}, {fwdA});
     manager.openPathInNewTab(dirB);
+    manager.setActiveTabNavigationStacks({prevB}, {fwdB});
     manager.openPathInNewTab(dirC);
+    manager.setActiveTabNavigationStacks({prevC}, {fwdC});
     QCOMPARE(manager.activeIndex(), 2);
 
     manager.activateTab(1);
     QCOMPARE(manager.activeIndex(), 1);
+    const quint64 activeTabIdBefore = manager.activeTabId();
+    QCOMPARE(manager.tabs()->tabAt(1)->nameFilter, u"portrait"_s);
 
-    // External open on a file's folder creates/activates its tab next to active (idx 2)
-    // with requestLoad = false while leaving tab A's backStack isolated and tab D's empty.
-    const QString dirD = temp.filePath(u"Delta"_s);
-    QVERIFY(QDir().mkpath(dirD));
+    QSignalSpy loadSpy(&manager, &TabManager::tabLoadRequested);
+    QSignalSpy scrollSpy(&manager, &TabManager::scrollToTabRequested);
+    QSignalSpy sessionSpy(&manager, &TabManager::sessionChanged);
+
+    // 1) External open on a new folder reuses the active tab without increasing count,
+    //    pushes the previous folder onto backStack, clears forwardStack, nameFilter,
+    //    and scroll/selection, emits sessionChanged, and skips tabLoadRequested when
+    //    requestLoad=false.
     const int idxD = manager.activateOrOpenExternalPath(dirD, false);
-    QCOMPARE(idxD, 2);
-    QVERIFY(manager.tabs()->tabAt(idxD)->backStack.isEmpty());
+    QCOMPARE(idxD, 1);
+    QCOMPARE(manager.count(), 3);
+    QCOMPARE(manager.activeIndex(), 1);
+    QCOMPARE(manager.activeTabId(), activeTabIdBefore);
+    QCOMPARE(loadSpy.count(), 0);
+    QCOMPARE(scrollSpy.count(), 1);
+    QCOMPARE(scrollSpy.at(0).at(0).toInt(), 1);
+    QCOMPARE(sessionSpy.count(), 1);
+
+    const std::optional<TabState> tabD = manager.tabs()->tabAt(1);
+    QVERIFY(tabD.has_value());
+    QCOMPARE(tabD->path, normalizeTabPath(dirD));
+    QCOMPARE(tabD->backStack, QStringList({prevB, normalizeTabPath(dirB)}));
+    QVERIFY(tabD->forwardStack.isEmpty());
+    QVERIFY(tabD->nameFilter.isEmpty());
+    QVERIFY(tabD->scrollAnchorPath.isEmpty());
+    QCOMPARE(tabD->scrollFallbackY, 0.0);
+    QVERIFY(tabD->selectedPaths.isEmpty());
+
+    // Inactive tabs' histories stay untouched.
     QCOMPARE(manager.tabs()->tabAt(0)->backStack, QStringList({prevA}));
+    QCOMPARE(manager.tabs()->tabAt(0)->forwardStack, QStringList({fwdA}));
+    QCOMPARE(manager.tabs()->tabAt(2)->backStack, QStringList({prevC}));
+    QCOMPARE(manager.tabs()->tabAt(2)->forwardStack, QStringList({fwdC}));
+
+    // 2) External open with requestLoad=true emits one load request on the reused tab
+    //    and clears the active tab's name filter again.
+    manager.saveActiveTabSnapshot({
+        .hasSelectionAndAnchor = false,
+        .nameFilter = u"landscape"_s,
+    });
+    QCOMPARE(manager.tabs()->tabAt(1)->nameFilter, u"landscape"_s);
+    const int idxD2 = manager.activateOrOpenExternalPath(dirD2, true);
+    QCOMPARE(idxD2, 1);
+    QCOMPARE(manager.count(), 3);
+    QCOMPARE(loadSpy.count(), 1);
+    QCOMPARE(loadSpy.at(0).at(0).value<quint64>(), activeTabIdBefore);
+    const TabState loadedTab = loadSpy.at(0).at(1).value<TabState>();
+    QCOMPARE(loadedTab.id, activeTabIdBefore);
+    QCOMPARE(loadedTab.path, normalizeTabPath(dirD2));
+    QVERIFY(loadedTab.nameFilter.isEmpty());
+    QCOMPARE(loadedTab.backStack,
+             QStringList({prevB, normalizeTabPath(dirB), normalizeTabPath(dirD)}));
+
+    // 3) External open on a folder already open in a sibling tab switches to it
+    //    without altering the source tab's history or the target tab's history.
+    const QStringList sourceBackBefore = manager.tabs()->tabAt(1)->backStack;
+    const int idxA = manager.activateOrOpenExternalPath(dirA, false);
+    QCOMPARE(idxA, 0);
+    QCOMPARE(manager.count(), 3);
+    QCOMPARE(manager.activeIndex(), 0);
+    QCOMPARE(manager.tabs()->tabAt(1)->backStack, sourceBackBefore);
+    QVERIFY(manager.tabs()->tabAt(1)->forwardStack.isEmpty());
+    QCOMPARE(manager.tabs()->tabAt(0)->backStack, QStringList({prevA}));
+    QCOMPARE(manager.tabs()->tabAt(0)->forwardStack, QStringList({fwdA}));
+
+    // 4) External open when no tabs exist creates exactly one tab and keeps the bar hidden
+    //    when hideWhenSingleTab is enabled.
+    TabManager emptyManager(dirA, true);
+    QCOMPARE(emptyManager.count(), 0);
+    QCOMPARE(emptyManager.activateOrOpenExternalPath(dirD, false), 0);
+    QCOMPARE(emptyManager.count(), 1);
+    QCOMPARE(emptyManager.activeIndex(), 0);
+    QCOMPARE(emptyManager.activeTabPath(), QDir::toNativeSeparators(dirD));
+    QVERIFY(emptyManager.tabs()->tabAt(0)->backStack.isEmpty());
+    QVERIFY(emptyManager.tabs()->tabAt(0)->forwardStack.isEmpty());
+    QCOMPARE(emptyManager.tabBarVisible(), false);
+
+    // Navigating again in the single tab still keeps count == 1 and the bar hidden.
+    QCOMPARE(emptyManager.activateOrOpenExternalPath(dirA, false), 0);
+    QCOMPARE(emptyManager.count(), 1);
+    QCOMPARE(emptyManager.tabs()->tabAt(0)->backStack, QStringList({normalizeTabPath(dirD)}));
+    QCOMPARE(emptyManager.tabBarVisible(), false);
+
+    // 5) Reusing an error-state tab clears both hasError and errorMessage and emits
+    //    sessionChanged without adding consecutive duplicates to backStack.
+    emptyManager.setTabError(emptyManager.activeTabId(), true, u"Folder missing"_s);
+    QVERIFY(emptyManager.activeTabHasError());
+    emptyManager.setActiveTabNavigationStacks({normalizeTabPath(dirA)}, {normalizeTabPath(dirB)});
+    QSignalSpy emptySessionSpy(&emptyManager, &TabManager::sessionChanged);
+    QCOMPARE(emptyManager.activateOrOpenExternalPath(dirD2, false), 0);
+    QCOMPARE(emptyManager.count(), 1);
+    QVERIFY(!emptyManager.activeTabHasError());
+    QVERIFY(emptyManager.activeTabErrorMessage().isEmpty());
+    QCOMPARE(emptyManager.tabs()->tabAt(0)->backStack, QStringList({normalizeTabPath(dirA)}));
+    QVERIFY(emptyManager.tabs()->tabAt(0)->forwardStack.isEmpty());
+    QCOMPARE(emptySessionSpy.count(), 1);
 }
 
 void FolderTabsTests::tabManager_openTabsInBackgroundPreservesActiveAndSkipsLoad() {

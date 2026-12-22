@@ -10,6 +10,7 @@
 namespace {
 constexpr char kTranslationContext[] = "FolderTabBar";
 constexpr int kLastTabShortcutNumber = 9;
+constexpr int kMaxBackHistoryEntries = 100;
 
 [[nodiscard]] bool directoryExistsAndReadable(const QString &path) {
     const QString normalized = normalizeTabPath(path);
@@ -289,18 +290,40 @@ int TabManager::activateOrOpenExternalPath(const QString &dirPath, bool requestL
         return existing;
     }
 
-    captureActiveTabState();
-    TabState newTab = makeDefaultTab(normalized);
-    const int insertAt = mModel.isEmpty() ? 0 : mModel.activeIndex() + 1;
-    const int insertedIndex = mModel.insertTab(insertAt, std::move(newTab));
-    mModel.setActiveIndex(insertedIndex);
-    emit scrollToTabRequested(insertedIndex);
+    if (mModel.isEmpty()) {
+        TabState newTab = makeDefaultTab(normalized);
+        const int insertedIndex = mModel.insertTab(0, std::move(newTab));
+        mModel.setActiveIndex(insertedIndex);
+        emit scrollToTabRequested(insertedIndex);
+        if (requestLoad)
+            emitActiveTabLoad();
+        else
+            mLastLoadedTabId = activeTabId();
+        emit sessionChanged();
+        return insertedIndex;
+    }
+
+    const int active = mModel.activeIndex();
+    TabState *activeTab = mModel.mutableTabAt(active);
+    if (!activeTab)
+        return -1;
+
+    QStringList nextBackStack = activeTab->backStack;
+    if (!activeTab->path.isEmpty() &&
+        (nextBackStack.isEmpty() ||
+         tabPathKey(nextBackStack.constLast()) != tabPathKey(activeTab->path))) {
+        nextBackStack.append(activeTab->path);
+        while (nextBackStack.size() > kMaxBackHistoryEntries)
+            nextBackStack.removeFirst();
+    }
+    activeTab->nameFilter.clear();
+    updateActiveTabNavigation(normalized, nextBackStack, {});
+    emit scrollToTabRequested(active);
     if (requestLoad)
         emitActiveTabLoad();
     else
         mLastLoadedTabId = activeTabId();
-    emit sessionChanged();
-    return insertedIndex;
+    return active;
 }
 
 void TabManager::activateTab(int index) {

@@ -20,6 +20,7 @@
 #include "components/cache/thumbnailsourcestamp.h"
 #include "components/directorymodel.h"
 #include "components/directorypresenter.h"
+#include "components/foldertabs/tabmanager.h"
 #include "components/foldertabs/tabstate.h"
 #include "components/thumbnailer/thumbnailer.h"
 #include "components/thumbnailer/thumbnailerrunnable.h"
@@ -178,6 +179,13 @@ public:
   std::optional<TabState> restoredTab;
   int loadInitialRestoredTabCalls = 0;
   std::function<void(const TabState &)> onLoadInitialRestoredTab;
+  std::function<bool()> hasRestoredTabsFn;
+  std::function<void(const QString &, bool)> activateOrOpenTabForPathFn;
+  std::function<std::optional<TabState>()> activeTabStateFn;
+  std::function<void(const QString &, const QStringList &, const QStringList &)>
+      syncActiveTabNavigationFn;
+  std::function<void(quint64, bool, const QString &)> setActiveTabErrorFn;
+  std::function<void(const TabState &)> applyTabViewStateFn;
 
   void setDirectoryPath(const QString &path) override { directoryPath = path; }
   void setFolderViewHasImages(bool hasImages) override {
@@ -195,23 +203,42 @@ public:
   void toggleCropPanel() override {}
   void toggleFullscreenInfoBar() override {}
   void toggleRenamePrompt(const QString &) override {}
-  bool hasRestoredTabs() const override { return restoredTab.has_value(); }
+  bool hasRestoredTabs() const override {
+    return hasRestoredTabsFn ? hasRestoredTabsFn() : restoredTab.has_value();
+  }
   void loadInitialRestoredTab() override {
     ++loadInitialRestoredTabCalls;
-    if (onLoadInitialRestoredTab && restoredTab.has_value())
-      onLoadInitialRestoredTab(*restoredTab);
+    if (onLoadInitialRestoredTab) {
+      const std::optional<TabState> tab = activeTabState();
+      if (tab.has_value())
+        onLoadInitialRestoredTab(*tab);
+    }
   }
-  void activateOrOpenTabForPath(const QString &, bool) override {}
+  void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) override {
+    if (activateOrOpenTabForPathFn)
+      activateOrOpenTabForPathFn(dirPath, loadDirectory);
+  }
   void openFolderInNewTab(const QString &, bool, int) override {}
-  std::optional<TabState> activeTabState() const override { return restoredTab; }
-  void syncActiveTabNavigation(const QString &, const QStringList &,
-                               const QStringList &) override {}
-  void setActiveTabError(quint64, bool, const QString &) override {}
+  std::optional<TabState> activeTabState() const override {
+    return activeTabStateFn ? activeTabStateFn() : restoredTab;
+  }
+  void syncActiveTabNavigation(const QString &path, const QStringList &backStack,
+                               const QStringList &forwardStack) override {
+    if (syncActiveTabNavigationFn)
+      syncActiveTabNavigationFn(path, backStack, forwardStack);
+  }
+  void setActiveTabError(quint64 tabId, bool hasError, const QString &message) override {
+    if (setActiveTabErrorFn)
+      setActiveTabErrorFn(tabId, hasError, message);
+  }
   int folderViewFirstVisibleIndex() const override { return 0; }
   qreal folderViewScrollOffset() const override { return 0.0; }
   void saveTabScrollAndSelection(quint64, const QString &, qreal,
                                  const QStringList &) override {}
-  void applyTabViewState(const TabState &) override {}
+  void applyTabViewState(const TabState &tab) override {
+    if (applyTabViewStateFn)
+      applyTabViewStateFn(tab);
+  }
   void restoreFolderViewScroll(int, qreal) override {}
   void persistTabSession() override {}
 };
@@ -805,6 +832,120 @@ private slots:
       QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
       QCOMPARE(harness.shell.directoryPath, QDir::homePath());
     }
+  }
+
+  void externalOpenReusesRestoredSingleTabAcrossColdStartIpcStandbyAndBack() {
+    const bool savedRememberLastSession = settings->rememberLastSession();
+    const QByteArray savedFolderTabSession = settings->folderTabSession();
+    const bool savedHideTabBarWhenSingle = settings->hideTabBarWhenSingle();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setRememberLastSession(savedRememberLastSession);
+      settings->setFolderTabSession(savedFolderTabSession);
+      settings->setHideTabBarWhenSingle(savedHideTabBarWhenSingle);
+    });
+
+    QTemporaryDir dirA;
+    QTemporaryDir dirB;
+    QTemporaryDir dirC;
+    QTemporaryDir dirD;
+    QVERIFY(dirA.isValid());
+    QVERIFY(dirB.isValid());
+    QVERIFY(dirC.isValid());
+    QVERIFY(dirD.isValid());
+    const QString imgA = dirA.filePath(u"01_a.png"_s);
+    const QString imgB = dirB.filePath(u"02_b.png"_s);
+    const QString imgC = dirC.filePath(u"03_c.png"_s);
+    writeTinyPng(imgA, {32, 20});
+    writeTinyPng(imgB, {32, 20});
+    writeTinyPng(imgC, {32, 20});
+
+    settings->setRememberLastSession(true);
+    settings->setHideTabBarWhenSingle(true);
+
+    TabManager tabManager(dirA.path(), true);
+    TabSessionData session;
+    session.activeIndex = 0;
+    TabState restoredTab;
+    restoredTab.path = dirA.path();
+    restoredTab.nameFilter = u"portrait"_s;
+    session.tabs.append(restoredTab);
+    tabManager.restoreSession(session, true);
+    QCOMPARE(tabManager.count(), 1);
+    QCOMPARE(tabManager.tabBarVisible(), false);
+
+    CoreHarness harness;
+    QString lastAppliedFilter = u"stale"_s;
+    QObject::connect(&tabManager, &TabManager::tabLoadRequested, &harness.events,
+                     &UiEvents::tabLoadRequested);
+    harness.shell.hasRestoredTabsFn = [&]() { return tabManager.hasRestoredSession(); };
+    harness.shell.onLoadInitialRestoredTab = [&](const TabState &) { tabManager.loadActiveTab(); };
+    harness.shell.activateOrOpenTabForPathFn = [&](const QString &path, bool loadDirectory) {
+      tabManager.activateOrOpenExternalPath(path, loadDirectory);
+    };
+    harness.shell.activeTabStateFn = [&]() { return tabManager.tabs()->activeTab(); };
+    harness.shell.syncActiveTabNavigationFn =
+        [&](const QString &path, const QStringList &back, const QStringList &forward) {
+          tabManager.updateActiveTabNavigation(path, back, forward);
+        };
+    harness.shell.setActiveTabErrorFn = [&](quint64 tabId, bool hasError, const QString &msg) {
+      tabManager.setTabError(tabId, hasError, msg);
+    };
+    harness.shell.applyTabViewStateFn = [&](const TabState &tab) {
+      lastAppliedFilter = tab.nameFilter;
+    };
+
+    // Cold start with CLI path under rememberLastSession=true reuses the restored tab.
+    QVERIFY(harness.core->openExternalPath(imgB));
+    QCOMPARE(tabManager.count(), 1);
+    QCOMPARE(tabManager.tabBarVisible(), false);
+    QCOMPARE(tabManager.tabs()->tabAt(0)->path, normalizeTabPath(dirB.path()));
+    QCOMPARE(tabManager.tabs()->tabAt(0)->backStack, QStringList({normalizeTabPath(dirA.path())}));
+    QVERIFY(tabManager.tabs()->tabAt(0)->forwardStack.isEmpty());
+    QVERIFY(tabManager.tabs()->tabAt(0)->nameFilter.isEmpty());
+    QVERIFY(lastAppliedFilter.isEmpty());
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, imgB, kWaitMs);
+    QTRY_COMPARE_WITH_TIMEOUT(harness.shell.directoryPath, dirB.path(), kWaitMs);
+
+    // Single-instance IPC raise request reuses the same tab and resets nameFilter.
+    lastAppliedFilter = u"stale"_s;
+    tabManager.saveActiveTabSnapshot({
+        .hasSelectionAndAnchor = false,
+        .nameFilter = u"stale"_s,
+    });
+    harness.core->raiseWindow(imgC);
+    QCOMPARE(tabManager.count(), 1);
+    QCOMPARE(tabManager.tabBarVisible(), false);
+    QCOMPARE(tabManager.tabs()->tabAt(0)->path, normalizeTabPath(dirC.path()));
+    QCOMPARE(tabManager.tabs()->tabAt(0)->backStack,
+             QStringList({normalizeTabPath(dirA.path()), normalizeTabPath(dirB.path())}));
+    QVERIFY(tabManager.tabs()->tabAt(0)->nameFilter.isEmpty());
+    QVERIFY(lastAppliedFilter.isEmpty());
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, imgC, kWaitMs);
+    QTRY_COMPARE_WITH_TIMEOUT(harness.shell.directoryPath, dirC.path(), kWaitMs);
+
+    // Standby resume with an external folder path reuses the same tab and resets nameFilter.
+    lastAppliedFilter = u"stale"_s;
+    tabManager.saveActiveTabSnapshot({
+        .hasSelectionAndAnchor = false,
+        .nameFilter = u"stale"_s,
+    });
+    harness.core->suspendToStandby();
+    harness.core->raiseWindow(dirD.path());
+    QCOMPARE(tabManager.count(), 1);
+    QCOMPARE(tabManager.tabBarVisible(), false);
+    QCOMPARE(tabManager.tabs()->tabAt(0)->path, normalizeTabPath(dirD.path()));
+    QCOMPARE(tabManager.tabs()->tabAt(0)->backStack,
+             QStringList({normalizeTabPath(dirA.path()), normalizeTabPath(dirB.path()),
+                          normalizeTabPath(dirC.path())}));
+    QVERIFY(tabManager.tabs()->tabAt(0)->nameFilter.isEmpty());
+    QVERIFY(lastAppliedFilter.isEmpty());
+    QCOMPARE(harness.viewMode.currentViewMode(), MODE_FOLDERVIEW);
+
+    // Back navigation returns the reused tab to the previous folder.
+    emit actionManager->folderBack();
+    QCOMPARE(tabManager.count(), 1);
+    QCOMPARE(tabManager.tabs()->tabAt(0)->path, normalizeTabPath(dirC.path()));
+    QCOMPARE(tabManager.tabs()->tabAt(0)->forwardStack, QStringList({normalizeTabPath(dirD.path())}));
   }
 };
 

@@ -84,7 +84,10 @@ public:
     void loadActiveTab();
 
     // Opens or activates a folder path from external launches / drops
-    // (deduplicated, case-insensitive). Returns the activated tab index.
+    // (deduplicated, case-insensitive). When no matching tab exists, reuses
+    // the active tab (pushing its previous folder onto backStack and clearing
+    // forwardStack and nameFilter), or creates the first tab when empty.
+    // Returns the activated tab index.
     int activateOrOpenExternalPath(const QString &dirPath, bool requestLoad = true);
 
     // --- UI / Action intents ---------------------------------------------
