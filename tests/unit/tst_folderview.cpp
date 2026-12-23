@@ -745,7 +745,7 @@ private slots:
     GridFixture fixture;
     QSignalSpy committed(&fixture.grid, &FolderGridController::iconSizeCommitted);
     QCOMPARE(FolderGridController::zoomSliderMinimum(), 700);
-    QCOMPARE(FolderGridController::zoomSliderMaximum(), 900);
+    QCOMPARE(FolderGridController::zoomSliderMaximum(), 1000);
     fixture.grid.setZoomSliderPressed(true);
     // Hundredths of log2 of the size, without snapping.
     fixture.grid.setZoomSliderValue(805);

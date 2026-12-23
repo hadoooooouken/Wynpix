@@ -33,7 +33,7 @@
 // - keyboard: Shift anchors a range; the keys themselves are action
 //   shortcuts, which call the selection moves below (Up / Down keep the
 //   column a short last row moved away from, Page Up / Down move four rows);
-// - icon size: 128 - 512, the zoom slider on a log2 scale, reset to default
+// - icon size: 128 - 1024, the zoom slider on a log2 scale, reset to default
 //   (256) on double-click, stored when the slider is released;
 // - masonry: the folders keep the uniform cells in a strip, the images lie in
 //   rows of equal height that follow their proportions (MasonryLayout). The
