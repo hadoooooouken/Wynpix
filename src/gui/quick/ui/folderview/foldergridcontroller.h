@@ -189,7 +189,7 @@ public:
     void selectAll();
     // The folder view actions: activate the current item, move the selection
     // (extended from the range anchor while Shift is held).
-    void activateCurrent();
+    Q_INVOKABLE void activateCurrent();
     void selectAbove();
     void selectBelow();
     void selectNext();

@@ -368,7 +368,10 @@ FocusScope {
             visible: root.controller.singleFolderSelected
             enabled: root.controller.singleFolderSelected
             height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(root.controller.openSelectedFolderInNewTab)
+            onTriggered: Qt.callLater(() => {
+                if (root && root.controller)
+                    root.controller.openSelectedFolderInNewTab();
+            })
         }
         MenuRow {
             text: qsTr("Open in player")
@@ -376,7 +379,10 @@ FocusScope {
             visible: root.controller.singleVideoSelected
             enabled: root.controller.singleVideoSelected
             height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(root.controller.activateCurrent)
+            onTriggered: Qt.callLater(() => {
+                if (root && root.controller)
+                    root.controller.activateCurrent();
+            })
         }
         MenuRow {
             text: qsTr("Open only selected")
@@ -384,7 +390,10 @@ FocusScope {
             visible: !root.controller.onlyVideosSelected
             enabled: folderMenu.hasSelection && !root.controller.onlyVideosSelected
             height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(root.controller.openSelected)
+            onTriggered: Qt.callLater(() => {
+                if (root && root.controller)
+                    root.controller.openSelected();
+            })
         }
         MenuRow {
             text: qsTr("Add to Batch Converter")

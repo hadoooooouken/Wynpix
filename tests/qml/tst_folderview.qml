@@ -1368,6 +1368,19 @@ Item {
             verify(openOnlySelected.visible);
             verify(addToBatch.visible);
 
+            // Triggering Open in player on a single video must activate it
+            // through the real FolderGridController (deferred by Qt.callLater).
+            // Fixture captures ThumbnailListModel::activated as a string without
+            // launching an external player.
+            Fixture.selectFolderItems([1]);
+            tryVerify(() => openInPlayer.visible && openInPlayer.enabled && openInPlayer.height > 0,
+                      createTimeout);
+            waitForRendering(folderMenu.contentItem);
+            Fixture.clearFolderRequest();
+            mouseClick(openInPlayer);
+            tryVerify(() => !folderMenu.opened, createTimeout);
+            tryCompare(Fixture, "lastFolderRequest", "activated:1", createTimeout);
+
             // Viewer button disabled when folder has no images.
             const findViewerButton = item => {
                 if (item.toolTip === qsTranslate("FolderView", "Viewer"))
