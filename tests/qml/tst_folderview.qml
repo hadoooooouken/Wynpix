@@ -70,6 +70,13 @@ Item {
             signalName: "openDirectoryInNewTabRequested"
         }
 
+        SignalSpy {
+            id: windowDragMoveSpy
+
+            target: Fixture.folderView
+            signalName: "windowDragMoveRequested"
+        }
+
         function findType(item, typeName) {
             if (item.toString().startsWith(typeName))
                 return item;
@@ -1164,6 +1171,81 @@ Item {
                 compare(view.topBarTrailingReservedWidth, 0);
             } finally {
                 Fixture.applyThemeVariant(darkSchemeId);
+                Fixture.setFullscreen(false);
+                Fixture.clearFolderTabManager();
+                mouseMove(root, root.width / 2, root.height / 2);
+            }
+        }
+
+        function test_topBarSpacerDragsWindowWithoutOverlappingControls() {
+            const topBarSpacer = findChild(view, "topBarSpacer");
+            const topBarDragArea = findChild(view, "topBarDragArea");
+            const tabBar = findType(view, "FolderTabBar");
+            const windowControls = findChild(view, "windowControls");
+            verify(topBarSpacer !== null);
+            verify(topBarDragArea !== null);
+            verify(tabBar !== null);
+            verify(windowControls !== null);
+            compare(topBarDragArea.parent, topBarSpacer);
+
+            const initialWidth = root.width;
+            const dragOffset = Qt.styleHints.startDragDistance + 4;
+            const dragSpacer = () => {
+                const start = topBarSpacer.mapToItem(root, 4, topBarSpacer.height * 0.5);
+                const endX = start.x + dragOffset;
+                windowDragMoveSpy.clear();
+                mousePress(root, start.x, start.y, Qt.LeftButton);
+                try {
+                    mouseMove(root, endX, start.y, 0, Qt.LeftButton);
+                    tryVerify(() => windowDragMoveSpy.count === 1);
+                } finally {
+                    mouseRelease(root, endX, start.y, Qt.LeftButton);
+                }
+            };
+
+            Fixture.resetFolderTabManager(true);
+            try {
+                Fixture.populateFolder(1, 0, "C:/");
+                Fixture.setFullscreen(false);
+                waitForRendering(view);
+                verify(!tabBar.visible);
+                verify(topBarSpacer.width > dragOffset + 8);
+                compare(topBarDragArea.width, topBarSpacer.width);
+                compare(topBarDragArea.height, topBarSpacer.height);
+                verify(topBarDragArea.dragEnabled);
+
+                // Dragging the empty top-bar spacer emits windowDragMoveRequested in windowed mode.
+                dragSpacer();
+
+                // In single-tab fullscreen, the spacer drags the window without overlapping controls.
+                Fixture.setFullscreen(true);
+                waitForRendering(view);
+                verify(!tabBar.visible);
+                verify(windowControls.visible);
+                verify(topBarSpacer.width > dragOffset + 8);
+                verify(topBarDragArea.dragEnabled);
+                const dragAreaRight = topBarDragArea.mapToItem(view, topBarDragArea.width, 0).x;
+                verify(dragAreaRight <= windowControls.x - view.windowControlsTopBarGap + 0.5);
+                dragSpacer();
+
+                // When the top bar wraps onto multiple rows in single-tab fullscreen, the spacer
+                // extends to the end of row 1 and must still stop before windowControls + gap.
+                root.width = compactWidth;
+                waitForRendering(view);
+                verify(!view.topBarSingleRow);
+                verify(topBarSpacer.width > 0);
+                verify(topBarDragArea.dragEnabled);
+                const wrappedDragRight = topBarDragArea.mapToItem(view, topBarDragArea.width, 0).x;
+                verify(wrappedDragRight <= windowControls.x - view.windowControlsTopBarGap + 0.5);
+
+                // When the spacer collapses at a narrow width, dragEnabled turns off.
+                Fixture.populateFolder(1, 0, "C:/Very/Long/Folder/Path/To/Collapse/The/Top/Bar/Spacer");
+                root.width = view.navigationMinimumWidth + view.topBarTrailingReservedWidth;
+                waitForRendering(view);
+                compare(topBarSpacer.width, 0);
+                verify(!topBarDragArea.dragEnabled);
+            } finally {
+                root.width = initialWidth;
                 Fixture.setFullscreen(false);
                 Fixture.clearFolderTabManager();
                 mouseMove(root, root.width / 2, root.height / 2);

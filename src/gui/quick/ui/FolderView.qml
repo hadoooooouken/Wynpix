@@ -276,10 +276,24 @@ FocusScope {
             }
 
             Item {
+                id: topBarSpacer
+
+                objectName: "topBarSpacer"
                 width: Math.max(0, root.topBarSingleRow
                                    ? root.topBarWidth - navigationGroup.width - root.topBarTailActualWidth - root.flowWrapEpsilon
                                    : Math.floor(root.topBarWidth - navigationGroup.width))
                 height: Theme.metrics.topPanelHeight
+
+                WindowDragArea {
+                    id: topBarDragArea
+
+                    objectName: "topBarDragArea"
+                    anchors.fill: parent
+                    dragEnabled: root.controller !== null
+                                 && topBarSpacer.width > 0
+                                 && !tabBar.dragging
+                    onDragStarted: globalPos => root.controller.requestWindowDragMove(globalPos)
+                }
             }
 
             TopBarGroup {
