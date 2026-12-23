@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="226"/>
+        <location filename="../../utils/actions.cpp" line="227"/>
         <source>Toggle fullscreen</source>
         <translation>Alternar pantalla completa</translation>
     </message>
@@ -484,136 +484,141 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="208"/>
+        <source>Toggle side panel</source>
+        <translation>Alternar panel lateral</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="209"/>
         <source>Open selected</source>
         <translation>Abrir la selección</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Quick preview</source>
         <translation>Vista previa rápida</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Select all</source>
         <translation>Seleccionar todo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Back</source>
         <translation>Atrás</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
         <source>Forward</source>
         <translation>Adelante</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="214"/>
         <source>New tab</source>
         <translation>Nueva pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="215"/>
         <source>Close tab</source>
         <translation>Cerrar pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="216"/>
         <source>Next tab</source>
         <translation>Pestaña siguiente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="217"/>
         <source>Previous tab</source>
         <translation>Pestaña anterior</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="218"/>
         <source>Switch to tab 1</source>
         <translation>Cambiar a la pestaña 1</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="218"/>
+        <location filename="../../utils/actions.cpp" line="219"/>
         <source>Switch to tab 2</source>
         <translation>Cambiar a la pestaña 2</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="219"/>
+        <location filename="../../utils/actions.cpp" line="220"/>
         <source>Switch to tab 3</source>
         <translation>Cambiar a la pestaña 3</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="220"/>
+        <location filename="../../utils/actions.cpp" line="221"/>
         <source>Switch to tab 4</source>
         <translation>Cambiar a la pestaña 4</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="221"/>
+        <location filename="../../utils/actions.cpp" line="222"/>
         <source>Switch to tab 5</source>
         <translation>Cambiar a la pestaña 5</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="222"/>
+        <location filename="../../utils/actions.cpp" line="223"/>
         <source>Switch to tab 6</source>
         <translation>Cambiar a la pestaña 6</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="223"/>
+        <location filename="../../utils/actions.cpp" line="224"/>
         <source>Switch to tab 7</source>
         <translation>Cambiar a la pestaña 7</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="224"/>
+        <location filename="../../utils/actions.cpp" line="225"/>
         <source>Switch to tab 8</source>
         <translation>Cambiar a la pestaña 8</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="225"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Switch to last tab</source>
         <translation>Cambiar a la última pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="227"/>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Cut selected items</source>
         <translation>Cortar elementos seleccionados</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="228"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection left</source>
         <translation>Mover la selección a la izquierda</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="229"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection right</source>
         <translation>Mover la selección a la derecha</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="230"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection up</source>
         <translation>Mover la selección hacia arriba</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="231"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection down</source>
         <translation>Mover la selección hacia abajo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="232"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page up</source>
         <translation>Mover la selección una página hacia arriba</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="233"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>Move selection a page down</source>
         <translation>Mover la selección una página hacia abajo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="234"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>First item</source>
         <translation>Primer elemento</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="235"/>
+        <location filename="../../utils/actions.cpp" line="236"/>
         <source>Last item</source>
         <translation>Último elemento</translation>
     </message>
@@ -1146,8 +1151,8 @@
         <translation>Calidad (1 - más baja, 100 - más alta)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <source>Stopping...</source>
         <translation>Deteniendo...</translation>
     </message>
@@ -2659,12 +2664,12 @@ Copia provisional:
 <context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="412"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="382"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="388"/>
         <source>Open only selected</source>
         <translation>Abrir solo seleccionados</translation>
     </message>
@@ -2674,42 +2679,42 @@ Copia provisional:
         <translation>Abrir en una nueva pestaña</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="374"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
         <source>Open in player</source>
         <translation>Abrir en el reproductor</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="390"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
         <source>Add to Batch Converter</source>
         <translation>Añadir al conversor por lotes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="408"/>
         <source>Add folder</source>
         <translation>Añadir carpeta</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="405"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="414"/>
         <source>Show in folder</source>
         <translation>Mostrar en carpeta</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="420"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="429"/>
         <source>Undo delete (%1)</source>
         <translation>Deshacer eliminación (%1)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
         <source>Undo delete</source>
         <translation>Deshacer eliminación</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="439"/>
         <source>Move to trash</source>
         <translation>Mover a la papelera</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="438"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="447"/>
         <source>Delete permanently</source>
         <translation>Eliminar permanentemente</translation>
     </message>
@@ -2823,12 +2828,12 @@ Copia provisional:
         <translation>Subir</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="342"/>
         <source>Batch convert</source>
         <translation>Conversión por lotes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="357"/>
         <source>Grid size</source>
         <translation>Tamaño de la cuadrícula</translation>
     </message>
@@ -2863,95 +2868,95 @@ Copia provisional:
         <translation>Más nuevo</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="410"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
         <source>Folder icon sorting</source>
         <translation>Ordenación de iconos de carpeta</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="419"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
         <source>Sort folders and images</source>
         <translation>Ordenar carpetas e imágenes</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="435"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="449"/>
         <source>Filter by file format</source>
         <translation>Filtrar por formato de archivo</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="455"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="469"/>
         <source>Name filter</source>
         <translation>Filtro de nombre</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="476"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="490"/>
         <source>Filter folders and images by name</source>
         <translation>Filtrar carpetas e imágenes por nombre</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="499"/>
         <source>Masonry view</source>
         <translation>Vista de mosaico</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="493"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="507"/>
         <source>Viewer</source>
         <translation>Visor</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="503"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="517"/>
         <source>Settings</source>
         <translation>Configuración</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="513"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="527"/>
         <source>Quit Wynpix</source>
         <translation>Salir de Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="546"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="549"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="560"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="563"/>
         <source>Minimize</source>
         <translation>Minimizar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="564"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="567"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="578"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="581"/>
         <source>Restore</source>
         <translation>Restaurar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="586"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="589"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="600"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="603"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="668"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="682"/>
         <source>Folder is unavailable</source>
         <translation>La carpeta no está disponible</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="695"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="709"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="704"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="718"/>
         <source>Close tab</source>
         <translation>Cerrar pestaña</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="895"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="909"/>
         <source>Copy here</source>
         <translation>Copiar aquí</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="906"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="920"/>
         <source>Move here</source>
         <translation>Mover aquí</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="917"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="931"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
@@ -2971,12 +2976,12 @@ Copia provisional:
         <translation>Seleccionar carpeta</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="293"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="307"/>
         <source>1 image selected</source>
         <translation>1 imagen seleccionada</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="294"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="308"/>
         <source>%1 images selected</source>
         <translation>%1 imágenes seleccionadas</translation>
     </message>
@@ -3928,8 +3933,8 @@ Copia provisional:
         <translation>Apagado</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="64"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>Automático</translation>
     </message>
@@ -4525,8 +4530,8 @@ Informa de errores / solicita funciones [aquí](https://github.com/hadoooooouken
         <translation>Rueda hacia abajo</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <location filename="../../gui/quick/ui/SettingsScriptsPage.qml" line="21"/>
+        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <source>Scripts</source>
         <translation>Scripts</translation>
     </message>
@@ -4990,8 +4995,8 @@ Ejemplo: %1</translation>
 <context>
     <name>ShortcutCreatorDialog</name>
     <message>
-        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <location filename="../../gui/quick/ui/SettingsControlsPage.qml" line="291"/>
+        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <source>Add shortcut</source>
         <translation>Añadir atajo</translation>
     </message>

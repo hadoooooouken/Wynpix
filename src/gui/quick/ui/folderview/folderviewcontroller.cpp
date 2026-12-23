@@ -448,6 +448,10 @@ void FolderViewController::toggleMasonry() {
     setMasonryEnabled(!mGrid.masonryEnabled());
 }
 
+void FolderViewController::togglePlacesPanel() {
+    setPlacesPanelEnabled(!mPlacesPanelEnabled);
+}
+
 void FolderViewController::resizePlacesPanel(int width) {
     const int boundedWidth = qMax(kPlacesPanelMinimumWidth, width);
     if (boundedWidth == mPlacesPanelWidth)

@@ -149,6 +149,7 @@ public:
     Q_INVOKABLE void setMasonryEnabled(bool enabled);
     // The action that flips the layout.
     void toggleMasonry();
+    void togglePlacesPanel();
     // The splitter was moved to width.
     Q_INVOKABLE void resizePlacesPanel(int width);
     Q_INVOKABLE void toggleBookmarks();

@@ -135,6 +135,7 @@ Item {
             Fixture.setShortcut("exit", "");
             Fixture.setShortcut("goUp", "");
             Fixture.setShortcut("openSettings", "");
+            Fixture.setShortcut("togglePlacesPanel", "");
             Fixture.setFolderViewActive(true);
         }
 
@@ -948,10 +949,10 @@ Item {
                 waitForRendering(view);
 
                 // Top-left corner activates the side panel button.
+                Fixture.clearInputLog();
                 mouseMove(root, 0, 0);
                 mouseClick(root, 0, 0);
-                compare(Fixture.folderView.placesPanelEnabled, !wasPlacesEnabled);
-                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+                compare(Fixture.lastInvoked, "togglePlacesPanel");
 
                 // Up button top and bottom insets hover and trigger goUp.
                 const upTop = upButton.mapToItem(root, upButton.width / 2, 1);

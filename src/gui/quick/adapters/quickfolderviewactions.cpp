@@ -28,6 +28,8 @@ QuickFolderViewActions::QuickFolderViewActions(const QuickFolderViewContext &con
             &FolderViewController::focusNameFilter);
     connect(&actions, &ActionManager::toggleMasonry, &folderView,
             &FolderViewController::toggleMasonry);
+    connect(&actions, &ActionManager::togglePlacesPanel, &folderView,
+            &FolderViewController::togglePlacesPanel);
     if (context.peek) {
         connect(&actions, &ActionManager::folderQuickPreview, context.peek,
                 &FolderPeekController::toggle);

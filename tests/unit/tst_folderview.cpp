@@ -994,6 +994,13 @@ private slots:
     view.setPlacesPanelEnabled(true);
     QVERIFY(view.isPlacesPanelShown());
     QCOMPARE(stored.count(), 1);
+    view.togglePlacesPanel();
+    QVERIFY(!view.isPlacesPanelEnabled());
+    QCOMPARE(stored.count(), 2);
+    view.togglePlacesPanel();
+    QVERIFY(view.isPlacesPanelEnabled());
+    QVERIFY(view.isPlacesPanelShown());
+    QCOMPARE(stored.count(), 3);
     view.setViewWidth(FolderViewController::kPlacesPanelMinimumViewWidth - 1);
     QVERIFY(!view.isPlacesPanelShown());
     view.setViewWidth(FolderViewController::kPlacesPanelMinimumViewWidth);

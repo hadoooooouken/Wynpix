@@ -25,6 +25,7 @@ private slots:
   void actionManager_actionFor_scopesCtrlXToViewerAndFolderView();
   void actionManager_mergeMissingDefaults_addsFolderCutBesideViewerCrop();
   void actionManager_migratesFolderCutForVersion10Shortcuts();
+  void actionManager_migratesTogglePlacesPanelForVersion11Shortcuts();
   void actionManager_actionFor_extendsASelectionMoveWithShift();
   void actionManager_removeRetiredDefaults_dropsEnterFullscreen();
   void actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits();
@@ -226,6 +227,22 @@ void WynpixTests::actionManager_migratesFolderCutForVersion10Shortcuts() {
            QString("crop"));
   QCOMPARE(ShortcutRules::actionFor(storedShortcuts, "Ctrl+X", true),
            QString("folderCut"));
+}
+
+void WynpixTests::actionManager_migratesTogglePlacesPanelForVersion11Shortcuts() {
+  constexpr int kStoredVersionBeforeTogglePlacesPanel = 11;
+  const ShortcutMap defaults = {
+      {"Ctrl+B", "togglePlacesPanel"}
+  };
+  ShortcutMap storedShortcuts;
+
+  QVERIFY(ShortcutRules::migrateShortcuts(
+      defaults, kStoredVersionBeforeTogglePlacesPanel,
+      ActionManager::kCurrentShortcutsVersion, storedShortcuts));
+  QVERIFY(storedShortcuts.contains("Ctrl+B", "togglePlacesPanel"));
+  QCOMPARE(ShortcutRules::actionFor(storedShortcuts, "Ctrl+B", true),
+           QString("togglePlacesPanel"));
+  QVERIFY(ShortcutRules::actionFor(storedShortcuts, "Ctrl+B", false).isEmpty());
 }
 
 void WynpixTests::actionManager_actionFor_extendsASelectionMoveWithShift() {

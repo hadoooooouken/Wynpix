@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="226"/>
+        <location filename="../../utils/actions.cpp" line="227"/>
         <source>Toggle fullscreen</source>
         <translation>Перемкнути повноекранний режим</translation>
     </message>
@@ -484,136 +484,141 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="208"/>
+        <source>Toggle side panel</source>
+        <translation>Приховати/показати бічну панель</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="209"/>
         <source>Open selected</source>
         <translation>Відкрити виділене</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Quick preview</source>
         <translation>Швидкий перегляд</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Select all</source>
         <translation>Виділити все</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
         <source>Forward</source>
         <translation>Вперед</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="214"/>
         <source>New tab</source>
         <translation>Нова вкладка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="215"/>
         <source>Close tab</source>
         <translation>Закрити вкладку</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="216"/>
         <source>Next tab</source>
         <translation>Наступна вкладка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="217"/>
         <source>Previous tab</source>
         <translation>Попередня вкладка</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="218"/>
         <source>Switch to tab 1</source>
         <translation>Перемкнутися на вкладку 1</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="218"/>
+        <location filename="../../utils/actions.cpp" line="219"/>
         <source>Switch to tab 2</source>
         <translation>Перемкнутися на вкладку 2</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="219"/>
+        <location filename="../../utils/actions.cpp" line="220"/>
         <source>Switch to tab 3</source>
         <translation>Перемкнутися на вкладку 3</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="220"/>
+        <location filename="../../utils/actions.cpp" line="221"/>
         <source>Switch to tab 4</source>
         <translation>Перемкнутися на вкладку 4</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="221"/>
+        <location filename="../../utils/actions.cpp" line="222"/>
         <source>Switch to tab 5</source>
         <translation>Перемкнутися на вкладку 5</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="222"/>
+        <location filename="../../utils/actions.cpp" line="223"/>
         <source>Switch to tab 6</source>
         <translation>Перемкнутися на вкладку 6</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="223"/>
+        <location filename="../../utils/actions.cpp" line="224"/>
         <source>Switch to tab 7</source>
         <translation>Перемкнутися на вкладку 7</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="224"/>
+        <location filename="../../utils/actions.cpp" line="225"/>
         <source>Switch to tab 8</source>
         <translation>Перемкнутися на вкладку 8</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="225"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Switch to last tab</source>
         <translation>Перемкнутися на останню вкладку</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="227"/>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Cut selected items</source>
         <translation>Вирізати вибрані елементи</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="228"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection left</source>
         <translation>Перемістити виділення ліворуч</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="229"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection right</source>
         <translation>Перемістити виділення праворуч</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="230"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection up</source>
         <translation>Перемістити виділення вгору</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="231"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection down</source>
         <translation>Перемістити виділення вниз</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="232"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page up</source>
         <translation>Перемістити виділення на сторінку вгору</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="233"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>Move selection a page down</source>
         <translation>Перемістити виділення на сторінку вниз</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="234"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>First item</source>
         <translation>Перший елемент</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="235"/>
+        <location filename="../../utils/actions.cpp" line="236"/>
         <source>Last item</source>
         <translation>Останній елемент</translation>
     </message>
@@ -1136,8 +1141,8 @@
         <translation>Якість (1 - найнижча, 100 - найвища)</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
         <source>Stopping...</source>
         <translation>Зупинка...</translation>
     </message>
@@ -2669,12 +2674,12 @@ Staged copy:
 <context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="412"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
         <source>Rename</source>
         <translation>Перейменувати</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="382"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="388"/>
         <source>Open only selected</source>
         <translation>Відкрити тільки виділені</translation>
     </message>
@@ -2684,42 +2689,42 @@ Staged copy:
         <translation>Відкрити в новій вкладці</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="374"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
         <source>Open in player</source>
         <translation>Відкрити в плеєрі</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="390"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
         <source>Add to Batch Converter</source>
         <translation>Додати до пакетного конвертера</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="408"/>
         <source>Add folder</source>
         <translation>Додати папку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="405"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="414"/>
         <source>Show in folder</source>
         <translation>Показати в папці</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="420"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="429"/>
         <source>Undo delete (%1)</source>
         <translation>Скасувати видалення (%1)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
         <source>Undo delete</source>
         <translation>Скасувати видалення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="439"/>
         <source>Move to trash</source>
         <translation>Помістити в корзину</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="438"/>
+        <location filename="../../gui/quick/ui/FolderGridView.qml" line="447"/>
         <source>Delete permanently</source>
         <translation>Видалити назавжди</translation>
     </message>
@@ -2833,12 +2838,12 @@ Staged copy:
         <translation>Вгору</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="342"/>
         <source>Batch convert</source>
         <translation>Пакетне конвертування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="343"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="357"/>
         <source>Grid size</source>
         <translation>Розмір сітки</translation>
     </message>
@@ -2873,95 +2878,95 @@ Staged copy:
         <translation>Найновіші</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="410"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
         <source>Folder icon sorting</source>
         <translation>Сортування значків папок</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="419"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
         <source>Sort folders and images</source>
         <translation>Сортувати папки та зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="435"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="449"/>
         <source>Filter by file format</source>
         <translation>Фільтр за форматом файлу</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="455"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="469"/>
         <source>Name filter</source>
         <translation>Фільтр за назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="476"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="490"/>
         <source>Filter folders and images by name</source>
         <translation>Фільтрувати папки та зображення за назвою</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="499"/>
         <source>Masonry view</source>
         <translation>Плитковий вигляд</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="493"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="507"/>
         <source>Viewer</source>
         <translation>Перегляд</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="503"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="517"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="513"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="527"/>
         <source>Quit Wynpix</source>
         <translation>Вийти з Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="546"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="549"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="560"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="563"/>
         <source>Minimize</source>
         <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="564"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="567"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="578"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="581"/>
         <source>Restore</source>
         <translation>Відновити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="586"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="589"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="600"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="603"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="668"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="682"/>
         <source>Folder is unavailable</source>
         <translation>Папка недоступна</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="695"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="709"/>
         <source>Retry</source>
         <translation>Повторити</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="704"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="718"/>
         <source>Close tab</source>
         <translation>Закрити вкладку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="895"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="909"/>
         <source>Copy here</source>
         <translation>Копіювати сюди</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="906"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="920"/>
         <source>Move here</source>
         <translation>Перемістити сюди</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="917"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="931"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
@@ -2981,12 +2986,12 @@ Staged copy:
         <translation>Вибрати папку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="293"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="307"/>
         <source>1 image selected</source>
         <translation>вибрано 1 зображення</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="294"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="308"/>
         <source>%1 images selected</source>
         <translation>вибрано зображень: %1</translation>
     </message>
@@ -3902,8 +3907,8 @@ Staged copy:
         <translation>Коліщатко вниз</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <location filename="../../gui/quick/ui/SettingsScriptsPage.qml" line="21"/>
+        <location filename="../../components/settingseditor/actionshortcutmodel.cpp" line="38"/>
         <source>Scripts</source>
         <translation>Скріпти</translation>
     </message>
@@ -4154,8 +4159,8 @@ Staged copy:
         <translation>Повноекранна панель з інфо</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="64"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="59"/>
         <source>Auto</source>
         <translation>Авто</translation>
     </message>
@@ -5000,8 +5005,8 @@ Wynpix розповсюджується за ліцензією [GNU GPL вер�
 <context>
     <name>ShortcutCreatorDialog</name>
     <message>
-        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <location filename="../../gui/quick/ui/SettingsControlsPage.qml" line="291"/>
+        <location filename="../../components/settingseditor/shortcuteditormodel.cpp" line="52"/>
         <source>Add shortcut</source>
         <translation>Додати сполучення</translation>
     </message>

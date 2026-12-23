@@ -199,7 +199,7 @@ FocusScope {
                     glyph: FluentIcons.PanelLeft20
                     active: root.controller.placesPanelEnabled
                     toolTip: qsTr("Toggle side panel")
-                    onPressed: root.controller.setPlacesPanelEnabled(!root.controller.placesPanelEnabled)
+                    onPressed: Actions.invoke("togglePlacesPanel")
                 }
 
                 // Path bar: the up button and the directory. A layout item

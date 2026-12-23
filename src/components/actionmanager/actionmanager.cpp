@@ -135,6 +135,7 @@ void ActionManager::initDefaults() {
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+8", "folderTab8");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+9", "folderTab9");
   actionManager->defaults.insert("F", "folderToggleFullscreen");
+  actionManager->defaults.insert(InputMap::keyNameCtrl() + "+B", "togglePlacesPanel");
   actionManager->defaults.insert("Backspace", "goUp");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+A", "folderSelectAll");
   actionManager->defaults.insert("Left", "folderMoveLeft");
