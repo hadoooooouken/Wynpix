@@ -69,17 +69,17 @@ QString sortingMessage(SortingMode mode) {
 QString folderSortingMessage(SortingMode mode) {
     switch (mode) {
     case SORT_NAME:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: By Name");
+        return QCoreApplication::translate("MW", "Folder Cover: By Name");
     case SORT_NAME_DESC:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: By Name (desc.)");
+        return QCoreApplication::translate("MW", "Folder Cover: By Name (desc.)");
     case SORT_TIME:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: Oldest");
+        return QCoreApplication::translate("MW", "Folder Cover: Oldest");
     case SORT_TIME_DESC:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: Newest");
+        return QCoreApplication::translate("MW", "Folder Cover: Newest");
     case SORT_SIZE:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: By File Size");
+        return QCoreApplication::translate("MW", "Folder Cover: By File Size");
     case SORT_SIZE_DESC:
-        return QCoreApplication::translate("MW", "Folder Thumbnails: By File Size (desc.)");
+        return QCoreApplication::translate("MW", "Folder Cover: By File Size (desc.)");
     }
     qWarning() << "QuickMainWindowController: no message for the folder sorting mode" << mode;
     return {};

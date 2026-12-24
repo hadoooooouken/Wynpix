@@ -1675,8 +1675,12 @@ Toplam dosya: %3</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>Çıkış</translation>
+        <translation type="vanished">Çıkış</translation>
     </message>
 </context>
 <context>
@@ -2859,8 +2863,8 @@ Ara kopya:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>Klasör simgesi sıralaması</translation>
+        <source>Choose folder cover image</source>
+        <translation>Klasör kapak resmini seç</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3222,33 +3226,41 @@ Ara kopya:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>Klasör Küçük Resimleri: Adına Göre</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>Klasör Kapağı: Adına Göre</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>Klasör Küçük Resimleri: Adına Göre (azalan)</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>Klasör Kapağı: Adına Göre (azalan)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>Klasör Küçük Resimleri: En Eski</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>Klasör Kapağı: En Eski</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>Klasör Küçük Resimleri: En Yeni</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>Klasör Kapağı: En Yeni</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>Klasör Küçük Resimleri: Dosya Boyutuna Göre</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>Klasör Kapağı: Dosya Boyutuna Göre</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>Klasör Küçük Resimleri: Dosya Boyutuna Göre (azalan)</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>Klasör Kapağı: Dosya Boyutuna Göre (azalan)</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>Kapat</translation>
     </message>
 </context>
 <context>

@@ -1675,8 +1675,12 @@ Total files: %3</source>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>終了</translation>
+        <translation type="vanished">終了</translation>
     </message>
 </context>
 <context>
@@ -2859,8 +2863,8 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>フォルダアイコンの並べ替え</translation>
+        <source>Choose folder cover image</source>
+        <translation>フォルダのカバー画像を選択</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3222,33 +3226,41 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>フォルダサムネイル: 名前順</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>フォルダカバー: 名前順</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>フォルダサムネイル: 名前順 (降順)</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>フォルダカバー: 名前順 (降順)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>フォルダサムネイル: 古い順</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>フォルダカバー: 古い順</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>フォルダサムネイル: 新しい順</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>フォルダカバー: 新しい順</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>フォルダサムネイル: ファイルサイズ順</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>フォルダカバー: ファイルサイズ順</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>フォルダサムネイル: ファイルサイズ順 (降順)</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>フォルダカバー: ファイルサイズ順 (降順)</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>閉じる</translation>
     </message>
 </context>
 <context>

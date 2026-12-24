@@ -421,7 +421,7 @@ FocusScope {
                     glyph: FluentIcons.Folder16
                     model: root.sortingNames
                     currentIndex: root.controller.folderSortingMode
-                    toolTip: qsTr("Folder icon sorting")
+                    toolTip: qsTr("Choose folder cover image")
                     onActivated: index => root.controller.selectFolderSorting(index)
                 }
 
@@ -1012,6 +1012,7 @@ FocusScope {
 
         required property int glyph
         property string toolTip
+        Accessible.name: toolTip
         readonly property real widestText: {
             let width = 0;
             for (let i = 0; i < count; ++i)

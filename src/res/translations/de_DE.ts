@@ -1681,8 +1681,12 @@ Gesamtdateien: %3</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>Beenden</translation>
+        <translation type="vanished">Beenden</translation>
     </message>
 </context>
 <context>
@@ -2870,8 +2874,8 @@ Zwischenkopie:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>Ordnersymbol-Sortierung</translation>
+        <source>Choose folder cover image</source>
+        <translation>Ordner-Titelbild auswählen</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3233,33 +3237,41 @@ Zwischenkopie:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>Ordner-Vorschaubilder: Nach Name</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>Ordner-Titelbild: Nach Name</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>Ordner-Vorschaubilder: Nach Name (absteigend)</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>Ordner-Titelbild: Nach Name (absteigend)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>Ordner-Vorschaubilder: Älteste</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>Ordner-Titelbild: Ältestes</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>Ordner-Vorschaubilder: Neueste</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>Ordner-Titelbild: Neuestes</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>Ordner-Vorschaubilder: Nach Dateigröße</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>Ordner-Titelbild: Nach Dateigröße</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>Ordner-Vorschaubilder: Nach Dateigröße (absteigend)</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>Ordner-Titelbild: Nach Dateigröße (absteigend)</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>Schließen</translation>
     </message>
 </context>
 <context>

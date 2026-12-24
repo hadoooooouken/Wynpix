@@ -1687,8 +1687,12 @@ Total files: %3</source>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>Выход</translation>
+        <translation type="vanished">Выход</translation>
     </message>
 </context>
 <context>
@@ -2879,8 +2883,8 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>Сортировка значков папок</translation>
+        <source>Choose folder cover image</source>
+        <translation>Выбрать обложку папки</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3242,33 +3246,41 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>Эскизы папок: По имени</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>Обложка папки: По имени</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>Эскизы папок: По имени (обр.)</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>Обложка папки: По имени (обр.)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>Эскизы папок: Старые</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>Обложка папки: Самая старая</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>Эскизы папок: Новые</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>Обложка папки: Самая новая</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>Эскизы папок: По размеру файла</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>Обложка папки: По размеру файла</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>Эскизы папок: По размеру файла (убыв.)</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>Обложка папки: По размеру файла (убыв.)</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
     </message>
 </context>
 <context>

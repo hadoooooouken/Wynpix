@@ -1669,7 +1669,7 @@ Total files: %3</source>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
-        <source>Exit</source>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2849,7 +2849,7 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
+        <source>Choose folder cover image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3097,32 +3097,32 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
+        <source>Folder Cover: By Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
+        <source>Folder Cover: By Name (desc.)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
+        <source>Folder Cover: Oldest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
+        <source>Folder Cover: Newest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
+        <source>Folder Cover: By File Size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
+        <source>Folder Cover: By File Size (desc.)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3238,6 +3238,14 @@ Staged copy:
     <message>
         <location filename="../../gui/quick/ui/overlays/notificationoverlaymodel.cpp" line="42"/>
         <source>Start of directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

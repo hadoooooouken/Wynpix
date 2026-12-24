@@ -1681,8 +1681,12 @@ Archivos totales: %3</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>Salir</translation>
+        <translation type="vanished">Salir</translation>
     </message>
 </context>
 <context>
@@ -2869,8 +2873,8 @@ Copia provisional:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>Ordenación de iconos de carpeta</translation>
+        <source>Choose folder cover image</source>
+        <translation>Elegir imagen de portada de carpeta</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3232,33 +3236,41 @@ Copia provisional:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>Miniaturas de carpeta: por nombre</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>Portada de carpeta: por nombre</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>Miniaturas de carpeta: por nombre (desc.)</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>Portada de carpeta: por nombre (desc.)</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>Miniaturas de carpeta: más antiguas</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>Portada de carpeta: más antigua</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>Miniaturas de carpeta: más recientes</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>Portada de carpeta: más reciente</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>Miniaturas de carpeta: por tamaño</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>Portada de carpeta: por tamaño</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>Miniaturas de carpeta: por tamaño (desc.)</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>Portada de carpeta: por tamaño (desc.)</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>Cerrar</translation>
     </message>
 </context>
 <context>

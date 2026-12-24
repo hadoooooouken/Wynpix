@@ -1675,8 +1675,12 @@ Total files: %3</source>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ControlsOverlay.qml" line="114"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
         <source>Exit</source>
-        <translation>退出</translation>
+        <translation type="vanished">退出</translation>
     </message>
 </context>
 <context>
@@ -2859,8 +2863,8 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
-        <source>Folder icon sorting</source>
-        <translation>文件夹图标排序</translation>
+        <source>Choose folder cover image</source>
+        <translation>选择文件夹封面图像</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
@@ -3222,33 +3226,41 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="72"/>
-        <source>Folder Thumbnails: By Name</source>
-        <translation>文件夹缩略图：按名称</translation>
+        <source>Folder Cover: By Name</source>
+        <translation>文件夹封面：按名称</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="74"/>
-        <source>Folder Thumbnails: By Name (desc.)</source>
-        <translation>文件夹缩略图：按名称（降序）</translation>
+        <source>Folder Cover: By Name (desc.)</source>
+        <translation>文件夹封面：按名称（降序）</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="76"/>
-        <source>Folder Thumbnails: Oldest</source>
-        <translation>文件夹缩略图：最早</translation>
+        <source>Folder Cover: Oldest</source>
+        <translation>文件夹封面：最早</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="78"/>
-        <source>Folder Thumbnails: Newest</source>
-        <translation>文件夹缩略图：最新</translation>
+        <source>Folder Cover: Newest</source>
+        <translation>文件夹封面：最新</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="80"/>
-        <source>Folder Thumbnails: By File Size</source>
-        <translation>文件夹缩略图：按大小</translation>
+        <source>Folder Cover: By File Size</source>
+        <translation>文件夹封面：按大小</translation>
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="82"/>
-        <source>Folder Thumbnails: By File Size (desc.)</source>
-        <translation>文件夹缩略图：按大小（降序）</translation>
+        <source>Folder Cover: By File Size (desc.)</source>
+        <translation>文件夹封面：按大小（降序）</translation>
+    </message>
+</context>
+<context>
+    <name>MainPanel</name>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <source>Close</source>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>
