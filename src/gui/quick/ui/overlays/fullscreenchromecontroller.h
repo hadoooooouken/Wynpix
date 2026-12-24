@@ -17,7 +17,7 @@
 //   while the infoBarFullscreen setting is on; it shows when it becomes
 //   active, when the file changes and when the pointer moves, and fades out
 //   after kHideTimeoutMs;
-// - the window controls (minimize, restore, exit) are active in fullscreen
+// - the window controls (minimize, restore, close) are active in fullscreen
 //   when the thumbnail panel is off or at the bottom or left; they show when
 //   they become active, when the file changes and on pointer moves, and fade
 //   out after kHideTimeoutMs unless hovered.
@@ -64,6 +64,7 @@ public:
     Q_INVOKABLE void setControlsHovered(bool hovered);
     Q_INVOKABLE void requestMinimize();
     Q_INVOKABLE void requestRestoreWindowed();
+    Q_INVOKABLE void requestWindowClose();
 
 signals:
     void infoBarActiveChanged();
@@ -75,6 +76,7 @@ signals:
     void infoBarSettingToggled(bool enabled);
     void minimizeRequested();
     void restoreWindowedRequested();
+    void closeWindowRequested();
 
 private:
     void updateActive();

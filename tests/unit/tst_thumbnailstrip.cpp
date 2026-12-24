@@ -1196,12 +1196,22 @@ private slots:
     UiSettingsSnapshot settings = panelSettings(false, Enums::PanelPosition::Top);
     settings.panel.fullscreenOnly = true;
     ThumbnailPanelController panel(model, settings);
+    QSignalSpy closeSpy(&panel, &ThumbnailPanelController::closeWindowRequested);
     panel.setWindowSize(kLargeWindow);
     panel.pointerMoved({10, 2}, Qt::NoButton);
     QVERIFY(!panel.isShown());
     QVERIFY(!panel.isExitButtonVisible());
+    panel.requestWindowClose();
+    QCOMPARE(closeSpy.count(), 0);
     panel.setFullscreen(true);
     QVERIFY(panel.isExitButtonVisible());
+    panel.pointerMoved({10, 2}, Qt::NoButton);
+    QVERIFY(panel.isShown());
+    // Closing from fullscreen hides an unpinned floating panel at once and emits closeWindowRequested.
+    panel.requestWindowClose();
+    QCOMPARE(closeSpy.count(), 1);
+    QVERIFY(!panel.isShown());
+    QVERIFY(!panel.isAnimated());
     panel.pointerMoved({10, 2}, Qt::NoButton);
     QVERIFY(panel.isShown());
     // The folder view hides it at once.

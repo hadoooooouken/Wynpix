@@ -393,6 +393,7 @@ void BridgeTestFixture::setFullscreen(bool fullscreen) {
   mFolderView.setFullscreen(fullscreen);
   mWindowShell.setFullscreen(fullscreen);
   mOverlays.setFullscreen(fullscreen);
+  mThumbnailPanel.setFullscreen(fullscreen);
 }
 
 void BridgeTestFixture::setConfiguredBackgroundOpacity(qreal opacity) {

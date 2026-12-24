@@ -250,6 +250,13 @@ void ThumbnailPanelController::setAnimationRunning(bool running) {
     mModel.setLoadingBlocked(running);
 }
 
+void ThumbnailPanelController::requestWindowClose() {
+    if (!mFullscreen)
+        return;
+    hideNow();
+    emit closeWindowRequested();
+}
+
 QColor ThumbnailPanelController::labelTextColor(const QColor &background) const {
     return thumbnailLabelColor(background);
 }

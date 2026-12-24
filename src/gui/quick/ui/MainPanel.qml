@@ -7,7 +7,7 @@ import wynpix.style
 
 // Thumbnail panel of the document view (MainPanel and SlidePanel in the
 // widget UI): the thumbnail strip with the settings, strip mode, folder view,
-// pin, page, preview size and (fullscreen) exit buttons, at the side of the
+// pin, page, preview size and (fullscreen) close buttons, at the side of the
 // window the settings name. It
 // slides in and out by the controller's slide distance while fading, or
 // appears at once, as the controller says; while it slides, no thumbnails
@@ -241,7 +241,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
 
-                // Near the strip end: exit, pin, strip mode; the folder view
+                // Near the strip end: close, pin, strip mode; the folder view
                 // and settings buttons at the far end.
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
@@ -256,7 +256,8 @@ Item {
                         glyph: FluentIcons.Dismiss16
                         glyphSize: Theme.compactIconSize
                         visible: panel.controller.exitButtonVisible
-                        onPressed: Actions.invoke("exit")
+                        Accessible.name: qsTr("Close")
+                        onClicked: panel.controller.requestWindowClose()
                     }
                     PanelButton {
                         size: panel.buttonSize

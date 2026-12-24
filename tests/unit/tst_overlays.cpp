@@ -455,18 +455,31 @@ private slots:
     chrome.applySettings(defaultSettings());
     QSignalSpy minimizeSpy(&chrome, &FullscreenChromeController::minimizeRequested);
     QSignalSpy restoreSpy(&chrome, &FullscreenChromeController::restoreWindowedRequested);
+    QSignalSpy closeSpy(&chrome, &FullscreenChromeController::closeWindowRequested);
 
     chrome.requestMinimize();
     chrome.requestRestoreWindowed();
+    chrome.requestWindowClose();
     QCOMPARE(minimizeSpy.count(), 0);
     QCOMPARE(restoreSpy.count(), 0);
+    QCOMPARE(closeSpy.count(), 0);
 
     chrome.setFullscreen(true);
     chrome.setControlsHovered(true);
     chrome.requestMinimize();
     chrome.requestRestoreWindowed();
+    chrome.requestWindowClose();
     QCOMPARE(minimizeSpy.count(), 1);
     QCOMPARE(restoreSpy.count(), 1);
+    QCOMPARE(closeSpy.count(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+
+    // Requesting close alone also clears hover state so controls can fade.
+    chrome.pointerMoved();
+    QVERIFY(chrome.areControlsShown());
+    chrome.setControlsHovered(true);
+    chrome.requestWindowClose();
+    QCOMPARE(closeSpy.count(), 2);
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
   }
 

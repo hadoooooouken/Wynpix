@@ -55,6 +55,13 @@ Item {
         name: "Overlays"
         when: windowShown
 
+        SignalSpy {
+            id: controlsCloseSpy
+
+            target: Fixture.overlays.fullscreenChrome
+            signalName: "closeWindowRequested"
+        }
+
         function loader(index) {
             return layer.children[index];
         }
@@ -347,10 +354,13 @@ Item {
             compare(exitOrigin.y, expectedInset);
 
             Fixture.clearInputLog();
+            controlsCloseSpy.clear();
+            compare(exitButton.Accessible.name, qsTr("Close"));
             mouseMove(root, root.width - 1, 0);
             verify(exitButton.hovered);
             mouseClick(root, root.width - 1, 0);
-            compare(Fixture.lastInvoked, "exit");
+            compare(controlsCloseSpy.count, 1);
+            compare(Fixture.lastInvoked, "");
         }
 
         function test_fullscreenControlsDisabledInFolderView() {

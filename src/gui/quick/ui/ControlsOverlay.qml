@@ -3,7 +3,7 @@ import wynpix.bridges
 import wynpix.style
 
 // Window controls in the top right corner in fullscreen (ControlsOverlay in
-// the widget UI): minimize, restore and exit. FullscreenChromeController shows
+// the widget UI): minimize, restore and close. FullscreenChromeController shows
 // them on pointer moves and keeps them while hovered. Faded out, they let input
 // through.
 Item {
@@ -111,8 +111,8 @@ Item {
                 topInset: root.verticalMargin
                 bottomInset: root.verticalMargin
                 rightInset: root.rightMargin
-                Accessible.name: qsTr("Exit")
-                onClicked: Actions.invoke("exit")
+                Accessible.name: qsTr("Close")
+                onClicked: root.chrome.requestWindowClose()
             }
         }
     }

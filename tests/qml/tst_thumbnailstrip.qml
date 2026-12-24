@@ -43,6 +43,13 @@ Item {
         name: "ThumbnailStrip"
         when: windowShown
 
+        SignalSpy {
+            id: panelCloseSpy
+
+            target: panel.controller
+            signalName: "closeWindowRequested"
+        }
+
         function findType(item, typeName) {
             if (item.toString().startsWith(typeName))
                 return item;
@@ -189,6 +196,7 @@ Item {
         }
 
         function cleanup() {
+            Fixture.setFullscreen(false);
             Fixture.setPanelMasonry(false);
             Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Bottom, false);
         }
@@ -900,6 +908,36 @@ Item {
             }, createTimeout, "cells after zoom following scrollbar drag did not settle");
             verify(view.contentX > view.width,
                    "strip snapped back toward 0 after zoom following scrollbar drag; contentX=" + view.contentX);
+        }
+
+        function test_fullscreenCloseButtonRequestsWindowClose_data() {
+            return [
+                { tag: "top", position: SettingsEnums.PanelPosition.Top },
+                { tag: "right", position: SettingsEnums.PanelPosition.Right }
+            ];
+        }
+
+        function test_fullscreenCloseButtonRequestsWindowClose(data) {
+            pinnedAt(data.position);
+            list();
+            Fixture.setFullscreen(true);
+            verify(panel.controller.exitButtonVisible);
+            const closeBtn = findButtonByGlyph(panel, FluentIcons.Dismiss16);
+            verify(closeBtn !== null, "fullscreen close button is missing");
+            compare(closeBtn.Accessible.name, qsTr("Close"));
+            // Let Grid lay out the newly visible close button before clicking it.
+            waitForRendering(panel);
+
+            Fixture.clearInputLog();
+            panelCloseSpy.clear();
+            // Fires on click (release), not on press, so button.down clears before standby hides the window.
+            mousePress(closeBtn);
+            verify(closeBtn.down, "press did not reach the fullscreen close button");
+            compare(panelCloseSpy.count, 0);
+            mouseRelease(closeBtn);
+            compare(panelCloseSpy.count, 1);
+            verify(!closeBtn.down);
+            compare(Fixture.lastInvoked, "");
         }
     }
 }

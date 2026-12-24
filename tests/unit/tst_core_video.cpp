@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
+#include <QQuickWindow>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -24,9 +25,25 @@
 #include "components/foldertabs/tabstate.h"
 #include "components/thumbnailer/thumbnailer.h"
 #include "components/thumbnailer/thumbnailerrunnable.h"
+#include "components/viewmode/viewmodecontroller.h"
 #include "core.h"
 #include "gui/idirectoryview.h"
+#include "gui/ports/uievents.h"
 #include "gui/ports/uiports.h"
+#include "gui/quick/adapters/actionmanagerdispatcher.h"
+#include "gui/quick/adapters/bridgesnapshots.h"
+#include "gui/quick/adapters/directoryviewadapter.h"
+#include "gui/quick/adapters/quickfolderviewactions.h"
+#include "gui/quick/adapters/quickmainwindowcontroller.h"
+#include "gui/quick/ui/crop/cropcontroller.h"
+#include "gui/quick/ui/folderview/foldergridcontroller.h"
+#include "gui/quick/ui/folderview/folderviewcontroller.h"
+#include "gui/quick/ui/imageviewportcontroller.h"
+#include "gui/quick/ui/mainwindowshell.h"
+#include "gui/quick/ui/menus/contextmenumodel.h"
+#include "gui/quick/ui/overlays/fullscreenchromecontroller.h"
+#include "gui/quick/ui/overlays/overlaycoordinator.h"
+#include "gui/quick/ui/thumbnails/thumbnailpanelcontroller.h"
 #include "settings.h"
 #include "utils/winvideothumbnail.h"
 
@@ -946,6 +963,77 @@ private slots:
     QCOMPARE(tabManager.count(), 1);
     QCOMPARE(tabManager.tabs()->tabAt(0)->path, normalizeTabPath(dirC.path()));
     QCOMPARE(tabManager.tabs()->tabAt(0)->forwardStack, QStringList({normalizeTabPath(dirD.path())}));
+  }
+
+  void fullscreenViewerCloseButtonsRespectStandbyMode() {
+    const bool savedStandby = settings->standbyMode();
+    const auto restoreSettings = qScopeGuard([&]() { settings->setStandbyMode(savedStandby); });
+
+    const UiSettingsSnapshot uiSettings = BridgeSnapshots::readUiSettings(*settings);
+    QQuickWindow window;
+    MainWindowShell shell;
+    ImageViewportController viewport(uiSettings);
+    OverlayCoordinator overlays(uiSettings);
+    DirectoryViewAdapter thumbnailView;
+    ThumbnailPanelController thumbnailPanel(thumbnailView, uiSettings);
+    ActionManagerDispatcher dispatcher(*actionManager);
+    ContextMenuModel contextMenu(dispatcher);
+    CropController crop(uiSettings);
+    DirectoryViewAdapter folderGridView;
+    FolderGridController folderGrid(folderGridView, uiSettings);
+    TabManager tabManager(QDir::homePath(), false);
+    FolderViewController folderView(folderGrid, uiSettings, QDir::homePath());
+    UiEvents events;
+    QuickFolderViewActions folderViewActions(QuickFolderViewContext{
+        .folderView = folderView,
+        .grid = folderGrid,
+        .gridView = folderGridView,
+        .events = events,
+        .settings = *settings,
+        .actions = *actionManager,
+        .tabManager = &tabManager,
+    });
+    ViewModeController viewMode(MODE_DOCUMENT);
+    QuickMainWindowController controller(QuickMainWindowContext{
+        .window = window,
+        .shell = shell,
+        .viewport = viewport,
+        .overlays = overlays,
+        .thumbnailPanel = thumbnailPanel,
+        .contextMenu = contextMenu,
+        .crop = crop,
+        .folderView = folderView,
+        .folderViewActions = folderViewActions,
+        .tabManager = tabManager,
+        .viewMode = viewMode,
+        .events = events,
+        .settings = *settings,
+        .actions = *actionManager,
+    });
+
+    overlays.setFullscreen(true);
+    thumbnailPanel.setFullscreen(true);
+
+    QSignalSpy suspendSpy(&events, &UiEvents::suspendRequested);
+    QSignalSpy exitSpy(actionManager, &ActionManager::exit);
+
+    // Standby enabled: both fullscreen viewer close buttons suspend instead of exiting.
+    settings->setStandbyMode(true);
+    overlays.fullscreenChrome()->requestWindowClose();
+    QCOMPARE(suspendSpy.count(), 1);
+    QCOMPARE(exitSpy.count(), 0);
+    thumbnailPanel.requestWindowClose();
+    QCOMPARE(suspendSpy.count(), 2);
+    QCOMPARE(exitSpy.count(), 0);
+
+    // Standby disabled: both fullscreen viewer close buttons exit instead of suspending.
+    settings->setStandbyMode(false);
+    overlays.fullscreenChrome()->requestWindowClose();
+    QCOMPARE(suspendSpy.count(), 2);
+    QCOMPARE(exitSpy.count(), 1);
+    thumbnailPanel.requestWindowClose();
+    QCOMPARE(suspendSpy.count(), 2);
+    QCOMPARE(exitSpy.count(), 2);
   }
 };
 

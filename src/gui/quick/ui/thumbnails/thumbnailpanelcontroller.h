@@ -140,6 +140,7 @@ public:
     Q_INVOKABLE void decreasePreviewSize();
     // The show or hide slide runs.
     Q_INVOKABLE void setAnimationRunning(bool running);
+    Q_INVOKABLE void requestWindowClose();
     // Black or white, whichever reads on background (unselected labels).
     Q_INVOKABLE QColor labelTextColor(const QColor &background) const;
 
@@ -161,6 +162,7 @@ signals:
     void masonryRequested(bool enabled);
     // The preview size buttons changed the preview size; to be stored.
     void previewSizeRequested(int size);
+    void closeWindowRequested();
 
 private:
     enum class HideSource { None, PointerExit, WindowExit };

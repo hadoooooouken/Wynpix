@@ -127,6 +127,13 @@ void FullscreenChromeController::requestRestoreWindowed() {
     emit restoreWindowedRequested();
 }
 
+void FullscreenChromeController::requestWindowClose() {
+    if (!mFullscreen)
+        return;
+    setControlsHovered(false);
+    emit closeWindowRequested();
+}
+
 void FullscreenChromeController::updateActive() {
     const bool inViewer = mFullscreen && mViewMode != MODE_FOLDERVIEW;
     const bool infoBarActive = inViewer && mInfoBarEnabled;
