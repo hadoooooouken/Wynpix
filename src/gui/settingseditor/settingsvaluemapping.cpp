@@ -60,6 +60,7 @@ SettingsValues SettingsValueMapping::load() const {
     general.standbyMode = s.standbyMode();
     general.rememberLastSession = s.rememberLastSession();
     general.smoothScroll = s.enableSmoothScroll();
+    general.folderViewSnapWheelToRows = s.folderViewSnapWheelToRows();
     general.autoResizeWindow = s.autoResizeWindow();
     general.autoResizeLimitStep = autoResizeLimitStep(s.autoResizeLimit());
     general.sortingMode = s.sortingMode();
@@ -175,6 +176,7 @@ void SettingsValueMapping::storeGeneral(const GeneralSettings &general) {
     s.setStandbyMode(general.standbyMode);
     s.setRememberLastSession(general.rememberLastSession);
     s.setEnableSmoothScroll(general.smoothScroll);
+    s.setFolderViewSnapWheelToRows(general.folderViewSnapWheelToRows);
     s.setAutoResizeWindow(general.autoResizeWindow);
     s.setAutoResizeLimit(autoResizeLimitPercent(general.autoResizeLimitStep));
     s.setSortingMode(static_cast<SortingMode>(general.sortingMode));

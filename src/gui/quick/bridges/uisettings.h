@@ -87,6 +87,7 @@ struct FolderViewSettings {
   bool hideTabBarWhenSingle{};
   bool openTabsInBackground = true;
   bool showVideoFiles = true;
+  bool snapWheelToRows = false;
 
   friend bool operator==(const FolderViewSettings &,
                          const FolderViewSettings &) = default;

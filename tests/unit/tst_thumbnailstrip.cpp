@@ -4,6 +4,7 @@
 #include <QSize>
 #include <QTest>
 
+#include <cmath>
 #include <memory>
 
 #include "gui/quick/adapters/directoryviewadapter.h"
@@ -1874,6 +1875,35 @@ private slots:
     model.setViewport(kCount * kLargerItemExtent - kViewExtent, kViewExtent);
     model.setScrollConfig({.itemExtent = kItemExtent, .thumbnailSize = kThumbnailSize});
     QCOMPARE(model.viewOffset(), kCount * kItemExtent - kViewExtent);
+  }
+
+  void thumbnailStripDoesNotSnapSmoothWheelToRows() {
+    UiSettingsSnapshot settings;
+    settings.panel.enabled = true;
+    settings.panel.previewsSize = kThumbnailSize;
+    settings.viewer.smoothScroll = true;
+    settings.viewer.mouseScrollingSpeed = 1.0;
+
+    ThumbnailListModel model;
+    ThumbnailPanelController panel(model, settings);
+    QVERIFY(!model.scrollConfig().snapWheelToRows);
+
+    constexpr int kWheelDelta = 120;
+    constexpr int kStripItemExtent = 180;
+    model.setScrollConfig({.itemExtent = kStripItemExtent,
+                           .thumbnailSize = kThumbnailSize,
+                           .smoothScroll = true,
+                           .wheelSpeed = 1.0});
+    model.populate(50);
+    model.setViewport(0.0, kViewExtent);
+    model.setActive(true);
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+    model.wheelScrolled({0, -kWheelDelta}, {});
+    QCOMPARE(scrolls.count(), 1);
+    const qreal expectedRaw = kWheelDelta * ThumbnailListModel::kWheelScrollMultiplier;
+    QCOMPARE(scrolls.last().at(0).toReal(), expectedRaw);
+    QVERIFY(std::fmod(expectedRaw, static_cast<qreal>(kStripItemExtent)) != 0.0);
   }
 };
 

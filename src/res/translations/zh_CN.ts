@@ -4985,12 +4985,17 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
         <translation>记住上次会话</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="80"/>
+        <source>Snap folder grid scrolling to rows</source>
+        <translation>将文件夹网格滚动对齐到行</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Hide tab bar when only one tab is open</source>
         <translation>仅打开一个标签页时隐藏标签栏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
         <translation>在后台打开新标签页</translation>
     </message>

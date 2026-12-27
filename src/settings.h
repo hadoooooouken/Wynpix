@@ -363,6 +363,8 @@ public:
   void setHideTabBarWhenSingle(bool mode);
   bool openTabsInBackground();
   void setOpenTabsInBackground(bool mode);
+  bool folderViewSnapWheelToRows();
+  void setFolderViewSnapWheelToRows(bool mode);
   QByteArray folderTabSession();
   void setFolderTabSession(const QByteArray &json);
   void clearFolderTabSession();

@@ -471,6 +471,7 @@ void FolderGridController::configureModel() {
         .thumbnailSize = mIconSize,
         .centerSelection = false,
         .smoothScroll = mViewer.smoothScroll,
+        .snapWheelToRows = mFolderView.snapWheelToRows,
         .wheelSpeed = mViewer.mouseScrollingSpeed,
         .trackpadDetection = mViewer.trackpadDetection,
     });

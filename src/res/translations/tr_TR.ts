@@ -4984,12 +4984,17 @@ Example: %1</source>
         <translation>Son oturumu hatırla</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="80"/>
+        <source>Snap folder grid scrolling to rows</source>
+        <translation>Klasör ızgarası kaydırmasını satırlara hizala</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Hide tab bar when only one tab is open</source>
         <translation>Yalnızca bir sekme açıkken sekme çubuğunu gizle</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
         <translation>Yeni sekmeleri arka planda aç</translation>
     </message>

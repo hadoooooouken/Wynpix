@@ -51,6 +51,7 @@ ValueSet valueSetA() {
                .standbyMode = true,
                .rememberLastSession = true,
                .smoothScroll = true,
+               .folderViewSnapWheelToRows = true,
                .autoResizeWindow = true,
                .autoResizeLimitStep = 14,
                .sortingMode = SORT_SIZE_DESC,
@@ -144,6 +145,7 @@ ValueSet valueSetA() {
       {u"showAnimationControls"_s, true},
       {u"cursorAutohiding"_s, true},
       {u"enableSmoothScroll"_s, true},
+      {u"folderViewSnapWheelToRows"_s, true},
       {u"enableSmoothZoom"_s, true},
       {u"zoomIndicatorMode"_s, int(INDICATOR_ENABLED)},
       {u"autoResizeWindow"_s, true},
@@ -238,6 +240,7 @@ ValueSet valueSetB() {
                .standbyMode = false,
                .rememberLastSession = false,
                .smoothScroll = false,
+               .folderViewSnapWheelToRows = false,
                .autoResizeWindow = false,
                .autoResizeLimitStep = 18,
                .sortingMode = SORT_TIME,
@@ -331,6 +334,7 @@ ValueSet valueSetB() {
       {u"showAnimationControls"_s, false},
       {u"cursorAutohiding"_s, false},
       {u"enableSmoothScroll"_s, false},
+      {u"folderViewSnapWheelToRows"_s, false},
       {u"enableSmoothZoom"_s, false},
       {u"zoomIndicatorMode"_s, int(INDICATOR_AUTO)},
       {u"autoResizeWindow"_s, false},
@@ -581,6 +585,25 @@ private slots:
              static_cast<int>(secondColorScheme == Qt::ColorScheme::Dark
                                   ? COLORS_DARK
                                   : COLORS_LIGHT));
+  }
+
+  void folderViewSnapWheelToRowsDefaultsToFalseAndRoundTrips() {
+    QVERIFY(!GeneralSettings{}.folderViewSnapWheelToRows);
+
+    QSettings ini(confPath(QCoreApplication::applicationName() + u".ini"_s),
+                  QSettings::IniFormat);
+    ini.remove(u"folderViewSnapWheelToRows"_s);
+    ini.sync();
+    mSettings->sync();
+    QVERIFY(!mSettings->folderViewSnapWheelToRows());
+
+    mSettings->setFolderViewSnapWheelToRows(true);
+    mSettings->sync();
+    QVERIFY(mSettings->folderViewSnapWheelToRows());
+
+    mSettings->setFolderViewSnapWheelToRows(false);
+    mSettings->sync();
+    QVERIFY(!mSettings->folderViewSnapWheelToRows());
   }
 
 private:

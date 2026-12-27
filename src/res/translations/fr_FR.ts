@@ -4992,12 +4992,17 @@ Example: %1</source>
         <translation>Se souvenir de la dernière session</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="80"/>
+        <source>Snap folder grid scrolling to rows</source>
+        <translation>Aligner le défilement de la grille de dossiers sur les lignes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Hide tab bar when only one tab is open</source>
         <translation>Masquer la barre d&apos;onglets lorsqu&apos;un seul onglet est ouvert</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
         <translation>Ouvrir les nouveaux onglets en arrière-plan</translation>
     </message>

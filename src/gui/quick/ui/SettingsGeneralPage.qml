@@ -75,6 +75,14 @@ SettingsPage {
             }
         }
         CheckBox {
+            id: snapWheelToRowsBox
+
+            text: qsTr("Snap folder grid scrolling to rows")
+            enabled: root.editor.general.smoothScroll
+            checked: root.editor.general.folderViewSnapWheelToRows
+            onToggled: root.editor.general.folderViewSnapWheelToRows = checked
+        }
+        CheckBox {
             text: qsTr("Hide tab bar when only one tab is open")
             checked: root.editor.general.hideTabBarWhenSingle
             onToggled: root.editor.general.hideTabBarWhenSingle = checked

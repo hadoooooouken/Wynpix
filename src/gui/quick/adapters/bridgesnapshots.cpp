@@ -74,6 +74,7 @@ UiSettingsSnapshot BridgeSnapshots::readUiSettings(Settings &settings) {
               .hideTabBarWhenSingle = settings.hideTabBarWhenSingle(),
               .openTabsInBackground = settings.openTabsInBackground(),
               .showVideoFiles = settings.showVideoFiles(),
+              .snapWheelToRows = settings.folderViewSnapWheelToRows(),
           },
       .overlays =
           {

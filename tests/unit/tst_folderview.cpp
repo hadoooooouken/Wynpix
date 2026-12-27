@@ -9,6 +9,8 @@
 #include <QTest>
 #include <QUrl>
 
+#include <cmath>
+
 #include "components/directorymanager/directorymanager.h"
 #include "components/imagesizeprovider.h"
 #include "gui/quick/ui/folderview/bookmarksmodel.h"
@@ -144,6 +146,16 @@ private slots:
     QCOMPARE(scroll.preloadDistance, FolderGridController::kPreloadDistance);
     QVERIFY(!scroll.focusShowsNeighbours);
     QVERIFY(!scroll.horizontal);
+    QVERIFY(!scroll.snapWheelToRows);
+
+    // Toggling only snapWheelToRows applies live through applySettings().
+    UiSettingsSnapshot updated = folderSettings();
+    updated.folderView.snapWheelToRows = true;
+    fixture.grid.applySettings(updated);
+    QVERIFY(fixture.model.scrollConfig().snapWheelToRows);
+    updated.folderView.snapWheelToRows = false;
+    fixture.grid.applySettings(updated);
+    QVERIFY(!fixture.model.scrollConfig().snapWheelToRows);
   }
 
   void masonryPreservesFolderThumbnailTargetSize() {
@@ -1680,6 +1692,389 @@ private slots:
     view.setHasImages(true);
     QVERIFY(view.hasImages());
     QCOMPARE(spy.count(), 2);
+  }
+
+  void smoothWheelDoesNotSnapByDefault() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.iconSize = 256;
+    settings.viewer.smoothScroll = true;
+    settings.viewer.mouseScrollingSpeed = 1.0;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1400);
+    model.populate(40);
+    const int rowHeight = grid.layout().cellHeight();
+    const int top = FolderGridLayout::kTopMargin;
+    constexpr qreal kViewport = 800.0;
+    model.setViewport(0.0, kViewport);
+    model.setActive(true);
+    QVERIFY(!model.scrollConfig().snapWheelToRows);
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+    const qreal expectedRaw = kWheelStep * ThumbnailListModel::kWheelScrollMultiplier;
+    QCOMPARE(scrolls.last().at(0).toReal(), expectedRaw);
+    QVERIFY(!qFuzzyCompare(expectedRaw, static_cast<qreal>(top + rowHeight)));
+  }
+
+  void smoothWheelSnapsUniformGridToRows() {
+    auto expectedNearestRow = [](qreal rawTarget, int top, int rowHeight, int rowCount) {
+      int bestRow = 0;
+      qreal bestDist = std::abs(rawTarget - 0.0);
+      for (int row = 1; row < rowCount; ++row) {
+        const qreal dist = std::abs(rawTarget - (top + row * rowHeight));
+        if (dist <= bestDist) {
+          bestDist = dist;
+          bestRow = row;
+        }
+      }
+      return bestRow;
+    };
+
+    // Large thumbnails: 1 notch advances exactly 1 whole row, and scrolling back
+    // returns to 0.0 (preserving the top margin).
+    {
+      UiSettingsSnapshot settings = folderSettings();
+      settings.folderView.iconSize = 384;
+      settings.folderView.snapWheelToRows = true;
+      settings.viewer.smoothScroll = true;
+      settings.viewer.mouseScrollingSpeed = 1.0;
+
+      ThumbnailListModel model;
+      FolderGridController grid(model, settings);
+      grid.setViewWidth(1400);
+      model.populate(40);
+      const int rowHeight = grid.layout().cellHeight();
+      const int top = FolderGridLayout::kTopMargin;
+      constexpr qreal kViewport = 800.0;
+      QVERIFY(rowHeight <= ThumbnailListModel::kMaxSnapRowViewportRatio * kViewport);
+      model.setViewport(0.0, kViewport);
+      model.setActive(true);
+
+      QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+      grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 1);
+      const qreal expectedDown = top + rowHeight;
+      QCOMPARE(scrolls.last().at(0).toReal(), expectedDown);
+
+      model.setViewport(expectedDown, kViewport);
+      model.scrollAnimationFinished();
+      grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 2);
+      QCOMPARE(scrolls.last().at(0).toReal(), 0.0);
+    }
+
+    // Small thumbnails: 1 notch advances multiple whole rows (matching the raw step).
+    {
+      UiSettingsSnapshot settings = folderSettings();
+      settings.folderView.iconSize = kIconSize;
+      settings.folderView.snapWheelToRows = true;
+      settings.viewer.smoothScroll = true;
+      settings.viewer.mouseScrollingSpeed = 1.0;
+
+      ThumbnailListModel model;
+      FolderGridController grid(model, settings);
+      grid.setViewWidth(kFourColumnWidth);
+      model.populate(80);
+      const int rowHeight = grid.layout().cellHeight();
+      const int top = FolderGridLayout::kTopMargin;
+      const int columns = grid.layout().columns;
+      const int rowCount = (80 + columns - 1) / columns;
+      constexpr qreal kViewport = 600.0;
+      model.setViewport(0.0, kViewport);
+      model.setActive(true);
+
+      const qreal rawTarget = kWheelStep * ThumbnailListModel::kWheelScrollMultiplier;
+      const int expectedRow = expectedNearestRow(rawTarget, top, rowHeight, rowCount);
+      QVERIFY(expectedRow >= 2);
+
+      QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+      grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 1);
+      QCOMPARE(scrolls.last().at(0).toReal(), static_cast<qreal>(top + expectedRow * rowHeight));
+    }
+  }
+
+  void smoothWheelSnapsMidRowWithoutStickyMicroStep() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.iconSize = 256;
+    settings.folderView.snapWheelToRows = true;
+    settings.viewer.smoothScroll = true;
+    // Small wheel speed so nearest-row rounding alone would stop at the close edge.
+    settings.viewer.mouseScrollingSpeed = 0.25;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1400);
+    model.populate(40);
+    const int rowHeight = grid.layout().cellHeight();
+    const int top = FolderGridLayout::kTopMargin;
+    constexpr qreal kViewport = 800.0;
+    model.setActive(true);
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+
+    // 20% before row 2 (< 30% threshold): scrolling down must skip row 2 to row 3.
+    const qreal beforeRow2 = top + 2 * rowHeight - 0.20 * rowHeight;
+    model.setViewport(beforeRow2, kViewport);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+    QCOMPARE(scrolls.last().at(0).toReal(), static_cast<qreal>(top + 3 * rowHeight));
+
+    // Finish animation, place 20% past row 2: scrolling up must skip row 2 to row 1.
+    model.scrollAnimationFinished();
+    const qreal afterRow2 = top + 2 * rowHeight + 0.20 * rowHeight;
+    model.setViewport(afterRow2, kViewport);
+    grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 2);
+    QCOMPARE(scrolls.last().at(0).toReal(), static_cast<qreal>(top + rowHeight));
+  }
+
+  void smoothWheelChainsFastClicksAndRedirectsFromVisualOffset() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.iconSize = 256;
+    settings.folderView.snapWheelToRows = true;
+    settings.viewer.smoothScroll = true;
+    settings.viewer.mouseScrollingSpeed = 1.0;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1400);
+    model.populate(80);
+    const int rowHeight = grid.layout().cellHeight();
+    const int top = FolderGridLayout::kTopMargin;
+    constexpr qreal kViewport = 800.0;
+    model.setViewport(0.0, kViewport);
+    model.setActive(true);
+
+    auto isAlignedRow = [top, rowHeight](qreal offset) {
+      if (qFuzzyIsNull(offset))
+        return true;
+      const qreal relative = (offset - top) / rowHeight;
+      return std::abs(relative - std::round(relative)) < 1e-4;
+    };
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+
+    // First click down from 0.0.
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+    const qreal target1 = scrolls.last().at(0).toReal();
+    QVERIFY(target1 > 0.0);
+    QVERIFY(isAlignedRow(target1));
+
+    // Second click down before viewport moves: chains from target1 (not 0.0).
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 2);
+    const qreal target2 = scrolls.last().at(0).toReal();
+    QVERIFY(target2 > target1);
+    QVERIFY(isAlignedRow(target2));
+
+    // Reverse click while mOffset is still 0.0 must not be swallowed by atStart().
+    grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 3);
+    QCOMPARE(scrolls.last().at(0).toReal(), 0.0);
+
+    // Reverse click mid-flight must redirect from mOffset (current visual position),
+    // not from the old animation target.
+    model.scrollAnimationFinished();
+    scrolls.clear();
+    model.setViewport(0.0, kViewport);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    const qreal farTarget = scrolls.last().at(0).toReal();
+    QVERIFY(farTarget >= top + 3 * rowHeight);
+
+    const qreal midVisualOffset = top + 1.5 * rowHeight;
+    model.setViewport(midVisualOffset, kViewport);
+    grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+    const qreal redirected = scrolls.last().at(0).toReal();
+    QVERIFY(redirected < midVisualOffset);
+    QVERIFY(isAlignedRow(redirected));
+  }
+
+  void smoothWheelRespectsBoundsAndLowSpeedNearBottom() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.iconSize = 256;
+    settings.folderView.snapWheelToRows = true;
+    settings.viewer.smoothScroll = true;
+    settings.viewer.mouseScrollingSpeed = 0.25;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1400);
+    model.populate(20);
+    const int rowHeight = grid.layout().cellHeight();
+    const int top = FolderGridLayout::kTopMargin;
+    const int columns = grid.layout().columns;
+    const int rowCount = (20 + columns - 1) / columns;
+    constexpr qreal kViewport = 500.0;
+    const qreal maxOffset = top + rowCount * rowHeight - kViewport;
+    QVERIFY(maxOffset > rowHeight);
+    model.setActive(true);
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+
+    // At top, scrolling up emits nothing.
+    model.setViewport(0.0, kViewport);
+    grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 0);
+
+    // Near bottom with low wheelSpeed and remaining distance < 30% of row height:
+    // must advance all the way to maxOffset instead of getting stuck.
+    const qreal nearBottom = maxOffset - 0.15 * rowHeight;
+    model.setViewport(nearBottom, kViewport);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+    QCOMPARE(scrolls.last().at(0).toReal(), maxOffset);
+
+    // At bottom, scrolling down emits nothing.
+    model.scrollAnimationFinished();
+    model.setViewport(maxOffset, kViewport);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+
+    // Huge speed clamps strictly to maxOffset without leaving empty space below.
+    settings.viewer.mouseScrollingSpeed = 50.0;
+    grid.applySettings(settings);
+    model.setViewport(top + rowHeight, kViewport);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 2);
+    QCOMPARE(scrolls.last().at(0).toReal(), maxOffset);
+  }
+
+  void smoothWheelFallsBackToPixelsForTallRows() {
+    UiSettingsSnapshot settings = folderSettings();
+    settings.folderView.iconSize = 512;
+    settings.folderView.snapWheelToRows = true;
+    settings.viewer.smoothScroll = true;
+    settings.viewer.mouseScrollingSpeed = 1.0;
+
+    ThumbnailListModel model;
+    FolderGridController grid(model, settings);
+    grid.setViewWidth(1400);
+    model.populate(20);
+    const int rowHeight = grid.layout().cellHeight();
+    const qreal tightViewport = rowHeight * 1.1; // rowHeight is ~91% > 85% threshold.
+    QVERIFY(rowHeight > ThumbnailListModel::kMaxSnapRowViewportRatio * tightViewport);
+    model.setViewport(0.0, tightViewport);
+    model.setActive(true);
+
+    QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+    grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+    QCOMPARE(scrolls.count(), 1);
+    const qreal expectedRaw = kWheelStep * ThumbnailListModel::kWheelScrollMultiplier;
+    QCOMPARE(scrolls.last().at(0).toReal(), expectedRaw);
+    QVERIFY(!qFuzzyCompare(expectedRaw, static_cast<qreal>(FolderGridLayout::kTopMargin + rowHeight)));
+  }
+
+  void smoothWheelSnapsMasonryWithPreservedTopInset() {
+    // Images only: rowStart(0) = kMargin (4 px), inter-row gap = kSpacing (4 px),
+    // so every row >= 1 aligns to rowStart(row) - 4 px (no tail from previous row).
+    {
+      UiSettingsSnapshot settings = folderSettings();
+      settings.folderView.iconSize = 256;
+      settings.folderView.snapWheelToRows = true;
+      settings.viewer.smoothScroll = true;
+      settings.viewer.mouseScrollingSpeed = 1.0;
+
+      ThumbnailListModel model;
+      FolderGridController grid(model, settings);
+      grid.setViewWidth(kFourColumnWidth);
+      QList<QSize> sizes;
+      sizes.reserve(30);
+      for (int i = 0; i < 30; ++i)
+        sizes.append(i % 3 == 0 ? QSize(800, 1200) : QSize(1600, 900));
+      model.populate(30, 0, sizes);
+      grid.setMasonryEnabled(true);
+      constexpr qreal kViewport = 500.0;
+      model.setViewport(0.0, kViewport);
+      model.setActive(true);
+
+      const auto rows = model.scrollConfig().rows;
+      QVERIFY(rows != nullptr);
+      QVERIFY(rows->rowCount() >= 5);
+      const qreal expectedInset = MasonryLayout::kMargin;
+      auto isMasonryAligned = [&](qreal offset) {
+        if (qFuzzyIsNull(offset))
+          return true;
+        for (int r = 1; r < rows->rowCount(); ++r) {
+          if (qAbs(offset - (rows->rowStart(r) - expectedInset)) < 0.01)
+            return true;
+        }
+        return false;
+      };
+
+      QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+      grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 1);
+      const qreal target1 = scrolls.last().at(0).toReal();
+      QVERIFY(target1 > 0.0);
+      QVERIFY(isMasonryAligned(target1));
+
+      // Scrolling down again from the gap-inset offset must treat it as target1's row
+      // and advance to a strictly later aligned row.
+      model.scrollAnimationFinished();
+      model.setViewport(target1, kViewport);
+      grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 2);
+      const qreal target2 = scrolls.last().at(0).toReal();
+      QVERIFY(target2 > target1);
+      QVERIFY(isMasonryAligned(target2));
+
+      // Scrolling up from row 1 lands back at 0.0.
+      model.scrollAnimationFinished();
+      const qreal row1Aligned = rows->rowStart(1) - expectedInset;
+      model.setViewport(row1Aligned, kViewport);
+      grid.wheel({0, kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.last().at(0).toReal(), 0.0);
+    }
+
+    // Folders + images: first row starts at kTopMargin (6 px), section gap before
+    // images is kFolderSectionGap (8 px) so topInset = min(6, 8) = 6 px, while
+    // subsequent image rows have rowGap = kSpacing (4 px) so topInset = 4 px.
+    {
+      UiSettingsSnapshot settings = folderSettings();
+      settings.folderView.iconSize = 200;
+      settings.folderView.snapWheelToRows = true;
+      settings.viewer.smoothScroll = true;
+      settings.viewer.mouseScrollingSpeed = 1.0;
+
+      ThumbnailListModel model;
+      FolderGridController grid(model, settings);
+      grid.setViewWidth(kFourColumnWidth);
+      QList<QSize> sizes;
+      sizes.reserve(24);
+      for (int i = 0; i < 24; ++i)
+        sizes.append(i < 2 ? QSize() : QSize(1600, 900));
+      model.populate(24, 2, sizes);
+      grid.setMasonryEnabled(true);
+      constexpr qreal kViewport = 450.0;
+      model.setViewport(0.0, kViewport);
+      model.setActive(true);
+
+      const auto rows = model.scrollConfig().rows;
+      QVERIFY(rows != nullptr);
+      QVERIFY(rows->rowCount() >= 4);
+      const qreal firstRowStart = rows->rowStart(0);
+      QSignalSpy scrolls(&model, &ThumbnailListModel::scrollRequested);
+      grid.wheel({0, -kWheelStep}, {}, Qt::NoModifier);
+      QCOMPARE(scrolls.count(), 1);
+      const qreal target = scrolls.last().at(0).toReal();
+      bool matched = false;
+      for (int r = 1; r < rows->rowCount(); ++r) {
+        const qreal gap = qMax(0.0, rows->rowStart(r) - (rows->rowStart(r - 1) + rows->rowExtent(r - 1)));
+        const qreal aligned = rows->rowStart(r) - qMin(firstRowStart, gap);
+        if (qAbs(target - aligned) < 0.01) {
+          matched = true;
+          break;
+        }
+      }
+      QVERIFY(matched);
+    }
   }
 };
 

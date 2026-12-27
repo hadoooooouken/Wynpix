@@ -90,6 +90,7 @@ struct ThumbnailScrollConfig {
     int thumbnailSize = 0;
     bool centerSelection = false;
     bool smoothScroll = false;
+    bool snapWheelToRows = false;
     double wheelSpeed = 1.0;
     bool trackpadDetection = false;
 
@@ -178,6 +179,12 @@ public:
     static constexpr double kWheelScrollMultiplier = 2.5;
     static constexpr double kScrollAcceleration = 1.4;
     static constexpr int kAccelerationThresholdMs = 50;
+    // Row snapping for discrete smooth wheel scrolling (FolderGridView): falls
+    // back to pixel scrolling when the current row exceeds this share of the
+    // viewport, and skips a row boundary closer than this share of the row so
+    // scrolling from mid-row never feels sticky.
+    static constexpr double kMaxSnapRowViewportRatio = 0.85;
+    static constexpr double kSnapMinAdvanceFraction = 0.30;
     // Scroll to an end: kEdgeScrollBaseMs + kEdgeScrollDistanceFactor *
     // sqrt(distance), within kEdgeScrollMinimumMs - kEdgeScrollMaximumMs.
     static constexpr int kEdgeScrollBaseMs = 250;
@@ -388,6 +395,7 @@ private:
     void scrollTo(qreal offset);
     void animateTo(qreal offset, int durationMs, bool edgeScroll = false);
     void stopAnimation();
+    [[nodiscard]] qreal snapWheelTarget(qreal baseOffset, qreal rawTarget, bool forward) const;
     void scrollSmooth(int delta, double multiplier, double acceleration, bool additive);
     void scrollPrecise(int delta);
     void scrollByItem(int delta);

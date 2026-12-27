@@ -1598,6 +1598,14 @@ void Settings::setOpenTabsInBackground(bool mode) {
   settings->settingsConf->setValue("openTabsInBackground", mode);
 }
 
+bool Settings::folderViewSnapWheelToRows() {
+  return settings->settingsConf->value("folderViewSnapWheelToRows", false).toBool();
+}
+
+void Settings::setFolderViewSnapWheelToRows(bool mode) {
+  settings->settingsConf->setValue("folderViewSnapWheelToRows", mode);
+}
+
 QByteArray Settings::folderTabSession() {
   return settings->stateConf->value("folderTabSession").toByteArray();
 }

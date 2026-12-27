@@ -27,6 +27,7 @@ struct GeneralSettings {
     Q_PROPERTY(bool standbyMode MEMBER standbyMode FINAL)
     Q_PROPERTY(bool rememberLastSession MEMBER rememberLastSession FINAL)
     Q_PROPERTY(bool smoothScroll MEMBER smoothScroll FINAL)
+    Q_PROPERTY(bool folderViewSnapWheelToRows MEMBER folderViewSnapWheelToRows FINAL)
     Q_PROPERTY(bool autoResizeWindow MEMBER autoResizeWindow FINAL)
     Q_PROPERTY(int autoResizeLimitStep MEMBER autoResizeLimitStep FINAL)
     Q_PROPERTY(int sortingMode MEMBER sortingMode FINAL)
@@ -46,6 +47,7 @@ public:
     bool standbyMode = false;
     bool rememberLastSession = true;
     bool smoothScroll = false;
+    bool folderViewSnapWheelToRows = false;
     bool autoResizeWindow = false;
     int autoResizeLimitStep = 0; // SettingsScales::autoResizeLimit*
     int sortingMode = 0;         // SortingMode

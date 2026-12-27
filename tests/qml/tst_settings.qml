@@ -489,4 +489,38 @@ TestCase {
             .filter(field => field.placeholderText === "System default")[0];
         compare(afterCancelField.text, "C:/players/vlc.exe");
     }
+
+    function test_snapWheelToRowsFollowsSmoothScrollAndPersists() {
+        const page = openOn(generalPage);
+        const smoothBox = findText(page, "CheckBox", "Smooth thumbnail scrolling");
+        const snapBox = findText(page, "CheckBox", "Snap folder grid scrolling to rows");
+        verify(smoothBox !== null, "missing Smooth thumbnail scrolling checkbox");
+        verify(snapBox !== null, "missing Snap folder grid scrolling to rows checkbox");
+        verify(!snapBox.checked);
+
+        if (!smoothBox.checked) {
+            verify(!snapBox.enabled);
+            mouseClick(smoothBox);
+            tryVerify(() => smoothBox.checked);
+        }
+        verify(snapBox.enabled);
+
+        mouseClick(snapBox);
+        tryVerify(() => snapBox.checked);
+
+        // Disabling smooth scroll disables the checkbox without clearing its value.
+        mouseClick(smoothBox);
+        tryVerify(() => !smoothBox.checked);
+        verify(!snapBox.enabled);
+        verify(snapBox.checked);
+
+        mouseClick(smoothBox);
+        tryVerify(() => smoothBox.checked);
+        verify(snapBox.enabled);
+        verify(snapBox.checked);
+
+        mouseClick(button(settingsWindow.contentItem, "OK"));
+        tryVerify(() => !settingsWindow.visible);
+        compare(Fixture.storedSetting("general", "folderViewSnapWheelToRows"), true);
+    }
 }

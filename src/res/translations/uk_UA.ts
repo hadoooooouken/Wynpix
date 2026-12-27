@@ -5004,12 +5004,17 @@ Wynpix розповсюджується за ліцензією [GNU GPL вер�
         <translation>Запам&apos;ятовувати останню сесію</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="78"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="80"/>
+        <source>Snap folder grid scrolling to rows</source>
+        <translation>Прив&apos;язувати прокручування сітки теки до рядків</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="86"/>
         <source>Hide tab bar when only one tab is open</source>
         <translation>Приховувати панель вкладок, якщо відкрито лише одну вкладку</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="83"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
         <translation>Відкривати нові вкладки у фоні</translation>
     </message>

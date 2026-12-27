@@ -1201,12 +1201,86 @@ void ThumbnailListModel::stopAnimation() {
     mCacheMissed.clear();
 }
 
+qreal ThumbnailListModel::snapWheelTarget(qreal baseOffset, qreal rawTarget, bool forward) const {
+    const ItemRows &itemRows = rows();
+    const int rowCount = itemRows.rowCount();
+    const qreal maxOffset = maximumOffset();
+    if (rowCount == 0)
+        return qBound(0.0, rawTarget, maxOffset);
+
+    const qreal firstRowStart = qMax(0.0, itemRows.rowStart(0));
+    auto rowOffset = [&itemRows, firstRowStart](int row) -> qreal {
+        if (row <= 0)
+            return 0.0;
+        const qreal start = itemRows.rowStart(row);
+        const qreal prevEnd = itemRows.rowStart(row - 1) + itemRows.rowExtent(row - 1);
+        const qreal rowGap = qMax(0.0, start - prevEnd);
+        const qreal topInset = qMin(firstRowStart, rowGap);
+        return start - topInset;
+    };
+    auto rowIndexAt = [&itemRows, &rowOffset, rowCount](qreal position) -> int {
+        const int row = itemRows.rowAt(position);
+        if (row >= 0 && row + 1 < rowCount && rowOffset(row + 1) <= position)
+            return row + 1;
+        return row;
+    };
+
+    const int baseRow = rowIndexAt(baseOffset + kScrollEdgeTolerancePx);
+    if (baseRow < 0)
+        return qBound(0.0, rawTarget, maxOffset);
+    const qreal baseRowExtent = itemRows.rowExtent(baseRow);
+    if (mExtent > 0.0 && baseRowExtent > kMaxSnapRowViewportRatio * mExtent)
+        return qBound(0.0, rawTarget, maxOffset);
+
+    const qreal clampedRaw = qBound(0.0, rawTarget, maxOffset);
+    if (clampedRaw <= kScrollEdgeTolerancePx)
+        return 0.0;
+    if (clampedRaw >= maxOffset - kScrollEdgeTolerancePx)
+        return maxOffset;
+
+    const int candidateRow = rowIndexAt(clampedRaw + kScrollEdgeTolerancePx);
+    const qreal candidateStart = rowOffset(candidateRow);
+    const qreal nextStart = candidateRow + 1 < rowCount ? rowOffset(candidateRow + 1) : maxOffset;
+    int targetRow = candidateRow;
+    if (candidateRow + 1 < rowCount &&
+        (clampedRaw - candidateStart) >= (nextStart - clampedRaw)) {
+        targetRow = candidateRow + 1;
+    }
+
+    const qreal minStep = kSnapMinAdvanceFraction * baseRowExtent;
+    qreal targetOffset = rowOffset(targetRow);
+    if (forward) {
+        while (targetRow < rowCount - 1 &&
+               (targetOffset - baseOffset) < minStep - kScrollEdgeTolerancePx) {
+            ++targetRow;
+            targetOffset = rowOffset(targetRow);
+        }
+        if (targetRow == rowCount - 1 &&
+            (targetOffset - baseOffset) < minStep - kScrollEdgeTolerancePx &&
+            baseOffset < maxOffset - kScrollEdgeTolerancePx) {
+            targetOffset = maxOffset;
+        }
+    } else {
+        while (targetRow > 0 &&
+               (baseOffset - targetOffset) < minStep - kScrollEdgeTolerancePx) {
+            --targetRow;
+            targetOffset = rowOffset(targetRow);
+        }
+    }
+
+    return qBound(0.0, targetOffset, maxOffset);
+}
+
 void ThumbnailListModel::scrollSmooth(int delta, double multiplier, double acceleration,
                                       bool additive) {
     mScrollDirection = delta < 0 ? ScrollDirection::Forwards : ScrollDirection::Backwards;
-    if ((delta > 0 && atStart()) || (delta < 0 && atEnd()))
+    const bool snapWheel = mScroll.snapWheelToRows && additive;
+    const qreal maxOffset = maximumOffset();
+    const qreal effectiveOffset = (snapWheel && mAnimating) ? mAnimationTarget : mOffset;
+    if ((delta > 0 && effectiveOffset <= 0.0) || (delta < 0 && effectiveOffset >= maxOffset))
         return;
     const qreal start = mOffset;
+    qreal baseOffset = start;
     qreal target = start - delta * multiplier;
     // A step against the running scroll starts over from here.
     const bool redirect = (target < start && start < mAnimationTarget) ||
@@ -1214,12 +1288,16 @@ void ThumbnailListModel::scrollSmooth(int delta, double multiplier, double accel
     bool accelerate = false;
     if (mAnimating) {
         accelerate = mAnimationClock.elapsed() < kAccelerationThresholdMs;
-        if (!redirect && additive)
+        if (!redirect && additive) {
+            baseOffset = mAnimationTarget;
             target = mAnimationTarget - delta * multiplier * acceleration;
+        }
         // Thumbnails are loaded between consecutive scroll animations.
         stopAnimation();
         loadVisibleThumbnails();
     }
+    if (snapWheel)
+        target = snapWheelTarget(baseOffset, target, delta < 0);
     const int duration = accelerate ? static_cast<int>(kScrollDurationMs / kScrollAcceleration)
                                     : kScrollDurationMs;
     animateTo(target, duration);
