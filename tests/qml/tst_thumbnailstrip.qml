@@ -1032,5 +1032,27 @@ Item {
             compare(settingsRect.x, panel.stripLayout.borderWidth + panel.verticalButtonEdgeMargin);
             verify(masonryRect.x - (folderRect.x + folderRect.width) >= panel.buttonSpacing);
         }
+
+        function test_viewAndSettingsButtonsFireOnRelease() {
+            pinnedAt(SettingsEnums.PanelPosition.Right, previewSizeMin);
+            list();
+            waitForRendering(panel);
+
+            const cases = [
+                { glyph: FluentIcons.Grid20, action: "folderView" },
+                { glyph: FluentIcons.Settings20, action: "openSettings" }
+            ];
+            for (const entry of cases) {
+                const btn = findButtonByGlyph(panel, entry.glyph);
+                verify(btn !== null && btn.visible);
+                Fixture.clearInputLog();
+                mousePress(btn);
+                verify(btn.down, "press did not reach " + entry.action + " button");
+                compare(Fixture.lastInvoked, "");
+                mouseRelease(btn);
+                compare(Fixture.lastInvoked, entry.action);
+                verify(!btn.down, entry.action + " button stayed pressed after release");
+            }
+        }
     }
 }

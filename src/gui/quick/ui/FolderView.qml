@@ -505,7 +505,7 @@ FocusScope {
                     glyph: FluentIcons.DocumentView20
                     enabled: root.controller.hasImages
                     toolTip: qsTr("Viewer")
-                    onPressed: Actions.invoke("documentView")
+                    onClicked: Actions.invoke("documentView")
                 }
 
                 TopBarButton {
@@ -515,7 +515,7 @@ FocusScope {
                                 ? root.topBarRightMargin : 0
                     glyph: FluentIcons.Settings20
                     toolTip: qsTr("Settings")
-                    onPressed: Actions.invoke("openSettings")
+                    onClicked: Actions.invoke("openSettings")
                 }
 
                 TopBarButton {

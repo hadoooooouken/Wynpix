@@ -357,12 +357,12 @@ Item {
                     PanelButton {
                         size: panel.buttonSize
                         glyph: FluentIcons.Grid20
-                        onPressed: Actions.invoke("folderView")
+                        onClicked: Actions.invoke("folderView")
                     }
                     PanelButton {
                         size: panel.buttonSize
                         glyph: FluentIcons.Settings20
-                        onPressed: Actions.invoke("openSettings")
+                        onClicked: Actions.invoke("openSettings")
                     }
                 }
             }

@@ -99,6 +99,17 @@ Item {
             return null;
         }
 
+        function findButtonByGlyph(item, glyph) {
+            if (item.glyph === glyph && item.visible)
+                return item;
+            for (let i = 0; i < item.children.length; ++i) {
+                const found = findButtonByGlyph(item.children[i], glyph);
+                if (found)
+                    return found;
+            }
+            return null;
+        }
+
         function findDropMenu() {
             for (let i = 0; i < view.children.length; ++i) {
                 const child = view.children[i];
@@ -132,6 +143,7 @@ Item {
         }
 
         function initTestCase() {
+            Fixture.setShortcut("documentView", "");
             Fixture.setShortcut("exit", "");
             Fixture.setShortcut("goUp", "");
             Fixture.setShortcut("openSettings", "");
@@ -927,13 +939,16 @@ Item {
                     compare(closeWindowSpy.count, 1);
 
                     // In non-fullscreen mode, the top-right corner switches from Settings to Quit
-                    // when exitButtonVisible is enabled.
+                    // when exitButtonVisible is enabled. Settings fires on release so down clears
+                    // before opening the settings window.
                     Fixture.setFullscreen(false);
                     Fixture.setFolderExitButtonVisible(false);
                     waitForRendering(view);
                     Fixture.clearInputLog();
                     mouseMove(root, root.width - 1, 0);
-                    mouseClick(root, root.width - 1, 0);
+                    mousePress(root, root.width - 1, 0);
+                    compare(Fixture.lastInvoked, "");
+                    mouseRelease(root, root.width - 1, 0);
                     compare(Fixture.lastInvoked, "openSettings");
 
                     Fixture.setFolderExitButtonVisible(true);
@@ -953,6 +968,17 @@ Item {
                 mouseMove(root, 0, 0);
                 mouseClick(root, 0, 0);
                 compare(Fixture.lastInvoked, "togglePlacesPanel");
+
+                // Viewer button fires on release so down clears before switching to the viewer.
+                const viewerButton = findButtonByGlyph(view, FluentIcons.DocumentView20);
+                verify(viewerButton !== null && viewerButton.enabled);
+                Fixture.clearInputLog();
+                mousePress(viewerButton);
+                verify(viewerButton.down, "press did not reach documentView button");
+                compare(Fixture.lastInvoked, "");
+                mouseRelease(viewerButton);
+                compare(Fixture.lastInvoked, "documentView");
+                verify(!viewerButton.down, "documentView button stayed pressed after release");
 
                 // Up button top and bottom insets hover and trigger goUp.
                 const upTop = upButton.mapToItem(root, upButton.width / 2, 1);
