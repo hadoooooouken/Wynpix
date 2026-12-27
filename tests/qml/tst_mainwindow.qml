@@ -291,10 +291,14 @@ TestCase {
         Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Top, false);
         compare(overlays.leftInset, 0);
         compare(overlays.topInset, mainPanel.extent);
+        verify(mainPanel.topHeaderVisible);
+        verify(overlays.topLeftFloatingPanelVisible);
+        tryCompare(infoBar, "opacity", 0);
         compare(infoBar.x, 0);
         compare(infoBar.y, mainPanel.extent);
 
         Fixture.configureThumbnailPanel(true, SettingsEnums.PanelPosition.Bottom, false);
+        compare(overlays.topLeftFloatingPanelVisible, false);
         compare(overlays.leftInset, 0);
         compare(overlays.topInset, 0);
         compare(infoBar.x, 0);

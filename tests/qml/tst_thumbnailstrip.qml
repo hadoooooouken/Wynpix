@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import wynpix.bridges
+import wynpix.style
 import wynpix.ui
 import wynpix.tests
 
@@ -21,6 +22,7 @@ Item {
         id: panel
 
         controller: Fixture.thumbnailPanel
+        chrome: Fixture.overlays.fullscreenChrome
     }
 
     TestCase {
@@ -34,7 +36,8 @@ Item {
         // The preloaded range of kStripPreloadDistance on both sides, in cells
         // of the test layout (cell width 80 + 2 * (9 + 2) = 102 pixels).
         readonly property int requestLimit: 80
-        readonly property int visiblePanelButtonCount: 6
+        // Settings, folder view, pin, masonry, preview size +/- and page back/forward.
+        readonly property int visiblePanelButtonCount: 8
         readonly property int previewSizeMin: 104
         readonly property int previewSizeMax: 512
         readonly property int previewSizeStep: 24
@@ -62,6 +65,13 @@ Item {
 
             target: panel.controller
             signalName: "closeWindowRequested"
+        }
+
+        SignalSpy {
+            id: panelDragSpy
+
+            target: panel
+            signalName: "fullscreenDragMoveRequested"
         }
 
         function findType(item, typeName) {
@@ -936,37 +946,31 @@ Item {
             list();
             Fixture.setFullscreen(true);
             verify(panel.controller.exitButtonVisible);
-            const windowControls = findNamed(panel, "panelWindowControls");
-            verify(windowControls !== null);
-            const closeBtn = data.position === SettingsEnums.PanelPosition.Right
-                ? findNamed(panel, "panelCloseButton")
-                : findButtonByGlyph(panel, FluentIcons.Dismiss16);
-            verify(closeBtn !== null, "fullscreen close button is missing");
+            const isTop = data.position === SettingsEnums.PanelPosition.Top;
+            const prefix = isTop ? "topPanel" : "panel";
+            const windowControls = findNamed(panel, prefix + "WindowControls");
+            const otherControls = findNamed(panel, (isTop ? "panel" : "topPanel") + "WindowControls");
+            verify(windowControls !== null && windowControls.visible);
+            verify(otherControls !== null && !otherControls.visible);
+            const minimizeBtn = findNamed(panel, prefix + "MinimizeButton");
+            const restoreBtn = findNamed(panel, prefix + "RestoreButton");
+            const closeBtn = findNamed(panel, prefix + "CloseButton");
+            verify(minimizeBtn !== null && restoreBtn !== null && closeBtn !== null);
+            compare(minimizeBtn.Accessible.name, qsTr("Minimize"));
+            compare(restoreBtn.Accessible.name, qsTr("Restore"));
             compare(closeBtn.Accessible.name, qsTr("Close"));
-            if (data.position === SettingsEnums.PanelPosition.Right) {
-                verify(windowControls.visible);
-                const minimizeBtn = findNamed(panel, "panelMinimizeButton");
-                const restoreBtn = findNamed(panel, "panelRestoreButton");
-                verify(minimizeBtn !== null && restoreBtn !== null);
-                compare(minimizeBtn.Accessible.name, qsTr("Minimize"));
-                compare(restoreBtn.Accessible.name, qsTr("Restore"));
-                compare(findButtonsByGlyph(panel, FluentIcons.Dismiss16).length, 0);
-                // Let Row lay out the newly visible window controls row.
-                waitForRendering(panel);
+            compare(findButtonsByGlyph(panel, FluentIcons.Dismiss16).length, 0);
+            // Let Row lay out the newly visible window controls row.
+            waitForRendering(panel);
 
-                Fixture.clearInputLog();
-                panelMinimizeSpy.clear();
-                panelRestoreSpy.clear();
-                mouseClick(minimizeBtn);
-                compare(panelMinimizeSpy.count, 1);
-                mouseClick(restoreBtn);
-                compare(panelRestoreSpy.count, 1);
-                compare(Fixture.lastInvoked, "");
-            } else {
-                verify(!windowControls.visible);
-                // Let Grid lay out the newly visible close button before clicking it.
-                waitForRendering(panel);
-            }
+            Fixture.clearInputLog();
+            panelMinimizeSpy.clear();
+            panelRestoreSpy.clear();
+            mouseClick(minimizeBtn);
+            compare(panelMinimizeSpy.count, 1);
+            mouseClick(restoreBtn);
+            compare(panelRestoreSpy.count, 1);
+            compare(Fixture.lastInvoked, "");
 
             Fixture.clearInputLog();
             panelCloseSpy.clear();
@@ -978,6 +982,94 @@ Item {
             compare(panelCloseSpy.count, 1);
             verify(!closeBtn.down);
             compare(Fixture.lastInvoked, "");
+        }
+
+        function test_topFullscreenHeaderShowsInfoDragAndWindowControls() {
+            Fixture.setInfoBarFullscreen(true);
+            Fixture.setInfoBarFileName("sample_photo.png");
+            try {
+                pinnedAt(SettingsEnums.PanelPosition.Top, previewSizeMin);
+                const view = list();
+                Fixture.setFullscreen(true);
+                verify(panel.topHeaderVisible);
+                compare(panel.controller.topHeaderHeight, Theme.metrics.topPanelHeight);
+                compare(panel.extent, panel.stripLayout.panelExtent + Theme.metrics.topPanelHeight);
+                compare(panel.height, panel.extent);
+
+                const topHeader = findNamed(panel, "topPanelHeader");
+                const infoBar = findNamed(panel, "topPanelInfoBar");
+                const dragArea = findNamed(panel, "topHeaderDragArea");
+                const windowControls = findNamed(panel, "topPanelWindowControls");
+                verify(topHeader !== null && topHeader.visible);
+                verify(infoBar !== null && infoBar.visible);
+                verify(dragArea !== null && dragArea.dragEnabled);
+                verify(windowControls !== null && windowControls.visible);
+                waitForRendering(panel);
+
+                compare(topHeader.height, Theme.metrics.topPanelHeight);
+                // Info bar remains visible regardless of the floating fade timer.
+                verify(Fixture.overlays.fullscreenChrome.infoBarActive);
+                verify(findText(infoBar, "sample_photo.png") !== null);
+
+                // Strip and both side button columns start below topHeader and do not overflow.
+                const headerBottom = topHeader.mapToItem(panel, 0, 0).y + topHeader.height;
+                const viewTop = view.mapToItem(panel, 0, 0).y;
+                compare(viewTop, headerBottom);
+                compare(viewTop + view.height, panel.height - panel.borderWidth);
+
+                const toolbarButtons = [
+                    findButtonByGlyph(panel, FluentIcons.Settings20),
+                    findButtonByGlyph(panel, FluentIcons.Grid20),
+                    findButtonByGlyph(panel, FluentIcons.Masonry20),
+                    findButtonByGlyph(panel, FluentIcons.Pin20)
+                ];
+                const rects = [];
+                for (const button of toolbarButtons) {
+                    verify(button !== null && button.visible);
+                    const pos = button.mapToItem(panel, 0, 0);
+                    verify(pos.y >= headerBottom);
+                    verify(pos.y + button.height <= panel.height - panel.borderWidth);
+                    rects.push(Qt.rect(pos.x, pos.y, button.width, button.height));
+                }
+                for (let i = 0; i < rects.length; ++i) {
+                    for (let j = i + 1; j < rects.length; ++j)
+                        verify(!rectsOverlap(rects[i], rects[j]),
+                               "top toolbar buttons overlap: " + rects[i] + " vs " + rects[j]);
+                }
+
+                // Right column aligns under the window close button (5 px right margin)
+                // and secondaryButtons aligns symmetrically on the left (5 px left margin).
+                const closeBtn = findNamed(panel, "topPanelCloseButton");
+                verify(closeBtn !== null);
+                const closeRight = closeBtn.mapToItem(panel, 0, 0).x + closeBtn.width - closeBtn.rightInset;
+                for (const rect of rects)
+                    compare(rect.x + rect.width, closeRight);
+                const zoomIn = findButtonByGlyph(panel, FluentIcons.ZoomIn20);
+                const zoomOut = findButtonByGlyph(panel, FluentIcons.ZoomOut20);
+                const pageButtons = findButtonsByGlyph(panel, FluentIcons.ChevronDown20);
+                verify(zoomIn !== null && zoomOut !== null);
+                compare(zoomIn.mapToItem(panel, 0, 0).x, panel.buttonEdgeMargin);
+                compare(zoomOut.mapToItem(panel, 0, 0).x, panel.buttonEdgeMargin);
+                for (const pageButton of pageButtons)
+                    compare(pageButton.mapToItem(panel, 0, 0).x, panel.buttonEdgeMargin);
+
+                // Dragging the empty top header space emits fullscreenDragMoveRequested.
+                panelDragSpy.clear();
+                const startX = dragArea.width / 2;
+                const startY = dragArea.height / 2;
+                mousePress(dragArea, startX, startY, Qt.LeftButton);
+                mouseMove(dragArea, startX + 30, startY + 20, 0, Qt.LeftButton);
+                mouseRelease(dragArea, startX + 30, startY + 20, Qt.LeftButton);
+                compare(panelDragSpy.count, 1);
+
+                // Turning infoBarFullscreen off hides the info bar while keeping header & controls.
+                Fixture.setInfoBarFullscreen(false);
+                verify(!infoBar.visible);
+                verify(topHeader.visible);
+                verify(windowControls.visible);
+            } finally {
+                Fixture.setInfoBarFullscreen(false);
+            }
         }
 
         function test_rightFullscreenMasonryMinSizeToolbarButtonsDoNotOverlap() {

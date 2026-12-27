@@ -11,6 +11,17 @@ namespace {
 // Surfaces lighter than this qGray() value get black labels.
 constexpr int kLightSurfaceGray = 128;
 
+// Minimum panel thickness needed to fit the fixed buttons (plus optional page
+// buttons when scaled up in masonry mode) without overlap.
+int buttonExtentFor(bool horizontal, Enums::PanelPosition position, int buttonCount) {
+    using Layout = ThumbnailStripLayout;
+    const int edge =
+        position == Enums::PanelPosition::Bottom ? Layout::kBottomPanelStrip : Layout::kBorderWidth;
+    const int margin = horizontal ? Layout::kButtonSpacing
+                                  : 2 * Layout::kVerticalButtonEdgeMargin + Layout::kButtonSpacing;
+    return buttonCount * Layout::kButtonSize + margin + edge;
+}
+
 // The lane of the tiles and the thickness of the panel of the masonry strip.
 void applyMasonryGeometry(ThumbnailStripLayout &layout, Enums::PanelPosition position) {
     using Layout = ThumbnailStripLayout;
@@ -29,14 +40,10 @@ void applyMasonryGeometry(ThumbnailStripLayout &layout, Enums::PanelPosition pos
     // chevrons at larger preview sizes).
     static_assert(Layout::kMasonryFullButtonsSize > Layout::kMasonryMinButtonsSize,
                   "kMasonryFullButtonsSize must exceed kMasonryMinButtonsSize");
-    const int buttonAllowanceMargin =
-        layout.horizontal ? Layout::kButtonSpacing
-                          : 2 * Layout::kVerticalButtonEdgeMargin + Layout::kButtonSpacing;
-    const int fixedExtent =
-        Layout::kFixedButtonCount * Layout::kButtonSize + buttonAllowanceMargin + edge;
+    const int fixedExtent = buttonExtentFor(layout.horizontal, position, Layout::kFixedButtonCount);
     const int fullExtent =
-        (Layout::kFixedButtonCount + Layout::kPageButtonCount) * Layout::kButtonSize +
-        buttonAllowanceMargin + edge;
+        buttonExtentFor(layout.horizontal, position,
+                        Layout::kFixedButtonCount + Layout::kPageButtonCount);
     const qreal t = std::clamp<qreal>(
         static_cast<qreal>(layout.thumbnailSize - Layout::kMasonryMinButtonsSize) /
             (Layout::kMasonryFullButtonsSize - Layout::kMasonryMinButtonsSize),
@@ -104,6 +111,11 @@ ThumbnailStripLayout thumbnailStripLayoutFor(const ThumbnailStripLayoutInput &in
     }
     if (layout.masonry)
         applyMasonryGeometry(layout, input.position);
+    else
+        layout.panelExtent = qMax(
+            layout.panelExtent,
+            buttonExtentFor(layout.horizontal, input.position,
+                            ThumbnailStripLayout::kFixedButtonCount));
     return layout;
 }
 

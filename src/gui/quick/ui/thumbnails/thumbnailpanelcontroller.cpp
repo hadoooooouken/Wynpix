@@ -1,5 +1,7 @@
 #include "thumbnailpanelcontroller.h"
 
+#include "gui/uimetrics.h"
+
 #include <QFontMetrics>
 #include <QtGlobal>
 
@@ -60,6 +62,18 @@ bool ThumbnailPanelController::isExitButtonVisible() const {
     return mExitButtonVisible;
 }
 
+bool ThumbnailPanelController::isTopHeaderVisible() const {
+    return mTopHeaderVisible;
+}
+
+int ThumbnailPanelController::topHeaderHeight() const {
+    return mTopHeaderHeight;
+}
+
+int ThumbnailPanelController::panelExtent() const {
+    return mPanelExtent;
+}
+
 int ThumbnailPanelController::previewSize() const {
     return mPanel.previewsSize;
 }
@@ -85,7 +99,7 @@ int ThumbnailPanelController::animationOutDuration() const {
 }
 
 QRectF ThumbnailPanelController::panelRect() const {
-    const qreal extent = mLayout.panelExtent;
+    const qreal extent = mPanelExtent;
     const qreal width = mWindowSize.width();
     const qreal height = mWindowSize.height();
     switch (mPanel.position) {
@@ -124,6 +138,7 @@ void ThumbnailPanelController::applySettings(const UiSettingsSnapshot &settings)
         emit previewSizeChanged();
     configureModel();
     updateExitButton();
+    updateTopHeaderAndExtent();
     setPinned(mPanel.pinned);
 }
 
@@ -132,6 +147,7 @@ void ThumbnailPanelController::setLabelFont(const QFont &font) {
         return;
     mLabelFont = font;
     updateLayout();
+    updateTopHeaderAndExtent();
     configureModel();
 }
 
@@ -156,6 +172,7 @@ void ThumbnailPanelController::setFullscreen(bool fullscreen) {
     mFullscreen = fullscreen;
     hideNow();
     updateExitButton();
+    updateTopHeaderAndExtent();
     updateModelPrefetch();
 }
 
@@ -346,6 +363,23 @@ void ThumbnailPanelController::updateExitButton() {
     emit exitButtonVisibleChanged();
 }
 
+void ThumbnailPanelController::updateTopHeaderAndExtent() {
+    const bool topHeaderVisible =
+        mPanel.enabled && mFullscreen && mPanel.position == Enums::PanelPosition::Top;
+    const int topHeaderHeight =
+        topHeaderVisible ? UiMetrics::controlMetricsFor(mLabelFont).topPanelHeight : 0;
+    if (topHeaderVisible != mTopHeaderVisible || topHeaderHeight != mTopHeaderHeight) {
+        mTopHeaderVisible = topHeaderVisible;
+        mTopHeaderHeight = topHeaderHeight;
+        emit topHeaderChanged();
+    }
+    const int extent = mLayout.panelExtent + mTopHeaderHeight;
+    if (extent != mPanelExtent) {
+        mPanelExtent = extent;
+        emit panelExtentChanged();
+    }
+}
+
 void ThumbnailPanelController::updateLayout() {
     const ThumbnailStripLayout layout = thumbnailStripLayoutFor({
         .previewsSize = mPanel.previewsSize,
@@ -359,6 +393,7 @@ void ThumbnailPanelController::updateLayout() {
         return;
     mLayout = layout;
     emit layoutChanged();
+    updateTopHeaderAndExtent();
     // The masonry strip lays its tiles out for the new geometry; the model
     // follows through onMasonryLayoutChanged().
     mMasonry.setStripLayout(mLayout);

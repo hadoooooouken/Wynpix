@@ -109,6 +109,8 @@ ApplicationWindow {
             id: mainPanel
 
             controller: root.thumbnailPanel
+            chrome: root.overlays.fullscreenChrome
+            onFullscreenDragMoveRequested: globalPos => root.windowShell.requestFullscreenDragMove(globalPos)
         }
     }
 
@@ -190,7 +192,11 @@ ApplicationWindow {
         topInset: !root.windowShell.folderViewActive ? mainPanel.dockedTop : 0
         rightInset: (!root.windowShell.folderViewActive ? mainPanel.dockedRight : 0) + (sidePanel.visible ? sidePanel.width : 0)
         bottomInset: !root.windowShell.folderViewActive ? mainPanel.dockedBottom : 0
-        topLeftFloatingPanelVisible: !root.windowShell.folderViewActive && !mainPanel.controller.docked && (mainPanel.atLeft || mainPanel.atTop) && mainPanel.visible
+        topLeftFloatingPanelVisible: !root.windowShell.folderViewActive
+                                     && mainPanel.visible
+                                     && (mainPanel.topHeaderVisible
+                                         || (!mainPanel.controller.docked
+                                             && (mainPanel.atLeft || mainPanel.atTop)))
         bottomFloatingPanelVisible: !root.windowShell.folderViewActive && !mainPanel.controller.docked && mainPanel.atBottom && mainPanel.visible
     }
 

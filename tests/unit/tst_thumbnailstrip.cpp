@@ -10,6 +10,7 @@
 #include "gui/quick/render/thumbnailitem.h"
 #include "gui/quick/ui/thumbnails/thumbnaillistmodel.h"
 #include "gui/quick/ui/thumbnails/thumbnailpanelcontroller.h"
+#include "gui/uimetrics.h"
 #include "gui/quick/ui/thumbnails/thumbnailstriplayout.h"
 #include "sourcecontainers/thumbnail.h"
 #include "testsuites.h"
@@ -1243,6 +1244,57 @@ private slots:
     panel.setFolderViewActive(true);
     QVERIFY(!panel.isShown());
     QVERIFY(!panel.isAnimated());
+  }
+
+  void topFullscreenHeaderExtendsPanelExtentAndRect() {
+    ThumbnailListModel model;
+    UiSettingsSnapshot settings = panelSettings(true, Enums::PanelPosition::Top);
+    ThumbnailPanelController panel(model, settings);
+    QSignalSpy headerSpy(&panel, &ThumbnailPanelController::topHeaderChanged);
+    QSignalSpy extentSpy(&panel, &ThumbnailPanelController::panelExtentChanged);
+    panel.setWindowSize(kLargeWindow);
+
+    QVERIFY(!panel.isTopHeaderVisible());
+    QCOMPARE(panel.topHeaderHeight(), 0);
+    QCOMPARE(panel.panelExtent(), panel.layout().panelExtent);
+    QCOMPARE(panel.panelRect().height(), static_cast<qreal>(panel.layout().panelExtent));
+
+    panel.setFullscreen(true);
+    const int expectedHeader = UiMetrics::controlMetricsFor(QFont()).topPanelHeight;
+    QVERIFY(panel.isTopHeaderVisible());
+    QCOMPARE(panel.topHeaderHeight(), expectedHeader);
+    QCOMPARE(panel.panelExtent(), panel.layout().panelExtent + expectedHeader);
+    QCOMPARE(panel.panelRect(), QRectF(0.0, 0.0, kLargeWindow.width(),
+                                       panel.layout().panelExtent + expectedHeader));
+    QCOMPARE(headerSpy.count(), 1);
+    QCOMPARE(extentSpy.count(), 1);
+
+    // Other sides never reserve a top header row.
+    settings.panel.position = Enums::PanelPosition::Right;
+    panel.applySettings(settings);
+    QVERIFY(!panel.isTopHeaderVisible());
+    QCOMPARE(panel.topHeaderHeight(), 0);
+    QCOMPARE(panel.panelExtent(), panel.layout().panelExtent);
+
+    settings.panel.position = Enums::PanelPosition::Top;
+    panel.applySettings(settings);
+    QVERIFY(panel.isTopHeaderVisible());
+    QCOMPARE(panel.topHeaderHeight(), expectedHeader);
+
+    // Larger label font scales topHeaderHeight using the shared UiMetrics formula.
+    QFont largerFont;
+    largerFont.setPixelSize(40);
+    panel.setLabelFont(largerFont);
+    const int scaledHeader = UiMetrics::controlMetricsFor(largerFont).topPanelHeight;
+    QVERIFY(scaledHeader > expectedHeader);
+    QCOMPARE(panel.topHeaderHeight(), scaledHeader);
+    QCOMPARE(panel.panelExtent(), panel.layout().panelExtent + scaledHeader);
+
+    // Disabling the panel clears the top header.
+    settings.panel.enabled = false;
+    panel.applySettings(settings);
+    QVERIFY(!panel.isTopHeaderVisible());
+    QCOMPARE(panel.topHeaderHeight(), 0);
   }
 
   void hiddenStripPrefetchesWhileThePanelCanShow() {

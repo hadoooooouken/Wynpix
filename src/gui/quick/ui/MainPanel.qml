@@ -18,10 +18,14 @@ Item {
     id: panel
 
     required property ThumbnailPanelController controller
+    // Source of the fullscreen file info texts shown in the top panel header.
+    property FullscreenChromeController chrome: null
+
+    signal fullscreenDragMoveRequested(point globalPos)
 
     readonly property thumbnailStripLayout stripLayout: controller.layout
     readonly property bool horizontal: stripLayout.horizontal
-    readonly property int extent: stripLayout.panelExtent
+    readonly property int extent: controller.panelExtent
     readonly property bool atTop: controller.position === SettingsEnums.PanelPosition.Top
     readonly property bool atBottom: controller.position === SettingsEnums.PanelPosition.Bottom
     readonly property bool atLeft: controller.position === SettingsEnums.PanelPosition.Left
@@ -60,6 +64,10 @@ Item {
     // symmetrically so icons line up with windowControls, ControlsOverlay and
     // FolderView in both windowed and fullscreen modes.
     readonly property int buttonInset: buttonSpacing / 2
+    // Outer edge margin matching StyleConstants.topBarRightMargin (5 px) so
+    // button columns align symmetrically with windowControls, ControlsOverlay
+    // and FolderView on both horizontal and vertical panels.
+    readonly property int buttonEdgeMargin: StyleConstants.topBarRightMargin
     readonly property int verticalButtonEdgeMargin: stripLayout.verticalButtonEdgeMargin
     // Held page buttons repeat only after a deliberate hold, and slowly
     // enough for each page scroll to finish and be seen.
@@ -68,9 +76,14 @@ Item {
     // Buttons along the secondary bar: preview size +/- and page buttons.
     readonly property int pageButtonCount: stripLayout.pageButtonCount
     readonly property int previewSizeButtonCount: 2
-    // Fullscreen window controls row (right panel only; Top keeps its inline
-    // close button for now), matching FolderView and ControlsOverlay metrics.
+    // Fullscreen window controls row, matching FolderView and ControlsOverlay
+    // metrics. For a top panel the controls sit inside topHeader alongside the
+    // file info and drag-out strip; for a right panel they sit in a top row
+    // above buttons.
+    readonly property bool topHeaderVisible: controller.topHeaderVisible
     readonly property bool rightWindowControlsVisible: controller.exitButtonVisible && atRight
+    readonly property int topHeaderHorizontalPadding: 9
+    readonly property int topHeaderInfoSpacing: 12
     readonly property int windowControlButtonSize: Theme.metrics.topPanelHeight
                                                    - 2 * StyleConstants.toolButtonVerticalInset
     // Snaps centered Subtract16 onto a pixel row without half-pixel blurring.
@@ -162,12 +175,78 @@ Item {
         active: panel.controller.enabled && panel.controller.creationAllowed
         asynchronous: true
         sourceComponent: Item {
+            // Fullscreen header row for the top panel: file info on the left
+            // (always visible while infoBarFullscreen is on), drag-out strip
+            // across the free space, and window controls on the right.
+            Item {
+                id: topHeader
+
+                objectName: "topPanelHeader"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: panel.topHeaderVisible ? panel.controller.topHeaderHeight : 0
+                visible: panel.topHeaderVisible
+
+                WindowDragArea {
+                    objectName: "topHeaderDragArea"
+                    anchors.left: parent.left
+                    anchors.right: topWindowControls.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    dragEnabled: panel.topHeaderVisible
+                    onDragStarted: globalPos => panel.fullscreenDragMoveRequested(globalPos)
+                }
+
+                Row {
+                    id: topInfoBar
+
+                    objectName: "topPanelInfoBar"
+                    anchors.left: parent.left
+                    anchors.right: topWindowControls.left
+                    anchors.leftMargin: panel.topHeaderHorizontalPadding
+                    anchors.rightMargin: panel.topHeaderHorizontalPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: panel.topHeaderInfoSpacing
+                    clip: true
+                    visible: panel.chrome !== null && panel.chrome.infoBarActive
+
+                    Label {
+                        text: panel.chrome !== null ? panel.chrome.positionText : ""
+                        visible: text.length > 0
+                        color: Theme.tokens.textOnChrome
+                    }
+                    Label {
+                        text: panel.chrome !== null ? panel.chrome.nameText : ""
+                        color: Theme.tokens.textOnChrome
+                    }
+                    Label {
+                        text: panel.chrome !== null ? panel.chrome.detailsText : ""
+                        visible: text.length > 0
+                        color: Theme.tokens.textOnChrome
+                    }
+                }
+
+                WindowControlsRow {
+                    id: topWindowControls
+
+                    buttonPrefix: "topPanel"
+                    objectName: "topPanelWindowControls"
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    height: parent.height
+                }
+            }
+
             ThumbnailStrip {
                 controller: panel.controller
-                anchors.left: panel.horizontal ? secondaryButtons.right : parent.left
-                anchors.top: panel.horizontal ? parent.top : buttons.bottom
-                anchors.right: panel.horizontal ? buttons.left : parent.right
-                anchors.bottom: panel.horizontal ? parent.bottom : secondaryButtons.top
+                x: panel.horizontal ? secondaryButtons.width : 0
+                y: panel.horizontal ? (panel.topHeaderVisible ? topHeader.height : 0)
+                                    : buttons.y + buttons.height
+                width: panel.horizontal ? Math.max(0, parent.width - secondaryButtons.width - buttons.width)
+                                        : parent.width
+                height: panel.horizontal ? Math.max(0, parent.height - y)
+                                         : Math.max(0, secondaryButtons.y - y)
             }
 
             // Button bar on the opposite end of the strip (left for a
@@ -176,10 +255,13 @@ Item {
             Item {
                 id: secondaryButtons
 
-                width: panel.horizontal ? panel.buttonSize + panel.buttonSpacing : parent.width
-                height: panel.horizontal ? parent.height : panel.buttonSize + panel.buttonSpacing
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
+                x: 0
+                y: panel.horizontal ? (panel.topHeaderVisible ? topHeader.height : 0)
+                                    : parent.height - height
+                width: panel.horizontal ? panel.buttonSize + panel.buttonInset + panel.buttonEdgeMargin
+                                        : parent.width
+                height: panel.horizontal ? Math.max(0, parent.height - y)
+                                         : panel.buttonSize + panel.buttonSpacing
 
                 // Page buttons, backward before forward: top to bottom beside a
                 // horizontal strip, left to right below a vertical one. Left
@@ -187,7 +269,7 @@ Item {
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
                     columns: panel.horizontal ? 1 : panel.pageButtonCount
-                    x: panel.horizontal ? panel.buttonInset : parent.width - width - panel.buttonInset
+                    x: panel.horizontal ? panel.buttonEdgeMargin : parent.width - width - panel.buttonInset
                     y: panel.horizontal ? panel.buttonInset : parent.height - height - panel.buttonInset
                     visible: (panel.previewSizeButtonCount + panel.pageButtonCount) * panel.buttonSize
                              - panel.buttonSpacing
@@ -221,7 +303,8 @@ Item {
                     columns: panel.horizontal ? 1 : panel.previewSizeButtonCount
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.margins: panel.buttonInset
+                    anchors.leftMargin: panel.horizontal ? panel.buttonEdgeMargin : panel.buttonInset
+                    anchors.bottomMargin: panel.buttonInset
 
                     PanelButton {
                         size: panel.buttonSize
@@ -247,90 +330,42 @@ Item {
             // Fullscreen window controls row for the right panel, sitting on
             // the panel's own surface so the 4 toolbar buttons below keep full
             // width without overlapping at minimum masonry size.
-            Row {
+            WindowControlsRow {
                 id: windowControls
 
+                buttonPrefix: "panel"
                 objectName: "panelWindowControls"
                 anchors.top: parent.top
                 anchors.right: parent.right
                 height: panel.rightWindowControlsVisible ? Theme.metrics.topPanelHeight : 0
                 visible: panel.rightWindowControlsVisible
-                spacing: 0
-
-                OverlayHeaderButton {
-                    objectName: "panelMinimizeButton"
-                    width: panel.windowControlButtonSize
-                    height: parent.height
-                    size: panel.windowControlButtonSize
-                    surfaceInset: 0
-                    topInset: StyleConstants.toolButtonVerticalInset
-                    bottomInset: StyleConstants.toolButtonVerticalInset
-                    glyph: FluentIcons.Subtract16
-                    glyphSize: Theme.compactIconSize
-                    glyphVerticalOffset: panel.minimizeGlyphOffset
-                    Accessible.name: qsTr("Minimize")
-                    onClicked: panel.controller.requestMinimize()
-                }
-                OverlayHeaderButton {
-                    objectName: "panelRestoreButton"
-                    width: panel.windowControlButtonSize
-                    height: parent.height
-                    size: panel.windowControlButtonSize
-                    surfaceInset: 0
-                    topInset: StyleConstants.toolButtonVerticalInset
-                    bottomInset: StyleConstants.toolButtonVerticalInset
-                    glyph: FluentIcons.SquareMultiple16
-                    glyphSize: Theme.compactIconSize
-                    Accessible.name: qsTr("Restore")
-                    onClicked: panel.controller.requestRestoreWindowed()
-                }
-                OverlayHeaderButton {
-                    objectName: "panelCloseButton"
-                    width: panel.windowControlButtonSize + StyleConstants.topBarRightMargin
-                    height: parent.height
-                    size: panel.windowControlButtonSize
-                    surfaceInset: 0
-                    topInset: StyleConstants.toolButtonVerticalInset
-                    bottomInset: StyleConstants.toolButtonVerticalInset
-                    rightInset: StyleConstants.topBarRightMargin
-                    glyph: FluentIcons.Dismiss16
-                    glyphSize: Theme.compactIconSize
-                    Accessible.name: qsTr("Close")
-                    onClicked: panel.controller.requestWindowClose()
-                }
             }
 
             Item {
                 id: buttons
 
-                readonly property int sideMargin: panel.horizontal ? panel.buttonInset
+                readonly property int sideMargin: panel.horizontal ? panel.buttonEdgeMargin
                                                                    : panel.verticalButtonEdgeMargin
 
-                width: panel.horizontal ? panel.buttonSize + panel.buttonSpacing : parent.width
-                height: panel.horizontal ? parent.height : panel.buttonSize + panel.buttonSpacing
-                anchors.right: parent.right
-                anchors.top: panel.rightWindowControlsVisible ? windowControls.bottom : parent.top
+                x: panel.horizontal ? parent.width - width : 0
+                y: panel.horizontal ? (panel.topHeaderVisible ? topHeader.height : 0)
+                                    : (panel.rightWindowControlsVisible ? windowControls.height : 0)
+                width: panel.horizontal ? panel.buttonSize + panel.buttonInset + panel.buttonEdgeMargin
+                                        : parent.width
+                height: panel.horizontal ? Math.max(0, parent.height - y)
+                                         : panel.buttonSize + panel.buttonSpacing
 
-                // Near the strip end: close (top panel only; right panel uses
-                // windowControls above), pin, strip mode; the folder view and
+                // Near the strip end: pin and strip mode; the folder view and
                 // settings buttons at the far end.
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
                     layoutDirection: panel.horizontal ? Qt.LeftToRight : Qt.RightToLeft
-                    columns: panel.horizontal ? 1 : 3
+                    columns: panel.horizontal ? 1 : 2
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.topMargin: panel.buttonInset
                     anchors.rightMargin: buttons.sideMargin
 
-                    PanelButton {
-                        size: panel.buttonSize
-                        glyph: FluentIcons.Dismiss16
-                        glyphSize: Theme.compactIconSize
-                        visible: panel.controller.exitButtonVisible && !panel.rightWindowControlsVisible
-                        Accessible.name: qsTr("Close")
-                        onClicked: panel.controller.requestWindowClose()
-                    }
                     PanelButton {
                         size: panel.buttonSize
                         glyph: FluentIcons.Pin20
@@ -351,7 +386,7 @@ Item {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
                     layoutDirection: panel.horizontal ? Qt.LeftToRight : Qt.RightToLeft
                     columns: panel.horizontal ? 1 : 2
-                    x: panel.horizontal ? parent.width - width - panel.buttonInset : buttons.sideMargin
+                    x: panel.horizontal ? parent.width - width - buttons.sideMargin : buttons.sideMargin
                     y: panel.horizontal ? parent.height - height - panel.buttonInset : panel.buttonInset
 
                     PanelButton {
@@ -366,6 +401,58 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Fullscreen minimize, restore and close cluster shared by the top panel
+    // header and the right panel top row.
+    component WindowControlsRow: Row {
+        id: controls
+
+        required property string buttonPrefix
+
+        spacing: 0
+
+        OverlayHeaderButton {
+            objectName: controls.buttonPrefix + "MinimizeButton"
+            width: panel.windowControlButtonSize
+            height: parent.height
+            size: panel.windowControlButtonSize
+            surfaceInset: 0
+            topInset: StyleConstants.toolButtonVerticalInset
+            bottomInset: StyleConstants.toolButtonVerticalInset
+            glyph: FluentIcons.Subtract16
+            glyphSize: Theme.compactIconSize
+            glyphVerticalOffset: panel.minimizeGlyphOffset
+            Accessible.name: qsTr("Minimize")
+            onClicked: panel.controller.requestMinimize()
+        }
+        OverlayHeaderButton {
+            objectName: controls.buttonPrefix + "RestoreButton"
+            width: panel.windowControlButtonSize
+            height: parent.height
+            size: panel.windowControlButtonSize
+            surfaceInset: 0
+            topInset: StyleConstants.toolButtonVerticalInset
+            bottomInset: StyleConstants.toolButtonVerticalInset
+            glyph: FluentIcons.SquareMultiple16
+            glyphSize: Theme.compactIconSize
+            Accessible.name: qsTr("Restore")
+            onClicked: panel.controller.requestRestoreWindowed()
+        }
+        OverlayHeaderButton {
+            objectName: controls.buttonPrefix + "CloseButton"
+            width: panel.windowControlButtonSize + StyleConstants.topBarRightMargin
+            height: parent.height
+            size: panel.windowControlButtonSize
+            surfaceInset: 0
+            topInset: StyleConstants.toolButtonVerticalInset
+            bottomInset: StyleConstants.toolButtonVerticalInset
+            rightInset: StyleConstants.topBarRightMargin
+            glyph: FluentIcons.Dismiss16
+            glyphSize: Theme.compactIconSize
+            Accessible.name: qsTr("Close")
+            onClicked: panel.controller.requestWindowClose()
         }
     }
 

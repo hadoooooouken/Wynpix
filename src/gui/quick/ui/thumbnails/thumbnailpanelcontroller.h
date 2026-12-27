@@ -29,9 +29,11 @@
 //   after the pointer left the window or the window was deactivated. A
 //   press in the area (a drag of the image) keeps it hidden until the
 //   pointer leaves the area. Entering the folder view hides it at once;
-// - the exit button is shown in fullscreen for a panel at the top or right
-//   (on the right panel, QML expands it into the fullscreen minimize, restore
-//   and close controls row);
+// - the exit button is shown in fullscreen for a panel at the top or right;
+//   on both panels QML shows the fullscreen minimize, restore and close row,
+//   and for a top panel adds a full-width header row of topPanelHeight above
+//   the strip (file info, drag-out area, window controls), included in
+//   panelExtent and panelRect();
 // - the pin button publishes the new pinned state to store; the strip mode
 //   button does the same for the masonry mode, in which the thumbnails keep
 //   the proportions of their images (StripMasonryController) and show no
@@ -63,6 +65,9 @@ class ThumbnailPanelController final : public QObject {
     Q_PROPERTY(ThumbnailStripLayout layout READ layout NOTIFY layoutChanged FINAL)
     Q_PROPERTY(StripMasonryController *masonry READ masonry CONSTANT FINAL)
     Q_PROPERTY(bool exitButtonVisible READ isExitButtonVisible NOTIFY exitButtonVisibleChanged FINAL)
+    Q_PROPERTY(bool topHeaderVisible READ isTopHeaderVisible NOTIFY topHeaderChanged FINAL)
+    Q_PROPERTY(int topHeaderHeight READ topHeaderHeight NOTIFY topHeaderChanged FINAL)
+    Q_PROPERTY(int panelExtent READ panelExtent NOTIFY panelExtentChanged FINAL)
     Q_PROPERTY(int previewSize READ previewSize NOTIFY previewSizeChanged FINAL)
     Q_PROPERTY(bool canIncreasePreviewSize READ canIncreasePreviewSize NOTIFY previewSizeChanged FINAL)
     Q_PROPERTY(bool canDecreasePreviewSize READ canDecreasePreviewSize NOTIFY previewSizeChanged FINAL)
@@ -103,6 +108,9 @@ public:
     [[nodiscard]] ThumbnailStripLayout layout() const;
     [[nodiscard]] StripMasonryController *masonry();
     [[nodiscard]] bool isExitButtonVisible() const;
+    [[nodiscard]] bool isTopHeaderVisible() const;
+    [[nodiscard]] int topHeaderHeight() const;
+    [[nodiscard]] int panelExtent() const;
     [[nodiscard]] int previewSize() const;
     [[nodiscard]] bool canIncreasePreviewSize() const;
     [[nodiscard]] bool canDecreasePreviewSize() const;
@@ -159,6 +167,8 @@ signals:
     // same (left and right panels have identical geometry).
     void positionChanged();
     void exitButtonVisibleChanged();
+    void topHeaderChanged();
+    void panelExtentChanged();
     void previewSizeChanged();
     // The pin button changed the pinned state; to be stored.
     void pinRequested(bool pinned);
@@ -182,6 +192,7 @@ private:
     void updatePinnedVisibility();
     void updateDocked();
     void updateExitButton();
+    void updateTopHeaderAndExtent();
     void updateLayout();
     void configureModel();
     void stepPreviewSize(int delta);
@@ -211,6 +222,9 @@ private:
     bool mFolderViewActive = false;
     bool mInteractionEnabled = true;
     bool mExitButtonVisible = false;
+    bool mTopHeaderVisible = false;
+    int mTopHeaderHeight = 0;
+    int mPanelExtent = 0;
     // A press started in the trigger area: no hover show until it is left.
     bool mAvoidShow = false;
     QPointF mPointerPosition;
