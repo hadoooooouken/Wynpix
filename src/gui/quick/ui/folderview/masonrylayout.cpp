@@ -43,7 +43,7 @@ RowPlan planRow(const QList<double> &aspects, int first, double available, doubl
         if (count > 0) {
             const double heightWithout = heightToFill(available, count, sum);
             // Penalize stretching rows taller than target more than compressing them,
-            // avoiding upscale blur and keeping 16:9 thumbnails within the icon size.
+            // avoiding upscale blur and keeping tiles closer to their thumbnail box size.
             constexpr double kStretchPenalty = 1.5;
             if ((heightWithout - target) * kStretchPenalty < target - heightWith)
                 return {image - 1, sum, true};

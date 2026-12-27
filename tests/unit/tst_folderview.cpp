@@ -443,42 +443,52 @@ private slots:
     QTRY_VERIFY_WITH_TIMEOUT(fixture.grid.masonryReady(), 300);
   }
 
-  void masonryTargetRowHeightBoundsWideImagesToIconSize() {
-    // Standard icon size is 256. Target row height aims for 16:9 width <= iconSize.
+  void masonryTargetRowHeightMatchesFolderCoverAspect() {
+    // Standard icon size is 256. Target row height matches the 3:4 folder cover
+    // height (256 * 0.75 = 192) so image rows stay on par with folders and grid cells.
     const int iconSize = 256;
     const int rowHeight = MasonryLayout::targetRowHeightFor(iconSize);
-    QCOMPARE(rowHeight, 144);
+    QCOMPARE(MasonryLayout::kTargetAspect, ThumbnailStripLayout::kImageAspect);
+    QCOMPARE(rowHeight, 192);
+    const FolderGridLayout gridLayout = folderGridLayoutFor(
+        {.viewWidth = 1000, .iconSize = iconSize, .itemCount = 1, .textHeight = kTextHeight});
+    QCOMPARE(rowHeight, gridLayout.cell.imageArea.height());
 
-    // At target row height, 16:9 image width equals icon size exactly.
-    const double wideAspect = 16.0 / 9.0;
-    const int targetWideWidth = qRound(rowHeight * wideAspect);
-    QCOMPARE(targetWideWidth, iconSize);
+    // At target row height, the 16:9 width fits within the shared thumbnail box
+    // without upscaling (192 * 16 / 9 = 341 <= 352).
+    constexpr double kWideAspect = 16.0 / 9.0;
+    const int targetWideWidth = qRound(rowHeight * kWideAspect);
+    QCOMPARE(targetWideWidth, 341);
+    const QSize box = MasonryLayout::thumbnailBoxFor(rowHeight, 1.0);
+    QVERIFY(box.width() >= targetWideWidth);
+    QVERIFY(box.height() >= rowHeight);
 
-    // Full layout test with 16:9 images to verify tiles do not blow up beyond icon size.
+    // Full layout test with 16:9 images to verify tiles stay bounded near targetWideWidth.
     MasonryLayoutInput input;
     input.viewWidth = 1000;
     input.targetRowHeight = rowHeight;
-    input.itemCount = 4;
+    input.itemCount = 3;
     input.dirCount = 0;
-    input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
+    input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
     const auto layout = MasonryLayout::create(input);
     QVERIFY(layout != nullptr);
+    QCOMPARE(layout->rowCount(), 1);
     for (int i = 0; i < input.itemCount; ++i) {
       const QRectF rect = layout->itemRect(i);
-      // With justified row planning across 1000px, 16:9 tiles stay bounded near iconSize.
-      QVERIFY(rect.width() <= iconSize + 16);
+      QVERIFY(rect.width() <= targetWideWidth + 16);
+      QVERIFY(rect.width() <= box.width());
     }
 
     // Incomplete final row inherits height from previous full row so identical photos align.
-    input.itemCount = 6;
+    input.itemCount = 5;
     input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080),
-                         QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
+                         QSize(1920, 1080), QSize(1920, 1080)};
     const auto multiRowLayout = MasonryLayout::create(input);
     QVERIFY(multiRowLayout != nullptr);
     QCOMPARE(multiRowLayout->rowCount(), 2);
     QCOMPARE(multiRowLayout->rowExtent(1), multiRowLayout->rowExtent(0));
-    QCOMPARE(multiRowLayout->itemRect(4).x(), multiRowLayout->itemRect(0).x());
-    QCOMPARE(multiRowLayout->itemRect(4).width(), multiRowLayout->itemRect(0).width());
+    QCOMPARE(multiRowLayout->itemRect(3).x(), multiRowLayout->itemRect(0).x());
+    QCOMPARE(multiRowLayout->itemRect(3).width(), multiRowLayout->itemRect(0).width());
   }
 
   void imageSizeProviderCachePreservesAcrossReset() {

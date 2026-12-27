@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "gui/quick/ui/folderview/foldergridlayout.h"
+#include "gui/quick/ui/thumbnails/thumbnailstriplayout.h"
 #include "gui/quick/ui/thumbnails/tilerows.h"
 
 // What the masonry layout depends on.
@@ -43,9 +44,10 @@ public:
     static constexpr int kMargin = 4;
     // Space between the folder strip and the images.
     static constexpr int kFolderSectionGap = 8;
-    // Height of the row relative to the icon size, targeted so that a 16:9
-    // image matches the icon size in width without exceeding it.
-    static constexpr double kTargetAspect = 9.0 / 16.0;
+    // Height of the row relative to the icon size, matching the height of a
+    // folder cover (3:4) so that image rows align with folders and standard
+    // photos keep a comparable scale between grid and masonry modes.
+    static constexpr double kTargetAspect = ThumbnailStripLayout::kImageAspect;
     // Thumbnails are made in a square box whose side is this many target
     // row heights, which fits the usual proportions up to 16:9, rounded up to
     // a step so that small size changes keep the same box.
