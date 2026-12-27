@@ -224,6 +224,15 @@ private slots:
                                    ThumbnailStripLayout::kPanelAllowance);
     // 280 without the border line of 1 px, the lane in the middle.
     QCOMPARE(left.laneOffset, (280 - 1 - 256) / 2);
+
+    // At minimum preview size, vertical panels reserve 5 px side margins plus
+    // the group gap around the 4 fixed buttons: 4 * 30 + 2 * 5 + 4 + 1 = 135.
+    const ThumbnailStripLayout rightMin = thumbnailStripLayoutFor(
+        {.previewsSize = ThumbnailStripLayout::kMasonryMinButtonsSize,
+         .position = Enums::PanelPosition::Right,
+         .masonry = true});
+    QCOMPARE(rightMin.panelExtent, 135);
+    QCOMPARE(rightMin.laneOffset, (135 - 1 - rightMin.laneExtent) / 2);
   }
 
   void uniformStripIsNotAffectedByTheMasonryFields() {
@@ -1196,15 +1205,31 @@ private slots:
     UiSettingsSnapshot settings = panelSettings(false, Enums::PanelPosition::Top);
     settings.panel.fullscreenOnly = true;
     ThumbnailPanelController panel(model, settings);
+    QSignalSpy minimizeSpy(&panel, &ThumbnailPanelController::minimizeRequested);
+    QSignalSpy restoreSpy(&panel, &ThumbnailPanelController::restoreWindowedRequested);
     QSignalSpy closeSpy(&panel, &ThumbnailPanelController::closeWindowRequested);
     panel.setWindowSize(kLargeWindow);
     panel.pointerMoved({10, 2}, Qt::NoButton);
     QVERIFY(!panel.isShown());
     QVERIFY(!panel.isExitButtonVisible());
+    panel.requestMinimize();
+    panel.requestRestoreWindowed();
     panel.requestWindowClose();
+    QCOMPARE(minimizeSpy.count(), 0);
+    QCOMPARE(restoreSpy.count(), 0);
     QCOMPARE(closeSpy.count(), 0);
     panel.setFullscreen(true);
     QVERIFY(panel.isExitButtonVisible());
+    panel.pointerMoved({10, 2}, Qt::NoButton);
+    QVERIFY(panel.isShown());
+    // Restoring from fullscreen emits restoreWindowedRequested.
+    panel.requestRestoreWindowed();
+    QCOMPARE(restoreSpy.count(), 1);
+    // Minimizing from fullscreen hides an unpinned floating panel at once and emits minimizeRequested.
+    panel.requestMinimize();
+    QCOMPARE(minimizeSpy.count(), 1);
+    QVERIFY(!panel.isShown());
+    QVERIFY(!panel.isAnimated());
     panel.pointerMoved({10, 2}, Qt::NoButton);
     QVERIFY(panel.isShown());
     // Closing from fullscreen hides an unpinned floating panel at once and emits closeWindowRequested.

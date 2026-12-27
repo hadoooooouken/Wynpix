@@ -55,8 +55,12 @@ Item {
     readonly property int buttonSize: stripLayout.buttonSize
     readonly property int buttonSpacing: stripLayout.buttonSpacing
     // Gap between the buttons and the panel edges, half of it on each side
-    // across the button group.
+    // across the button group. On a vertical panel the top button groups use
+    // verticalButtonEdgeMargin (5 px, matching StyleConstants.topBarRightMargin)
+    // symmetrically so icons line up with windowControls, ControlsOverlay and
+    // FolderView in both windowed and fullscreen modes.
     readonly property int buttonInset: buttonSpacing / 2
+    readonly property int verticalButtonEdgeMargin: stripLayout.verticalButtonEdgeMargin
     // Held page buttons repeat only after a deliberate hold, and slowly
     // enough for each page scroll to finish and be seen.
     readonly property int pageRepeatDelay: 500
@@ -64,6 +68,13 @@ Item {
     // Buttons along the secondary bar: preview size +/- and page buttons.
     readonly property int pageButtonCount: stripLayout.pageButtonCount
     readonly property int previewSizeButtonCount: 2
+    // Fullscreen window controls row (right panel only; Top keeps its inline
+    // close button for now), matching FolderView and ControlsOverlay metrics.
+    readonly property bool rightWindowControlsVisible: controller.exitButtonVisible && atRight
+    readonly property int windowControlButtonSize: Theme.metrics.topPanelHeight
+                                                   - 2 * StyleConstants.toolButtonVerticalInset
+    // Snaps centered Subtract16 onto a pixel row without half-pixel blurring.
+    readonly property real minimizeGlyphOffset: 0.5
 
     x: atRight ? parent.width - width : 0
     y: atBottom ? parent.height - height : 0
@@ -233,29 +244,90 @@ Item {
                 }
             }
 
+            // Fullscreen window controls row for the right panel, sitting on
+            // the panel's own surface so the 4 toolbar buttons below keep full
+            // width without overlapping at minimum masonry size.
+            Row {
+                id: windowControls
+
+                objectName: "panelWindowControls"
+                anchors.top: parent.top
+                anchors.right: parent.right
+                height: panel.rightWindowControlsVisible ? Theme.metrics.topPanelHeight : 0
+                visible: panel.rightWindowControlsVisible
+                spacing: 0
+
+                OverlayHeaderButton {
+                    objectName: "panelMinimizeButton"
+                    width: panel.windowControlButtonSize
+                    height: parent.height
+                    size: panel.windowControlButtonSize
+                    surfaceInset: 0
+                    topInset: StyleConstants.toolButtonVerticalInset
+                    bottomInset: StyleConstants.toolButtonVerticalInset
+                    glyph: FluentIcons.Subtract16
+                    glyphSize: Theme.compactIconSize
+                    glyphVerticalOffset: panel.minimizeGlyphOffset
+                    Accessible.name: qsTr("Minimize")
+                    onClicked: panel.controller.requestMinimize()
+                }
+                OverlayHeaderButton {
+                    objectName: "panelRestoreButton"
+                    width: panel.windowControlButtonSize
+                    height: parent.height
+                    size: panel.windowControlButtonSize
+                    surfaceInset: 0
+                    topInset: StyleConstants.toolButtonVerticalInset
+                    bottomInset: StyleConstants.toolButtonVerticalInset
+                    glyph: FluentIcons.SquareMultiple16
+                    glyphSize: Theme.compactIconSize
+                    Accessible.name: qsTr("Restore")
+                    onClicked: panel.controller.requestRestoreWindowed()
+                }
+                OverlayHeaderButton {
+                    objectName: "panelCloseButton"
+                    width: panel.windowControlButtonSize + StyleConstants.topBarRightMargin
+                    height: parent.height
+                    size: panel.windowControlButtonSize
+                    surfaceInset: 0
+                    topInset: StyleConstants.toolButtonVerticalInset
+                    bottomInset: StyleConstants.toolButtonVerticalInset
+                    rightInset: StyleConstants.topBarRightMargin
+                    glyph: FluentIcons.Dismiss16
+                    glyphSize: Theme.compactIconSize
+                    Accessible.name: qsTr("Close")
+                    onClicked: panel.controller.requestWindowClose()
+                }
+            }
+
             Item {
                 id: buttons
+
+                readonly property int sideMargin: panel.horizontal ? panel.buttonInset
+                                                                   : panel.verticalButtonEdgeMargin
 
                 width: panel.horizontal ? panel.buttonSize + panel.buttonSpacing : parent.width
                 height: panel.horizontal ? parent.height : panel.buttonSize + panel.buttonSpacing
                 anchors.right: parent.right
-                anchors.top: parent.top
+                anchors.top: panel.rightWindowControlsVisible ? windowControls.bottom : parent.top
 
-                // Near the strip end: close, pin, strip mode; the folder view
-                // and settings buttons at the far end.
+                // Near the strip end: close (top panel only; right panel uses
+                // windowControls above), pin, strip mode; the folder view and
+                // settings buttons at the far end.
                 Grid {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
                     layoutDirection: panel.horizontal ? Qt.LeftToRight : Qt.RightToLeft
                     columns: panel.horizontal ? 1 : 3
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: panel.buttonInset
+                    anchors.topMargin: panel.buttonInset
+                    anchors.rightMargin: buttons.sideMargin
 
                     PanelButton {
                         size: panel.buttonSize
                         glyph: FluentIcons.Dismiss16
                         glyphSize: Theme.compactIconSize
-                        visible: panel.controller.exitButtonVisible
+                        visible: panel.controller.exitButtonVisible && !panel.rightWindowControlsVisible
                         Accessible.name: qsTr("Close")
                         onClicked: panel.controller.requestWindowClose()
                     }
@@ -279,7 +351,7 @@ Item {
                     flow: panel.horizontal ? Grid.TopToBottom : Grid.LeftToRight
                     layoutDirection: panel.horizontal ? Qt.LeftToRight : Qt.RightToLeft
                     columns: panel.horizontal ? 1 : 2
-                    x: panel.horizontal ? parent.width - width - panel.buttonInset : panel.buttonInset
+                    x: panel.horizontal ? parent.width - width - panel.buttonInset : buttons.sideMargin
                     y: panel.horizontal ? parent.height - height - panel.buttonInset : panel.buttonInset
 
                     PanelButton {

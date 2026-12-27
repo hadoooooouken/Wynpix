@@ -29,11 +29,14 @@ void applyMasonryGeometry(ThumbnailStripLayout &layout, Enums::PanelPosition pos
     // chevrons at larger preview sizes).
     static_assert(Layout::kMasonryFullButtonsSize > Layout::kMasonryMinButtonsSize,
                   "kMasonryFullButtonsSize must exceed kMasonryMinButtonsSize");
+    const int buttonAllowanceMargin =
+        layout.horizontal ? Layout::kButtonSpacing
+                          : 2 * Layout::kVerticalButtonEdgeMargin + Layout::kButtonSpacing;
     const int fixedExtent =
-        Layout::kFixedButtonCount * Layout::kButtonSize + Layout::kButtonSpacing + edge;
+        Layout::kFixedButtonCount * Layout::kButtonSize + buttonAllowanceMargin + edge;
     const int fullExtent =
         (Layout::kFixedButtonCount + Layout::kPageButtonCount) * Layout::kButtonSize +
-        Layout::kButtonSpacing + edge;
+        buttonAllowanceMargin + edge;
     const qreal t = std::clamp<qreal>(
         static_cast<qreal>(layout.thumbnailSize - Layout::kMasonryMinButtonsSize) /
             (Layout::kMasonryFullButtonsSize - Layout::kMasonryMinButtonsSize),

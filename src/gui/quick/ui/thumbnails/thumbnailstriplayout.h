@@ -58,6 +58,7 @@ struct ThumbnailStripLayout {
     Q_PROPERTY(int buttonSpacing READ buttonSpacing CONSTANT FINAL)
     Q_PROPERTY(int borderWidth READ borderWidth CONSTANT FINAL)
     Q_PROPERTY(int pageButtonCount READ pageButtonCount CONSTANT FINAL)
+    Q_PROPERTY(int verticalButtonEdgeMargin READ verticalButtonEdgeMargin CONSTANT FINAL)
 
 public:
     // Floor for direct layout inputs (e.g. test fixtures); user-facing settings
@@ -96,6 +97,10 @@ public:
     static constexpr int kButtonSize = 30;
     static constexpr int kButtonSpacing = 4;
     static constexpr int kBorderWidth = 1;
+    // Side margin of the top button groups on a vertical panel; matches
+    // StyleConstants.topBarRightMargin so the right-side toolbar buttons align
+    // with ControlsOverlay, FolderView, and the panel's window controls row.
+    static constexpr int kVerticalButtonEdgeMargin = 5;
     static constexpr int kFixedButtonCount = 4;
     static constexpr int kPageButtonCount = 2;
     // Preview sizes where the masonry panel button allowance scales between
@@ -144,6 +149,7 @@ public:
     [[nodiscard]] int buttonSpacing() const { return kButtonSpacing; }
     [[nodiscard]] int borderWidth() const { return kBorderWidth; }
     [[nodiscard]] int pageButtonCount() const { return kPageButtonCount; }
+    [[nodiscard]] int verticalButtonEdgeMargin() const { return kVerticalButtonEdgeMargin; }
 
     // The box, in device pixels, thumbnails are made for: the image area
     // times the device pixel ratio. A thumbnail of this size is drawn into

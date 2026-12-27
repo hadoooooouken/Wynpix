@@ -44,6 +44,20 @@ Item {
         when: windowShown
 
         SignalSpy {
+            id: panelMinimizeSpy
+
+            target: panel.controller
+            signalName: "minimizeRequested"
+        }
+
+        SignalSpy {
+            id: panelRestoreSpy
+
+            target: panel.controller
+            signalName: "restoreWindowedRequested"
+        }
+
+        SignalSpy {
             id: panelCloseSpy
 
             target: panel.controller
@@ -918,15 +932,41 @@ Item {
         }
 
         function test_fullscreenCloseButtonRequestsWindowClose(data) {
-            pinnedAt(data.position);
+            pinnedAt(data.position, previewSizeMin);
             list();
             Fixture.setFullscreen(true);
             verify(panel.controller.exitButtonVisible);
-            const closeBtn = findButtonByGlyph(panel, FluentIcons.Dismiss16);
+            const windowControls = findNamed(panel, "panelWindowControls");
+            verify(windowControls !== null);
+            const closeBtn = data.position === SettingsEnums.PanelPosition.Right
+                ? findNamed(panel, "panelCloseButton")
+                : findButtonByGlyph(panel, FluentIcons.Dismiss16);
             verify(closeBtn !== null, "fullscreen close button is missing");
             compare(closeBtn.Accessible.name, qsTr("Close"));
-            // Let Grid lay out the newly visible close button before clicking it.
-            waitForRendering(panel);
+            if (data.position === SettingsEnums.PanelPosition.Right) {
+                verify(windowControls.visible);
+                const minimizeBtn = findNamed(panel, "panelMinimizeButton");
+                const restoreBtn = findNamed(panel, "panelRestoreButton");
+                verify(minimizeBtn !== null && restoreBtn !== null);
+                compare(minimizeBtn.Accessible.name, qsTr("Minimize"));
+                compare(restoreBtn.Accessible.name, qsTr("Restore"));
+                compare(findButtonsByGlyph(panel, FluentIcons.Dismiss16).length, 0);
+                // Let Row lay out the newly visible window controls row.
+                waitForRendering(panel);
+
+                Fixture.clearInputLog();
+                panelMinimizeSpy.clear();
+                panelRestoreSpy.clear();
+                mouseClick(minimizeBtn);
+                compare(panelMinimizeSpy.count, 1);
+                mouseClick(restoreBtn);
+                compare(panelRestoreSpy.count, 1);
+                compare(Fixture.lastInvoked, "");
+            } else {
+                verify(!windowControls.visible);
+                // Let Grid lay out the newly visible close button before clicking it.
+                waitForRendering(panel);
+            }
 
             Fixture.clearInputLog();
             panelCloseSpy.clear();
@@ -938,6 +978,59 @@ Item {
             compare(panelCloseSpy.count, 1);
             verify(!closeBtn.down);
             compare(Fixture.lastInvoked, "");
+        }
+
+        function test_rightFullscreenMasonryMinSizeToolbarButtonsDoNotOverlap() {
+            pinnedAt(SettingsEnums.PanelPosition.Right, previewSizeMin);
+            list();
+            Fixture.setPanelMasonry(true);
+            Fixture.setFullscreen(true);
+            verify(panel.stripLayout.masonry);
+            compare(panel.controller.previewSize, previewSizeMin);
+            verify(panel.controller.exitButtonVisible);
+            const windowControls = findNamed(panel, "panelWindowControls");
+            verify(windowControls !== null && windowControls.visible);
+            waitForRendering(panel);
+
+            const wcPos = windowControls.mapToItem(panel, 0, 0);
+            verify(wcPos.x >= 0 && wcPos.x + windowControls.width <= panel.width);
+            verify(wcPos.y >= 0 && wcPos.y + windowControls.height <= panel.height);
+            const wcBottom = wcPos.y + windowControls.height;
+            const settings = findButtonByGlyph(panel, FluentIcons.Settings20);
+            const folderView = findButtonByGlyph(panel, FluentIcons.Grid20);
+            const masonry = findButtonByGlyph(panel, FluentIcons.Masonry20);
+            const pin = findButtonByGlyph(panel, FluentIcons.Pin20);
+            const toolbarButtons = [settings, folderView, masonry, pin];
+            const rects = [];
+            for (const button of toolbarButtons) {
+                verify(button !== null && button.visible);
+                const pos = button.mapToItem(panel, 0, 0);
+                verify(pos.x >= 0 && pos.x + button.width <= panel.width);
+                verify(pos.y >= wcBottom);
+                rects.push(Qt.rect(pos.x, pos.y, button.width, button.height));
+            }
+            for (let i = 0; i < rects.length; ++i) {
+                for (let j = i + 1; j < rects.length; ++j)
+                    verify(!rectsOverlap(rects[i], rects[j]),
+                           "toolbar buttons overlap at minimum masonry size: "
+                           + rects[i] + " vs " + rects[j]);
+            }
+            // Right-side toolbar buttons align horizontally with windowControls
+            // (5 px right margin) and keep symmetric 5 px left margin plus gap.
+            const closeBtn = findNamed(panel, "panelCloseButton");
+            const restoreBtn = findNamed(panel, "panelRestoreButton");
+            verify(closeBtn !== null && restoreBtn !== null);
+            const closeRight = closeBtn.mapToItem(panel, 0, 0).x + closeBtn.width - closeBtn.rightInset;
+            const restoreRight = restoreBtn.mapToItem(panel, 0, 0).x + restoreBtn.width;
+            const settingsRect = rects[0];
+            const folderRect = rects[1];
+            const masonryRect = rects[2];
+            const pinRect = rects[3];
+            compare(pinRect.x + pinRect.width, closeRight);
+            compare(masonryRect.x + masonryRect.width, restoreRight);
+            compare(panel.width - (pinRect.x + pinRect.width), panel.verticalButtonEdgeMargin);
+            compare(settingsRect.x, panel.stripLayout.borderWidth + panel.verticalButtonEdgeMargin);
+            verify(masonryRect.x - (folderRect.x + folderRect.width) >= panel.buttonSpacing);
         }
     }
 }

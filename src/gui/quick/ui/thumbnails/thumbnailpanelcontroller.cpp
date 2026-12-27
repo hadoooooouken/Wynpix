@@ -250,6 +250,19 @@ void ThumbnailPanelController::setAnimationRunning(bool running) {
     mModel.setLoadingBlocked(running);
 }
 
+void ThumbnailPanelController::requestMinimize() {
+    if (!mFullscreen)
+        return;
+    hideNow();
+    emit minimizeRequested();
+}
+
+void ThumbnailPanelController::requestRestoreWindowed() {
+    if (!mFullscreen)
+        return;
+    emit restoreWindowedRequested();
+}
+
 void ThumbnailPanelController::requestWindowClose() {
     if (!mFullscreen)
         return;

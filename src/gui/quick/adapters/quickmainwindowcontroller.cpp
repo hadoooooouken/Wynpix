@@ -180,6 +180,10 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { windowState.showWindowed(); });
     connect(overlays.fullscreenChrome(), &FullscreenChromeController::closeWindowRequested, this,
             &QuickMainWindowController::onCloseRequested);
+    connect(&thumbnailPanel, &ThumbnailPanelController::minimizeRequested, this,
+            [this]() { windowState.showMinimized(); });
+    connect(&thumbnailPanel, &ThumbnailPanelController::restoreWindowedRequested, this,
+            [this]() { windowState.showWindowed(); });
     connect(&thumbnailPanel, &ThumbnailPanelController::closeWindowRequested, this,
             &QuickMainWindowController::onCloseRequested);
     connect(&folderView, &FolderViewController::minimizeRequested, this,

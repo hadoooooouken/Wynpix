@@ -29,7 +29,9 @@
 //   after the pointer left the window or the window was deactivated. A
 //   press in the area (a drag of the image) keeps it hidden until the
 //   pointer leaves the area. Entering the folder view hides it at once;
-// - the exit button is shown in fullscreen for a panel at the top or right;
+// - the exit button is shown in fullscreen for a panel at the top or right
+//   (on the right panel, QML expands it into the fullscreen minimize, restore
+//   and close controls row);
 // - the pin button publishes the new pinned state to store; the strip mode
 //   button does the same for the masonry mode, in which the thumbnails keep
 //   the proportions of their images (StripMasonryController) and show no
@@ -140,6 +142,8 @@ public:
     Q_INVOKABLE void decreasePreviewSize();
     // The show or hide slide runs.
     Q_INVOKABLE void setAnimationRunning(bool running);
+    Q_INVOKABLE void requestMinimize();
+    Q_INVOKABLE void requestRestoreWindowed();
     Q_INVOKABLE void requestWindowClose();
     // Black or white, whichever reads on background (unselected labels).
     Q_INVOKABLE QColor labelTextColor(const QColor &background) const;
@@ -162,6 +166,8 @@ signals:
     void masonryRequested(bool enabled);
     // The preview size buttons changed the preview size; to be stored.
     void previewSizeRequested(int size);
+    void minimizeRequested();
+    void restoreWindowedRequested();
     void closeWindowRequested();
 
 private:
