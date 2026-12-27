@@ -24,6 +24,7 @@ struct ThumbnailEntry {
     ThumbnailHandle handle;
     QString name;
     QString info;
+    QString videoDurationText;
     // The crop the thumbnailer made it for; std::nullopt serves either crop
     // (a folder icon).
     std::optional<bool> cropped;
@@ -151,6 +152,7 @@ public:
         InfoRole,
         DirectoryRole,
         VideoRole,
+        VideoDurationTextRole,
         ThumbnailRole,
         LoadedRole,
         PendingRole,

@@ -8,9 +8,16 @@
 #endif
 #include <windows.h>
 #include <shobjidl.h>
+#include <propkey.h>
 #include <wrl/client.h>
 
 namespace {
+
+constexpr ULONGLONG kDuration100NsPerMs = 10'000;
+constexpr qint64 kMsPerSecond = 1'000;
+constexpr qint64 kSecondsPerMinute = 60;
+constexpr qint64 kSecondsPerHour = 3'600;
+constexpr int kTwoDigitWidth = 2;
 
 class ScopedComApartment final {
 public:
@@ -78,7 +85,26 @@ int bucketForLongSide(int longSidePx) noexcept {
     return kLargeBucketPx;
 }
 
-QImage extract(const QString &filePath, int bucketSizePx) {
+QString formatDuration(qint64 durationMs) {
+    if (durationMs <= 0)
+        return {};
+    const qint64 totalSeconds = durationMs / kMsPerSecond;
+    if (totalSeconds <= 0)
+        return {};
+    const qint64 hours = totalSeconds / kSecondsPerHour;
+    const qint64 minutes = (totalSeconds % kSecondsPerHour) / kSecondsPerMinute;
+    const qint64 seconds = totalSeconds % kSecondsPerMinute;
+    const QString secStr =
+        QString::number(seconds).rightJustified(kTwoDigitWidth, QLatin1Char('0'));
+    if (hours > 0) {
+        const QString minStr =
+            QString::number(minutes).rightJustified(kTwoDigitWidth, QLatin1Char('0'));
+        return QString::number(hours) + QLatin1Char(':') + minStr + QLatin1Char(':') + secStr;
+    }
+    return QString::number(minutes) + QLatin1Char(':') + secStr;
+}
+
+ExtractionResult extract(const QString &filePath, int bucketSizePx) {
     if (filePath.isEmpty())
         return {};
 
@@ -89,9 +115,14 @@ QImage extract(const QString &filePath, int bucketSizePx) {
     const QString nativePath = QDir::toNativeSeparators(filePath);
     const std::wstring widePath = nativePath.toStdWString();
 
-    Microsoft::WRL::ComPtr<IShellItemImageFactory> factory;
+    Microsoft::WRL::ComPtr<IShellItem2> item;
     HRESULT hr = SHCreateItemFromParsingName(
-        widePath.c_str(), nullptr, IID_PPV_ARGS(&factory));
+        widePath.c_str(), nullptr, IID_PPV_ARGS(&item));
+    if (FAILED(hr) || !item)
+        return {};
+
+    Microsoft::WRL::ComPtr<IShellItemImageFactory> factory;
+    hr = item.As(&factory);
     if (FAILED(hr) || !factory)
         return {};
 
@@ -111,7 +142,19 @@ QImage extract(const QString &filePath, int bucketSizePx) {
     if (image.isNull())
         return {};
 
-    return normalizeVideoFrameFormat(std::move(image));
+    std::optional<qint64> durationMs;
+    ULONGLONG duration100ns = 0;
+    if (SUCCEEDED(item->GetUInt64(PKEY_Media_Duration, &duration100ns)) &&
+        duration100ns > 0) {
+        const qint64 ms = static_cast<qint64>(duration100ns / kDuration100NsPerMs);
+        if (ms > 0)
+            durationMs = ms;
+    }
+
+    return ExtractionResult{
+        .image = normalizeVideoFrameFormat(std::move(image)),
+        .durationMs = durationMs,
+    };
 }
 
 } // namespace WinVideoThumbnail

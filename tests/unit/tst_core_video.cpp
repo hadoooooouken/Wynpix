@@ -413,6 +413,7 @@ private slots:
     QVERIFY(parsed256.has_value());
     QCOMPARE(parsed256->bucket, 256);
     QCOMPARE(parsed256->capped, false);
+    QVERIFY(!parsed256->durationMs.has_value());
 
     const QString label512Capped =
         ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kMediumBucketPx, true);
@@ -421,6 +422,35 @@ private slots:
     QVERIFY(parsed512Capped.has_value());
     QCOMPARE(parsed512Capped->bucket, 512);
     QCOMPARE(parsed512Capped->capped, true);
+    QVERIFY(!parsed512Capped->durationMs.has_value());
+
+    const QString label256WithDuration =
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kSmallBucketPx, false, 65000);
+    QCOMPARE(label256WithDuration, u"[v:256;d:65000]"_s);
+    const auto parsed256WithDuration =
+        ThumbnailerRunnable::parseVideoCacheLabel(label256WithDuration);
+    QVERIFY(parsed256WithDuration.has_value());
+    QCOMPARE(parsed256WithDuration->bucket, 256);
+    QCOMPARE(parsed256WithDuration->capped, false);
+    QCOMPARE(parsed256WithDuration->durationMs, std::optional<qint64>(65000));
+
+    const QString label512CappedWithDuration =
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kMediumBucketPx, true, 3661000);
+    QCOMPARE(label512CappedWithDuration, u"[v:512c;d:3661000]"_s);
+    const auto parsed512CappedWithDuration =
+        ThumbnailerRunnable::parseVideoCacheLabel(label512CappedWithDuration);
+    QVERIFY(parsed512CappedWithDuration.has_value());
+    QCOMPARE(parsed512CappedWithDuration->bucket, 512);
+    QCOMPARE(parsed512CappedWithDuration->capped, true);
+    QCOMPARE(parsed512CappedWithDuration->durationMs, std::optional<qint64>(3661000));
+
+    // Non-positive durations are omitted from cache labels.
+    QCOMPARE(
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kSmallBucketPx, false, 0),
+        u"[v:256]"_s);
+    QCOMPARE(
+        ThumbnailerRunnable::formatVideoCacheLabel(WinVideoThumbnail::kSmallBucketPx, false, -5),
+        u"[v:256]"_s);
 
     // Invalid inputs are rejected.
     QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u""_s).has_value());
@@ -430,6 +460,20 @@ private slots:
     QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:-10]"_s).has_value());
     QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:abc]"_s).has_value());
     QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"v:256]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:256;d:]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:256;d:0]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:256;d:-5]"_s).has_value());
+    QVERIFY(!ThumbnailerRunnable::parseVideoCacheLabel(u"[v:256;d:abc]"_s).has_value());
+
+    // Duration formatting truncates to whole seconds before splitting into H/M/S.
+    QCOMPARE(WinVideoThumbnail::formatDuration(-1000), QString());
+    QCOMPARE(WinVideoThumbnail::formatDuration(0), QString());
+    QCOMPARE(WinVideoThumbnail::formatDuration(999), QString());
+    QCOMPARE(WinVideoThumbnail::formatDuration(1000), u"0:01"_s);
+    QCOMPARE(WinVideoThumbnail::formatDuration(59999), u"0:59"_s);
+    QCOMPARE(WinVideoThumbnail::formatDuration(60000), u"1:00"_s);
+    QCOMPARE(WinVideoThumbnail::formatDuration(245000), u"4:05"_s);
+    QCOMPARE(WinVideoThumbnail::formatDuration(3912000), u"1:05:12"_s);
 
     // Sufficiency rules.
     QVERIFY(ThumbnailerRunnable::isVideoCacheSufficient({256, false}, 256));

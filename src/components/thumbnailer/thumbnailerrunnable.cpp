@@ -23,6 +23,8 @@
 namespace {
 constexpr QLatin1StringView kVideoCacheLabelPrefix("[v:");
 constexpr QChar kVideoCacheLabelCappedFlag(u'c');
+constexpr QChar kVideoCacheLabelSeparator(u';');
+constexpr QLatin1StringView kVideoCacheLabelDurationPrefix("d:");
 constexpr QChar kVideoCacheLabelSuffix(u']');
 
 // Memory the thumbnail pool's full-size decodes hold at once. Readers that
@@ -165,10 +167,16 @@ int ThumbnailerRunnable::effectiveVideoBucket(int desiredBucket,
   return qMax(desiredBucket, actualBucket);
 }
 
-QString ThumbnailerRunnable::formatVideoCacheLabel(int bucket, bool capped) {
+QString ThumbnailerRunnable::formatVideoCacheLabel(
+    int bucket, bool capped, std::optional<qint64> durationMs) {
   QString label = QStringLiteral("[v:") + QString::number(bucket);
   if (capped)
     label.append(kVideoCacheLabelCappedFlag);
+  if (durationMs.has_value() && *durationMs > 0) {
+    label.append(kVideoCacheLabelSeparator);
+    label.append(kVideoCacheLabelDurationPrefix);
+    label.append(QString::number(*durationMs));
+  }
   label.append(kVideoCacheLabelSuffix);
   return label;
 }
@@ -179,21 +187,50 @@ ThumbnailerRunnable::parseVideoCacheLabel(QStringView label) {
       !label.endsWith(kVideoCacheLabelSuffix)) {
     return std::nullopt;
   }
-  QStringView inner =
+  const QStringView inner =
       label.mid(kVideoCacheLabelPrefix.size(),
                 label.size() - kVideoCacheLabelPrefix.size() - 1);
   if (inner.isEmpty())
     return std::nullopt;
+
+  const qsizetype sepIndex = inner.indexOf(kVideoCacheLabelSeparator);
+  QStringView bucketPart = (sepIndex >= 0) ? inner.left(sepIndex) : inner;
+  if (bucketPart.isEmpty())
+    return std::nullopt;
+
   bool capped = false;
-  if (inner.endsWith(kVideoCacheLabelCappedFlag)) {
+  if (bucketPart.endsWith(kVideoCacheLabelCappedFlag)) {
     capped = true;
-    inner.chop(1);
+    bucketPart.chop(1);
   }
   bool ok = false;
-  const int bucket = inner.toInt(&ok);
+  const int bucket = bucketPart.toInt(&ok);
   if (!ok || bucket <= 0)
     return std::nullopt;
-  return VideoCacheMeta{.bucket = bucket, .capped = capped};
+
+  std::optional<qint64> durationMs;
+  if (sepIndex >= 0) {
+    QStringView rest = inner.mid(sepIndex + 1);
+    while (!rest.isEmpty()) {
+      const qsizetype nextSep = rest.indexOf(kVideoCacheLabelSeparator);
+      const QStringView token = (nextSep >= 0) ? rest.left(nextSep) : rest;
+      if (token.startsWith(kVideoCacheLabelDurationPrefix)) {
+        const QStringView valueView =
+            token.mid(kVideoCacheLabelDurationPrefix.size());
+        bool durationOk = false;
+        const qint64 parsedDuration = valueView.toLongLong(&durationOk);
+        if (!durationOk || parsedDuration <= 0)
+          return std::nullopt;
+        durationMs = parsedDuration;
+      }
+      if (nextSep < 0)
+        break;
+      rest = rest.mid(nextSep + 1);
+    }
+  }
+
+  return VideoCacheMeta{
+      .bucket = bucket, .capped = capped, .durationMs = durationMs};
 }
 
 bool ThumbnailerRunnable::isVideoCacheSufficient(const VideoCacheMeta &meta,
@@ -252,6 +289,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   if (request.decodeContext.isCancellationRequested())
     return {};
 
+  std::optional<qint64> videoDurationMs;
   if (isVideo) {
     const int requestedLongSide = qMax(targetSize.width(), targetSize.height());
     const int effectiveLongSide =
@@ -266,6 +304,13 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
       if (!meta || !isVideoCacheSufficient(*meta, desiredBucket)) {
         image.reset();
         accessTouch.reset();
+      } else {
+        videoDurationMs = meta->durationMs;
+      }
+    } else if (image && request.cacheOnly) {
+      if (const std::optional<VideoCacheMeta> meta =
+              parseVideoCacheLabel(image->text(QStringLiteral("label")))) {
+        videoDurationMs = meta->durationMs;
       }
     }
 
@@ -276,27 +321,32 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     }
 
     if (!image) {
-      QImage extracted = WinVideoThumbnail::extract(path, desiredBucket);
+      WinVideoThumbnail::ExtractionResult extracted =
+          WinVideoThumbnail::extract(path, desiredBucket);
       if (request.decodeContext.isCancellationRequested())
         return {};
-      if (extracted.isNull()) {
+      if (extracted.image.isNull()) {
         ThumbnailTaskResult missing;
         missing.videoThumbnailMissing = true;
         return missing;
       }
 
+      videoDurationMs = extracted.durationMs;
       const int extractedLongSide =
-          qMax(extracted.width(), extracted.height());
+          qMax(extracted.image.width(), extracted.image.height());
       const int effectiveBucket =
           effectiveVideoBucket(desiredBucket, extractedLongSide);
       const bool capped = extractedLongSide < desiredBucket;
-      const QString metaLabel = formatVideoCacheLabel(effectiveBucket, capped);
+      const QString metaLabel =
+          formatVideoCacheLabel(effectiveBucket, capped, videoDurationMs);
       // Leave originalWidth/originalHeight at 0 so bucket dimensions never
       // masquerade as the video's native resolution or block future upgrades.
-      extracted.setText(QStringLiteral("originalWidth"), QStringLiteral("0"));
-      extracted.setText(QStringLiteral("originalHeight"), QStringLiteral("0"));
-      extracted.setText(QStringLiteral("label"), metaLabel);
-      image = std::make_unique<QImage>(std::move(extracted));
+      extracted.image.setText(QStringLiteral("originalWidth"),
+                              QStringLiteral("0"));
+      extracted.image.setText(QStringLiteral("originalHeight"),
+                              QStringLiteral("0"));
+      extracted.image.setText(QStringLiteral("label"), metaLabel);
+      image = std::make_unique<QImage>(std::move(extracted.image));
 
       if (activeCache && sourceStamp &&
           !request.decodeContext.isCancellationRequested()) {
@@ -531,9 +581,14 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     label = image->text(QStringLiteral("originalWidth")) + QLatin1Char('x') + image->text(QStringLiteral("originalHeight")) +
             image->text(QStringLiteral("label"));
   }
+  auto thumbnail = std::make_shared<Thumbnail>(
+      fileName, label, targetSize, colorManaged, unscaledVideoFrameSize);
+  if (isVideo && videoDurationMs.has_value()) {
+    thumbnail->setVideoDurationText(
+        WinVideoThumbnail::formatDuration(*videoDurationMs));
+  }
   return {
-      std::make_shared<Thumbnail>(fileName, label, targetSize, colorManaged,
-                                  unscaledVideoFrameSize),
+      std::move(thumbnail),
       std::move(cacheCandidate),
       std::move(accessTouch),
       false,

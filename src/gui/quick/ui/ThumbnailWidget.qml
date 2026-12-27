@@ -20,6 +20,7 @@ Item {
     required property string name
     required property string info
     required property bool isVideo
+    required property string videoDurationText
     required property thumbnailHandle thumbnail
     required property bool loaded
     required property bool unavailable
@@ -48,7 +49,10 @@ Item {
     readonly property int statusIconSize: 72
     readonly property int videoPlaceholderIconSize: 40
     readonly property int videoBadgePadding: 4
+    readonly property int videoDurationPaddingX: 5
+    readonly property int videoDurationPaddingY: 2
     readonly property int videoBadgeMargin: 6
+    readonly property real videoDurationMaxWidthRatio: 0.75
     readonly property real videoBadgeBackdropOpacity: 0.62
     readonly property real videoPlaceholderOpacity: 0.14
     readonly property real dropHoverFillOpacity: 0.1
@@ -57,6 +61,7 @@ Item {
     readonly property real statusIconOpacity: 1.0
 
     readonly property bool hasImage: loaded && thumbnail.valid
+    readonly property bool hasVideoDuration: videoDurationText.length > 0
     readonly property bool videoPlaceholderVisible: isVideo && !hasImage && (unavailable || loaded)
     readonly property bool videoBadgeVisible: isVideo && hasImage
     // A cell without padding (a masonry tile) shows the selection over its
@@ -167,19 +172,48 @@ Item {
         id: videoBadge
 
         readonly property rect frame: thumbnailImage.paintedRect
+        readonly property real durationBadgeWidth:
+            Math.ceil(videoBadgeDurationText.implicitWidth + 2 * cell.videoDurationPaddingX)
+        readonly property real durationBadgeHeight:
+            Math.ceil(videoBadgeDurationText.implicitHeight + 2 * cell.videoDurationPaddingY)
+        readonly property real maxDurationBadgeWidth:
+            Math.max(0, frame.width - 2 * cell.videoBadgeMargin)
+        readonly property real maxDurationBadgeHeight:
+            Math.max(0, frame.height - 2 * cell.videoBadgeMargin)
+        readonly property bool showDuration:
+            cell.hasVideoDuration && frame.width > 0 && frame.height > 0
+            && durationBadgeWidth <= maxDurationBadgeWidth
+            && durationBadgeWidth <= frame.width * cell.videoDurationMaxWidthRatio
+            && durationBadgeHeight <= maxDurationBadgeHeight
 
         visible: cell.videoBadgeVisible && frame.width > 0 && frame.height > 0
-        width: videoBadgeIcon.width + 2 * cell.videoBadgePadding
-        height: videoBadgeIcon.height + 2 * cell.videoBadgePadding
+        width: showDuration ? durationBadgeWidth
+                            : (videoBadgeIcon.width + 2 * cell.videoBadgePadding)
+        height: showDuration ? durationBadgeHeight
+                             : (videoBadgeIcon.height + 2 * cell.videoBadgePadding)
         x: thumbnailImage.x + frame.x + Math.max(0, frame.width - width - cell.videoBadgeMargin)
         y: thumbnailImage.y + frame.y + Math.max(0, frame.height - height - cell.videoBadgeMargin)
         radius: StyleConstants.itemRadius
         color: Color.transparent("black", cell.videoBadgeBackdropOpacity)
 
+        Text {
+            id: videoBadgeDurationText
+
+            anchors.centerIn: parent
+            visible: videoBadge.showDuration
+            text: cell.videoDurationText
+            font.family: Theme.fonts.caption.family
+            font.pointSize: Theme.fonts.caption.pointSize
+            font.weight: Theme.fonts.caption.weight
+            font.features: ({ "tnum": 1 })
+            color: "white"
+        }
+
         IconGlyph {
             id: videoBadgeIcon
 
             anchors.centerIn: parent
+            visible: !videoBadge.showDuration
             icon: FluentIcons.Video20
             size: Theme.standardIconSize
             color: "white"

@@ -72,6 +72,14 @@ void Thumbnail::setCropped(bool cropped) {
     mCropped = cropped;
 }
 
+QString Thumbnail::videoDurationText() const {
+    return mVideoDurationText;
+}
+
+void Thumbnail::setVideoDurationText(QString durationText) {
+    mVideoDurationText = std::move(durationText);
+}
+
 std::shared_ptr<QPixmap> Thumbnail::pixmap() {
     if (!mPixmap && !mImage.isNull()) {
         mPixmap = std::make_shared<QPixmap>(QPixmap::fromImage(mImage));

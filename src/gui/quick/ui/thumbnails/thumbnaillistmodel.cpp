@@ -12,6 +12,7 @@
 namespace {
 const QList<int> kThumbnailRoles = {
     ThumbnailListModel::NameRole,    ThumbnailListModel::InfoRole,
+    ThumbnailListModel::VideoDurationTextRole,
     ThumbnailListModel::ThumbnailRole, ThumbnailListModel::LoadedRole,
     ThumbnailListModel::PendingRole, ThumbnailListModel::UnavailableRole,
 };
@@ -58,6 +59,8 @@ QVariant ThumbnailListModel::data(const QModelIndex &index, int role) const {
         return row < mDirCount;
     case VideoRole:
         return mVideoItems.contains(row);
+    case VideoDurationTextRole:
+        return isLoaded ? loaded->videoDurationText : QString();
     case ThumbnailRole:
         return QVariant::fromValue(isLoaded ? loaded->handle : ThumbnailHandle());
     case LoadedRole:
@@ -81,6 +84,7 @@ QHash<int, QByteArray> ThumbnailListModel::roleNames() const {
         {InfoRole, "info"},
         {DirectoryRole, "isDir"},
         {VideoRole, "isVideo"},
+        {VideoDurationTextRole, "videoDurationText"},
         {ThumbnailRole, "thumbnail"},
         {LoadedRole, "loaded"},
         {PendingRole, "pending"},

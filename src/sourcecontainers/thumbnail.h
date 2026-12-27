@@ -33,8 +33,10 @@ public:
     // (a folder icon composed for one view).
     [[nodiscard]] std::optional<bool> cropped() const;
     void setCropped(bool cropped);
+    [[nodiscard]] QString videoDurationText() const;
+    void setVideoDurationText(QString durationText);
 private:
-    QString mName, mInfo;
+    QString mName, mInfo, mVideoDurationText;
     std::shared_ptr<QPixmap> mPixmap;
     QImage mImage;
     QSize mSourceSize;

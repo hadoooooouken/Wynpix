@@ -76,10 +76,12 @@ public:
     struct VideoCacheMeta {
         int bucket = 0;
         bool capped = false;
+        std::optional<qint64> durationMs;
     };
     [[nodiscard]] static int effectiveVideoBucket(int desiredBucket,
                                                   int extractedLongSide) noexcept;
-    [[nodiscard]] static QString formatVideoCacheLabel(int bucket, bool capped);
+    [[nodiscard]] static QString formatVideoCacheLabel(
+        int bucket, bool capped, std::optional<qint64> durationMs = std::nullopt);
     [[nodiscard]] static std::optional<VideoCacheMeta>
     parseVideoCacheLabel(QStringView label);
     [[nodiscard]] static bool isVideoCacheSufficient(const VideoCacheMeta &meta,

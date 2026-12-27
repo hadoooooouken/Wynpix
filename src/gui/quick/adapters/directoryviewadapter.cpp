@@ -34,6 +34,7 @@ void DirectoryViewAdapter::setThumbnail(int pos, std::shared_ptr<Thumbnail> thum
             .handle = {.image = thumb->image(), .sourceSize = thumb->sourceSize()},
             .name = thumb->name(),
             .info = thumb->info(),
+            .videoDurationText = thumb->videoDurationText(),
             .cropped = thumb->cropped(),
             .targetSize = thumb->targetSize(),
         });

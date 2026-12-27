@@ -300,9 +300,10 @@ target_link_libraries(wynpix PRIVATE
     djvudec
     # DwmSetWindowAttribute (cloaking the main window until it is ready).
     dwmapi
-    # Win32 Shell / COM APIs (Recycle Bin restoration).
+    # Win32 Shell / COM APIs (Recycle Bin restoration, video thumbnails & duration).
     shell32
     ole32
+    propsys
     # Archive readers shared with kimg_cbz, kimg_7z and kimg_rar for Page Overview.
     wynpix_miniz
     wynpix_7z_reader

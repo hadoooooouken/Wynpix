@@ -154,9 +154,10 @@ target_link_libraries(wynpix_tests PRIVATE
     # DwmSetWindowAttribute (WindowStateController suppresses DWM transitions
     # while switching to and from fullscreen).
     dwmapi
-    # Win32 Shell / COM APIs (RecycleBinStaThread / WinRecycleBin).
+    # Win32 Shell / COM APIs (RecycleBinStaThread / WinRecycleBin / WinVideoThumbnail).
     shell32
     ole32
+    propsys
 )
 
 # The APNG tests load the PNG image plugin itself (tst_apng.cpp); it is not
