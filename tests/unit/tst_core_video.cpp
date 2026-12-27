@@ -1079,6 +1079,184 @@ private slots:
     QCOMPARE(suspendSpy.count(), 2);
     QCOMPARE(exitSpy.count(), 2);
   }
+
+  void interactiveMoveClosesActiveViewerOnlyWhenAffected() {
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString srcDir = root.filePath(u"src"_s);
+    const QString dstDir = root.filePath(u"dst"_s);
+    const QString albumDir = root.filePath(u"album"_s);
+    const QString targetDir = root.filePath(u"target"_s);
+    QVERIFY(QDir().mkpath(srcDir));
+    QVERIFY(QDir().mkpath(dstDir));
+    QVERIFY(QDir().mkpath(albumDir));
+    QVERIFY(QDir().mkpath(targetDir));
+
+    const QString activePath = QDir(srcDir).filePath(u"active.png"_s);
+    const QString movedPath = QDir(dstDir).filePath(u"active.png"_s);
+    const QString albumPicPath = QDir(albumDir).filePath(u"pic.png"_s);
+    const QString movedAlbumPicPath = QDir(targetDir).filePath(u"album/pic.png"_s);
+    writeTinyPng(activePath);
+    writeTinyPng(albumPicPath);
+
+    CoreHarness harness;
+    QVERIFY(harness.core->loadPath(activePath));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, activePath, kWaitMs);
+
+    // Moving to the same directory is a no-op and must not close the viewer.
+    harness.viewer.closeCount = 0;
+    emit harness.events.moveUrlsRequested({activePath}, srcDir);
+    QTest::qWait(50);
+    QCOMPARE(harness.viewer.closeCount, 0);
+    QVERIFY(QFile::exists(activePath));
+
+    // Moving the active file to another directory closes the viewer immediately.
+    harness.viewer.closeCount = 0;
+    emit harness.events.moveUrlsRequested({activePath}, dstDir);
+    QCOMPARE(harness.viewer.closeCount, 1);
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(movedPath) && !QFile::exists(activePath), kWaitMs);
+
+    // Moving the parent directory containing the active file closes the viewer.
+    QVERIFY(harness.core->loadPath(albumPicPath));
+    QTRY_COMPARE_WITH_TIMEOUT(harness.viewer.lastShownPath, albumPicPath, kWaitMs);
+    harness.viewer.closeCount = 0;
+    emit harness.events.moveUrlsRequested({albumDir}, targetDir);
+    QCOMPARE(harness.viewer.closeCount, 1);
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(movedAlbumPicPath) && !QFile::exists(albumDir), kWaitMs);
+  }
+
+  void fileOpFinishedReportsWarningOrErrorWhenErrorsOccur() {
+    CoreHarness harness;
+
+    // Single failure with no processed items shows error with file name and reason.
+    harness.notifications.notifications.clear();
+    const FileOpSummary singleFailureSummary{
+        .requestId = 1,
+        .cancelled = false,
+        .filesProcessed = 0,
+        .dirsProcessed = 0,
+        .errorCount = 1,
+        .isMove = true,
+        .firstErrorName = u"locked.jpg"_s,
+        .firstErrorReason = u"File is in use by another process"_s,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, singleFailureSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    const NotificationRequest singleFailureToast =
+        harness.notifications.notifications.constFirst();
+    QCOMPARE(singleFailureToast.kind, NotificationKind::Error);
+    QVERIFY(singleFailureToast.text.contains(u"locked.jpg"_s));
+    QVERIFY(singleFailureToast.text.contains(u"File is in use by another process"_s));
+
+    // Single failure without firstErrorName falls back to the count message.
+    harness.notifications.notifications.clear();
+    const FileOpSummary singleFallbackSummary{
+        .requestId = 2,
+        .cancelled = false,
+        .filesProcessed = 0,
+        .dirsProcessed = 0,
+        .errorCount = 1,
+        .isMove = true,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, singleFallbackSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    const NotificationRequest singleFallbackToast =
+        harness.notifications.notifications.constFirst();
+    QCOMPARE(singleFallbackToast.kind, NotificationKind::Error);
+    QVERIFY(singleFallbackToast.text.contains(u"1"_s));
+
+    // Partial success with one failure shows warning with counts, name, and reason.
+    harness.notifications.notifications.clear();
+    const FileOpSummary partialSingleSummary{
+        .requestId = 3,
+        .cancelled = false,
+        .filesProcessed = 2,
+        .dirsProcessed = 0,
+        .errorCount = 1,
+        .isMove = true,
+        .firstErrorName = u"busy.png"_s,
+        .firstErrorReason = u"File is in use by another process"_s,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, partialSingleSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    const NotificationRequest partialSingleToast =
+        harness.notifications.notifications.constFirst();
+    QCOMPARE(partialSingleToast.kind, NotificationKind::Warning);
+    QVERIFY(partialSingleToast.text.contains(u"2"_s));
+    QVERIFY(partialSingleToast.text.contains(u"1"_s));
+    QVERIFY(partialSingleToast.text.contains(u"busy.png"_s));
+    QVERIFY(partialSingleToast.text.contains(u"File is in use by another process"_s));
+
+    // Partial success with multiple failures shows counts, first name, and ellipsis.
+    harness.notifications.notifications.clear();
+    const FileOpSummary partialMultiSummary{
+        .requestId = 4,
+        .cancelled = false,
+        .filesProcessed = 2,
+        .dirsProcessed = 0,
+        .errorCount = 3,
+        .isMove = true,
+        .firstErrorName = u"first.jpg"_s,
+        .firstErrorReason = u"File is in use by another process"_s,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, partialMultiSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    const NotificationRequest partialMultiToast =
+        harness.notifications.notifications.constFirst();
+    QCOMPARE(partialMultiToast.kind, NotificationKind::Warning);
+    QVERIFY(partialMultiToast.text.contains(u"2"_s));
+    QVERIFY(partialMultiToast.text.contains(u"3"_s));
+    QVERIFY(partialMultiToast.text.contains(u"first.jpg"_s));
+    QVERIFY(partialMultiToast.text.contains(u"..."_s));
+
+    // Total failure with multiple items shows count, first name, and ellipsis.
+    harness.notifications.notifications.clear();
+    const FileOpSummary multiFailureSummary{
+        .requestId = 5,
+        .cancelled = false,
+        .filesProcessed = 0,
+        .dirsProcessed = 0,
+        .errorCount = 2,
+        .isMove = true,
+        .firstErrorName = u"locked.jpg"_s,
+        .firstErrorReason = u"File is in use by another process"_s,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, multiFailureSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    const NotificationRequest multiFailureToast =
+        harness.notifications.notifications.constFirst();
+    QCOMPARE(multiFailureToast.kind, NotificationKind::Error);
+    QVERIFY(multiFailureToast.text.contains(u"2"_s));
+    QVERIFY(multiFailureToast.text.contains(u"locked.jpg"_s));
+    QVERIFY(multiFailureToast.text.contains(u"..."_s));
+
+    // Clean completion still reports success.
+    harness.notifications.notifications.clear();
+    const FileOpSummary successSummary{
+        .requestId = 6,
+        .cancelled = false,
+        .filesProcessed = 2,
+        .dirsProcessed = 0,
+        .errorCount = 0,
+        .isMove = true,
+    };
+    QVERIFY(QMetaObject::invokeMethod(harness.core.get(), "onFileOpFinished",
+                                      Qt::DirectConnection,
+                                      Q_ARG(FileOpSummary, successSummary)));
+    QCOMPARE(harness.notifications.notifications.size(), 1);
+    QCOMPARE(harness.notifications.notifications.constFirst().kind,
+             NotificationKind::Success);
+  }
 };
 
 int main(int argc, char **argv) {

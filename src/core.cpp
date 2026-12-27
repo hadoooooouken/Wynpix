@@ -65,6 +65,35 @@ constexpr qint64 RaiseRequestQuietMs = 150;
 constexpr Qt::DropActions SupportedFileDragActions =
     Qt::CopyAction | Qt::MoveAction;
 
+bool isCurrentFileAffectedByMove(const QString &currentFilePath,
+                                 const QList<QString> &paths,
+                                 const QString &destDirectory) {
+  if (currentFilePath.isEmpty())
+    return false;
+  const QFileInfo currentInfo(currentFilePath);
+  const QString normalizedCurrentDir =
+      normalizedDirectoryPath(currentInfo.absolutePath());
+  for (const QString &path : paths) {
+    const QFileInfo srcInfo(path);
+    if (isSameDirectoryPath(srcInfo.absolutePath(), destDirectory))
+      continue;
+    if (isSameFilePath(currentFilePath, path))
+      return true;
+    if (srcInfo.isDir()) {
+      QString movedDir = normalizedDirectoryPath(path);
+      if (movedDir.isEmpty())
+        continue;
+      if (isSameDirectoryPath(normalizedCurrentDir, movedDir))
+        return true;
+      if (!movedDir.endsWith(u'/'))
+        movedDir.append(u'/');
+      if (normalizedCurrentDir.startsWith(movedDir, Qt::CaseInsensitive))
+        return true;
+    }
+  }
+  return false;
+}
+
 QString wallpaperApplyFailureMessage(const WallpaperApplyResult &result) {
   const QString nativeError = QString::number(result.nativeError);
   switch (result.error) {
@@ -459,10 +488,14 @@ Core::Core(const UiPorts &ports)
               },
           .startMove =
               [this](QList<QString> paths, QString destDirectory) {
-                return fileOpController
-                           ? fileOpController->startMove(std::move(paths),
-                                                         std::move(destDirectory))
-                           : quint64(0);
+                if (!fileOpController)
+                  return quint64(0);
+                if (isCurrentFileAffectedByMove(state.currentFilePath, paths,
+                                                destDirectory)) {
+                  ui.viewer.closeImage();
+                }
+                return fileOpController->startMove(std::move(paths),
+                                                   std::move(destDirectory));
               },
           .registerCreatedFile =
               [this](const QString &filePath) {
@@ -1840,6 +1873,8 @@ void Core::interactiveCopy(QList<QString> paths, QString destDirectory) {
 void Core::interactiveMove(QList<QString> paths, QString destDirectory) {
   if (!fileOpController)
     return;
+  if (isCurrentFileAffectedByMove(state.currentFilePath, paths, destDirectory))
+    ui.viewer.closeImage();
   fileOpController->startMove(std::move(paths), std::move(destDirectory));
 }
 // -----------------------------------------------------------------------------------
@@ -1856,6 +1891,67 @@ void Core::onFileOpFinished(FileOpSummary summary) {
   if (summary.cancelled ||
       (summary.itemsProcessed() == 0 && summary.errorCount == 0)) {
     ui.notifications.hideNotifications();
+    return;
+  }
+  if (summary.errorCount > 0) {
+    const int processed = summary.itemsProcessed();
+    const QString &firstName = summary.firstErrorName;
+    const QString &firstReason = summary.firstErrorReason;
+    if (processed == 0) {
+      if (summary.errorCount == 1 && !firstName.isEmpty()) {
+        const QString reason =
+            firstReason.isEmpty() ? tr("Unknown error") : firstReason;
+        ui.notifications.showError(
+            summary.isMove
+                ? tr("Failed to move %1: %2").arg(firstName, reason)
+                : tr("Failed to copy %1: %2").arg(firstName, reason));
+        return;
+      }
+      if (summary.errorCount > 1 && !firstName.isEmpty()) {
+        ui.notifications.showError(
+            summary.isMove
+                ? tr("Failed to move %n item(s) (%1, ...)", "", summary.errorCount)
+                      .arg(firstName)
+                : tr("Failed to copy %n item(s) (%1, ...)", "", summary.errorCount)
+                      .arg(firstName));
+        return;
+      }
+      ui.notifications.showError(
+          summary.isMove
+              ? tr("Failed to move %n item(s)", "", summary.errorCount)
+              : tr("Failed to copy %n item(s)", "", summary.errorCount));
+      return;
+    }
+    if (summary.errorCount == 1 && !firstName.isEmpty()) {
+      const QString reason =
+          firstReason.isEmpty() ? tr("Unknown error") : firstReason;
+      ui.notifications.showWarning(
+          summary.isMove
+              ? tr("Moved %1 item(s), 1 failed (%2: %3)")
+                    .arg(processed)
+                    .arg(firstName, reason)
+              : tr("Copied %1 item(s), 1 failed (%2: %3)")
+                    .arg(processed)
+                    .arg(firstName, reason));
+      return;
+    }
+    if (summary.errorCount > 1 && !firstName.isEmpty()) {
+      ui.notifications.showWarning(
+          summary.isMove
+              ? tr("Moved %1 item(s), %2 failed (%3, ...)")
+                    .arg(processed)
+                    .arg(summary.errorCount)
+                    .arg(firstName)
+              : tr("Copied %1 item(s), %2 failed (%3, ...)")
+                    .arg(processed)
+                    .arg(summary.errorCount)
+                    .arg(firstName));
+      return;
+    }
+    ui.notifications.showWarning(
+        summary.isMove
+            ? tr("Moved %1 item(s), %2 failed").arg(processed).arg(summary.errorCount)
+            : tr("Copied %1 item(s), %2 failed").arg(processed).arg(summary.errorCount));
     return;
   }
   if (summary.itemsProcessed() == 0)

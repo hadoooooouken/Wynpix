@@ -308,8 +308,6 @@ void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPa
 
 void DirectoryModel::moveFileTo(const QString &srcFile, const QString &destDirPath, const QString &destFileName, bool force, FileOpResult &result) {
     FileOperations::moveFileTo(srcFile, destDirPath, destFileName, force, result);
-    // chew through watcher events so they wont be processed out of order
-    qApp->processEvents();
     if(result == FileOpResult::SUCCESS) {
         if(!isSameDirectoryPath(destDirPath, this->directoryPath()))
             dirManager.removeFileEntry(srcFile);

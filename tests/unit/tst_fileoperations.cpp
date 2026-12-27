@@ -8,6 +8,8 @@
 #include <QUrl>
 
 #include <memory>
+#include <optional>
+#include <thread>
 #include <utility>
 
 #include "components/clipboard/clipboardcontroller.h"
@@ -17,6 +19,11 @@
 #include "testsuites.h"
 #include "utils/clipboardpayload.h"
 #include "utils/fileoperations.h"
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace {
 using namespace Qt::StringLiterals;
@@ -587,6 +594,243 @@ private slots:
         QCOMPARE(readBytes(QDir(source).filePath(u"nested/deeper/nested.bin"_s)),
                  QByteArray("keep-nested"));
         QVERIFY(clipboard->mimeData() && clipboard->mimeData()->hasUrls());
+    }
+
+    void atomicSameVolumeMovePreservesFileIdentityAndHandlesCyrillic() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a"_s);
+        const QString dstDir = root.filePath(u"\u043d\u0430\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString srcPath = QDir(srcDir).filePath(u"\u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0430_01.jpg"_s);
+        const QString dstPath = QDir(dstDir).filePath(u"\u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0430_01.jpg"_s);
+        QVERIFY(writeBytes(srcPath, "atomic-move-payload"));
+
+        auto fileIndexFor = [](const QString &path) -> std::optional<quint64> {
+            HANDLE handle = CreateFileW(
+                QDir::toNativeSeparators(path).toStdWString().c_str(),
+                GENERIC_READ,
+                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                nullptr,
+                OPEN_EXISTING,
+                FILE_ATTRIBUTE_NORMAL,
+                nullptr);
+            if (handle == INVALID_HANDLE_VALUE)
+                return std::nullopt;
+            BY_HANDLE_FILE_INFORMATION info{};
+            const bool ok = GetFileInformationByHandle(handle, &info) != FALSE;
+            CloseHandle(handle);
+            if (!ok)
+                return std::nullopt;
+            return (static_cast<quint64>(info.nFileIndexHigh) << 32) |
+                   static_cast<quint64>(info.nFileIndexLow);
+        };
+
+        const auto srcIndex = fileIndexFor(srcPath);
+        QVERIFY(srcIndex.has_value());
+
+        FileOpResult result = FileOpResult::OTHER_ERROR;
+        FileOperations::moveFileTo(srcPath, dstDir, {}, false, result);
+        QCOMPARE(result, FileOpResult::SUCCESS);
+        QVERIFY(!QFile::exists(srcPath));
+        QCOMPARE(readBytes(dstPath), QByteArray("atomic-move-payload"));
+
+        const auto dstIndex = fileIndexFor(dstPath);
+        QVERIFY(dstIndex.has_value());
+        QCOMPARE(*dstIndex, *srcIndex);
+    }
+
+    void atomicMoveOverwriteReplacesReadOnlyDestinationOnlyWhenForced() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString srcPath = QDir(srcDir).filePath(u"photo.jpg"_s);
+        const QString dstPath = QDir(dstDir).filePath(u"photo.jpg"_s);
+        QVERIFY(writeBytes(srcPath, "replacement-data"));
+        QVERIFY(writeBytes(dstPath, "existing-readonly-data"));
+
+        const std::wstring nativeDst =
+            QDir::toNativeSeparators(dstPath).toStdWString();
+        const DWORD attrs = GetFileAttributesW(nativeDst.c_str());
+        QVERIFY(attrs != INVALID_FILE_ATTRIBUTES);
+        QVERIFY(SetFileAttributesW(nativeDst.c_str(), attrs | FILE_ATTRIBUTE_READONLY));
+
+        FileOpResult result = FileOpResult::SUCCESS;
+        FileOperations::moveFileTo(srcPath, dstDir, {}, false, result);
+        QCOMPARE(result, FileOpResult::DESTINATION_FILE_EXISTS);
+        QVERIFY(QFile::exists(srcPath));
+        QCOMPARE(readBytes(dstPath), QByteArray("existing-readonly-data"));
+
+        FileOperations::moveFileTo(srcPath, dstDir, {}, true, result);
+        QCOMPARE(result, FileOpResult::SUCCESS);
+        QVERIFY(!QFile::exists(srcPath));
+        QCOMPARE(readBytes(dstPath), QByteArray("replacement-data"));
+    }
+
+    void partialBatchMoveFailureReportsCountsAndFileName() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString goodFile = QDir(srcDir).filePath(u"good.jpg"_s);
+        const QString failingFile = QDir(srcDir).filePath(u"broken_file.jpg"_s);
+        QVERIFY(writeBytes(goodFile, "ok"));
+        QVERIFY(writeBytes(failingFile, "stays"));
+
+        FileOpTaskNotifier notifier;
+        FileOpSummary summary;
+        QStringList errors;
+        QObject::connect(&notifier, &FileOpTaskNotifier::operationFinished,
+                         [&summary](FileOpSummary result) { summary = std::move(result); });
+        QObject::connect(&notifier, &FileOpTaskNotifier::errorReported,
+                         [&errors](const QString &msg) { errors.append(msg); });
+
+        FileOperationTaskBackend backend = filesystemTaskBackend();
+        backend.moveFile = [&failingFile](const QString &source, const QString &destination,
+                                          const QString &name, bool force) {
+            if (isSameFilePath(source, failingFile))
+                return FileOpResult::SOURCE_NOT_WRITABLE;
+            FileOpResult result = FileOpResult::OTHER_ERROR;
+            FileOperations::moveFileTo(source, destination, name, force, result);
+            return result;
+        };
+
+        FileOperationTask task(
+            {.requestId = 1,
+             .paths = {goodFile, failingFile},
+             .destDirectory = dstDir,
+             .isMove = true},
+            std::move(backend), notifier,
+            std::make_shared<std::atomic<bool>>(false));
+        task.run();
+
+        QVERIFY(summary.isMove);
+        QCOMPARE(summary.filesProcessed, 1);
+        QCOMPARE(summary.errorCount, 1);
+        QCOMPARE(summary.firstErrorName, u"broken_file.jpg"_s);
+        QVERIFY(!summary.firstErrorReason.isEmpty());
+        QCOMPARE(errors.size(), 1);
+        QVERIFY(errors.constFirst().contains(u"broken_file.jpg"_s));
+        QVERIFY(!QFile::exists(goodFile));
+        QVERIFY(QFile::exists(QDir(dstDir).filePath(u"good.jpg"_s)));
+        QVERIFY(QFile::exists(failingFile));
+    }
+
+    void transientWin32SharingLockRetriesAndSucceeds() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString srcPath = QDir(srcDir).filePath(u"locked_briefly.jpg"_s);
+        const QString dstPath = QDir(dstDir).filePath(u"locked_briefly.jpg"_s);
+        QVERIFY(writeBytes(srcPath, "released-after-delay"));
+
+        const std::wstring nativeSrc =
+            QDir::toNativeSeparators(srcPath).toStdWString();
+        HANDLE lockHandle = CreateFileW(
+            nativeSrc.c_str(),
+            GENERIC_READ,
+            FILE_SHARE_READ,
+            nullptr,
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            nullptr);
+        QVERIFY(lockHandle != INVALID_HANDLE_VALUE);
+
+        constexpr DWORD kReleaseDelayMs = 35;
+        std::thread releaser([lockHandle]() {
+            Sleep(kReleaseDelayMs);
+            CloseHandle(lockHandle);
+        });
+        const auto joinReleaser = qScopeGuard([&releaser]() {
+            if (releaser.joinable())
+                releaser.join();
+        });
+
+        FileOpResult result = FileOpResult::OTHER_ERROR;
+        FileOperations::moveFileTo(srcPath, dstDir, {}, false, result);
+        releaser.join();
+
+        QCOMPARE(result, FileOpResult::SUCCESS);
+        QVERIFY(!QFile::exists(srcPath));
+        QCOMPARE(readBytes(dstPath), QByteArray("released-after-delay"));
+    }
+
+    void persistentWin32SharingLockInBatchReportsErrorCode32AndFileName() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString freeFile = QDir(srcDir).filePath(u"free.jpg"_s);
+        const QString lockedFile = QDir(srcDir).filePath(u"locked.jpg"_s);
+        QVERIFY(writeBytes(freeFile, "free-data"));
+        QVERIFY(writeBytes(lockedFile, "locked-data"));
+
+        const std::wstring nativeLocked =
+            QDir::toNativeSeparators(lockedFile).toStdWString();
+        HANDLE lockHandle = CreateFileW(
+            nativeLocked.c_str(),
+            GENERIC_READ,
+            FILE_SHARE_READ,
+            nullptr,
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            nullptr);
+        QVERIFY(lockHandle != INVALID_HANDLE_VALUE);
+        const auto closeLock = qScopeGuard([lockHandle]() {
+            CloseHandle(lockHandle);
+        });
+
+        FileOpTaskNotifier notifier;
+        FileOpSummary summary;
+        QStringList errors;
+        QObject::connect(&notifier, &FileOpTaskNotifier::operationFinished,
+                         [&summary](FileOpSummary result) { summary = std::move(result); });
+        QObject::connect(&notifier, &FileOpTaskNotifier::errorReported,
+                         [&errors](const QString &msg) { errors.append(msg); });
+
+        FileOperationTask task(
+            {.requestId = 1,
+             .paths = {freeFile, lockedFile},
+             .destDirectory = dstDir,
+             .isMove = true},
+            filesystemTaskBackend(), notifier,
+            std::make_shared<std::atomic<bool>>(false));
+        task.run();
+
+        QVERIFY(summary.isMove);
+        QCOMPARE(summary.filesProcessed, 1);
+        QCOMPARE(summary.errorCount, 1);
+        QCOMPARE(summary.firstErrorName, u"locked.jpg"_s);
+        QVERIFY2(summary.firstErrorReason.contains(u"in use"_s, Qt::CaseInsensitive),
+                 qPrintable(summary.firstErrorReason));
+        QCOMPARE(errors.size(), 1);
+        QVERIFY2(errors.constFirst().contains(u"locked.jpg"_s),
+                 qPrintable(errors.constFirst()));
+        QVERIFY2(errors.constFirst().contains(u"in use"_s, Qt::CaseInsensitive),
+                 qPrintable(errors.constFirst()));
+        const QString lastError = FileOperations::lastErrorMessage();
+        QVERIFY2(lastError.contains(u"locked.jpg"_s), qPrintable(lastError));
+        QVERIFY2(lastError.contains(u"32"_s), qPrintable(lastError));
+        QVERIFY(!QFile::exists(freeFile));
+        QVERIFY(QFile::exists(QDir(dstDir).filePath(u"free.jpg"_s)));
+        QVERIFY(QFile::exists(lockedFile));
+        QVERIFY(!QFile::exists(QDir(dstDir).filePath(u"locked.jpg"_s)));
     }
 };
 

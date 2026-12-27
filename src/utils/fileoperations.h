@@ -19,6 +19,7 @@ enum FileOpResult {
     SOURCE_DOES_NOT_EXIST,
     DESTINATION_DOES_NOT_EXIST,
     DIRECTORY_NOT_EMPTY,
+    FILE_IN_USE,
     NOTHING_TO_DO,
     OTHER_ERROR
 };
@@ -120,6 +121,7 @@ public:
         TargetEntryKind kind = TargetEntryKind::File);
 
     static QString decodeResult(const FileOpResult &result);
+    static QString lastErrorMessage();
     static QString generateHash(const QString &str);
     // True if fileName is one of FileOperations' own staging/backup artifacts
     // (see saveImage()/copyFileAtomically()). Filesystem-watcher consumers

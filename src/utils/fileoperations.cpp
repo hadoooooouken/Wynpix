@@ -4,6 +4,7 @@
 #include <QImage>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <array>
 #include <string>
 #include <utility>
 #include <windows.h>
@@ -14,7 +15,10 @@ namespace {
 
 constexpr DWORD kReplaceFileFlags = 0;
 constexpr DWORD kMoveFileFlags = MOVEFILE_WRITE_THROUGH;
+constexpr DWORD kAtomicMoveFlags = 0;
+constexpr std::array<DWORD, 3> kTransientLockRetryDelaysMs = {20, 40, 80};
 constexpr qsizetype kFileCopyBufferSizeBytes = 1024 * 1024;
+constexpr size_t kErrorMessageBufferChars = 512;
 
 // Shared with FileOperations::isInternalArtifact() below. These markers
 // identify staging and backup artifacts of the atomic save mechanism,
@@ -25,6 +29,80 @@ const QString kBackupFileMarker = QStringLiteral(".wynpix_bak_");
 
 std::wstring nativePath(const QString &path) {
     return QDir::toNativeSeparators(path).toStdWString();
+}
+
+std::wstring extendedNativePath(const QString &path) {
+    const QString absolutePath = QFileInfo(path).absoluteFilePath();
+    const QString cleanedPath =
+        QDir::cleanPath(absolutePath.isEmpty() ? path : absolutePath);
+    std::wstring native = nativePath(cleanedPath);
+    if (native.rfind(L"\\\\?\\", 0) == 0)
+        return native;
+    if (native.size() < MAX_PATH)
+        return native;
+    if (native.rfind(L"\\\\", 0) == 0)
+        return L"\\\\?\\UNC\\" + native.substr(2);
+    return L"\\\\?\\" + native;
+}
+
+[[nodiscard]] bool isTransientLockError(DWORD error) noexcept {
+    return error == ERROR_SHARING_VIOLATION || error == ERROR_LOCK_VIOLATION;
+}
+
+QString formatWindowsError(DWORD error) {
+    std::array<wchar_t, kErrorMessageBufferChars> buffer{};
+    const DWORD chars = FormatMessageW(
+        FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        buffer.data(), static_cast<DWORD>(buffer.size()), nullptr);
+    if (chars == 0)
+        return {};
+    return QString::fromWCharArray(buffer.data(), static_cast<qsizetype>(chars)).trimmed();
+}
+
+void setFormattedWindowsError(const QString &action, const QString &details, DWORD error) {
+    const QString systemText = formatWindowsError(error);
+    if (systemText.isEmpty()) {
+        g_lastErrorMsg = QObject::tr("%1 (%2, Error %3)").arg(action, details).arg(error);
+    } else {
+        g_lastErrorMsg = QObject::tr("%1 (%2): %3 (Error %4)")
+                             .arg(action, details, systemText)
+                             .arg(error);
+    }
+}
+
+bool clearReadOnlyAttribute(const std::wstring &nativeFilePath, bool &wasReadOnly) {
+    wasReadOnly = false;
+    const DWORD attrs = GetFileAttributesW(nativeFilePath.c_str());
+    if (attrs == INVALID_FILE_ATTRIBUTES)
+        return false;
+    if ((attrs & FILE_ATTRIBUTE_READONLY) == 0)
+        return true;
+    wasReadOnly = true;
+    return SetFileAttributesW(nativeFilePath.c_str(),
+                              attrs & ~FILE_ATTRIBUTE_READONLY) != FALSE;
+}
+
+void restoreReadOnlyAttribute(const std::wstring &nativeFilePath) {
+    const DWORD attrs = GetFileAttributesW(nativeFilePath.c_str());
+    if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_READONLY) != 0)
+        return;
+    SetFileAttributesW(nativeFilePath.c_str(), attrs | FILE_ATTRIBUTE_READONLY);
+}
+
+bool deleteFileWithRetry(const QString &filePath, DWORD &errorOut) {
+    const std::wstring nativeFile = extendedNativePath(filePath);
+    for (size_t attempt = 0; attempt <= kTransientLockRetryDelaysMs.size(); ++attempt) {
+        if (DeleteFileW(nativeFile.c_str())) {
+            errorOut = ERROR_SUCCESS;
+            return true;
+        }
+        errorOut = GetLastError();
+        if (!isTransientLockError(errorOut) || attempt == kTransientLockRetryDelaysMs.size())
+            break;
+        Sleep(kTransientLockRetryDelaysMs[attempt]);
+    }
+    return false;
 }
 
 ImageSaveResult commitTemporaryFile(const QString &temporaryPath,
@@ -237,10 +315,18 @@ void FileOperations::removeFile(const QString &filePath, FileOpResult &result) {
     } else if(!file.isWritable()) {
         result = FileOpResult::SOURCE_NOT_WRITABLE;
     } else {
-        if(QFile::remove(filePath))
+        DWORD error = ERROR_SUCCESS;
+        if (deleteFileWithRetry(file.absoluteFilePath(), error)) {
+            g_lastErrorMsg.clear();
             result = FileOpResult::SUCCESS;
-        else
-            result = FileOpResult::OTHER_ERROR;
+        } else {
+            setFormattedWindowsError(QObject::tr("Delete failed"),
+                                     file.absoluteFilePath(), error);
+            qWarning() << "FileOperations - DeleteFileW failed for"
+                       << file.absoluteFilePath() << "Windows error:" << error;
+            result = isTransientLockError(error) ? FileOpResult::FILE_IN_USE
+                                                 : FileOpResult::OTHER_ERROR;
+        }
     }
     return;
 }
@@ -279,12 +365,18 @@ QString FileOperations::decodeResult(const FileOpResult &result) {
         return QObject::tr("Destination does not exist.");
     case FileOpResult::DIRECTORY_NOT_EMPTY:
         return QObject::tr("Directory is not empty.");
+    case FileOpResult::FILE_IN_USE:
+        return QObject::tr("File is in use by another process.");
     case FileOpResult::NOTHING_TO_DO:
         return QObject::tr("Nothing to do.");
     case FileOpResult::OTHER_ERROR:
         return g_lastErrorMsg.isEmpty() ? QObject::tr("Other error.") : g_lastErrorMsg;
     }
     return nullptr;
+}
+
+QString FileOperations::lastErrorMessage() {
+    return g_lastErrorMsg;
 }
 
 void FileOperations::copyFileTo(const QString &srcFilePath, const QString &destDirPath, bool force, FileOpResult &result) {
@@ -349,20 +441,88 @@ void FileOperations::transferFile(const FileTransferRequest &request, FileOpResu
         return;
     }
 
-    QString tmpPath;
-    bool exists = false;
     QFileInfo destFile(destFilePath);
-    if (destFile.exists()) {
+    const bool destExists = destFile.exists();
+    if (destExists) {
         if (destFile.isDir()) {
             result = FileOpResult::DESTINATION_DIR_EXISTS;
             return;
         }
-        if (!destFile.isWritable()) {
-            result = FileOpResult::DESTINATION_NOT_WRITABLE;
+        if (!request.force) {
+            if (!request.isMove && !destFile.isWritable()) {
+                result = FileOpResult::DESTINATION_NOT_WRITABLE;
+                return;
+            }
+            result = FileOpResult::DESTINATION_FILE_EXISTS;
             return;
         }
-        if (!request.force) {
-            result = FileOpResult::DESTINATION_FILE_EXISTS;
+    }
+
+    if (request.isMove) {
+        const std::wstring nativeSrc = extendedNativePath(srcFile.absoluteFilePath());
+        const std::wstring nativeDst = extendedNativePath(destFile.absoluteFilePath());
+        bool destWasReadOnly = false;
+        if (destExists && request.force) {
+            if (!clearReadOnlyAttribute(nativeDst, destWasReadOnly)) {
+                const DWORD attrError = GetLastError();
+                setFormattedWindowsError(QObject::tr("Failed to clear read-only attribute"),
+                                         destFile.absoluteFilePath(), attrError);
+                qWarning() << "FileOperations - Failed to clear read-only attribute for"
+                           << destFile.absoluteFilePath() << "Windows error:" << attrError;
+                result = FileOpResult::DESTINATION_NOT_WRITABLE;
+                return;
+            }
+        }
+
+        // Deliberately omit MOVEFILE_COPY_ALLOWED so cross-volume moves fail
+        // immediately with ERROR_NOT_SAME_DEVICE and fall back to copy + remove.
+        DWORD moveFlags = kAtomicMoveFlags;
+        if (request.force)
+            moveFlags |= MOVEFILE_REPLACE_EXISTING;
+
+        DWORD moveError = ERROR_SUCCESS;
+        for (size_t attempt = 0; attempt <= kTransientLockRetryDelaysMs.size(); ++attempt) {
+            if (MoveFileExW(nativeSrc.c_str(), nativeDst.c_str(), moveFlags)) {
+                g_lastErrorMsg.clear();
+                result = FileOpResult::SUCCESS;
+                return;
+            }
+            moveError = GetLastError();
+            if (moveError == ERROR_NOT_SAME_DEVICE ||
+                !isTransientLockError(moveError) ||
+                attempt == kTransientLockRetryDelaysMs.size()) {
+                break;
+            }
+            Sleep(kTransientLockRetryDelaysMs[attempt]);
+        }
+
+        if (moveError != ERROR_NOT_SAME_DEVICE) {
+            if (destWasReadOnly)
+                restoreReadOnlyAttribute(nativeDst);
+            setFormattedWindowsError(
+                QObject::tr("Move failed"),
+                QStringLiteral("%1 -> %2").arg(srcFile.absoluteFilePath(),
+                                               destFile.absoluteFilePath()),
+                moveError);
+            qWarning() << "FileOperations - MoveFileExW failed for"
+                       << srcFile.absoluteFilePath() << "to"
+                       << destFile.absoluteFilePath() << "Windows error:" << moveError;
+            if (moveError == ERROR_FILE_EXISTS || moveError == ERROR_ALREADY_EXISTS) {
+                result = FileOpResult::DESTINATION_FILE_EXISTS;
+            } else if (isTransientLockError(moveError)) {
+                result = FileOpResult::FILE_IN_USE;
+            } else {
+                result = FileOpResult::OTHER_ERROR;
+            }
+            return;
+        }
+    }
+
+    QString tmpPath;
+    bool exists = false;
+    if (destExists) {
+        if (!request.isMove && !destFile.isWritable()) {
+            result = FileOpResult::DESTINATION_NOT_WRITABLE;
             return;
         }
         tmpPath = destFile.absoluteFilePath() + "_" + generateHash(destFile.absoluteFilePath());
@@ -373,19 +533,24 @@ void FileOperations::transferFile(const FileTransferRequest &request, FileOpResu
 
     const auto srcModTime = srcFile.lastModified();
     const auto srcReadTime = srcFile.lastRead();
-    if (QFile::copy(srcFile.absoluteFilePath(), destFile.absoluteFilePath())) {
+    QFile sourceCopy(srcFile.absoluteFilePath());
+    if (sourceCopy.copy(destFile.absoluteFilePath())) {
         if (request.isMove) {
             FileOpResult removeResult;
             removeFile(srcFile.absoluteFilePath(), removeResult);
             if (removeResult != FileOpResult::SUCCESS) {
+                const QString removeErrorMsg = g_lastErrorMsg;
                 result = FileOpResult::SOURCE_NOT_WRITABLE;
                 if (QFile::remove(destFile.absoluteFilePath()))
-                    result = FileOpResult::OTHER_ERROR;
+                    result = removeResult;
+                if (!removeErrorMsg.isEmpty())
+                    g_lastErrorMsg = removeErrorMsg;
                 if (exists)
                     QFile::rename(tmpPath, destFile.absoluteFilePath());
                 return;
             }
         }
+        g_lastErrorMsg.clear();
         result = FileOpResult::SUCCESS;
         QFile dstF(destFile.absoluteFilePath());
         (void)dstF.open(QIODevice::ReadWrite);
@@ -397,6 +562,14 @@ void FileOperations::transferFile(const FileTransferRequest &request, FileOpResu
         return;
     }
 
+    const QString copyErrorText = sourceCopy.errorString();
+    g_lastErrorMsg = QObject::tr("Copy failed (%1 -> %2): %3")
+                         .arg(srcFile.absoluteFilePath(),
+                              destFile.absoluteFilePath(),
+                              copyErrorText);
+    qWarning() << "FileOperations - QFile::copy failed for"
+               << srcFile.absoluteFilePath() << "to"
+               << destFile.absoluteFilePath() << "Error:" << copyErrorText;
     result = FileOpResult::OTHER_ERROR;
     if (exists)
         QFile::rename(tmpPath, destFile.absoluteFilePath());

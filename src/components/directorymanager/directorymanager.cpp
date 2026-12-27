@@ -51,12 +51,12 @@ static bool isFileWriteInProgress(const QString &filePath) {
         return false;
 
     // Check if an external writer currently holds an open handle.
-    // Opening with GENERIC_READ and FILE_SHARE_READ (deliberately omitting FILE_SHARE_WRITE)
-    // fails with ERROR_SHARING_VIOLATION if any process holds the file open with write access.
+    // Omit FILE_SHARE_WRITE so any active writer causes ERROR_SHARING_VIOLATION,
+    // while keeping FILE_SHARE_DELETE so this probe never blocks concurrent moves or deletes.
     HANDLE hFile = CreateFileW(
         filePath.toStdWString().c_str(),
         GENERIC_READ,
-        FILE_SHARE_READ,
+        FILE_SHARE_READ | FILE_SHARE_DELETE,
         nullptr,
         OPEN_EXISTING,
         FILE_ATTRIBUTE_NORMAL,

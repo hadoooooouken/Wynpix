@@ -72,6 +72,8 @@ private:
                                         const QString &destFileName,
                                         bool force);
     [[nodiscard]] FileOpResult removeDir(const QString &dirPath);
+    void recordError(const QString &path, const QString &shortReason,
+                     const QString &reportedDetail = {});
 
     FileOpRequest request;
     FileOperationTaskBackend backend;
@@ -81,4 +83,6 @@ private:
     int dirsProcessed = 0;
     int errorCount = 0;
     QStringList affectedDirectories;
+    QString firstErrorName;
+    QString firstErrorReason;
 };

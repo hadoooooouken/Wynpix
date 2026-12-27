@@ -37,6 +37,8 @@ struct FileOpSummary {
     int errorCount = 0;
     bool isMove = false;
     QStringList affectedDirectories;
+    QString firstErrorName;
+    QString firstErrorReason;
 
     [[nodiscard]] int itemsProcessed() const noexcept {
         return filesProcessed + dirsProcessed;
