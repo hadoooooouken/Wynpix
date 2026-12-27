@@ -52,8 +52,14 @@ Item {
         // updateScrollbarIndicator()).
         readonly property int markerSize: 2
         readonly property int markerInset: 2
+        // Translucent ink derived from textOnChrome so the handle stays
+        // legible on the translucent panel over both dark and bright images.
+        readonly property real handleOpacity: 0.35
+        readonly property real handleHoverOpacity: 0.50
 
         policy: inUse ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+        handleColor: Color.transparent(Theme.tokens.textOnChrome, handleOpacity)
+        handleHoverColor: Color.transparent(Theme.tokens.textOnChrome, handleHoverOpacity)
 
         onPressedChanged: {
             if (pressed)
@@ -62,14 +68,6 @@ Item {
         onPositionChanged: {
             if (pressed)
                 strip.hasPendingScrollTarget = false;
-        }
-
-        // The strip's scroll bar track carries the panel colour once more,
-        // as the thumbnail cells do (ThumbnailStrip QScrollBar in the widget
-        // stylesheet), so a translucent panel has an even band under them.
-        background: Rectangle {
-            visible: bar.contentItem.visible
-            color: Theme.tokens.surfaceChrome
         }
 
         Rectangle {
@@ -279,7 +277,7 @@ Item {
         delegate: ThumbnailWidget {
             cellLayout: strip.stripLayout
             hoveredIndex: strip.hoveredIndex
-            surfaceColor: Theme.tokens.surfaceChrome
+            surfaceColor: "transparent"
             hoverColor: Theme.tokens.contrastOnChrome
             labelOnSurface: strip.controller.labelTextColor(Theme.tokens.surfaceChrome)
             labelOnHover: strip.controller.labelTextColor(Theme.tokens.contrastOnChrome)
@@ -340,7 +338,7 @@ Item {
                 x: tileX
                 y: tileY
                 hoveredIndex: strip.hoveredIndex === itemIndex ? index : -1
-                surfaceColor: Theme.tokens.surfaceChrome
+                surfaceColor: "transparent"
                 hoverColor: Theme.tokens.contrastOnChrome
                 labelOnSurface: strip.controller.labelTextColor(Theme.tokens.surfaceChrome)
                 labelOnHover: strip.controller.labelTextColor(Theme.tokens.contrastOnChrome)

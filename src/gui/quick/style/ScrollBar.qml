@@ -8,6 +8,9 @@ import wynpix.bridges
 T.ScrollBar {
     id: control
 
+    property color handleColor: Theme.tokens.scrollbar
+    property color handleHoverColor: Theme.tokens.scrollbarHover
+
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
@@ -25,7 +28,7 @@ T.ScrollBar {
         implicitHeight: StyleConstants.scrollBarThickness - 2 * StyleConstants.scrollBarHandleInset
         radius: Math.min(width, height) / 2
         visible: control.policy === T.ScrollBar.AlwaysOn || control.size < 1.0
-        color: control.hovered || control.pressed ? Theme.tokens.scrollbarHover
-                                                  : Theme.tokens.scrollbar
+        color: control.hovered || control.pressed ? control.handleHoverColor
+                                                  : control.handleColor
     }
 }
