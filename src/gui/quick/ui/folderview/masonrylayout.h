@@ -39,11 +39,14 @@ struct MasonryLayoutInput {
 // coordinates, in logical pixels. The layout never changes once created.
 class MasonryLayout final : public TileRows {
 public:
-    // Gap between the images (and between rows), and the uniform outer margin
-    // aligned with the uncentered folder thumbnail edge.
+    // Gap between the images (and between rows), and the uniform outer margins
+    // aligned with the outer edge (selection frame) of an uncentered folder
+    // cell in grid mode.
     static constexpr int kSpacing = 4;
-    static constexpr int kMargin = FolderGridLayout::kLeftMargin + FolderGridLayout::kCellMargin +
-                                   FolderGridLayout::kPadding;
+    static constexpr int kSideMargin =
+        FolderGridLayout::kLeftMargin + FolderGridLayout::kCellMargin;
+    static constexpr int kTopMargin =
+        FolderGridLayout::kTopMargin + FolderGridLayout::kCellMargin;
     // Space between the folder strip and the images.
     static constexpr int kFolderSectionGap = 8;
     // Folders in masonry show only their name line (info is always empty).

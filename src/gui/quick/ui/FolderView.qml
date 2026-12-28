@@ -58,7 +58,6 @@ FocusScope {
     readonly property int nameFilterSpacing: 8
     readonly property int fieldBorderWidth: 2
     readonly property int buttonBorderWidth: 1
-    readonly property int splitterHandleWidth: 6
     readonly property int contentsBorderWidth: 1
 
     // Single fullscreen window-control cluster anchored at (top: 0, right: 0)
@@ -633,8 +632,20 @@ FocusScope {
         }
 
         handle: Rectangle {
-            implicitWidth: root.splitterHandleWidth
-            color: Theme.tokens.surfaceView
+            id: splitHandle
+
+            readonly property int visualWidth: 1
+            readonly property int maskOffsetX: -2
+            readonly property int maskWidth: 7
+
+            implicitWidth: visualWidth
+            color: Theme.tokens.surfaceViewRaised
+
+            containmentMask: Item {
+                x: splitHandle.maskOffsetX
+                width: splitHandle.maskWidth
+                height: splitHandle.height
+            }
         }
 
         PlacesPanel {

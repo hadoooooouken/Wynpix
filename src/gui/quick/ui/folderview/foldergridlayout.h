@@ -46,9 +46,9 @@ public:
     static constexpr int kDefaultIconSize = 256;
     // Ctrl + wheel changes the icon size by this step.
     static constexpr int kZoomStep = 16;
-    static constexpr int kLeftMargin = 9;
-    static constexpr int kRightMargin = 9;
-    static constexpr int kTopMargin = 6;
+    static constexpr int kLeftMargin = 14;
+    static constexpr int kRightMargin = 14;
+    static constexpr int kTopMargin = 14;
     // Padding between the cell surface and the thumbnail area, and the cell
     // margins (ThumbnailWidget defaults).
     static constexpr int kPadding = 8;

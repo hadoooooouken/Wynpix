@@ -31,8 +31,9 @@ Rectangle {
     readonly property int headerRightMargin: 5
     readonly property int headerButtonSize: 26
     readonly property int headerSpacing: 16
-    readonly property int panelRightMargin: 6
-    readonly property int rightBorderWidth: 1
+    // Matches the 2 px left overhang of FolderView's split-handle mask so
+    // the scrollbar track stays outside the resize hit area.
+    readonly property int scrollBarRightMargin: 2
     // Current and hovered rows of the bookmarks and the tree: a rounded
     // shade inset from the panel edges (and from the scroll bar).
     readonly property int rowInset: 4
@@ -65,18 +66,9 @@ Rectangle {
         font: Theme.fonts.body
     }
 
-    Rectangle {
-        anchors.right: parent.right
-        anchors.rightMargin: root.panelRightMargin
-        width: root.rightBorderWidth
-        height: parent.height
-        color: Theme.tokens.surfaceViewRaised
-    }
-
     ColumnLayout {
         anchors.fill: parent
         anchors.topMargin: root.topMargin
-        anchors.rightMargin: root.panelRightMargin + root.rightBorderWidth
         spacing: root.sectionSpacing
 
         SectionHeader {
@@ -248,6 +240,7 @@ Rectangle {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.rightMargin: root.scrollBarRightMargin
             visible: root.controller.treeExpanded
             clip: true
             model: root.controller.folderTree

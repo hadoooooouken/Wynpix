@@ -106,9 +106,9 @@ void MasonryLayout::addImageRows(const MasonryLayoutInput &input, int count, int
         }
     }
 
-    const double available = qMax(1, input.viewWidth - 2 * kMargin);
+    const double available = qMax(1, input.viewWidth - 2 * kSideMargin);
     const double target = qMax(1, input.targetRowHeight);
-    qreal top = mRows.isEmpty() ? kMargin : mContentExtent + kFolderSectionGap;
+    qreal top = mRows.isEmpty() ? kTopMargin : mContentExtent + kFolderSectionGap;
     int firstImage = 0;
     double lastFullRowHeight = target;
     while (firstImage < aspects.size()) {
@@ -123,9 +123,9 @@ void MasonryLayout::addImageRows(const MasonryLayoutInput &input, int count, int
         // the last tile of a full row ends exactly at the right margin.
         double occupied = 0.0;
         for (int offset = 0; offset < imageCount; ++offset) {
-            const double leftEdge = kMargin + occupied + offset * kSpacing;
+            const double leftEdge = kSideMargin + occupied + offset * kSpacing;
             occupied += aspects.at(firstImage + offset) * height;
-            const double rightEdge = kMargin + occupied + offset * kSpacing;
+            const double rightEdge = kSideMargin + occupied + offset * kSpacing;
             const int left = qRound(leftEdge);
             const int width = qMax(1, qRound(rightEdge) - left);
             mRects[dirCount + firstImage + offset] = QRectF(left, top, width, rowHeight);
@@ -136,7 +136,7 @@ void MasonryLayout::addImageRows(const MasonryLayoutInput &input, int count, int
         top += rowHeight + kSpacing;
         firstImage = plan.last + 1;
     }
-    mContentExtent += kMargin;
+    mContentExtent += kTopMargin;
 }
 
 int MasonryLayout::itemCount() const {

@@ -663,6 +663,73 @@ Item {
             tryVerify(() => !places.visible);
         }
 
+        function findSplitHandle(splitView) {
+            const containers = splitView.contentItem
+                               ? [splitView, splitView.contentItem]
+                               : [splitView];
+            for (let c = 0; c < containers.length; ++c) {
+                const items = containers[c].children;
+                for (let i = 0; i < items.length; ++i) {
+                    const child = items[i];
+                    if (child.toString().startsWith("QQuickRectangle")
+                            && child.containmentMask !== null) {
+                        return child;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function test_placesPanelSplitHandleAlignsWithDividerAndResizes() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            let splitView = places.parent;
+            while (splitView !== null && !splitView.toString().includes("SplitView_"))
+                splitView = splitView.parent;
+            verify(splitView !== null, "SplitView ancestor of PlacesPanel not found");
+
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            const originalWidth = Fixture.folderView.placesPanelWidth;
+            try {
+                // Hidden PlacesPanel hides the divider handle too.
+                Fixture.folderView.setPlacesPanelEnabled(false);
+                tryVerify(() => !places.visible);
+                waitForRendering(view);
+                const hiddenHandle = findSplitHandle(splitView);
+                verify(hiddenHandle === null || !hiddenHandle.visible);
+
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                tryVerify(() => places.visible && places.width > 0 && places.height > 0);
+                waitForRendering(view);
+
+                const handle = findSplitHandle(splitView);
+                verify(handle !== null, "SplitView handle not found");
+                verify(handle.visible);
+                compare(handle.width, 1);
+                compare(handle.x, places.x + places.width);
+
+                const mask = handle.containmentMask;
+                verify(mask !== null);
+                verify(mask.x < 0);
+                verify(mask.x + mask.width > handle.width);
+
+                // Dragging directly along the visible 1 px divider line resizes PlacesPanel.
+                const startWidth = places.width;
+                const handleCenter = handle.mapToItem(root, handle.width / 2, handle.height / 2);
+                const dragDelta = 60;
+                mousePress(root, handleCenter.x, handleCenter.y, Qt.LeftButton);
+                mouseMove(root, handleCenter.x + dragDelta, handleCenter.y, -1, Qt.LeftButton);
+                mouseRelease(root, handleCenter.x + dragDelta, handleCenter.y, Qt.LeftButton);
+
+                tryVerify(() => Math.abs(places.width - (startWidth + dragDelta)) <= 2,
+                          createTimeout, "dragging the divider did not resize PlacesPanel");
+                compare(handle.x, places.x + places.width);
+            } finally {
+                Fixture.folderView.resizePlacesPanel(originalWidth);
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
+        }
+
         function test_driveShortcutsNavigateAndScrollToDriveRoot() {
             const places = findType(view, "PlacesPanel");
             verify(places !== null);
