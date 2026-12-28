@@ -1075,8 +1075,22 @@ Item {
                           createTimeout, "tree did not auto-scroll up or update target row");
 
                 // Reaching the top boundary stops auto-scroll and restores hover on dragTargetRow.
+                // Start a couple of rows below the top so the test completes quickly even when
+                // the system temp directory has hundreds of sibling rows.
+                tree.contentY = places.treeAutoScrollMinY + 2 * places.rowHeight;
+                waitForRendering(view);
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, topHoldPt, [dragUrl]));
                 tryVerify(() => tree.contentY <= places.treeAutoScrollMinY,
-                          createTimeout, "tree did not reach top auto-scroll boundary");
+                          createTimeout,
+                          "tree did not reach top auto-scroll boundary: contentY=" + tree.contentY
+                          + ", minY=" + places.treeAutoScrollMinY
+                          + ", originY=" + tree.originY
+                          + ", dragY=" + places.treeDragY
+                          + ", active=" + places.treeUrlDragActive
+                          + ", inZone=" + places.treeInAutoScrollZone
+                          + ", midContentY=" + midContentY
+                          + ", rows=" + tree.rows
+                          + ", targetRow=" + tree.dragTargetRow);
                 verify(!places.treeInAutoScrollZone);
                 tryVerify(() => {
                     const delegate = treeRowDelegate(tree.dragTargetRow);
@@ -1132,6 +1146,179 @@ Item {
                 verify(!places.treeUrlDragActive);
                 compare(tree.dragTargetRow, -1);
                 Fixture.dragLeaveExternal(root.Window.window);
+            } finally {
+                Fixture.folderView.cancelPendingDrop();
+                root.height = previousHeight;
+                if (Fixture.folderView.treeExpanded !== wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                if (Fixture.folderView.bookmarksExpanded !== wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
+        }
+
+        function test_placesPanelTreeDragAutoExpandsCollapsedFolders() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            const wasBookmarksExpanded = Fixture.folderView.bookmarksExpanded;
+            const wasTreeExpanded = Fixture.folderView.treeExpanded;
+            const previousHeight = root.height;
+            const rootFolder = Fixture.createTempFolder("TreeAutoExpand");
+            const childAPath = Fixture.createTempFolder("TreeAutoExpand/a_parent/child_a");
+            Fixture.createTempFolder("TreeAutoExpand/b_parent/child_b");
+            for (let i = 0; i < 16; ++i)
+                Fixture.createTempFolder("TreeAutoExpand/pad_" + i);
+            const tempFile = Fixture.createTempFile("TreeAutoExpandSrc/dragged.png");
+            const dragUrl = Qt.resolvedUrl("file:///" + tempFile);
+            try {
+                root.height = 360;
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                if (!wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                if (!wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                tryVerify(() => places.visible && places.width > 0 && places.height > 0);
+                const tree = findType(places, "QQuickTreeView");
+                verify(tree !== null);
+                const model = Fixture.folderView.folderTree;
+                tryVerify(() => model && model.rowCount() > 0);
+
+                Fixture.populateFolder(40, dirCount, rootFolder);
+                tryVerify(() => Fixture.folderView.hasCurrentFolder);
+                tree.expandToIndex(Fixture.folderView.currentFolder);
+                tryVerify(() => tree.contentHeight > tree.height + 2 * places.rowHeight,
+                          createTimeout, "tree did not overflow for auto-expand test");
+
+                function treeRowByName(name) {
+                    const children = tree.contentItem.children;
+                    for (let i = 0; i < children.length; ++i) {
+                        const child = children[i];
+                        if (child.toString().startsWith("TreeRow") && child.visible
+                                && child.display === name) {
+                            return child;
+                        }
+                    }
+                    return null;
+                }
+
+                // Bring TreeAutoExpand children into view with a_parent/b_parent near the middle
+                // (outside the top/bottom auto-scroll edge zones). Re-resolve the row after
+                // QFileSystemModel finishes fetching so async insertions above cannot shift it.
+                const rootIndex = Fixture.folderView.currentFolder;
+                const initialRootRow = tree.rowAtIndex(rootIndex);
+                verify(initialRootRow >= 0);
+                if (!tree.isExpanded(initialRootRow))
+                    tree.expand(initialRootRow);
+                Fixture.folderView.listFolder(rootIndex);
+                tryVerify(() => {
+                    const row = tree.rowAtIndex(rootIndex);
+                    if (row < 0)
+                        return false;
+                    if (!tree.isExpanded(row))
+                        tree.expand(row);
+                    return model.rowCount(rootIndex) >= 18
+                           && tree.rowAtIndex(model.index(0, 0, rootIndex)) >= 0;
+                }, createTimeout, "TreeAutoExpand children were not fetched: count="
+                   + model.rowCount(rootIndex));
+                let parentADelegate = null;
+                let parentBDelegate = null;
+                tryVerify(() => {
+                    const currentRootRow = tree.rowAtIndex(rootIndex);
+                    if (currentRootRow < 0)
+                        return false;
+                    tree.positionViewAtRow(currentRootRow + 1, TableView.AlignVCenter);
+                    tree.forceLayout();
+                    parentADelegate = treeRowByName("a_parent");
+                    parentBDelegate = treeRowByName("b_parent");
+                    return parentADelegate !== null && parentBDelegate !== null;
+                }, createTimeout, "a_parent/b_parent rows were not populated");
+
+                function centreOfRow(rowItem) {
+                    return rowItem.mapToItem(root, rowItem.width * 0.5, rowItem.height * 0.5);
+                }
+
+                const parentARow = parentADelegate.row;
+                const parentBRow = parentBDelegate.row;
+                verify(!tree.isExpanded(parentARow));
+                verify(!tree.isExpanded(parentBRow));
+
+                // 1. Moving to another row before the delay cancels expansion of the first row.
+                verify(Fixture.dragEnterExternalUrls(root.Window.window,
+                                                     centreOfRow(parentADelegate), [dragUrl]));
+                verify(!places.treeInAutoScrollZone);
+                wait(Math.floor(places.treeAutoExpandDelayMs / 2));
+                verify(!tree.isExpanded(parentARow));
+                verify(Fixture.dragMoveExternalUrls(root.Window.window,
+                                                    centreOfRow(parentBDelegate), [dragUrl]));
+                wait(places.treeAutoExpandDelayMs / 2);
+                verify(!tree.isExpanded(parentARow));
+
+                // 2. Leaving drag before the delay cancels expansion of parent_b.
+                verify(!tree.isExpanded(parentBRow));
+                Fixture.dragLeaveExternal(root.Window.window);
+                compare(places.treeAutoExpandPendingRow, -1);
+                wait(places.treeAutoExpandDelayMs + 100);
+                verify(!tree.isExpanded(parentARow));
+                verify(!tree.isExpanded(parentBRow));
+
+                // 3. During active auto-scroll, collapsed rows passing under the cursor do not expand.
+                tree.contentY = tree.originY;
+                waitForRendering(view);
+                const treeOriginInRoot = tree.mapToItem(root, 0, 0);
+                const bottomHoldPt = Qt.point(treeOriginInRoot.x + tree.width * 0.5,
+                                              treeOriginInRoot.y + tree.height - 6);
+                const rowsBeforeScroll = tree.rows;
+                const initialContentY = tree.contentY;
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, bottomHoldPt, [dragUrl]));
+                verify(places.treeInAutoScrollZone);
+                tryVerify(() => tree.contentY > initialContentY + 2 * places.rowHeight,
+                          createTimeout, "tree did not auto-scroll");
+                compare(places.treeAutoExpandPendingRow, -1);
+                compare(tree.rows, rowsBeforeScroll);
+                Fixture.dragLeaveExternal(root.Window.window);
+
+                // 4. Holding on collapsed a_parent expands it after the delay (not immediately)
+                //    and reveals child_a so a file can be dropped into it.
+                let parentAForExpand = null;
+                tryVerify(() => {
+                    const currentParentARow = tree.rowAtIndex(model.index(0, 0, rootIndex));
+                    if (currentParentARow < 0)
+                        return false;
+                    tree.positionViewAtRow(currentParentARow, TableView.AlignVCenter);
+                    tree.forceLayout();
+                    parentAForExpand = treeRowByName("a_parent");
+                    return parentAForExpand !== null;
+                }, createTimeout, "a_parent row was not visible for auto-expand");
+                const parentARowForExpand = parentAForExpand.row;
+                verify(!tree.isExpanded(parentARowForExpand));
+                const rowsBeforeExpand = tree.rows;
+                verify(Fixture.dragEnterExternalUrls(root.Window.window,
+                                                     centreOfRow(parentAForExpand), [dragUrl]));
+                verify(!places.treeInAutoScrollZone);
+                wait(Math.floor(places.treeAutoExpandDelayMs / 2));
+                verify(!tree.isExpanded(parentARowForExpand));
+                tryVerify(() => tree.isExpanded(parentARowForExpand)
+                                && tree.rows > rowsBeforeExpand
+                                && treeRowByName("child_a") !== null,
+                          createTimeout, "parent_a did not auto-expand after delay");
+                Fixture.dragLeaveExternal(root.Window.window);
+                // Expanded branch stays expanded after drag cancellation.
+                verify(tree.isExpanded(parentARowForExpand));
+
+                // Drop onto the newly visible child_a folder.
+                const childADelegate = treeRowByName("child_a");
+                verify(childADelegate !== null);
+                placesDropMenuSpy.clear();
+                placesCopySpy.clear();
+                verify(Fixture.dropExternalUrls(root.Window.window,
+                                                centreOfRow(childADelegate), [dragUrl]));
+                if (placesDropMenuSpy.count > 0)
+                    Fixture.folderView.completePendingDrop(copyAction);
+                tryVerify(() => placesCopySpy.count === 1, createTimeout);
+                compare(placesCopySpy.signalArguments[0][1].replace(/\\/g, "/").toLowerCase(),
+                        childAPath.replace(/\\/g, "/").toLowerCase());
+                verify(tree.isExpanded(parentARowForExpand));
             } finally {
                 Fixture.folderView.cancelPendingDrop();
                 root.height = previousHeight;

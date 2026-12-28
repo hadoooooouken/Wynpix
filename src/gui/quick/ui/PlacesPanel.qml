@@ -61,9 +61,13 @@ Rectangle {
     readonly property int treeAutoScrollMinStepPx: 4
     readonly property int treeAutoScrollMaxStepPx: 12
     readonly property int treeAutoScrollIntervalMs: 16
+    // Spring-loaded folder expansion delay while holding a dragged URL over a row.
+    readonly property int treeAutoExpandDelayMs: 600
 
     property bool treeUrlDragActive: false
     property real treeDragY: -1
+    property int treeAutoExpandPendingRow: -1
+    property int treeAutoExpandHandledRow: -1
     readonly property real treeAutoScrollMinY: tree.originY
     readonly property real treeAutoScrollMaxY: Math.max(tree.originY,
                                                         tree.originY + tree.contentHeight - tree.height)
@@ -83,10 +87,58 @@ Rectangle {
             clearTreeDragState();
     }
 
+    function clearTreeAutoExpand(): void {
+        treeAutoExpandTimer.stop();
+        treeAutoExpandPendingRow = -1;
+        treeAutoExpandHandledRow = -1;
+    }
+
     function clearTreeDragState(): void {
         treeUrlDragActive = false;
         treeDragY = -1;
         tree.dragTargetRow = -1;
+        clearTreeAutoExpand();
+    }
+
+    function syncTreeAutoExpand(): void {
+        const row = tree.dragTargetRow;
+        if (!treeUrlDragActive || !treeDropArea.containsDrag || !root.visible || !tree.visible
+                || treeAutoScrollTimer.running || row < 0 || row >= tree.rows) {
+            treeAutoExpandTimer.stop();
+            treeAutoExpandPendingRow = -1;
+            if (!treeUrlDragActive || !treeDropArea.containsDrag || row < 0
+                    || row !== treeAutoExpandHandledRow) {
+                treeAutoExpandHandledRow = -1;
+            }
+            return;
+        }
+        if (row !== treeAutoExpandHandledRow)
+            treeAutoExpandHandledRow = -1;
+        if (tree.isExpanded(row) || row === treeAutoExpandHandledRow) {
+            treeAutoExpandTimer.stop();
+            treeAutoExpandPendingRow = -1;
+            return;
+        }
+        if (treeAutoExpandPendingRow !== row || !treeAutoExpandTimer.running) {
+            treeAutoExpandPendingRow = row;
+            treeAutoExpandTimer.restart();
+        }
+    }
+
+    function triggerTreeAutoExpand(): void {
+        const row = treeAutoExpandPendingRow;
+        treeAutoExpandPendingRow = -1;
+        if (!treeUrlDragActive || !treeDropArea.containsDrag || !root.visible || !tree.visible
+                || treeAutoScrollTimer.running || row < 0 || row >= tree.rows
+                || row !== tree.dragTargetRow) {
+            return;
+        }
+        treeAutoExpandHandledRow = row;
+        if (!tree.isExpanded(row)) {
+            const index = tree.index(row, 0);
+            tree.expand(row);
+            root.controller.listFolder(index);
+        }
     }
 
     function treeAutoScrollEdge(): real {
@@ -177,7 +229,16 @@ Rectangle {
         repeat: true
         running: root.treeUrlDragActive && treeDropArea.containsDrag && root.visible && tree.visible
                  && root.treeInAutoScrollZone
+        onRunningChanged: root.syncTreeAutoExpand()
         onTriggered: root.stepTreeAutoScroll()
+    }
+
+    Timer {
+        id: treeAutoExpandTimer
+
+        interval: root.treeAutoExpandDelayMs
+        repeat: false
+        onTriggered: root.triggerTreeAutoExpand()
     }
 
     // The row labels use the application font (Theme.fonts.body).
@@ -359,6 +420,8 @@ Rectangle {
                 // Row under an active URL drag, -1 while none is over the tree.
                 property int dragTargetRow: -1
 
+                onDragTargetRowChanged: root.syncTreeAutoExpand()
+
                 function followCurrentFolder() {
                     if (!root.controller.hasCurrentFolder)
                         return;
@@ -434,6 +497,12 @@ Rectangle {
                 id: treeDropArea
 
                 anchors.fill: parent
+                onContainsDragChanged: {
+                    if (containsDrag)
+                        root.syncTreeAutoExpand();
+                    else
+                        root.clearTreeAutoExpand();
+                }
                 onEntered: drag => root.updateTreeUrlDrag(drag)
                 onPositionChanged: drag => root.updateTreeUrlDrag(drag)
                 onExited: root.clearTreeDragState()
