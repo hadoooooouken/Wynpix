@@ -46,6 +46,8 @@ public:
                                    FolderGridLayout::kPadding;
     // Space between the folder strip and the images.
     static constexpr int kFolderSectionGap = 8;
+    // Folders in masonry show only their name line (info is always empty).
+    static constexpr int kFolderLabelLines = 1;
     // Height of the row relative to the icon size, matching the height of a
     // folder cover (3:4) so that image rows align with folders and standard
     // photos keep a comparable scale between grid and masonry modes.

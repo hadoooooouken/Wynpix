@@ -280,6 +280,8 @@ void FolderGridController::updateLayout() {
         .iconSize = mIconSize,
         .itemCount = mMasonry ? mModel.dirCount() : mModel.itemCount(),
         .textHeight = QFontMetrics(mLabelFont).height(),
+        .labelLines = mMasonry ? MasonryLayout::kFolderLabelLines
+                               : FolderGridLayoutInput::kDefaultLabelLines,
     });
     if (layout != mLayout) {
         mLayout = layout;

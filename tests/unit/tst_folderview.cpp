@@ -609,6 +609,28 @@ private slots:
     }
   }
 
+  void masonryFoldersReserveSingleLabelLine() {
+    GridFixture fixture;
+    const int textHeight = fixture.grid.layout().cell.textHeight;
+    QVERIFY(textHeight > 0);
+    const int gridCellHeight = fixture.grid.layout().cellHeight();
+    const QSize gridImageArea = fixture.grid.layout().cell.imageArea;
+    const int gridLabelTop = fixture.grid.layout().cell.labelTop;
+    const int gridFolderTargetHeight =
+        fixture.model.requestConfig().targetSize.height();
+
+    fixture.grid.setMasonryEnabled(true);
+    const FolderGridLayout masonryFolders = fixture.grid.layout();
+    QCOMPARE(masonryFolders.cellHeight(), gridCellHeight - textHeight);
+    QCOMPARE(masonryFolders.cell.imageArea, gridImageArea);
+    QCOMPARE(masonryFolders.cell.labelTop, gridLabelTop);
+    QCOMPARE(fixture.model.requestConfig().folderTargetSize.height(), gridFolderTargetHeight);
+
+    // Toggling back restores the two-line cell height for grid mode.
+    fixture.grid.setMasonryEnabled(false);
+    QCOMPARE(fixture.grid.layout().cellHeight(), gridCellHeight);
+  }
+
   void imageSizeProviderCachePreservesAcrossReset() {
     ImageSizeProvider provider;
     const QString path = QStringLiteral("C:/test/sample.jpg");

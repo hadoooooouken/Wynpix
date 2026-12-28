@@ -32,9 +32,10 @@ FolderGridLayout folderGridLayoutFor(const FolderGridLayoutInput &input) {
     // ThumbnailWidget::updateBoundingRect().
     const int inset = FolderGridLayout::kPadding + FolderGridLayout::kCellMargin;
     const double imageHeight = cell.thumbnailSize * ThumbnailStripLayout::kImageAspect;
+    const int labelLines = qMax(1, input.labelLines);
     const QSizeF cellSize(cell.thumbnailSize + inset * 2,
                           imageHeight + inset * 2 + ThumbnailStripLayout::kLabelSpacing +
-                              input.textHeight * 2);
+                              input.textHeight * labelLines);
     cell.cellWidth = qRound(cellSize.width());
     cell.cellHeight = qRound(cellSize.height());
     cell.imageArea = QSize(cell.thumbnailSize, qRound(imageHeight));

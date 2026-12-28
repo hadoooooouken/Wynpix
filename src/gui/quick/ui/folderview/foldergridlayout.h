@@ -8,6 +8,8 @@
 
 // What the layout of the folder grid depends on.
 struct FolderGridLayoutInput {
+    static constexpr int kDefaultLabelLines = 2;
+
     // Width of the grid area without the scroll bar, in logical pixels.
     int viewWidth = 0;
     // The folderViewIconSize setting (bounded to kMinimumIconSize -
@@ -16,6 +18,9 @@ struct FolderGridLayoutInput {
     int itemCount = 0;
     // Line height of the label font (QFontMetrics::height()).
     int textHeight = 0;
+    // Number of text lines reserved below the thumbnail (2 for name + info in
+    // grid mode, 1 for name-only folder cells in masonry mode).
+    int labelLines = kDefaultLabelLines;
 };
 
 // Geometry of the folder grid, as FolderGridView::gridGeometry() and the
