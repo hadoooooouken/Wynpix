@@ -39,9 +39,11 @@ struct MasonryLayoutInput {
 // coordinates, in logical pixels. The layout never changes once created.
 class MasonryLayout final : public TileRows {
 public:
-    // Gap between the images, and the margin around them.
+    // Gap between the images (and between rows), and the uniform outer margin
+    // aligned with the uncentered folder thumbnail edge.
     static constexpr int kSpacing = 4;
-    static constexpr int kMargin = 4;
+    static constexpr int kMargin = FolderGridLayout::kLeftMargin + FolderGridLayout::kCellMargin +
+                                   FolderGridLayout::kPadding;
     // Space between the folder strip and the images.
     static constexpr int kFolderSectionGap = 8;
     // Height of the row relative to the icon size, matching the height of a

@@ -491,6 +491,124 @@ private slots:
     QCOMPARE(multiRowLayout->itemRect(3).width(), multiRowLayout->itemRect(0).width());
   }
 
+  void masonryOuterMarginsAreFixedAndPreserveInnerGaps() {
+    QCOMPARE(MasonryLayout::kMargin, FolderGridLayout::kLeftMargin +
+                                         FolderGridLayout::kCellMargin +
+                                         FolderGridLayout::kPadding);
+    QCOMPARE(MasonryLayout::kMargin, 19);
+    QCOMPARE(MasonryLayout::kSpacing, 4);
+
+    constexpr int kViewWidth = 1000;
+    const int rowHeight = MasonryLayout::targetRowHeightFor(256);
+
+    // Images only: uniform 19 px outer margin on all four sides, inner gaps unchanged.
+    MasonryLayoutInput input;
+    input.viewWidth = kViewWidth;
+    input.targetRowHeight = rowHeight;
+    input.itemCount = 5;
+    input.dirCount = 0;
+    input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080),
+                         QSize(1920, 1080), QSize(1920, 1080)};
+    const auto layout = MasonryLayout::create(input);
+    QVERIFY(layout != nullptr);
+    QCOMPARE(layout->rowCount(), 2);
+
+    const QRectF r0 = layout->itemRect(0);
+    const QRectF r1 = layout->itemRect(1);
+    const QRectF r2 = layout->itemRect(2);
+    const QRectF r3 = layout->itemRect(3);
+    const QRectF r4 = layout->itemRect(4);
+
+    QCOMPARE(r0.left(), static_cast<qreal>(MasonryLayout::kMargin));
+    QCOMPARE(r2.left() + r2.width(), static_cast<qreal>(kViewWidth - MasonryLayout::kMargin));
+    QCOMPARE(r1.left() - (r0.left() + r0.width()), static_cast<qreal>(MasonryLayout::kSpacing));
+    QCOMPARE(r2.left() - (r1.left() + r1.width()), static_cast<qreal>(MasonryLayout::kSpacing));
+
+    QCOMPARE(r3.left(), static_cast<qreal>(MasonryLayout::kMargin));
+    QCOMPARE(r4.left() - (r3.left() + r3.width()), static_cast<qreal>(MasonryLayout::kSpacing));
+
+    QCOMPARE(layout->rowStart(0), static_cast<qreal>(MasonryLayout::kMargin));
+    QCOMPARE(layout->rowStart(1) - (layout->rowStart(0) + layout->rowExtent(0)),
+             static_cast<qreal>(MasonryLayout::kSpacing));
+    QCOMPARE(layout->contentExtent(),
+             layout->rowStart(1) + layout->rowExtent(1) + MasonryLayout::kMargin);
+
+    // Hit-test and marquee queries treat both side margins as empty background.
+    const qreal midY = r0.center().y();
+    QCOMPARE(layout->itemAt(QPointF(0.0, midY)), -1);
+    QCOMPARE(layout->itemAt(QPointF(MasonryLayout::kMargin - 1, midY)), -1);
+    QCOMPARE(layout->itemAt(QPointF(MasonryLayout::kMargin, midY)), 0);
+    QCOMPARE(layout->itemAt(QPointF(kViewWidth - MasonryLayout::kMargin - 1, midY)), 2);
+    // QRectF::contains() is inclusive on right(), so strictly inside the margin starts past it.
+    QCOMPARE(layout->itemAt(QPointF(kViewWidth - MasonryLayout::kMargin + 0.5, midY)), -1);
+    QCOMPARE(layout->itemAt(QPointF(kViewWidth - 1, midY)), -1);
+
+    QVERIFY(layout->itemsIn(QRectF(0.0, 0.0, MasonryLayout::kMargin - 0.5, layout->contentExtent()))
+                .isEmpty());
+    QVERIFY(layout->itemsIn(QRectF(kViewWidth - MasonryLayout::kMargin + 0.5, 0.0,
+                                   MasonryLayout::kMargin - 0.5, layout->contentExtent()))
+                .isEmpty());
+    QCOMPARE(layout->itemsIn(QRectF(MasonryLayout::kMargin - 1.0, midY - 1.0, 2.0, 2.0)),
+             QList<int>({0}));
+    QCOMPARE(
+        layout->itemsIn(QRectF(kViewWidth - MasonryLayout::kMargin - 1.0, midY - 1.0, 2.0, 2.0)),
+        QList<int>({2}));
+
+    // Image strip width and X coordinates do not depend on dynamic folder centring.
+    const FolderGridLayout centeredFolders = folderGridLayoutFor(
+        {.viewWidth = kViewWidth, .iconSize = 256, .itemCount = 3, .textHeight = kTextHeight});
+    QVERIFY(centeredFolders.left > FolderGridLayout::kLeftMargin);
+
+    FolderGridLayout uncenteredFolders = centeredFolders;
+    uncenteredFolders.left = FolderGridLayout::kLeftMargin;
+
+    MasonryLayoutInput withCenteredFolders;
+    withCenteredFolders.viewWidth = kViewWidth;
+    withCenteredFolders.targetRowHeight = rowHeight;
+    withCenteredFolders.itemCount = 6;
+    withCenteredFolders.dirCount = 3;
+    withCenteredFolders.folders = centeredFolders;
+    withCenteredFolders.sourceSizes = {QSize(), QSize(), QSize(),
+                                       QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
+
+    MasonryLayoutInput withUncenteredFolders = withCenteredFolders;
+    withUncenteredFolders.folders = uncenteredFolders;
+
+    const auto centeredLayout = MasonryLayout::create(withCenteredFolders);
+    const auto uncenteredLayout = MasonryLayout::create(withUncenteredFolders);
+    for (int i = 3; i < 6; ++i) {
+      QCOMPARE(centeredLayout->itemRect(i).left(), uncenteredLayout->itemRect(i).left());
+      QCOMPARE(centeredLayout->itemRect(i).width(), uncenteredLayout->itemRect(i).width());
+    }
+    QCOMPARE(centeredLayout->itemRect(3).left(), static_cast<qreal>(MasonryLayout::kMargin));
+    QCOMPARE(centeredLayout->itemRect(5).left() + centeredLayout->itemRect(5).width(),
+             static_cast<qreal>(kViewWidth - MasonryLayout::kMargin));
+    QCOMPARE(centeredLayout->rowStart(1) -
+                 (centeredLayout->rowStart(0) + centeredLayout->rowExtent(0)),
+             static_cast<qreal>(MasonryLayout::kFolderSectionGap));
+
+    // Narrow viewports never collapse row width or height to zero or negative values.
+    for (const int narrowWidth : {2 * MasonryLayout::kMargin, MasonryLayout::kMargin, 0}) {
+      MasonryLayoutInput narrow;
+      narrow.viewWidth = narrowWidth;
+      narrow.targetRowHeight = rowHeight;
+      narrow.itemCount = 2;
+      narrow.dirCount = 0;
+      narrow.sourceSizes = {QSize(1920, 1080), QSize(800, 1200)};
+      const auto narrowLayout = MasonryLayout::create(narrow);
+      QVERIFY(narrowLayout != nullptr);
+      QCOMPARE(narrowLayout->rowCount(), 2);
+      for (int i = 0; i < 2; ++i) {
+        const QRectF rect = narrowLayout->itemRect(i);
+        QCOMPARE(rect.left(), static_cast<qreal>(MasonryLayout::kMargin));
+        QVERIFY(rect.width() >= 1.0);
+        QVERIFY(rect.height() >= 1.0);
+      }
+      QVERIFY(narrowLayout->contentExtent() > 0.0);
+      QCOMPARE(narrowLayout->itemAt(QPointF(0.0, narrowLayout->rowStart(0) + 1.0)), -1);
+    }
+  }
+
   void imageSizeProviderCachePreservesAcrossReset() {
     ImageSizeProvider provider;
     const QString path = QStringLiteral("C:/test/sample.jpg");
@@ -1982,8 +2100,9 @@ private slots:
   }
 
   void smoothWheelSnapsMasonryWithPreservedTopInset() {
-    // Images only: rowStart(0) = kMargin (4 px), inter-row gap = kSpacing (4 px),
-    // so every row >= 1 aligns to rowStart(row) - 4 px (no tail from previous row).
+    // Images only: rowStart(0) = kMargin (19 px), inter-row gap = kSpacing (4 px),
+    // so snapWheelTarget() clamps topInset to min(kMargin, kSpacing) = 4 px and every
+    // row >= 1 aligns to rowStart(row) - 4 px (no 15 px tail from the previous row).
     {
       UiSettingsSnapshot settings = folderSettings();
       settings.folderView.iconSize = 256;
@@ -2007,13 +2126,17 @@ private slots:
       const auto rows = model.scrollConfig().rows;
       QVERIFY(rows != nullptr);
       QVERIFY(rows->rowCount() >= 5);
-      const qreal expectedInset = MasonryLayout::kMargin;
+      QCOMPARE(rows->rowStart(0), static_cast<qreal>(MasonryLayout::kMargin));
+      const qreal expectedInset = qMin(MasonryLayout::kMargin, MasonryLayout::kSpacing);
+      QCOMPARE(expectedInset, static_cast<qreal>(MasonryLayout::kSpacing));
       auto isMasonryAligned = [&](qreal offset) {
         if (qFuzzyIsNull(offset))
           return true;
         for (int r = 1; r < rows->rowCount(); ++r) {
-          if (qAbs(offset - (rows->rowStart(r) - expectedInset)) < 0.01)
-            return true;
+          if (qAbs(offset - (rows->rowStart(r) - expectedInset)) < 0.01) {
+            const qreal prevEnd = rows->rowStart(r - 1) + rows->rowExtent(r - 1);
+            return offset >= prevEnd - 0.01;
+          }
         }
         return false;
       };
