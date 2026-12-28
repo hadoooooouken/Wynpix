@@ -65,6 +65,8 @@ public:
     const void *uniforms = nullptr;
     quint32 uniformSize = 0;
     QRhiTexture::Flags extraFlags;
+    // Output texture format; UnknownFormat uses source->format().
+    QRhiTexture::Format targetFormat = QRhiTexture::UnknownFormat;
   };
 
   // One exact-area pass reducing the grid sourceGrid to destinationGrid, of
@@ -101,6 +103,9 @@ public:
   // SwiftShader), where it costs tens of milliseconds per frame.
   [[nodiscard]] bool hasLiveResamplePass() const;
   [[nodiscard]] bool hasConvertPass() const;
+  // Format for the unclamped intermediate texture of MKS2021 resampling:
+  // RGBA16F when supported as a render target, UnknownFormat otherwise.
+  [[nodiscard]] QRhiTexture::Format resampleIntermediateFormat() const;
 
   [[nodiscard]] const MainShaders &shaders() const;
   // Binding layout of the image and panorama pipelines: a uniform buffer and
@@ -200,6 +205,7 @@ private:
   bool mResampleReady = false;
   bool mSoftwareRasterizer = false;
   bool mConvertReady = false;
+  QRhiTexture::Format mResampleIntermediateFormat = QRhiTexture::UnknownFormat;
 
   MainShaders mShaders;
   std::unique_ptr<QRhiBuffer> mVertexBuffer;

@@ -210,11 +210,33 @@ MksTaps mksTaps(int sourceSize, int outputSize, int output) {
   return taps;
 }
 
-double quantized8Bit(double value) {
-  return std::round(std::clamp(value, 0.0, 1.0) * kMaxLevel) / kMaxLevel;
+// IEC 61966-2-1 piecewise sRGB EOTF / OETF constants.
+constexpr double kSrgbDecodeBreak = 0.04045;
+constexpr double kSrgbDecodeSlope = 1.0 / 12.92;
+constexpr double kSrgbEncodeBreak = 0.0031308;
+constexpr double kSrgbEncodeSlope = 12.92;
+constexpr double kSrgbScale = 1.055;
+constexpr double kSrgbOffset = 0.055;
+constexpr double kSrgbGamma = 2.4;
+constexpr double kSrgbInverseGamma = 1.0 / 2.4;
+constexpr double kMksMinAlpha = 1e-6;
+
+double srgbToLinear(double encoded) {
+  const double x = std::clamp(encoded, 0.0, 1.0);
+  if (x <= kSrgbDecodeBreak)
+    return x * kSrgbDecodeSlope;
+  return std::pow((x + kSrgbOffset) / kSrgbScale, kSrgbGamma);
 }
 
-// One MKS2021 pass along x (horizontal) or y, clamped to the image edges.
+double linearToSrgb(double linear) {
+  const double x = std::clamp(linear, 0.0, 1.0);
+  if (x <= kSrgbEncodeBreak)
+    return x * kSrgbEncodeSlope;
+  return kSrgbScale * std::pow(x, kSrgbInverseGamma) - kSrgbOffset;
+}
+
+// One MKS2021 pass along x (horizontal) or y, clamped to the image edges,
+// without clamping or quantizing intermediate values.
 FloatImage mksPass(const FloatImage &image, int outputLength, bool horizontal) {
   const QSize source = image.size();
   const int sourceLength = horizontal ? source.width() : source.height();
@@ -232,8 +254,6 @@ FloatImage mksPass(const FloatImage &image, int outputLength, bool horizontal) {
         for (int c = 0; c < kChannels; ++c)
           sum[c] += pixel[c] * taps.weights[t];
       }
-      for (int c = 0; c < kChannels; ++c)
-        sum[c] = std::clamp(sum[c], 0.0, 1.0);
       if (horizontal)
         result.at(o, a) = sum;
       else
@@ -355,21 +375,47 @@ FloatImage exactReduce(const FloatImage &image, QSize target) {
   return current;
 }
 
-FloatImage mks2021Resample(const FloatImage &image, QSize target) {
-  FloatImage rows = mksPass(image, target.width(), true);
-  // The CPU and the GPU keep the intermediate image in 8 bits.
-  for (int y = 0; y < rows.size().height(); ++y) {
-    for (int x = 0; x < rows.size().width(); ++x) {
-      for (int c = 0; c < kChannels; ++c)
-        rows.at(x, y)[c] = quantized8Bit(rows.at(x, y)[c]);
+FloatImage mks2021Resample(const FloatImage &image, QSize target,
+                           bool linearInput) {
+  FloatImage linear(image.size());
+  for (int y = 0; y < image.size().height(); ++y) {
+    for (int x = 0; x < image.size().width(); ++x) {
+      const Rgba &s = image.at(x, y);
+      const double a = std::clamp(s[kAlpha], 0.0, 1.0);
+      if (linearInput) {
+        linear.at(x, y) = {a > 0.0 ? s[0] : 0.0, a > 0.0 ? s[1] : 0.0,
+                           a > 0.0 ? s[2] : 0.0, a};
+      } else {
+        Rgba out{0.0, 0.0, 0.0, a};
+        if (a > 0.0) {
+          for (int c = 0; c < kColorChannels; ++c)
+            out[c] = srgbToLinear(std::clamp(s[c], 0.0, a) / a) * a;
+        }
+        linear.at(x, y) = out;
+      }
     }
   }
+
+  FloatImage rows = mksPass(linear, target.width(), true);
   FloatImage result = mksPass(rows, target.height(), false);
   for (int y = 0; y < target.height(); ++y) {
     for (int x = 0; x < target.width(); ++x) {
       Rgba &pixel = result.at(x, y);
-      for (int c = 0; c < kColorChannels; ++c)
-        pixel[c] = std::min(pixel[c], pixel[kAlpha]);
+      const double rawA = pixel[kAlpha];
+      if (!(rawA > kMksMinAlpha)) {
+        pixel = {0.0, 0.0, 0.0, 0.0};
+        continue;
+      }
+      // Divide by the unclamped alpha so positive kernel overshoot (rawA > 1.0)
+      // cancels out identically between RGB and alpha on flat opaque cutouts.
+      const double a = std::min(rawA, 1.0);
+      for (int c = 0; c < kColorChannels; ++c) {
+        const double straight = pixel[c] / rawA;
+        const double encoded = linearInput ? std::max(straight, 0.0)
+                                           : linearToSrgb(straight);
+        pixel[c] = encoded * a;
+      }
+      pixel[kAlpha] = a;
     }
   }
   return result;

@@ -31,6 +31,8 @@ layout(std140, binding = 0) uniform ResampleParams {
     int finalPass;
     // Rows of weight data per destination index (the most taps of any).
     int tapCount;
+    // kTransferSrgb or kTransferLinear.
+    int transferMode;
 };
 
 layout(binding = 1) uniform sampler2D srcTexture;
@@ -42,6 +44,36 @@ layout(binding = 2) uniform sampler2D weightTable;
 const int kAxisHorizontal = 0;
 const int kFirstTapRow = 0;
 const int kFirstWeightRow = 1;
+const int kTransferSrgb = 0;
+const int kTransferLinear = 1;
+const float kMinAlpha = 1e-6;
+
+// IEC 61966-2-1 piecewise sRGB EOTF / OETF constants.
+const float kSrgbDecodeBreak = 0.04045;
+const float kSrgbDecodeSlope = 1.0 / 12.92;
+const float kSrgbEncodeBreak = 0.0031308;
+const float kSrgbEncodeSlope = 12.92;
+const float kSrgbScale = 1.055;
+const float kSrgbOffset = 0.055;
+const float kSrgbGamma = 2.4;
+const float kSrgbInverseGamma = 1.0 / 2.4;
+
+vec3 srgbDecode(vec3 encoded)
+{
+    vec3 x = clamp(encoded, 0.0, 1.0);
+    vec3 low = x * kSrgbDecodeSlope;
+    vec3 high = pow((x + kSrgbOffset) / kSrgbScale, vec3(kSrgbGamma));
+    return mix(high, low, lessThanEqual(x, vec3(kSrgbDecodeBreak)));
+}
+
+vec3 srgbEncode(vec3 linear)
+{
+    vec3 x = clamp(linear, 0.0, 1.0);
+    vec3 low = x * kSrgbEncodeSlope;
+    // Keep pow() base away from zero so strict backends never produce NaN.
+    vec3 high = kSrgbScale * pow(max(x, vec3(kSrgbEncodeBreak)), vec3(kSrgbInverseGamma)) - kSrgbOffset;
+    return mix(high, low, lessThanEqual(x, vec3(kSrgbEncodeBreak)));
+}
 
 void main()
 {
@@ -52,17 +84,46 @@ void main()
 
     int first = int(texelFetch(weightTable, ivec2(along, kFirstTapRow), 0).r);
     vec4 accum = vec4(0.0);
+    bool decodeInput = (finalPass == 0);
     for (int t = 0; t < tapCount; ++t) {
         float w = texelFetch(weightTable, ivec2(along, kFirstWeightRow + t), 0).r;
         int tap = clamp(first + t, clampMin, clampMax);
         ivec2 texel = horizontal ? ivec2(tap, across) : ivec2(across, tap);
-        accum += texelFetch(srcTexture, texel, 0) * w;
+        vec4 s = texelFetch(srcTexture, texel, 0);
+        if (decodeInput) {
+            float a = clamp(s.a, 0.0, 1.0);
+            if (transferMode == kTransferSrgb) {
+                // Tile textures store premultiplied sRGB: un-premultiply in
+                // sRGB first, decode only RGB to linear, then premultiply in
+                // linear light.
+                vec3 straight = (a > 0.0) ? clamp(s.rgb, 0.0, a) / a : vec3(0.0);
+                s = vec4(srgbDecode(straight) * a, a);
+            } else {
+                vec3 linearRgb = (a > 0.0) ? s.rgb : vec3(0.0);
+                s = vec4(linearRgb, a);
+            }
+        }
+        accum += s * w;
     }
-    // The CPU version clamps every pass to the 8-bit range.
-    vec4 color = clamp(accum, 0.0, 1.0);
-    // The sharp kernel overshoots on edges of translucent pixels; keep the
-    // displayed colour a valid premultiplied value.
-    if (finalPass != 0)
-        color.rgb = min(color.rgb, vec3(color.a));
-    fragColor = color;
+
+    if (finalPass == 0) {
+        // Leave the RGBA16F intermediate pass unclamped so negative lobes and
+        // overshoot survive between horizontal and vertical passes.
+        fragColor = accum;
+        return;
+    }
+
+    float rawA = accum.a;
+    if (!(rawA > kMinAlpha)) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    // Divide by the unclamped alpha so positive kernel overshoot (rawA > 1.0)
+    // cancels out identically between RGB and alpha on flat opaque cutouts.
+    vec3 straightLinear = accum.rgb / rawA;
+    float a = min(rawA, 1.0);
+    vec3 encodedRgb = (transferMode == kTransferSrgb)
+        ? srgbEncode(clamp(straightLinear, 0.0, 1.0))
+        : max(straightLinear, vec3(0.0));
+    fragColor = vec4(encodedRgb * a, a);
 }

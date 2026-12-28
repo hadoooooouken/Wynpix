@@ -6,8 +6,10 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <bit>
 #include <ranges>
 #include <span>
+#include <QColorSpace>
 #include <emmintrin.h>
 #if defined(__AVX2__)
 #include <immintrin.h>
@@ -199,209 +201,381 @@ MksFixedTaps convertToFixedTaps(const std::vector<MksAxisTap> &taps,
   return fixed;
 }
 
-// Horizontal fixed-11-tap pass for one row range, AVX2, 2 output pixels/iter.
-void mksHorizontalFixed(const QImage &src, QImage &inter,
-                         const MksFixedTaps &taps, int W_src, int W_dst,
-                         int y_start, int y_end) {
-  for (int y = y_start; y < y_end; ++y) {
-    auto srcRow = constScanlineSpan(src, y);
-    auto interRow = scanlineSpan(inter, y);
+// --- Linear-light sRGB helpers for MKS2021 ---
+// Reference: IEC 61966-2-1 piecewise transfer function.
+constexpr double kSrgbDecodeBreak = 0.04045;
+constexpr double kSrgbDecodeSlope = 1.0 / 12.92;
+constexpr double kSrgbEncodeBreak = 0.0031308;
+constexpr double kSrgbEncodeSlope = 12.92;
+constexpr double kSrgbScale = 1.055;
+constexpr double kSrgbOffset = 0.055;
+constexpr double kSrgbGamma = 2.4;
+constexpr double kSrgbInverseGamma = 1.0 / 2.4;
+constexpr float kMksMinAlpha = 1e-6f;
+constexpr float kInvColorMax = 1.0f / 255.0f;
+constexpr int kMksChannels = 4;
 
-    int x = 0;
-#if defined(__AVX2__)
-    for (; x + 1 < W_dst; x += 2) {
-      const auto &w0 = taps.weights[x];
-      const auto &w1 = taps.weights[x + 1];
-      int left0 = taps.left[x];
-      int left1 = taps.left[x + 1];
+inline double exactSrgbToLinear(double encoded) {
+  if (encoded <= kSrgbDecodeBreak)
+    return encoded * kSrgbDecodeSlope;
+  return std::pow((encoded + kSrgbOffset) / kSrgbScale, kSrgbGamma);
+}
 
-      __m256 acc = _mm256_setzero_ps();
-      for (int t = 0; t < kMksFixedTaps; ++t) {
-        uint32_t px0 = srcRow[std::clamp(left0 + t, 0, W_src - 1)];
-        uint32_t px1 = srcRow[std::clamp(left1 + t, 0, W_src - 1)];
+inline double exactLinearToSrgb(double linear) {
+  if (linear <= kSrgbEncodeBreak)
+    return linear * kSrgbEncodeSlope;
+  return kSrgbScale * std::pow(linear, kSrgbInverseGamma) - kSrgbOffset;
+}
 
-        __m128i two = _mm_set_epi32(0, 0, px1, px0);
-        __m256 v_p = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(two));
-        __m256 v_w = _mm256_setr_ps(w0[t], w0[t], w0[t], w0[t],
-                                     w1[t], w1[t], w1[t], w1[t]);
-        acc = _mm256_fmadd_ps(v_p, v_w, acc);
+inline float srgbToLinearFloat(float encoded) {
+  if (!(encoded > 0.0f))
+    return 0.0f;
+  if (encoded >= 1.0f)
+    return 1.0f;
+  return static_cast<float>(exactSrgbToLinear(static_cast<double>(encoded)));
+}
+
+const std::array<float, 256> &srgbToLinearLut() {
+  static const std::array<float, 256> lut = []() {
+    std::array<float, 256> table{};
+    for (int i = 0; i < 256; ++i)
+      table[static_cast<size_t>(i)] =
+          static_cast<float>(exactSrgbToLinear(static_cast<double>(i) / 255.0));
+    return table;
+  }();
+  return lut;
+}
+
+// IEEE-754 bit-indexed piecewise linear float -> sRGB8 lookup table (same
+// approach as Fabian Giesen's float_to_srgb8_fast, generated analytically from
+// IEC 61966-2-1). Covers x in [2^-9, 1.0) across 9 binary exponents with 16
+// mantissa buckets per exponent (144 entries, < 0.005 LSB max error); values
+// <= kSrgbEncodeBreak use the exact linear segment directly.
+struct LinearToSrgbTable {
+  static constexpr uint32_t kMinExpBiased = 118u; // 2^-9 = 0.001953125 < 0.0031308
+  static constexpr uint32_t kExpCount = 9u;       // exponents [118..126] -> [2^-9, 2^0)
+  static constexpr uint32_t kBucketsPerExp = 16u;
+  static constexpr uint32_t kMantissaShift = 19u; // 23 mantissa bits - 4 bucket bits
+  static constexpr uint32_t kFracMask = (1u << kMantissaShift) - 1u;
+  static constexpr float kInvFracScale = 1.0f / static_cast<float>(1u << kMantissaShift);
+  static constexpr size_t kEntryCount = kExpCount * kBucketsPerExp;
+
+  std::array<float, kEntryCount> base{};
+  std::array<float, kEntryCount> slope{};
+
+  LinearToSrgbTable() {
+    for (uint32_t e = 0; e < kExpCount; ++e) {
+      for (uint32_t b = 0; b < kBucketsPerExp; ++b) {
+        const uint32_t bits0 = ((kMinExpBiased + e) << 23) | (b << kMantissaShift);
+        const uint32_t bits1 = bits0 + (1u << kMantissaShift);
+        const double v0 = static_cast<double>(std::bit_cast<float>(bits0));
+        const double v1 = static_cast<double>(std::bit_cast<float>(bits1));
+        const double s0 = exactLinearToSrgb(v0) * static_cast<double>(kColorMax);
+        const double s1 = exactLinearToSrgb(v1) * static_cast<double>(kColorMax);
+        const size_t idx = static_cast<size_t>(e * kBucketsPerExp + b);
+        base[idx] = static_cast<float>(s0);
+        slope[idx] = static_cast<float>(s1 - s0);
       }
-
-      acc = _mm256_min_ps(_mm256_max_ps(acc, _mm256_setzero_ps()), _mm256_set1_ps(kColorMax));
-      __m256i res_i = _mm256_cvtps_epi32(acc);
-
-      __m128i lo = _mm256_castsi256_si128(res_i);
-      __m128i hi = _mm256_extracti128_si256(res_i, 1);
-      interRow[x]     = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(lo, lo), _mm_packus_epi32(lo, lo)));
-      interRow[x + 1] = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(hi, hi), _mm_packus_epi32(hi, hi)));
     }
-#endif
-    // SSE2 per-pixel loop: the odd trailing pixel after the AVX2 loop, or the
-    // whole row in non-AVX2 builds.
-    for (; x < W_dst; ++x) {
-      const auto &w = taps.weights[x];
-      int left = taps.left[x];
-      __m128 acc = _mm_setzero_ps();
-      for (int t = 0; t < kMksFixedTaps; ++t)
-        acc = accumulatePixelSse2(acc, srcRow[std::clamp(left + t, 0, W_src - 1)], w[t]);
-      interRow[x] = packPixelSse2(acc);
-    }
+  }
+};
+
+const LinearToSrgbTable &linearToSrgbTable() {
+  static const LinearToSrgbTable table;
+  return table;
+}
+
+inline uint32_t linearToSrgb8(float x) {
+  if (!(x > 0.0f))
+    return 0u;
+  if (x >= 1.0f)
+    return 255u;
+  if (x <= static_cast<float>(kSrgbEncodeBreak))
+    return static_cast<uint32_t>(
+        std::lrintf(x * static_cast<float>(kSrgbEncodeSlope * kColorMax)));
+  const uint32_t bits = std::bit_cast<uint32_t>(x);
+  const uint32_t idx =
+      (bits >> LinearToSrgbTable::kMantissaShift) -
+      (LinearToSrgbTable::kMinExpBiased * LinearToSrgbTable::kBucketsPerExp);
+  const float frac =
+      static_cast<float>(bits & LinearToSrgbTable::kFracMask) *
+      LinearToSrgbTable::kInvFracScale;
+  const LinearToSrgbTable &table = linearToSrgbTable();
+  const float srgb = table.base[idx] + table.slope[idx] * frac;
+  return static_cast<uint32_t>(std::clamp(static_cast<int>(std::lrintf(srgb)), 0, 255));
+}
+
+inline uint32_t linearToU8(float x) {
+  if (!(x > 0.0f))
+    return 0u;
+  if (x >= 1.0f)
+    return 255u;
+  return static_cast<uint32_t>(std::lrintf(x * kColorMax));
+}
+
+inline bool isPremultipliedFormat(QImage::Format format) {
+  switch (format) {
+  case QImage::Format_ARGB32_Premultiplied:
+  case QImage::Format_RGBA8888_Premultiplied:
+  case QImage::Format_RGBA64_Premultiplied:
+  case QImage::Format_A2BGR30_Premultiplied:
+  case QImage::Format_A2RGB30_Premultiplied:
+  case QImage::Format_RGBA16FPx4_Premultiplied:
+  case QImage::Format_RGBA32FPx4_Premultiplied:
+    return true;
+  default:
+    return false;
   }
 }
 
-// Vertical fixed-11-tap pass for one row range, AVX2, 2 output pixels/iter.
-void mksVerticalFixed(const QImage &inter, QImage &dst,
-                       const MksFixedTaps &taps, int H_src, int W_dst,
-                       int y_start, int y_end) {
-  for (int y = y_start; y < y_end; ++y) {
-    const auto &w = taps.weights[y];
-    int left = taps.left[y];
-    auto dstRow = scanlineSpan(dst, y);
+inline bool isLinearTransfer(const QColorSpace &colorSpace) {
+  return colorSpace.isValid() &&
+         colorSpace.transferFunction() == QColorSpace::TransferFunction::Linear;
+}
 
-    std::array<std::span<const uint32_t>, kMksFixedTaps> rows;
-    for (int t = 0; t < kMksFixedTaps; ++t)
-      rows[t] = constScanlineSpan(inter, std::clamp(left + t, 0, H_src - 1));
-
-    int x = 0;
-#if defined(__AVX2__)
-    for (; x + 1 < W_dst; x += 2) {
-      __m256 acc = _mm256_setzero_ps();
-      for (int t = 0; t < kMksFixedTaps; ++t) {
-        uint32_t px0 = rows[t][x];
-        uint32_t px1 = rows[t][x + 1];
-        __m128i two = _mm_set_epi32(0, 0, px1, px0);
-        __m256 v_p = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(two));
-        acc = _mm256_fmadd_ps(v_p, _mm256_set1_ps(w[t]), acc);
+// Decodes one source row of 32-bpp ARGB32/RGB32 pixels into contiguous
+// float4 (B, G, R, A) values premultiplied in linear light.
+// For premultiplied sRGB inputs, safely un-premultiplies in sRGB first so
+// sRGB -> linear is never applied to premultiplied sRGB values.
+void linearizeMksRow(std::span<const uint32_t> srcRow, float *dstLinear,
+                     bool hasAlpha, bool srcPremultiplied, bool linearInput) {
+  const auto &lut = srgbToLinearLut();
+  const size_t width = srcRow.size();
+  for (size_t x = 0; x < width; ++x) {
+    const uint32_t px = srcRow[x];
+    const uint32_t b = px & 0xFFu;
+    const uint32_t g = (px >> 8) & 0xFFu;
+    const uint32_t r = (px >> 16) & 0xFFu;
+    float *out = dstLinear + x * kMksChannels;
+    if (!hasAlpha) {
+      if (linearInput) {
+        out[0] = static_cast<float>(b) * kInvColorMax;
+        out[1] = static_cast<float>(g) * kInvColorMax;
+        out[2] = static_cast<float>(r) * kInvColorMax;
+      } else {
+        out[0] = lut[b];
+        out[1] = lut[g];
+        out[2] = lut[r];
       }
-      acc = _mm256_min_ps(_mm256_max_ps(acc, _mm256_setzero_ps()), _mm256_set1_ps(kColorMax));
-      __m256i res_i = _mm256_cvtps_epi32(acc);
+      out[3] = 1.0f;
+      continue;
+    }
 
-      __m128i lo = _mm256_castsi256_si128(res_i);
-      __m128i hi = _mm256_extracti128_si256(res_i, 1);
-      dstRow[x]     = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(lo, lo), _mm_packus_epi32(lo, lo)));
-      dstRow[x + 1] = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(hi, hi), _mm_packus_epi32(hi, hi)));
+    const uint32_t a = (px >> 24) & 0xFFu;
+    if (a == 0u) {
+      out[0] = 0.0f;
+      out[1] = 0.0f;
+      out[2] = 0.0f;
+      out[3] = 0.0f;
+      continue;
     }
-#endif
-    // SSE2 per-pixel loop: the odd trailing pixel after the AVX2 loop, or the
-    // whole row in non-AVX2 builds.
-    for (; x < W_dst; ++x) {
-      __m128 acc = _mm_setzero_ps();
-      for (int t = 0; t < kMksFixedTaps; ++t)
-        acc = accumulatePixelSse2(acc, rows[t][x], w[t]);
-      dstRow[x] = packPixelSse2(acc);
+
+    const float af = static_cast<float>(a) * kInvColorMax;
+    if (srcPremultiplied && a < 255u) {
+      const float invA = 1.0f / static_cast<float>(a);
+      const float bs = static_cast<float>(std::min(b, a)) * invA;
+      const float gs = static_cast<float>(std::min(g, a)) * invA;
+      const float rs = static_cast<float>(std::min(r, a)) * invA;
+      if (linearInput) {
+        out[0] = bs * af;
+        out[1] = gs * af;
+        out[2] = rs * af;
+      } else {
+        out[0] = srgbToLinearFloat(bs) * af;
+        out[1] = srgbToLinearFloat(gs) * af;
+        out[2] = srgbToLinearFloat(rs) * af;
+      }
+    } else {
+      if (linearInput) {
+        out[0] = static_cast<float>(b) * kInvColorMax * af;
+        out[1] = static_cast<float>(g) * kInvColorMax * af;
+        out[2] = static_cast<float>(r) * kInvColorMax * af;
+      } else {
+        out[0] = lut[b] * af;
+        out[1] = lut[g] * af;
+        out[2] = lut[r] * af;
+      }
     }
+    out[3] = af;
   }
 }
 
-// Horizontal variable-tap pass (fallback for genuine downscaling, where the
-// widened kernel needs more than kMksFixedTaps taps).
-//
-// Processes 2 output pixels per AVX2 iteration, same as mksHorizontalFixed.
-// Unlike the fixed path, adjacent output columns can have different tap
-// counts/left offsets here, so the shorter of the pair is padded with
-// weight 0 up to the pair's max count for the duration of the iteration;
-// the (safely clamped, just irrelevant) source pixel it reads contributes
-// nothing to the sum. An SSE2 per-pixel loop handles a leftover odd column.
-void mksHorizontalGeneral(const QImage &src, QImage &inter,
-                           const std::vector<MksAxisTap> &taps,
-                           const std::vector<float> &weightPool, int W_src,
-                           int W_dst, int y_start, int y_end) {
-  for (int y = y_start; y < y_end; ++y) {
-    auto srcRow = constScanlineSpan(src, y);
-    auto interRow = scanlineSpan(inter, y);
+// Encodes one filtered linear-light premultiplied float4 (B, G, R, A) pixel
+// back to straight 32-bpp ARGB32/RGB32.
+inline uint32_t packMksOutputPixel(const float *bgra, bool hasAlpha,
+                                   bool linearInput) {
+  if (!hasAlpha) {
+    const uint32_t bu = linearInput ? linearToU8(bgra[0]) : linearToSrgb8(bgra[0]);
+    const uint32_t gu = linearInput ? linearToU8(bgra[1]) : linearToSrgb8(bgra[1]);
+    const uint32_t ru = linearInput ? linearToU8(bgra[2]) : linearToSrgb8(bgra[2]);
+    return 0xFF000000u | (ru << 16) | (gu << 8) | bu;
+  }
 
-    int x = 0;
+  const float rawA = bgra[3];
+  if (!(rawA > kMksMinAlpha))
+    return 0u;
+  // Divide by the unclamped alpha so positive kernel overshoot (rawA > 1.0)
+  // cancels out identically between RGB and alpha on flat opaque cutouts.
+  const float invA = 1.0f / rawA;
+  const float a = std::min(rawA, 1.0f);
+  const uint32_t au = static_cast<uint32_t>(
+      std::clamp(static_cast<int>(std::lrintf(a * kColorMax)), 0, 255));
+  if (au == 0u)
+    return 0u;
+  const float bs = bgra[0] * invA;
+  const float gs = bgra[1] * invA;
+  const float rs = bgra[2] * invA;
+  const uint32_t bu = linearInput ? linearToU8(bs) : linearToSrgb8(bs);
+  const uint32_t gu = linearInput ? linearToU8(gs) : linearToSrgb8(gs);
+  const uint32_t ru = linearInput ? linearToU8(rs) : linearToSrgb8(rs);
+  return (au << 24) | (ru << 16) | (gu << 8) | bu;
+}
+
+// Horizontal fixed-11-tap pass on one linearized float4 row into one ring
+// buffer row (unclamped linear premultiplied float4).
+void mksHorizontalFloatFixed(const float *srcLinear, float *dstLinear,
+                             const MksFixedTaps &taps, int W_src, int W_dst) {
+  int x = 0;
 #if defined(__AVX2__)
-    for (; x + 1 < W_dst; x += 2) {
-      const MksAxisTap &tap0 = taps[x];
-      const MksAxisTap &tap1 = taps[x + 1];
-      int maxCount = std::max(tap0.count, tap1.count);
+  for (; x + 1 < W_dst; x += 2) {
+    const auto &w0 = taps.weights[x];
+    const auto &w1 = taps.weights[x + 1];
+    const int left0 = taps.left[x];
+    const int left1 = taps.left[x + 1];
 
-      __m256 acc = _mm256_setzero_ps();
-      for (int t = 0; t < maxCount; ++t) {
-        int srcX0 = std::clamp(tap0.left + t, 0, W_src - 1);
-        int srcX1 = std::clamp(tap1.left + t, 0, W_src - 1);
-        uint32_t px0 = srcRow[srcX0];
-        uint32_t px1 = srcRow[srcX1];
-
-        __m128i two = _mm_set_epi32(0, 0, px1, px0);
-        __m256 v_p = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(two));
-
-        float w0 = (t < tap0.count) ? weightPool[tap0.weightOffset + t] : 0.0f;
-        float w1 = (t < tap1.count) ? weightPool[tap1.weightOffset + t] : 0.0f;
-        __m256 v_w = _mm256_setr_ps(w0, w0, w0, w0, w1, w1, w1, w1);
-        acc = _mm256_fmadd_ps(v_p, v_w, acc);
-      }
-
-      acc = _mm256_min_ps(_mm256_max_ps(acc, _mm256_setzero_ps()), _mm256_set1_ps(kColorMax));
-      __m256i res_i = _mm256_cvtps_epi32(acc);
-
-      __m128i lo = _mm256_castsi256_si128(res_i);
-      __m128i hi = _mm256_extracti128_si256(res_i, 1);
-      interRow[x]     = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(lo, lo), _mm_packus_epi32(lo, lo)));
-      interRow[x + 1] = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(hi, hi), _mm_packus_epi32(hi, hi)));
+    __m256 acc = _mm256_setzero_ps();
+    for (int t = 0; t < kMksFixedTaps; ++t) {
+      const float *p0 =
+          srcLinear + static_cast<size_t>(std::clamp(left0 + t, 0, W_src - 1)) * kMksChannels;
+      const float *p1 =
+          srcLinear + static_cast<size_t>(std::clamp(left1 + t, 0, W_src - 1)) * kMksChannels;
+      const __m256 v_p = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm_loadu_ps(p0)), _mm_loadu_ps(p1), 1);
+      const __m256 v_w = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm_set1_ps(w0[t])), _mm_set1_ps(w1[t]), 1);
+      acc = _mm256_fmadd_ps(v_p, v_w, acc);
     }
+    _mm256_storeu_ps(dstLinear + static_cast<size_t>(x) * kMksChannels, acc);
+  }
 #endif
-    // SSE2 per-pixel loop: the odd trailing pixel after the AVX2 loop, or the
-    // whole row in non-AVX2 builds.
-    for (; x < W_dst; ++x) {
-      const MksAxisTap &tap = taps[x];
-      __m128 acc = _mm_setzero_ps();
-      for (int t = 0; t < tap.count; ++t) {
-        int srcX = std::clamp(tap.left + t, 0, W_src - 1);
-        acc = accumulatePixelSse2(acc, srcRow[srcX], weightPool[tap.weightOffset + t]);
-      }
-      interRow[x] = packPixelSse2(acc);
+  for (; x < W_dst; ++x) {
+    const auto &w = taps.weights[x];
+    const int left = taps.left[x];
+    __m128 acc = _mm_setzero_ps();
+    for (int t = 0; t < kMksFixedTaps; ++t) {
+      const float *p =
+          srcLinear + static_cast<size_t>(std::clamp(left + t, 0, W_src - 1)) * kMksChannels;
+      acc = _mm_add_ps(acc, _mm_mul_ps(_mm_loadu_ps(p), _mm_set1_ps(w[t])));
     }
+    _mm_storeu_ps(dstLinear + static_cast<size_t>(x) * kMksChannels, acc);
   }
 }
 
-// Vertical variable-tap pass (fallback for genuine downscaling).
-void mksVerticalGeneral(const QImage &inter, QImage &dst,
-                         const std::vector<MksAxisTap> &taps,
-                         const std::vector<float> &weightPool, int H_src,
-                         int W_dst, int y_start, int y_end) {
-  // Reused across every output row in this thread's chunk instead of
-  // allocating a fresh vector per row: resize() below only grows capacity
-  // (never releases it), so once it reaches the widest tap count in the
-  // range, subsequent rows cost zero allocations.
-  std::vector<std::span<const uint32_t>> rows;
-  for (int y = y_start; y < y_end; ++y) {
-    const MksAxisTap &tap = taps[y];
-    auto dstRow = scanlineSpan(dst, y);
-
-    rows.resize(tap.count);
-    for (int t = 0; t < tap.count; ++t)
-      rows[t] = constScanlineSpan(inter, std::clamp(tap.left + t, 0, H_src - 1));
-
-    int x = 0;
+// Horizontal variable-tap pass on one linearized float4 row into one ring
+// buffer row (unclamped linear premultiplied float4).
+void mksHorizontalFloatGeneral(const float *srcLinear, float *dstLinear,
+                               const std::vector<MksAxisTap> &taps,
+                               const std::vector<float> &weightPool,
+                               int W_src, int W_dst) {
+  int x = 0;
 #if defined(__AVX2__)
-    for (; x + 1 < W_dst; x += 2) {
-      __m256 acc = _mm256_setzero_ps();
-      for (int t = 0; t < tap.count; ++t) {
-        uint32_t px0 = rows[t][x];
-        uint32_t px1 = rows[t][x + 1];
-        __m128i two = _mm_set_epi32(0, 0, px1, px0);
-        __m256 v_p = _mm256_cvtepi32_ps(_mm256_cvtepu8_epi32(two));
-        acc = _mm256_fmadd_ps(v_p, _mm256_set1_ps(weightPool[tap.weightOffset + t]), acc);
-      }
-      acc = _mm256_min_ps(_mm256_max_ps(acc, _mm256_setzero_ps()), _mm256_set1_ps(kColorMax));
-      __m256i res_i = _mm256_cvtps_epi32(acc);
+  for (; x + 1 < W_dst; x += 2) {
+    const MksAxisTap &tap0 = taps[x];
+    const MksAxisTap &tap1 = taps[x + 1];
+    const int maxCount = std::max(tap0.count, tap1.count);
 
-      __m128i lo = _mm256_castsi256_si128(res_i);
-      __m128i hi = _mm256_extracti128_si256(res_i, 1);
-      dstRow[x]     = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(lo, lo), _mm_packus_epi32(lo, lo)));
-      dstRow[x + 1] = _mm_cvtsi128_si32(_mm_packus_epi16(_mm_packus_epi32(hi, hi), _mm_packus_epi32(hi, hi)));
+    __m256 acc = _mm256_setzero_ps();
+    for (int t = 0; t < maxCount; ++t) {
+      const float *p0 =
+          srcLinear + static_cast<size_t>(std::clamp(tap0.left + t, 0, W_src - 1)) * kMksChannels;
+      const float *p1 =
+          srcLinear + static_cast<size_t>(std::clamp(tap1.left + t, 0, W_src - 1)) * kMksChannels;
+      const float w0 = (t < tap0.count) ? weightPool[tap0.weightOffset + t] : 0.0f;
+      const float w1 = (t < tap1.count) ? weightPool[tap1.weightOffset + t] : 0.0f;
+      const __m256 v_p = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm_loadu_ps(p0)), _mm_loadu_ps(p1), 1);
+      const __m256 v_w = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm_set1_ps(w0)), _mm_set1_ps(w1), 1);
+      acc = _mm256_fmadd_ps(v_p, v_w, acc);
     }
+    _mm256_storeu_ps(dstLinear + static_cast<size_t>(x) * kMksChannels, acc);
+  }
 #endif
-    // SSE2 per-pixel loop: the odd trailing column after the AVX2 loop, or
-    // the whole row in non-AVX2 builds.
-    for (; x < W_dst; ++x) {
-      __m128 acc = _mm_setzero_ps();
-      for (int t = 0; t < tap.count; ++t)
-        acc = accumulatePixelSse2(acc, rows[t][x], weightPool[tap.weightOffset + t]);
-      dstRow[x] = packPixelSse2(acc);
+  for (; x < W_dst; ++x) {
+    const MksAxisTap &tap = taps[x];
+    __m128 acc = _mm_setzero_ps();
+    for (int t = 0; t < tap.count; ++t) {
+      const float *p =
+          srcLinear + static_cast<size_t>(std::clamp(tap.left + t, 0, W_src - 1)) * kMksChannels;
+      acc = _mm_add_ps(
+          acc, _mm_mul_ps(_mm_loadu_ps(p),
+                          _mm_set1_ps(weightPool[tap.weightOffset + t])));
     }
+    _mm_storeu_ps(dstLinear + static_cast<size_t>(x) * kMksChannels, acc);
+  }
+}
+
+// Vertical fixed-11-tap pass from the ring buffer into one output row.
+void mksVerticalFloatFixedRow(const std::array<const float *, kMksFixedTaps> &rows,
+                              const std::array<float, kMksFixedTaps> &w,
+                              std::span<uint32_t> dstRow, int W_dst,
+                              bool hasAlpha, bool linearInput) {
+  int x = 0;
+#if defined(__AVX2__)
+  alignas(32) float pairBuf[2 * kMksChannels];
+  for (; x + 1 < W_dst; x += 2) {
+    __m256 acc = _mm256_setzero_ps();
+    const size_t offset = static_cast<size_t>(x) * kMksChannels;
+    for (int t = 0; t < kMksFixedTaps; ++t) {
+      const __m256 v_p = _mm256_loadu_ps(rows[t] + offset);
+      acc = _mm256_fmadd_ps(v_p, _mm256_set1_ps(w[t]), acc);
+    }
+    _mm256_storeu_ps(pairBuf, acc);
+    dstRow[x] = packMksOutputPixel(pairBuf, hasAlpha, linearInput);
+    dstRow[x + 1] = packMksOutputPixel(pairBuf + kMksChannels, hasAlpha, linearInput);
+  }
+#endif
+  alignas(16) float pixBuf[kMksChannels];
+  for (; x < W_dst; ++x) {
+    __m128 acc = _mm_setzero_ps();
+    const size_t offset = static_cast<size_t>(x) * kMksChannels;
+    for (int t = 0; t < kMksFixedTaps; ++t) {
+      acc = _mm_add_ps(acc, _mm_mul_ps(_mm_loadu_ps(rows[t] + offset), _mm_set1_ps(w[t])));
+    }
+    _mm_storeu_ps(pixBuf, acc);
+    dstRow[x] = packMksOutputPixel(pixBuf, hasAlpha, linearInput);
+  }
+}
+
+// Vertical variable-tap pass from the ring buffer into one output row.
+void mksVerticalFloatGeneralRow(const std::vector<const float *> &rows,
+                                const float *weights, int tapCount,
+                                std::span<uint32_t> dstRow, int W_dst,
+                                bool hasAlpha, bool linearInput) {
+  int x = 0;
+#if defined(__AVX2__)
+  alignas(32) float pairBuf[2 * kMksChannels];
+  for (; x + 1 < W_dst; x += 2) {
+    __m256 acc = _mm256_setzero_ps();
+    const size_t offset = static_cast<size_t>(x) * kMksChannels;
+    for (int t = 0; t < tapCount; ++t) {
+      const __m256 v_p = _mm256_loadu_ps(rows[t] + offset);
+      acc = _mm256_fmadd_ps(v_p, _mm256_set1_ps(weights[t]), acc);
+    }
+    _mm256_storeu_ps(pairBuf, acc);
+    dstRow[x] = packMksOutputPixel(pairBuf, hasAlpha, linearInput);
+    dstRow[x + 1] = packMksOutputPixel(pairBuf + kMksChannels, hasAlpha, linearInput);
+  }
+#endif
+  alignas(16) float pixBuf[kMksChannels];
+  for (; x < W_dst; ++x) {
+    __m128 acc = _mm_setzero_ps();
+    const size_t offset = static_cast<size_t>(x) * kMksChannels;
+    for (int t = 0; t < tapCount; ++t) {
+      acc = _mm_add_ps(acc, _mm_mul_ps(_mm_loadu_ps(rows[t] + offset), _mm_set1_ps(weights[t])));
+    }
+    _mm_storeu_ps(pixBuf, acc);
+    dstRow[x] = packMksOutputPixel(pixBuf, hasAlpha, linearInput);
   }
 }
 
@@ -1192,31 +1366,49 @@ QImage ImageLib::scaled_MKS2021WithMode(std::shared_ptr<const QImage> source,
   if (!source || source->isNull())
     return QImage();
 
-  int W_src = source->width();
-  int H_src = source->height();
-  int W_dst = destSize.width();
-  int H_dst = destSize.height();
+  const int W_src = source->width();
+  const int H_src = source->height();
+  const int W_dst = destSize.width();
+  const int H_dst = destSize.height();
 
   if (W_dst <= 0 || H_dst <= 0)
     return QImage();
 
-  // Degenerate case: no resampling to do at all. Skip straight to a format
-  // conversion matching this function's normal output contract (ARGB32 if
-  // the source has alpha, RGB32 otherwise) instead of running the taps
-  // through an identity resample.
+  const bool hasAlpha = source->hasAlphaChannel();
+  const QColorSpace colorSpace = source->colorSpace();
+  const QImage::Format outFmt =
+      hasAlpha ? QImage::Format_ARGB32 : QImage::Format_RGB32;
+
+  // Degenerate case: no resampling to do at all. Match the output format and
+  // preserve the source colour space.
   if (W_dst == W_src && H_dst == H_src) {
-    return source->convertToFormat(source->hasAlphaChannel() ? QImage::Format_ARGB32
-                                                               : QImage::Format_RGB32);
+    QImage out = (source->format() == outFmt)
+                     ? *source
+                     : source->convertToFormat(outFmt);
+    out.setColorSpace(colorSpace);
+    return out;
   }
 
-  // Same premultiplied-alpha handling as scaled_Smart: avoids a dark/light
-  // fringe from RGB baked into fully-transparent source texels.
-  QImage srcImg = *source.get();
-  bool workingPremultiplied = srcImg.hasAlphaChannel();
-  QImage::Format workFmt = workingPremultiplied ? QImage::Format_ARGB32_Premultiplied
-                                                 : QImage::Format_RGB32;
-  if (srcImg.format() != workFmt) {
+  // Prefer straight sRGB input so we never incur a lossy premultiply ->
+  // un-premultiply roundtrip on straight-alpha images. If the input is
+  // already premultiplied, keep it premultiplied and safely un-premultiply
+  // in sRGB inside linearizeMksRow().
+  const bool srcPremultiplied = hasAlpha && isPremultipliedFormat(source->format());
+  const QImage::Format workFmt =
+      !hasAlpha ? QImage::Format_RGB32
+                : (srcPremultiplied ? QImage::Format_ARGB32_Premultiplied
+                                    : QImage::Format_ARGB32);
+  QImage srcImg = *source;
+  if (srcImg.format() != workFmt)
     srcImg = srcImg.convertToFormat(workFmt);
+
+  // sRGB, Display P3 (which uses the sRGB TRC) and untagged images use the
+  // exact piecewise sRGB EOTF/OETF. Linear-transfer images skip EOTF/OETF.
+  const bool linearInput = isLinearTransfer(colorSpace);
+  // Warm up the static lookup tables on the calling thread before fanning out.
+  if (!linearInput) {
+    (void)srgbToLinearLut();
+    (void)linearToSrgbTable();
   }
 
   // Build resampling taps once per axis; identical logic handles upscaling
@@ -1226,13 +1418,9 @@ QImage ImageLib::scaled_MKS2021WithMode(std::shared_ptr<const QImage> source,
   buildMksAxisTaps(W_src, W_dst, hTaps, hWeightPool);
   buildMksAxisTaps(H_src, H_dst, vTaps, vWeightPool);
 
-  // Per axis, use the AVX2 fixed-11-tap fast path whenever every tap in that
-  // axis actually fits (true for upscale / 1:1, per the invariant documented
-  // on kMksFixedTaps); fall back to the variable-tap path only where the
-  // widened downscale kernel genuinely needs more taps than that.
-  bool hUseFixed = std::ranges::all_of(
+  const bool hUseFixed = std::ranges::all_of(
       hTaps, [](const MksAxisTap &t) { return t.count <= kMksFixedTaps; });
-  bool vUseFixed = std::ranges::all_of(
+  const bool vUseFixed = std::ranges::all_of(
       vTaps, [](const MksAxisTap &t) { return t.count <= kMksFixedTaps; });
 
   MksFixedTaps hFixedTaps, vFixedTaps;
@@ -1241,65 +1429,97 @@ QImage ImageLib::scaled_MKS2021WithMode(std::shared_ptr<const QImage> source,
   if (vUseFixed)
     vFixedTaps = convertToFixedTaps(vTaps, vWeightPool);
 
-  int numThreads = scalingThreadCount(executionMode);
+  int maxVerticalTaps = 1;
+  for (const MksAxisTap &t : vTaps)
+    maxVerticalTaps = std::max(maxVerticalTaps, t.count);
+  const int requiredRingSlots =
+      vUseFixed ? std::max(maxVerticalTaps, kMksFixedTaps) : maxVerticalTaps;
+  const int ringSlots = std::max(1, std::min(requiredRingSlots, H_src));
+
+  const int numThreads = scalingThreadCount(executionMode);
   QThreadPool *pool = getScalingThreadPool(executionMode);
 
-  // --- Horizontal pass: W_src x H_src -> W_dst x H_src ---
-  QImage interImg(W_dst, H_src, srcImg.format());
-  {
-    QSemaphore semaphore;
-    int rowsPerThread = H_src / numThreads;
-    if (rowsPerThread == 0) rowsPerThread = 1;
-
-    int numTasks = 0;
-    for (int i = 0; i < numThreads; ++i) {
-      int y_start = i * rowsPerThread;
-      int y_end = (i == numThreads - 1) ? H_src : (i + 1) * rowsPerThread;
-      if (y_start >= H_src) break;
-
-      numTasks++;
-      pool->start(new ScalerTask([&srcImg, &interImg, &hTaps, &hWeightPool,
-                                   &hFixedTaps, hUseFixed, W_src, W_dst,
-                                   y_start, y_end, &semaphore]() {
-        if (hUseFixed)
-          mksHorizontalFixed(srcImg, interImg, hFixedTaps, W_src, W_dst, y_start, y_end);
-        else
-          mksHorizontalGeneral(srcImg, interImg, hTaps, hWeightPool, W_src, W_dst, y_start, y_end);
-        semaphore.release(1);
-      }));
-    }
-    semaphore.acquire(numTasks);
-  }
-
-  // --- Vertical pass: W_dst x H_src -> W_dst x H_dst ---
-  QImage destImg(W_dst, H_dst, srcImg.format());
+  // Streaming float ring buffer per worker band: avoids allocating a full
+  // W_dst x H_src float4 intermediate image and keeps working sets in cache.
+  QImage destImg(W_dst, H_dst, outFmt);
+  destImg.setColorSpace(colorSpace);
   {
     QSemaphore semaphore;
     int rowsPerThread = H_dst / numThreads;
-    if (rowsPerThread == 0) rowsPerThread = 1;
+    if (rowsPerThread == 0)
+      rowsPerThread = 1;
 
     int numTasks = 0;
     for (int i = 0; i < numThreads; ++i) {
-      int y_start = i * rowsPerThread;
-      int y_end = (i == numThreads - 1) ? H_dst : (i + 1) * rowsPerThread;
-      if (y_start >= H_dst) break;
+      const int y_start = i * rowsPerThread;
+      const int y_end = (i == numThreads - 1) ? H_dst : (i + 1) * rowsPerThread;
+      if (y_start >= H_dst)
+        break;
 
       numTasks++;
-      pool->start(new ScalerTask([&interImg, &destImg, &vTaps, &vWeightPool,
-                                   &vFixedTaps, vUseFixed, W_dst, H_src,
-                                   y_start, y_end, &semaphore]() {
-        if (vUseFixed)
-          mksVerticalFixed(interImg, destImg, vFixedTaps, H_src, W_dst, y_start, y_end);
-        else
-          mksVerticalGeneral(interImg, destImg, vTaps, vWeightPool, H_src, W_dst, y_start, y_end);
+      pool->start(new ScalerTask([&srcImg, &destImg, &hTaps, &hWeightPool,
+                                  &hFixedTaps, hUseFixed, &vTaps, &vWeightPool,
+                                  &vFixedTaps, vUseFixed, ringSlots, W_src,
+                                  H_src, W_dst, y_start, y_end, hasAlpha,
+                                  srcPremultiplied, linearInput,
+                                  &semaphore]() {
+        const size_t dstRowFloats = static_cast<size_t>(W_dst) * kMksChannels;
+        std::vector<float> linearSrcRow(static_cast<size_t>(W_src) * kMksChannels);
+        std::vector<float> ringBuffer(static_cast<size_t>(ringSlots) * dstRowFloats);
+
+        std::array<const float *, kMksFixedTaps> fixedRows{};
+        std::vector<const float *> generalRows;
+        if (!vUseFixed)
+          generalRows.reserve(static_cast<size_t>(ringSlots));
+
+        int nextSrcRow = std::clamp(vTaps[y_start].left, 0, H_src - 1);
+        for (int y = y_start; y < y_end; ++y) {
+          const MksAxisTap &vTap = vTaps[y];
+          const int lastNeeded = std::clamp(vTap.left + vTap.count - 1, 0, H_src - 1);
+          while (nextSrcRow <= lastNeeded) {
+            linearizeMksRow(constScanlineSpan(srcImg, nextSrcRow),
+                            linearSrcRow.data(), hasAlpha, srcPremultiplied,
+                            linearInput);
+            float *ringSlot =
+                ringBuffer.data() + static_cast<size_t>(nextSrcRow % ringSlots) * dstRowFloats;
+            if (hUseFixed) {
+              mksHorizontalFloatFixed(linearSrcRow.data(), ringSlot, hFixedTaps,
+                                      W_src, W_dst);
+            } else {
+              mksHorizontalFloatGeneral(linearSrcRow.data(), ringSlot, hTaps,
+                                        hWeightPool, W_src, W_dst);
+            }
+            ++nextSrcRow;
+          }
+
+          auto dstRow = scanlineSpan(destImg, y);
+          if (vUseFixed) {
+            const int left = vFixedTaps.left[y];
+            for (int t = 0; t < kMksFixedTaps; ++t) {
+              const int srcY = std::clamp(left + t, 0, H_src - 1);
+              fixedRows[t] = ringBuffer.data() +
+                             static_cast<size_t>(srcY % ringSlots) * dstRowFloats;
+            }
+            mksVerticalFloatFixedRow(fixedRows, vFixedTaps.weights[y], dstRow,
+                                     W_dst, hasAlpha, linearInput);
+          } else {
+            generalRows.resize(static_cast<size_t>(vTap.count));
+            for (int t = 0; t < vTap.count; ++t) {
+              const int srcY = std::clamp(vTap.left + t, 0, H_src - 1);
+              generalRows[t] = ringBuffer.data() +
+                               static_cast<size_t>(srcY % ringSlots) * dstRowFloats;
+            }
+            mksVerticalFloatGeneralRow(
+                generalRows, vWeightPool.data() + vTap.weightOffset, vTap.count,
+                dstRow, W_dst, hasAlpha, linearInput);
+          }
+        }
         semaphore.release(1);
       }));
     }
     semaphore.acquire(numTasks);
   }
 
-  if (workingPremultiplied)
-    return destImg.convertToFormat(QImage::Format_ARGB32);
   return destImg;
 }
 

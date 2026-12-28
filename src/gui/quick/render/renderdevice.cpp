@@ -90,6 +90,7 @@ void RenderDevice::release() {
   mResampleLayoutBindings.reset();
   mResampleLayoutUniforms.reset();
   mResampleReady = false;
+  mResampleIntermediateFormat = QRhiTexture::UnknownFormat;
   mSoftwareRasterizer = false;
   mReduceLayoutBindings.reset();
   mReduceLayoutUniforms.reset();
@@ -115,6 +116,9 @@ bool RenderDevice::hasLiveResamplePass() const {
   return mResampleReady && !mSoftwareRasterizer;
 }
 bool RenderDevice::hasConvertPass() const { return mConvertReady; }
+QRhiTexture::Format RenderDevice::resampleIntermediateFormat() const {
+  return mResampleIntermediateFormat;
+}
 
 const RenderDevice::MainShaders &RenderDevice::shaders() const {
   return mShaders;
@@ -317,6 +321,11 @@ bool RenderDevice::createResampleResources() {
     reportError(u"Cannot create the resampling layout bindings"_s);
     return false;
   }
+  mResampleIntermediateFormat =
+      mRhi->isTextureFormatSupported(QRhiTexture::RGBA16F,
+                                     QRhiTexture::RenderTarget)
+          ? QRhiTexture::RGBA16F
+          : QRhiTexture::UnknownFormat;
   return true;
 }
 
@@ -537,8 +546,12 @@ QMatrix4x4 RenderDevice::offscreenProjection(QSize size) const {
 FrameTexture RenderDevice::recordOffscreenPass(QRhiCommandBuffer *cb,
                                                const OffscreenPass &pass) {
   const QSize size = pass.size;
+  const QRhiTexture::Format format =
+      pass.targetFormat != QRhiTexture::UnknownFormat
+          ? pass.targetFormat
+          : pass.source->format();
   FrameTexture texture(mRhi->newTexture(
-      pass.source->format(), size, 1,
+      format, size, 1,
       QRhiTexture::RenderTarget | pass.extraFlags));
   if (!texture->create()) {
     reportError(u"Cannot create a %1 x %2 intermediate texture"_s.arg(

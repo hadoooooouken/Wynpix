@@ -20,6 +20,7 @@ layout(std140, binding = 0) uniform ResampleParams {
     int crossOffset;
     int finalPass;
     int tapCount;
+    int transferMode;
 };
 
 void main()

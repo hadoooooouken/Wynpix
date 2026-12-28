@@ -373,6 +373,8 @@ void ImageLayer::release() {
   mUploadFormat = QRhiTexture::UnknownFormat;
   mDisplayFormat = QRhiTexture::UnknownFormat;
   mImageHasAlpha = false;
+  mSourceLinear = false;
+  mDisplayLinear = false;
   mUploadedConverted = false;
   mSourcesRetained = false;
   mConvertedWith.reset();
@@ -637,6 +639,11 @@ bool ImageLayer::upload(QRhiResourceUpdateBatch *updates,
   mUploadFormat = format.textureFormat;
   mDisplayFormat = displayFormat;
   mImageHasAlpha = image.hasAlphaChannel();
+  mSourceLinear =
+      image.colorSpace().isValid() &&
+      image.colorSpace().transferFunction() ==
+          QColorSpace::TransferFunction::Linear;
+  mDisplayLinear = !convert && mSourceLinear;
   mUploadedConverted = convert;
   mSourcesRetained =
       convert && (source.conversion.hdr || source.animationFrame);
@@ -651,6 +658,16 @@ bool ImageLayer::upload(QRhiResourceUpdateBatch *updates,
 void ImageLayer::convertTiles(QRhiCommandBuffer *cb,
                               const SourceConversion &conversion) {
   mConvertedWith = conversion;
+  if (conversion.color.kind == ColorTransformKind::Parametric) {
+    mDisplayLinear =
+        conversion.color.parametric.targetCurve == TransferCurve::linear();
+  } else if (conversion.color.kind == ColorTransformKind::Identity) {
+    // convert.frag tone-maps HDR sources into sRGB; encoded SDR sources pass
+    // through with their original transfer curve.
+    mDisplayLinear = !conversion.hdr && mSourceLinear;
+  } else {
+    mDisplayLinear = false;
+  }
   invalidateFilteredTiles();
   int lutSize = 0;
   QRhiTexture *lut = mDevice.colorLut(cb, conversion, &lutSize);
@@ -950,6 +967,13 @@ void ImageLayer::buildResampledTile(QRhiCommandBuffer *cb, GpuTile &tile,
   if (!columnTable || !rowTable)
     return;
 
+  const qint32 transferMode = mDisplayLinear ? ResampleUniforms::kTransferLinear
+                                             : ResampleUniforms::kTransferSrgb;
+  const QRhiTexture::Format intermediateFormat =
+      mDevice.resampleIntermediateFormat() != QRhiTexture::UnknownFormat
+          ? mDevice.resampleIntermediateFormat()
+          : tile.texture->format();
+
   ResampleUniforms horizontal;
   const QMatrix4x4 horizontalMvp = mDevice.offscreenProjection(horizontalSize);
   std::memcpy(horizontal.mvp, horizontalMvp.constData(),
@@ -961,11 +985,12 @@ void ImageLayer::buildResampledTile(QRhiCommandBuffer *cb, GpuTile &tile,
   horizontal.clampMax = texture.width() - 1;
   horizontal.crossOffset = firstRow - texture.top();
   horizontal.tapCount = columns.taps;
+  horizontal.transferMode = transferMode;
   FrameTexture rows = mDevice.recordOffscreenPass(
       cb, RenderDevice::OffscreenPass{
               RenderDevice::PassKind::Resample, tile.texture.get(),
               columnTable.get(), nullptr, horizontalSize, &horizontal,
-              sizeof(horizontal)});
+              sizeof(horizontal), {}, intermediateFormat});
   if (!rows)
     return;
 
@@ -980,10 +1005,12 @@ void ImageLayer::buildResampledTile(QRhiCommandBuffer *cb, GpuTile &tile,
   vertical.crossOffset = 0;
   vertical.finalPass = ResampleUniforms::kFinalPass;
   vertical.tapCount = rowWeights.taps;
+  vertical.transferMode = transferMode;
   FrameTexture result = mDevice.recordOffscreenPass(
       cb, RenderDevice::OffscreenPass{
               RenderDevice::PassKind::Resample, rows.get(), rowTable.get(),
-              nullptr, outputs.size(), &vertical, sizeof(vertical)});
+              nullptr, outputs.size(), &vertical, sizeof(vertical), {},
+              tile.texture->format()});
   if (!result)
     return;
 

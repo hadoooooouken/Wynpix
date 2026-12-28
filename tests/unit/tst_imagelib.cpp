@@ -3,6 +3,7 @@
 #include <QRgba64>
 #include <QTest>
 
+#include <cmath>
 #include <memory>
 
 #include "testsuites.h"
@@ -350,6 +351,407 @@ private slots:
                                       QI_FILTER_NEAREST, ResolutionLimitMode::Upscayl)
                  .size(),
              QSize(upscaylLimits.maximumSide, 1));
+  }
+
+  void mks2021SrgbRoundTripAllLevels() {
+    // One row per sRGB byte level 0..255, flat horizontally, upscaled 2x:
+    // exercises srgbToLinearLut() and linearToSrgb8() across the full range,
+    // including the dark linear segment and piecewise boundary.
+    QImage source(8, 256, QImage::Format_RGB32);
+    for (int y = 0; y < 256; ++y) {
+      for (int x = 0; x < 8; ++x)
+        source.setPixel(x, y, qRgb(y, 255 - y, y));
+    }
+    const QImage result = scaledWith(Scaler::Mks2021, source, QSize(17, 256));
+    QCOMPARE(result.size(), QSize(17, 256));
+    for (int y = 0; y < 256; ++y) {
+      for (int x = 0; x < 17; ++x) {
+        const QRgb px = result.pixel(x, y);
+        QCOMPARE(qRed(px), y);
+        QCOMPARE(qGreen(px), 255 - y);
+        QCOMPARE(qBlue(px), y);
+      }
+    }
+  }
+
+  void mks2021PreservesLinearEnergy() {
+    constexpr int kSize = 64;
+    auto toLinear = [](int u8) {
+      const double x = static_cast<double>(u8) / 255.0;
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    auto meanLinear = [&](const QImage &img) {
+      double sum = 0.0;
+      const double count = static_cast<double>(img.width()) * img.height();
+      for (int y = 0; y < img.height(); ++y) {
+        for (int x = 0; x < img.width(); ++x) {
+          const QRgb px = img.pixel(x, y);
+          sum += (toLinear(qRed(px)) + toLinear(qGreen(px)) + toLinear(qBlue(px))) / 3.0;
+        }
+      }
+      return sum / count;
+    };
+
+    // High-contrast 1px checkerboard (0 and 255): linear mean is exactly 0.5.
+    QImage checker(kSize, kSize, QImage::Format_RGB32);
+    for (int y = 0; y < kSize; ++y) {
+      for (int x = 0; x < kSize; ++x) {
+        const int v = ((x + y) & 1) ? 255 : 0;
+        checker.setPixel(x, y, qRgb(v, v, v));
+      }
+    }
+    const double srcMean = meanLinear(checker);
+    QVERIFY(std::abs(srcMean - 0.5) < 1e-6);
+
+    const QImage down = scaledWith(Scaler::Mks2021, checker, QSize(kSize / 2, kSize / 2));
+    const QImage roundTrip = scaledWith(Scaler::Mks2021, down, QSize(kSize, kSize));
+    QVERIFY(std::abs(meanLinear(down) - srcMean) < 0.01);
+    QVERIFY(std::abs(meanLinear(roundTrip) - srcMean) < 0.015);
+  }
+
+  void mks2021IsTransposeSymmetric() {
+    constexpr int kW = 37;
+    constexpr int kH = 29;
+    constexpr QSize kTarget(61, 19);
+    // Sharp stripes and isolated impulses trigger strong negative/positive
+    // kernel overshoot between the horizontal and vertical passes.
+    QImage source(kW, kH, QImage::Format_RGB32);
+    for (int y = 0; y < kH; ++y) {
+      for (int x = 0; x < kW; ++x) {
+        const int r = ((x % 3 == 0) || (y % 5 == 0)) ? 255 : 0;
+        const int g = ((x + y) % 4 == 0) ? 255 : 16;
+        const int b = ((x * 2 + y) % 7 < 2) ? 240 : 0;
+        source.setPixel(x, y, qRgb(r, g, b));
+      }
+    }
+    QImage transposed(kH, kW, QImage::Format_RGB32);
+    for (int y = 0; y < kH; ++y)
+      for (int x = 0; x < kW; ++x)
+        transposed.setPixel(y, x, source.pixel(x, y));
+
+    const QImage scaledA = scaledWith(Scaler::Mks2021, source, kTarget);
+    const QImage scaledB =
+        scaledWith(Scaler::Mks2021, transposed, QSize(kTarget.height(), kTarget.width()));
+    int maxDiff = 0;
+    for (int y = 0; y < kTarget.height(); ++y) {
+      for (int x = 0; x < kTarget.width(); ++x) {
+        const QRgb a = scaledA.pixel(x, y);
+        const QRgb b = scaledB.pixel(y, x);
+        maxDiff = std::max(maxDiff, std::abs(qRed(a) - qRed(b)));
+        maxDiff = std::max(maxDiff, std::abs(qGreen(a) - qGreen(b)));
+        maxDiff = std::max(maxDiff, std::abs(qBlue(a) - qBlue(b)));
+      }
+    }
+    QVERIFY2(maxDiff <= 1, qPrintable(u"transpose max diff = %1"_s.arg(maxDiff)));
+  }
+
+  void mks2021PreservesAlphaAndRejectsGarbageRgb() {
+    constexpr int kW = 32;
+    constexpr int kH = 32;
+    // 1. Hard opaque cutout over transparent black vs transparent white.
+    QImage overBlack(kW, kH, QImage::Format_ARGB32);
+    QImage overWhite(kW, kH, QImage::Format_ARGB32);
+    for (int y = 0; y < kH; ++y) {
+      for (int x = 0; x < kW; ++x) {
+        const bool inside = x >= 10 && x < 22 && y >= 10 && y < 22;
+        overBlack.setPixel(x, y, inside ? qRgba(255, 40, 20, 255) : qRgba(0, 0, 0, 0));
+        overWhite.setPixel(x, y, inside ? qRgba(255, 40, 20, 255) : qRgba(255, 255, 255, 0));
+      }
+    }
+    const QImage outBlack =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(overBlack), QSize(64, 64));
+    const QImage outWhite =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(overWhite), QSize(64, 64));
+    QCOMPARE(outBlack.format(), QImage::Format_ARGB32);
+    for (int y = 0; y < 64; ++y) {
+      for (int x = 0; x < 64; ++x) {
+        QCOMPARE(outBlack.pixel(x, y), outWhite.pixel(x, y));
+        if (qAlpha(outBlack.pixel(x, y)) == 0)
+          QCOMPARE(outBlack.pixel(x, y), qRgba(0, 0, 0, 0));
+      }
+    }
+
+    // 2. Translucent colored gradient: straight vs premultiplied input agree.
+    QImage straight(64, 16, QImage::Format_ARGB32);
+    for (int y = 0; y < 16; ++y) {
+      for (int x = 0; x < 64; ++x) {
+        const int a = (x * 255) / 63;
+        const int r = (y < 8) ? 255 : 20;
+        const int g = (y < 8) ? 80 : 220;
+        const int b = (y < 8) ? 20 : 255;
+        straight.setPixel(x, y, qRgba(r, g, b, a));
+      }
+    }
+    const QImage premul = straight.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    const QImage outStraight =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(straight), QSize(128, 32));
+    const QImage outPremul =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(premul), QSize(128, 32));
+    int maxDiffHighAlpha = 0;
+    int maxDiffLowAlpha = 0;
+    for (int y = 0; y < 32; ++y) {
+      for (int x = 0; x < 128; ++x) {
+        const QRgb s = outStraight.pixel(x, y);
+        const QRgb p = outPremul.pixel(x, y);
+        // 8-bit premultiplication quantizes straight RGB by up to +-0.5 * 255 / a.
+        // Check tight agreement at high alpha and bounded error at mid-low alpha.
+        const int rgbDiff = std::max({std::abs(qRed(s) - qRed(p)),
+                                      std::abs(qGreen(s) - qGreen(p)),
+                                      std::abs(qBlue(s) - qBlue(p))});
+        if (qAlpha(s) >= 128)
+          maxDiffHighAlpha = std::max(maxDiffHighAlpha, rgbDiff);
+        else if (qAlpha(s) >= 32)
+          maxDiffLowAlpha = std::max(maxDiffLowAlpha, rgbDiff);
+        maxDiffHighAlpha = std::max(maxDiffHighAlpha, std::abs(qAlpha(s) - qAlpha(p)));
+      }
+    }
+    QVERIFY2(maxDiffHighAlpha <= 2,
+             qPrintable(u"premul vs straight high-alpha max diff = %1"_s.arg(maxDiffHighAlpha)));
+    QVERIFY2(maxDiffLowAlpha <= 6,
+             qPrintable(u"premul vs straight low-alpha max diff = %1"_s.arg(maxDiffLowAlpha)));
+  }
+
+  void mks2021PreservesColorSpaceAndLinearTransfer() {
+    const QColorSpace p3(QColorSpace::DisplayP3);
+    const QColorSpace linear(QColorSpace::SRgbLinear);
+
+    QImage checkerP3(32, 32, QImage::Format_RGB32);
+    checkerP3.setColorSpace(p3);
+    QImage checkerLin(32, 32, QImage::Format_RGB32);
+    checkerLin.setColorSpace(linear);
+    for (int y = 0; y < 32; ++y) {
+      for (int x = 0; x < 32; ++x) {
+        const int v = ((x + y) & 1) ? 255 : 0;
+        checkerP3.setPixel(x, y, qRgb(v, v, v));
+        checkerLin.setPixel(x, y, qRgb(v, v, v));
+      }
+    }
+
+    // 1:1 preserves color space.
+    const QImage sameP3 =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(checkerP3), QSize(32, 32));
+    QCOMPARE(sameP3.colorSpace(), p3);
+
+    // P3 uses sRGB TRC (0.5 linear average -> ~188 in sRGB/P3).
+    const QImage downP3 =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(checkerP3), QSize(16, 16));
+    QCOMPARE(downP3.colorSpace(), p3);
+    const int centerP3 = qRed(downP3.pixel(8, 8));
+    QVERIFY2(centerP3 >= 180 && centerP3 <= 196,
+             qPrintable(u"P3 linear midpoint = %1"_s.arg(centerP3)));
+
+    // Linear transfer skips sRGB EOTF/OETF (0.5 linear average -> ~128).
+    const QImage downLin =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(checkerLin), QSize(16, 16));
+    QCOMPARE(downLin.colorSpace(), linear);
+    const int centerLin = qRed(downLin.pixel(8, 8));
+    QVERIFY2(centerLin >= 122 && centerLin <= 134,
+             qPrintable(u"Linear midpoint = %1"_s.arg(centerLin)));
+  }
+
+  void mks2021FlatCutoutHasNoBrightHalo() {
+    constexpr int kSize = 32;
+    constexpr int kLevel = 128;
+    constexpr int kTolerance = 2;
+    QImage cutout(kSize, kSize, QImage::Format_ARGB32);
+    for (int y = 0; y < kSize; ++y) {
+      for (int x = 0; x < kSize; ++x) {
+        const bool inside = x >= 10 && x < 22 && y >= 10 && y < 22;
+        cutout.setPixel(x, y,
+                        inside ? qRgba(kLevel, kLevel, kLevel, kOpaque)
+                               : qRgba(0, 0, 0, 0));
+      }
+    }
+    const QImage upscaled =
+        ImageLib::scaled_MKS2021(std::make_shared<const QImage>(cutout),
+                                 QSize(kSize * 2, kSize * 2));
+    QCOMPARE(upscaled.format(), QImage::Format_ARGB32);
+    for (int y = 0; y < upscaled.height(); ++y) {
+      for (int x = 0; x < upscaled.width(); ++x) {
+        const QRgb px = upscaled.pixel(x, y);
+        if (qAlpha(px) < 16)
+          continue;
+        QVERIFY2(std::abs(qRed(px) - kLevel) <= kTolerance &&
+                     std::abs(qGreen(px) - kLevel) <= kTolerance &&
+                     std::abs(qBlue(px) - kLevel) <= kTolerance,
+                 qPrintable(u"halo at (%1, %2): rgba=(%3,%4,%5,%6)"_s
+                                .arg(x)
+                                .arg(y)
+                                .arg(qRed(px))
+                                .arg(qGreen(px))
+                                .arg(qBlue(px))
+                                .arg(qAlpha(px))));
+      }
+    }
+  }
+
+  void mks2021ComplementaryCheckerboardsPreserveLinearColor() {
+    constexpr int kSize = 64;
+    constexpr int kExpectedMid = 188;
+    constexpr int kCenterTol = 3;
+    constexpr double kMeanTol = 0.015;
+    auto toLin = [](int u8) {
+      const double x = static_cast<double>(u8) / 255.0;
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    auto meanLin = [&](const QImage &img) {
+      double r = 0.0, g = 0.0, b = 0.0;
+      const double n = static_cast<double>(img.width()) * img.height();
+      for (int y = 0; y < img.height(); ++y) {
+        for (int x = 0; x < img.width(); ++x) {
+          const QRgb px = img.pixel(x, y);
+          r += toLin(qRed(px));
+          g += toLin(qGreen(px));
+          b += toLin(qBlue(px));
+        }
+      }
+      return std::array<double, 3>{r / n, g / n, b / n};
+    };
+
+    // 1. Red / Green -> bright yellow ~(188, 188, 0).
+    QImage rg(kSize, kSize, QImage::Format_RGB32);
+    // 2. Blue / Yellow -> neutral light gray ~(188, 188, 188).
+    QImage by(kSize, kSize, QImage::Format_RGB32);
+    for (int y = 0; y < kSize; ++y) {
+      for (int x = 0; x < kSize; ++x) {
+        const bool odd = ((x + y) & 1) != 0;
+        rg.setPixel(x, y, odd ? qRgb(255, 0, 0) : qRgb(0, 255, 0));
+        by.setPixel(x, y, odd ? qRgb(0, 0, 255) : qRgb(255, 255, 0));
+      }
+    }
+
+    const QImage rgDown = scaledWith(Scaler::Mks2021, rg, QSize(kSize / 2, kSize / 2));
+    const QImage rgRt = scaledWith(Scaler::Mks2021, rgDown, QSize(kSize, kSize));
+    const QRgb rgCenter = rgDown.pixel(kSize / 4, kSize / 4);
+    QVERIFY2(std::abs(qRed(rgCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qGreen(rgCenter) - kExpectedMid) <= kCenterTol &&
+                 qBlue(rgCenter) <= kCenterTol,
+             qPrintable(u"RG center=(%1,%2,%3)"_s.arg(qRed(rgCenter)).arg(qGreen(rgCenter)).arg(qBlue(rgCenter))));
+    for (const QImage &img : {rgDown, rgRt}) {
+      const auto m = meanLin(img);
+      QVERIFY2(std::abs(m[0] - 0.5) <= kMeanTol && std::abs(m[1] - 0.5) <= kMeanTol && m[2] <= kMeanTol,
+               qPrintable(u"RG meanLin=(%1,%2,%3)"_s.arg(m[0]).arg(m[1]).arg(m[2])));
+    }
+
+    const QImage byDown = scaledWith(Scaler::Mks2021, by, QSize(kSize / 2, kSize / 2));
+    const QImage byRt = scaledWith(Scaler::Mks2021, byDown, QSize(kSize, kSize));
+    const QRgb byCenter = byDown.pixel(kSize / 4, kSize / 4);
+    QVERIFY2(std::abs(qRed(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qGreen(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qBlue(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qRed(byCenter) - qGreen(byCenter)) <= 2 &&
+                 std::abs(qGreen(byCenter) - qBlue(byCenter)) <= 2,
+             qPrintable(u"BY center=(%1,%2,%3)"_s.arg(qRed(byCenter)).arg(qGreen(byCenter)).arg(qBlue(byCenter))));
+    for (const QImage &img : {byDown, byRt}) {
+      const auto m = meanLin(img);
+      QVERIFY2(std::abs(m[0] - 0.5) <= kMeanTol && std::abs(m[1] - 0.5) <= kMeanTol &&
+                   std::abs(m[2] - 0.5) <= kMeanTol,
+               qPrintable(u"BY meanLin=(%1,%2,%3)"_s.arg(m[0]).arg(m[1]).arg(m[2])));
+    }
+  }
+
+  void mks2021DarkGradientsAreMonotonicAndMatchReference() {
+    auto magic3 = [](double x) {
+      if (x <= -1.5 || x >= 1.5)
+        return 0.0;
+      const double x2 = x * x;
+      if (x <= -0.5)
+        return 0.5 * x2 + 1.5 * x + 9.0 / 8.0;
+      if (x <= 0.5)
+        return -x2 + 0.75;
+      return 0.5 * x2 - 1.5 * x + 9.0 / 8.0;
+    };
+    auto mksK = [&](double x) {
+      if (x <= -4.5 || x >= 4.5)
+        return 0.0;
+      return (17.0 / 12.0) * magic3(x) +
+             (-35.0 / 144.0) * (magic3(x - 1.0) + magic3(x + 1.0)) +
+             (1.0 / 24.0) * (magic3(x - 2.0) + magic3(x + 2.0)) +
+             (-1.0 / 144.0) * (magic3(x - 3.0) + magic3(x + 3.0));
+    };
+    auto toLin = [](double x) {
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    auto toSrgb = [](double y) {
+      const double c = std::clamp(y, 0.0, 1.0);
+      return c <= 0.0031308 ? c * 12.92 : 1.055 * std::pow(c, 1.0 / 2.4) - 0.055;
+    };
+    auto refScale1D = [&](const QImage &src, int dstW) {
+      const int srcW = src.width();
+      const int h = src.height();
+      const double scale = double(srcW) / double(dstW);
+      const double fScale = std::max(scale, 1.0);
+      const double support = 4.5 * fScale;
+      QImage out(dstW, h, QImage::Format_RGB32);
+      for (int o = 0; o < dstW; ++o) {
+        const double u = (o + 0.5) * scale - 0.5;
+        const int left = int(std::floor(u - support));
+        const int right = std::max(left, int(std::ceil(u + support)));
+        std::vector<double> w;
+        double sum = 0.0;
+        for (int i = left; i <= right; ++i) {
+          const double wt = mksK((u - i) / fScale) / fScale;
+          w.push_back(wt);
+          sum += wt;
+        }
+        for (double &wt : w)
+          wt /= sum;
+        for (int y = 0; y < h; ++y) {
+          double r = 0.0, g = 0.0, b = 0.0;
+          for (std::size_t t = 0; t < w.size(); ++t) {
+            const QRgb px = src.pixel(std::clamp(left + int(t), 0, srcW - 1), y);
+            r += toLin(qRed(px) / 255.0) * w[t];
+            g += toLin(qGreen(px) / 255.0) * w[t];
+            b += toLin(qBlue(px) / 255.0) * w[t];
+          }
+          out.setPixel(o, y, qRgb(int(std::lround(toSrgb(r) * 255.0)),
+                                  int(std::lround(toSrgb(g) * 255.0)),
+                                  int(std::lround(toSrgb(b) * 255.0))));
+        }
+      }
+      return out;
+    };
+
+    constexpr int kW = 64;
+    constexpr int kH = 8;
+    QImage gray(kW, kH, QImage::Format_RGB32);
+    QImage colored(kW, kH, QImage::Format_RGB32);
+    for (int y = 0; y < kH; ++y) {
+      for (int x = 0; x < kW; ++x) {
+        const int v = (x * 32) / (kW - 1);
+        const int g = (x * 16) / (kW - 1);
+        const int b = 4 + (x * 28) / (kW - 1);
+        gray.setPixel(x, y, qRgb(v, v, v));
+        colored.setPixel(x, y, qRgb(v, g, b));
+      }
+    }
+
+    for (const int dstW : {kW * 2, kW / 2}) {
+      for (const QImage &src : {gray, colored}) {
+        const QImage actual = scaledWith(Scaler::Mks2021, src, QSize(dstW, kH));
+        const QImage expected = refScale1D(src, dstW);
+        int maxDiff = 0;
+        for (int y = 0; y < kH; ++y) {
+          for (int x = 0; x < dstW; ++x) {
+            const QRgb a = actual.pixel(x, y);
+            const QRgb e = expected.pixel(x, y);
+            maxDiff = std::max({maxDiff, std::abs(qRed(a) - qRed(e)),
+                                std::abs(qGreen(a) - qGreen(e)),
+                                std::abs(qBlue(a) - qBlue(e))});
+            if (x > 0 && y == kH / 2) {
+              const QRgb prev = actual.pixel(x - 1, y);
+              QVERIFY(qRed(a) >= qRed(prev));
+              QVERIFY(qGreen(a) >= qGreen(prev));
+              QVERIFY(qBlue(a) >= qBlue(prev));
+            }
+          }
+        }
+        // Verify dark ramp did not collapse to 0 across the shadow range.
+        const QRgb mid = actual.pixel(dstW / 2, kH / 2);
+        QVERIFY(qRed(mid) >= 12 && qRed(mid) <= 20);
+        QVERIFY2(maxDiff <= 1, qPrintable(u"dark gradient maxDiff=%1 dstW=%2"_s.arg(maxDiff).arg(dstW)));
+      }
+    }
   }
 };
 

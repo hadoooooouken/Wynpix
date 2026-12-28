@@ -195,6 +195,9 @@ struct ResampleUniforms {
   static constexpr qint32 kAxisVertical = 1;
   static constexpr qint32 kIntermediatePass = 0;
   static constexpr qint32 kFinalPass = 1;
+  // Values of the shader's transferMode.
+  static constexpr qint32 kTransferSrgb = 0;
+  static constexpr qint32 kTransferLinear = 1;
 
   float mvp[16]{};
   float dstSize[2]{};
@@ -204,6 +207,8 @@ struct ResampleUniforms {
   qint32 crossOffset = 0;
   qint32 finalPass = kIntermediatePass;
   qint32 tapCount = 0;
+  qint32 transferMode = kTransferSrgb;
+  qint32 padding[3]{};
 };
 static_assert(offsetof(ResampleUniforms, dstSize) == 64);
 static_assert(offsetof(ResampleUniforms, axis) == 72);
@@ -212,6 +217,7 @@ static_assert(offsetof(ResampleUniforms, clampMax) == 80);
 static_assert(offsetof(ResampleUniforms, crossOffset) == 84);
 static_assert(offsetof(ResampleUniforms, finalPass) == 88);
 static_assert(offsetof(ResampleUniforms, tapCount) == 92);
+static_assert(offsetof(ResampleUniforms, transferMode) == 96);
 static_assert(sizeof(ResampleUniforms) % 16 == 0);
 
 // Mirror of the ConvertParams block in convert.vert/.frag.

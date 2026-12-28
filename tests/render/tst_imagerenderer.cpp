@@ -27,6 +27,7 @@
 #include "offscreenquick.h"
 #include "referenceimages.h"
 #include "utils/hdrtonemapper.h"
+#include "utils/imagelib.h"
 
 namespace {
 using namespace Qt::StringLiterals;
@@ -191,6 +192,9 @@ constexpr int kHdrColorManagementTolerance = 3;
 // A converted HDR image, then filtered: the CPU reference is the 8-bit tone
 // mapped image, the GPU filters the half-float conversion.
 constexpr int kConvertedFilterTolerance = 3;
+// Linear-light MKS2021 amplifies the 8-bit/4096-entry SrgbLut quantization
+// error of cpuToneMapped() near black (where linear -> sRGB slope is 12.92).
+constexpr int kConvertedMksTolerance = 4;
 // Peak of the random linear-light test images, in units of the 80 nit scRGB
 // white: 2000 nits.
 constexpr float kLinearPeak = 25.0f;
@@ -2057,10 +2061,13 @@ private slots:
                               ResampleGrid::outputSize(kTestImageSize, scale))
             : exactReduce(toneMapped,
                           (QSizeF(kTestImageSize) * scale).toSize());
+    const int tolerance = (resampling == RenderEnums::Resampling::Mks2021)
+                              ? kConvertedMksTolerance
+                              : kConvertedFilterTolerance;
     COMPARE_TO_REFERENCE(frame,
                          composeOver(filtered, kFrameSize, kImageOrigin,
                                      kBackground),
-                         kConvertedFilterTolerance);
+                         tolerance);
     QCOMPARE(errors.count(), 0);
   }
 
@@ -2538,6 +2545,414 @@ private slots:
     const QPoint center(kThumbnailFrameSize.width() / 2, kThumbnailFrameSize.height() / 2);
     QVERIFY2(maxChannelDifference(frame.pixel(center), expected) <= kExactTolerance,
              qPrintable(u"%1 instead of %2"_s.arg(frame.pixel(center), 0, 16).arg(expected, 0, 16)));
+  }
+
+  //--- Linear-light MKS2021 verification -------------------------------------
+  void mks2021PreservesLinearEnergyOnGpu() {
+    Scene scene;
+    CREATE_SCENE(scene, kFrameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+    constexpr QSize kSize(64, 64);
+    QImage checker(kSize, QImage::Format_RGB32);
+    for (int y = 0; y < kSize.height(); ++y) {
+      for (int x = 0; x < kSize.width(); ++x) {
+        const int v = ((x + y) & 1) ? 255 : 0;
+        checker.setPixel(x, y, qRgb(v, v, v));
+      }
+    }
+    scene.item->setImage(shared(checker));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    scene.item->setSettled(true);
+    scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kMksHalf});
+    RENDER(scene, frame);
+
+    auto toLinear = [](int u8) {
+      const double x = static_cast<double>(u8) / 255.0;
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    const QSize outSize = ResampleGrid::outputSize(kSize, kMksHalf);
+    double sum = 0.0;
+    for (int y = 0; y < outSize.height(); ++y) {
+      for (int x = 0; x < outSize.width(); ++x) {
+        const QRgb px = frame.pixel(kImageOrigin.x() + x, kImageOrigin.y() + y);
+        sum += (toLinear(qRed(px)) + toLinear(qGreen(px)) + toLinear(qBlue(px))) / 3.0;
+      }
+    }
+    const double mean = sum / (static_cast<double>(outSize.width()) * outSize.height());
+    QVERIFY2(std::abs(mean - 0.5) < 0.02,
+             qPrintable(u"GPU mean linear luminance = %1"_s.arg(mean)));
+    QCOMPARE(errors.count(), 0);
+  }
+
+  void mks2021IsTransposeSymmetricOnGpu() {
+    constexpr int kW = 37;
+    constexpr int kH = 29;
+    constexpr qreal kScale = 1.6;
+    QImage source(kW, kH, QImage::Format_RGB32);
+    for (int y = 0; y < kH; ++y) {
+      for (int x = 0; x < kW; ++x) {
+        const int r = ((x % 3 == 0) || (y % 5 == 0)) ? 255 : 0;
+        const int g = ((x + y) % 4 == 0) ? 255 : 16;
+        const int b = ((x * 2 + y) % 7 < 2) ? 240 : 0;
+        source.setPixel(x, y, qRgb(r, g, b));
+      }
+    }
+    QImage transposed(kH, kW, QImage::Format_RGB32);
+    for (int y = 0; y < kH; ++y)
+      for (int x = 0; x < kW; ++x)
+        transposed.setPixel(y, x, source.pixel(x, y));
+
+    const QSize outA = ResampleGrid::outputSize(source.size(), kScale);
+    const QSize outB = ResampleGrid::outputSize(transposed.size(), kScale);
+    QCOMPARE(outA.width(), outB.height());
+    QCOMPARE(outA.height(), outB.width());
+
+    const QSize frameSize(128, 128);
+    Scene sceneA;
+    CREATE_SCENE(sceneA, frameSize);
+    sceneA.item->setImage(shared(source));
+    sceneA.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    sceneA.item->setResampling(RenderEnums::Resampling::Mks2021);
+    sceneA.item->setSettled(true);
+    sceneA.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kScale});
+    RENDER(sceneA, frameA);
+
+    Scene sceneB;
+    CREATE_SCENE(sceneB, frameSize);
+    sceneB.item->setImage(shared(transposed));
+    sceneB.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    sceneB.item->setResampling(RenderEnums::Resampling::Mks2021);
+    sceneB.item->setSettled(true);
+    sceneB.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kScale});
+    RENDER(sceneB, frameB);
+
+    int maxDiff = 0;
+    for (int y = 0; y < outA.height(); ++y) {
+      for (int x = 0; x < outA.width(); ++x) {
+        const QRgb a = frameA.pixel(kImageOrigin.x() + x, kImageOrigin.y() + y);
+        const QRgb b = frameB.pixel(kImageOrigin.x() + y, kImageOrigin.y() + x);
+        maxDiff = std::max(maxDiff, maxChannelDifference(a, b));
+      }
+    }
+    QVERIFY2(maxDiff <= 1, qPrintable(u"GPU transpose max diff = %1"_s.arg(maxDiff)));
+  }
+
+  void mks2021TransparentCutoutIgnoresHiddenRgbOnGpu() {
+    constexpr QSize kSize(32, 32);
+    constexpr qreal kScale = 2.0;
+    QImage overBlack(kSize, QImage::Format_ARGB32);
+    QImage overWhite(kSize, QImage::Format_ARGB32);
+    for (int y = 0; y < kSize.height(); ++y) {
+      for (int x = 0; x < kSize.width(); ++x) {
+        const bool inside = x >= 10 && x < 22 && y >= 10 && y < 22;
+        overBlack.setPixel(x, y, inside ? qRgba(255, 40, 20, 255) : qRgba(0, 0, 0, 0));
+        overWhite.setPixel(x, y, inside ? qRgba(255, 40, 20, 255) : qRgba(255, 255, 255, 0));
+      }
+    }
+    const QSize frameSize(128, 128);
+    Scene sceneBlack;
+    CREATE_SCENE(sceneBlack, frameSize);
+    sceneBlack.item->setImage(shared(overBlack));
+    sceneBlack.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    sceneBlack.item->setResampling(RenderEnums::Resampling::Mks2021);
+    sceneBlack.item->setSettled(true);
+    sceneBlack.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kScale});
+    RENDER(sceneBlack, frameBlack);
+
+    Scene sceneWhite;
+    CREATE_SCENE(sceneWhite, frameSize);
+    sceneWhite.item->setImage(shared(overWhite));
+    sceneWhite.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    sceneWhite.item->setResampling(RenderEnums::Resampling::Mks2021);
+    sceneWhite.item->setSettled(true);
+    sceneWhite.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kScale});
+    RENDER(sceneWhite, frameWhite);
+
+    QCOMPARE(maxDifference(frameBlack, frameWhite), 0);
+  }
+
+  void mks2021MatchesCpuScalerOnGpu_data() {
+    QTest::addColumn<ImageKind>("kind");
+    QTest::addColumn<qreal>("scale");
+    QTest::newRow("opaque 170%") << ImageKind::Opaque << kMksFractionalUpscale;
+    QTest::newRow("opaque 50%") << ImageKind::Opaque << kMksHalf;
+    QTest::newRow("translucent 170%") << ImageKind::Alpha << kMksFractionalUpscale;
+    QTest::newRow("translucent 50%") << ImageKind::Alpha << kMksHalf;
+  }
+
+  void mks2021MatchesCpuScalerOnGpu() {
+    QFETCH(ImageKind, kind);
+    QFETCH(qreal, scale);
+    Scene scene;
+    CREATE_SCENE(scene, kFrameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+    const QImage image = makeTestImage(kind, kTestImageSize);
+    scene.item->setImage(shared(image));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    scene.item->setSettled(true);
+    scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), scale});
+    RENDER(scene, frame);
+
+    const QSize outSize = ResampleGrid::outputSize(kTestImageSize, scale);
+    // Feed the CPU scaler the same 8-bit premultiplied sRGB representation that
+    // the GPU uploads into tile.texture so we test true CPU-vs-GPU parity
+    // rather than 8-bit premultiplication quantization at very small alpha.
+    const QImage cpuInput =
+        (kind == ImageKind::Alpha)
+            ? image.convertToFormat(QImage::Format_ARGB32_Premultiplied)
+            : image;
+    const QImage cpuOut = ImageLib::scaled_MKS2021(shared(cpuInput), outSize);
+    const FloatImage expected =
+        composeOver(premultipliedSource(cpuOut), kFrameSize, kImageOrigin, kBackground);
+    COMPARE_TO_REFERENCE(frame, expected, kMks2021Tolerance);
+    QCOMPARE(errors.count(), 0);
+  }
+
+  void mks2021FlatCutoutHasNoBrightHaloOnGpu() {
+    constexpr QSize kSize(32, 32);
+    constexpr qreal kScale = 2.0;
+    constexpr int kLevel = 128;
+    constexpr int kTolerance = 2;
+    QImage cutout(kSize, QImage::Format_ARGB32);
+    for (int y = 0; y < kSize.height(); ++y) {
+      for (int x = 0; x < kSize.width(); ++x) {
+        const bool inside = x >= 10 && x < 22 && y >= 10 && y < 22;
+        cutout.setPixel(x, y,
+                        inside ? qRgba(kLevel, kLevel, kLevel, kOpaqueLevel)
+                               : qRgba(0, 0, 0, 0));
+      }
+    }
+    const QSize frameSize(128, 128);
+    Scene scene;
+    CREATE_SCENE(scene, frameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+    scene.item->setImage(shared(cutout));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    scene.item->setSettled(true);
+    scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), kScale});
+    RENDER(scene, frame);
+
+    // kBackground (32, 64, 96) is darker than kLevel (128) in every channel,
+    // so any edge/corner overshoot from clamping rawA before dividing shows
+    // up as pixels exceeding kLevel + kTolerance.
+    const QSize outSize = ResampleGrid::outputSize(kSize, kScale);
+    for (int y = 0; y < outSize.height(); ++y) {
+      for (int x = 0; x < outSize.width(); ++x) {
+        const QRgb px = frame.pixel(kImageOrigin.x() + x, kImageOrigin.y() + y);
+        QVERIFY2(qRed(px) <= kLevel + kTolerance &&
+                     qGreen(px) <= kLevel + kTolerance &&
+                     qBlue(px) <= kLevel + kTolerance,
+                 qPrintable(u"GPU halo at (%1, %2): rgb=(%3,%4,%5)"_s
+                                .arg(x)
+                                .arg(y)
+                                .arg(qRed(px))
+                                .arg(qGreen(px))
+                                .arg(qBlue(px))));
+      }
+    }
+    QCOMPARE(errors.count(), 0);
+  }
+
+  void mks2021ComplementaryCheckerboardsOnGpu() {
+    constexpr QSize kSize(64, 64);
+    constexpr int kExpectedMid = 188;
+    constexpr int kCenterTol = 3;
+    constexpr double kMeanTol = 0.015;
+    auto toLin = [](int u8) {
+      const double x = static_cast<double>(u8) / 255.0;
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    auto renderAt = [&](const QImage &src, qreal scale) {
+      const QSize outSize = ResampleGrid::outputSize(src.size(), scale);
+      const QSize frameSize = outSize + QSize(2 * kMargin, 2 * kMargin);
+      Scene scene;
+      if (!scene.create(frameSize))
+        return QImage();
+      scene.item->setImage(shared(src));
+      scene.item->setRenderSettings(
+          settingsWith(RenderEnums::TextureSampling::Trilinear));
+      scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+      scene.item->setSettled(true);
+      scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), scale});
+      const QImage frame = scene.render();
+      return frame.copy(QRect(kImageOrigin, outSize)).convertToFormat(QImage::Format_RGB32);
+    };
+    auto meanLin = [&](const QImage &img) {
+      double r = 0.0, g = 0.0, b = 0.0;
+      const double n = static_cast<double>(img.width()) * img.height();
+      for (int y = 0; y < img.height(); ++y) {
+        for (int x = 0; x < img.width(); ++x) {
+          const QRgb px = img.pixel(x, y);
+          r += toLin(qRed(px));
+          g += toLin(qGreen(px));
+          b += toLin(qBlue(px));
+        }
+      }
+      return std::array<double, 3>{r / n, g / n, b / n};
+    };
+
+    QImage rg(kSize, QImage::Format_RGB32);
+    QImage by(kSize, QImage::Format_RGB32);
+    for (int y = 0; y < kSize.height(); ++y) {
+      for (int x = 0; x < kSize.width(); ++x) {
+        const bool odd = ((x + y) & 1) != 0;
+        rg.setPixel(x, y, odd ? qRgb(255, 0, 0) : qRgb(0, 255, 0));
+        by.setPixel(x, y, odd ? qRgb(0, 0, 255) : qRgb(255, 255, 0));
+      }
+    }
+
+    const QImage rgDown = renderAt(rg, kMksHalf);
+    const QImage rgRt = renderAt(rgDown, 2.0);
+    QVERIFY(!rgDown.isNull() && !rgRt.isNull());
+    const QRgb rgCenter = rgDown.pixel(kSize.width() / 4, kSize.height() / 4);
+    QVERIFY2(std::abs(qRed(rgCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qGreen(rgCenter) - kExpectedMid) <= kCenterTol &&
+                 qBlue(rgCenter) <= kCenterTol,
+             qPrintable(u"GPU RG center=(%1,%2,%3)"_s.arg(qRed(rgCenter)).arg(qGreen(rgCenter)).arg(qBlue(rgCenter))));
+    for (const QImage &img : {rgDown, rgRt}) {
+      const auto m = meanLin(img);
+      QVERIFY2(std::abs(m[0] - 0.5) <= kMeanTol && std::abs(m[1] - 0.5) <= kMeanTol && m[2] <= kMeanTol,
+               qPrintable(u"GPU RG meanLin=(%1,%2,%3)"_s.arg(m[0]).arg(m[1]).arg(m[2])));
+    }
+
+    const QImage byDown = renderAt(by, kMksHalf);
+    const QImage byRt = renderAt(byDown, 2.0);
+    QVERIFY(!byDown.isNull() && !byRt.isNull());
+    const QRgb byCenter = byDown.pixel(kSize.width() / 4, kSize.height() / 4);
+    QVERIFY2(std::abs(qRed(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qGreen(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qBlue(byCenter) - kExpectedMid) <= kCenterTol &&
+                 std::abs(qRed(byCenter) - qGreen(byCenter)) <= 2 &&
+                 std::abs(qGreen(byCenter) - qBlue(byCenter)) <= 2,
+             qPrintable(u"GPU BY center=(%1,%2,%3)"_s.arg(qRed(byCenter)).arg(qGreen(byCenter)).arg(qBlue(byCenter))));
+    for (const QImage &img : {byDown, byRt}) {
+      const auto m = meanLin(img);
+      QVERIFY2(std::abs(m[0] - 0.5) <= kMeanTol && std::abs(m[1] - 0.5) <= kMeanTol &&
+                   std::abs(m[2] - 0.5) <= kMeanTol,
+               qPrintable(u"GPU BY meanLin=(%1,%2,%3)"_s.arg(m[0]).arg(m[1]).arg(m[2])));
+    }
+  }
+
+  void mks2021DarkGradientsOnGpu() {
+    constexpr QSize kSize(64, 8);
+    QImage gray(kSize, QImage::Format_RGB32);
+    QImage colored(kSize, QImage::Format_RGB32);
+    for (int y = 0; y < kSize.height(); ++y) {
+      for (int x = 0; x < kSize.width(); ++x) {
+        const int v = (x * 32) / (kSize.width() - 1);
+        const int g = (x * 16) / (kSize.width() - 1);
+        const int b = 4 + (x * 28) / (kSize.width() - 1);
+        gray.setPixel(x, y, qRgb(v, v, v));
+        colored.setPixel(x, y, qRgb(v, g, b));
+      }
+    }
+
+    for (const qreal scale : {2.0, kMksHalf}) {
+      for (const QImage &src : {gray, colored}) {
+        const QSize outSize = ResampleGrid::outputSize(kSize, scale);
+        Scene scene;
+        CREATE_SCENE(scene, kFrameSize);
+        QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+        scene.item->setImage(shared(src));
+        scene.item->setRenderSettings(
+            settingsWith(RenderEnums::TextureSampling::Trilinear));
+        scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+        scene.item->setSettled(true);
+        scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), scale});
+        RENDER(scene, frame);
+
+        const FloatImage expected = composeOver(
+            mks2021Resample(uploadedSource(src), outSize), kFrameSize,
+            kImageOrigin, kBackground);
+        COMPARE_TO_REFERENCE(frame, expected, kMks2021Tolerance);
+        for (int x = 1; x < outSize.width(); ++x) {
+          const QRgb prev = frame.pixel(kImageOrigin.x() + x - 1, kImageOrigin.y() + outSize.height() / 2);
+          const QRgb cur = frame.pixel(kImageOrigin.x() + x, kImageOrigin.y() + outSize.height() / 2);
+          QVERIFY(qRed(cur) >= qRed(prev));
+          QVERIFY(qGreen(cur) >= qGreen(prev));
+          QVERIFY(qBlue(cur) >= qBlue(prev));
+        }
+        QCOMPARE(errors.count(), 0);
+      }
+    }
+  }
+
+  void mks2021NonIntegerColorPatternMatchesCpuOnGpu_data() {
+    QTest::addColumn<qreal>("scale");
+    QTest::newRow("37%") << kMksFractionalReduction;
+    QTest::newRow("170%") << kMksFractionalUpscale;
+  }
+
+  void mks2021NonIntegerColorPatternMatchesCpuOnGpu() {
+    QFETCH(qreal, scale);
+    auto toLin = [](int u8) {
+      const double x = static_cast<double>(u8) / 255.0;
+      return x <= 0.04045 ? x / 12.92 : std::pow((x + 0.055) / 1.055, 2.4);
+    };
+    auto meanLin = [&](const QImage &img, QRect roi) {
+      double r = 0.0, g = 0.0, b = 0.0;
+      const double n = static_cast<double>(roi.width()) * roi.height();
+      for (int y = roi.top(); y <= roi.bottom(); ++y) {
+        for (int x = roi.left(); x <= roi.right(); ++x) {
+          const QRgb px = img.pixel(x, y);
+          r += toLin(qRed(px));
+          g += toLin(qGreen(px));
+          b += toLin(qBlue(px));
+        }
+      }
+      return std::array<double, 3>{r / n, g / n, b / n};
+    };
+
+    QImage pattern(kTestImageSize, QImage::Format_RGB32);
+    for (int y = 0; y < pattern.height(); ++y) {
+      for (int x = 0; x < pattern.width(); ++x) {
+        const int zone = (x / 16) + (y / 16) * 4;
+        const bool hi = ((x + y) & 1) != 0;
+        switch (zone % 6) {
+        case 0: pattern.setPixel(x, y, hi ? qRgb(255, 0, 0) : qRgb(0, 255, 0)); break;
+        case 1: pattern.setPixel(x, y, hi ? qRgb(0, 0, 255) : qRgb(255, 255, 0)); break;
+        case 2: pattern.setPixel(x, y, hi ? qRgb(255, 0, 255) : qRgb(0, 255, 255)); break;
+        case 3: pattern.setPixel(x, y, hi ? qRgb(255, 255, 255) : qRgb(0, 0, 0)); break;
+        case 4: pattern.setPixel(x, y, qRgb((x * 4) & 255, (y * 5) & 255, ((x + y) * 3) & 255)); break;
+        default: pattern.setPixel(x, y, (x & 2) ? qRgb(240, 32, 32) : qRgb(32, 240, 240)); break;
+        }
+      }
+    }
+
+    const QSize outSize = ResampleGrid::outputSize(kTestImageSize, scale);
+    Scene scene;
+    CREATE_SCENE(scene, kFrameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+    scene.item->setImage(shared(pattern));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    scene.item->setSettled(true);
+    scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), scale});
+    RENDER(scene, frame);
+
+    const QImage cpuOut = ImageLib::scaled_MKS2021(shared(pattern), outSize);
+    const FloatImage expected =
+        composeOver(premultipliedSource(cpuOut), kFrameSize, kImageOrigin, kBackground);
+    COMPARE_TO_REFERENCE(frame, expected, kMks2021Tolerance);
+
+    const auto srcM = meanLin(pattern, pattern.rect());
+    const auto gpuM = meanLin(frame, QRect(kImageOrigin, outSize));
+    for (int c = 0; c < 3; ++c) {
+      QVERIFY2(std::abs(gpuM[c] - srcM[c]) <= 0.025,
+               qPrintable(u"channel %1 linear mean gpu=%2 src=%3"_s.arg(c).arg(gpuM[c]).arg(srcM[c])));
+    }
+    QCOMPARE(errors.count(), 0);
   }
 };
 

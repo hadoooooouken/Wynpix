@@ -166,6 +166,11 @@ private:
   QRhiTexture::Format mUploadFormat = QRhiTexture::UnknownFormat;
   QRhiTexture::Format mDisplayFormat = QRhiTexture::UnknownFormat;
   bool mImageHasAlpha = false;
+  // True when the uploaded image uses a linear transfer function.
+  bool mSourceLinear = false;
+  // True when tile.texture holds linear-light RGB (skips sRGB EOTF/OETF in
+  // resample.frag and preserves highlights above 1.0).
+  bool mDisplayLinear = false;
   // The tiles were uploaded for the conversion pass, and their sources are
   // kept after it (HDR images, animation frames).
   bool mUploadedConverted = false;
