@@ -56,8 +56,129 @@ Rectangle {
     readonly property int treeTextSpacing: 4
     readonly property real collapsedRotation: -StyleConstants.quarterTurn
     readonly property int treeBranchAnimationDuration: 120
+    // Drag-and-drop auto-scroll zone and step range (matching FolderTabBar).
+    readonly property int treeAutoScrollEdgePx: 32
+    readonly property int treeAutoScrollMinStepPx: 4
+    readonly property int treeAutoScrollMaxStepPx: 12
+    readonly property int treeAutoScrollIntervalMs: 16
+
+    property bool treeUrlDragActive: false
+    property real treeDragY: -1
+    readonly property real treeAutoScrollMinY: tree.originY
+    readonly property real treeAutoScrollMaxY: Math.max(tree.originY,
+                                                        tree.originY + tree.contentHeight - tree.height)
+    readonly property bool treeInAutoScrollZone: {
+        const edgePx = treeAutoScrollEdge();
+        if (edgePx <= 0 || tree.contentHeight <= tree.height)
+            return false;
+        return (treeDragY >= 0 && treeDragY < edgePx && tree.contentY > treeAutoScrollMinY)
+               || (treeDragY > tree.height - edgePx && treeDragY < tree.height
+                   && tree.contentY < treeAutoScrollMaxY);
+    }
 
     color: Theme.tokens.surfaceView
+
+    onVisibleChanged: {
+        if (!visible)
+            clearTreeDragState();
+    }
+
+    function clearTreeDragState(): void {
+        treeUrlDragActive = false;
+        treeDragY = -1;
+        tree.dragTargetRow = -1;
+    }
+
+    function treeAutoScrollEdge(): real {
+        return Math.min(root.treeAutoScrollEdgePx, tree.height / 2);
+    }
+
+    function treeRowAt(yInTree: real): int {
+        if (tree.rows <= 0 || root.rowHeight <= 0
+                || yInTree < 0 || yInTree >= tree.height)
+            return -1;
+        const ptInContent = tree.mapToItem(tree.contentItem, 0, yInTree);
+        const children = tree.contentItem.children;
+        for (let i = 0; i < children.length; ++i) {
+            const item = children[i];
+            if (item.visible && item.row !== undefined && item.row >= 0 && item.column === 0
+                    && ptInContent.y >= item.y
+                    && ptInContent.y < item.y + item.height) {
+                return item.row;
+            }
+        }
+        const row = Math.floor((tree.contentY - tree.originY + yInTree) / root.rowHeight);
+        return row >= 0 && row < tree.rows ? row : -1;
+    }
+
+    function updateTreeUrlDrag(drag: var): void {
+        if (!root.visible || !tree.visible || !drag.hasUrls) {
+            clearTreeDragState();
+            drag.accepted = false;
+            return;
+        }
+        const row = treeRowAt(drag.y);
+        if (row < 0) {
+            clearTreeDragState();
+            drag.accepted = false;
+            return;
+        }
+        treeDragY = drag.y;
+        treeUrlDragActive = true;
+        tree.dragTargetRow = row;
+        drag.accepted = true;
+    }
+
+    function handleTreeUrlDrop(drop: var): void {
+        const row = treeRowAt(drop.y);
+        const dropPos = treeDropArea.mapToItem(root, drop.x, drop.y);
+        clearTreeDragState();
+        if (!drop.hasUrls || row < 0) {
+            drop.accepted = false;
+            return;
+        }
+        const index = tree.index(row, 0);
+        if (root.controller.requestDropOnFolder(drop.urls, index, dropPos))
+            drop.accept(Qt.CopyAction);
+        else
+            drop.accepted = false;
+    }
+
+    function stepTreeAutoScroll(): void {
+        if (!treeUrlDragActive || !root.visible || !tree.visible) {
+            clearTreeDragState();
+            return;
+        }
+        const edgePx = treeAutoScrollEdge();
+        if (edgePx <= 0 || tree.contentHeight <= tree.height)
+            return;
+        const minY = treeAutoScrollMinY;
+        const maxY = treeAutoScrollMaxY;
+        const y = treeDragY;
+        const stepRange = root.treeAutoScrollMaxStepPx - root.treeAutoScrollMinStepPx;
+        if (y >= 0 && y < edgePx && tree.contentY > minY) {
+            const ratio = Math.max(0, Math.min(1, (edgePx - y) / edgePx));
+            const step = root.treeAutoScrollMinStepPx + ratio * stepRange;
+            tree.contentY = Math.max(minY, tree.contentY - step);
+            tree.dragTargetRow = treeRowAt(y);
+        } else if (y > tree.height - edgePx && y < tree.height && tree.contentY < maxY) {
+            const dist = y - (tree.height - edgePx);
+            const ratio = Math.max(0, Math.min(1, dist / edgePx));
+            const step = root.treeAutoScrollMinStepPx + ratio * stepRange;
+            tree.contentY = Math.min(maxY, tree.contentY + step);
+            tree.dragTargetRow = treeRowAt(y);
+        }
+    }
+
+    Timer {
+        id: treeAutoScrollTimer
+
+        interval: root.treeAutoScrollIntervalMs
+        repeat: true
+        running: root.treeUrlDragActive && treeDropArea.containsDrag && root.visible && tree.visible
+                 && root.treeInAutoScrollZone
+        onTriggered: root.stepTreeAutoScroll()
+    }
 
     // The row labels use the application font (Theme.fonts.body).
     FontMetrics {
@@ -219,77 +340,105 @@ Rectangle {
             }
         }
 
-        TreeView {
-            id: tree
-
-            function followCurrentFolder() {
-                if (!root.controller.hasCurrentFolder)
-                    return;
-                const folder = root.controller.currentFolder;
-                expandToIndex(folder);
-                selectionModel.setCurrentIndex(folder, ItemSelectionModel.ClearAndSelect);
-            }
-
-            function scrollToCurrentFolder() {
-                if (!root.controller.hasCurrentFolder)
-                    return;
-                const row = rowAtIndex(root.controller.currentFolder);
-                if (row >= 0)
-                    positionViewAtRow(row, TableView.AlignVCenter);
-            }
+        Item {
+            id: treeContainer
 
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.rightMargin: root.scrollBarRightMargin
             visible: root.controller.treeExpanded
-            clip: true
-            model: root.controller.folderTree
-            boundsBehavior: Flickable.StopAtBounds
-            selectionModel: ItemSelectionModel {
-                model: tree.model
-                onModelChanged: {
-                    tree.followCurrentFolder();
-                    Qt.callLater(tree.scrollToCurrentFolder);
-                }
-            }
-            // Only the name column (QFileSystemModel has size, type and date).
-            columnWidthProvider: function(column) {
-                return column === 0 ? tree.width : 0;
+
+            onVisibleChanged: {
+                if (!visible)
+                    root.clearTreeDragState();
             }
 
-            ScrollBar.vertical: ScrollBar {
-                id: treeScrollBar
-            }
+            TreeView {
+                id: tree
 
-            Component.onCompleted: {
-                followCurrentFolder();
-                Qt.callLater(scrollToCurrentFolder);
-            }
-            // QFileSystemModel lists a folder once asked (QTreeView did so
-            // when it expanded one).
-            onExpanded: (row, depth) => root.controller.listFolder(index(row, 0))
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    const current = tree.selectionModel.currentIndex;
-                    if (tree.rowAtIndex(current) >= 0)
-                        root.controller.openFolder(current);
-                    event.accepted = true;
-                }
-            }
+                // Row under an active URL drag, -1 while none is over the tree.
+                property int dragTargetRow: -1
 
-            Connections {
-                target: root.controller
-
-                function onCurrentFolderChanged() {
-                    tree.followCurrentFolder();
+                function followCurrentFolder() {
+                    if (!root.controller.hasCurrentFolder)
+                        return;
+                    const folder = root.controller.currentFolder;
+                    expandToIndex(folder);
+                    selectionModel.setCurrentIndex(folder, ItemSelectionModel.ClearAndSelect);
                 }
 
-                function onCurrentFolderScrollRequested() {
-                    tree.scrollToCurrentFolder();
+                function scrollToCurrentFolder() {
+                    if (!root.controller.hasCurrentFolder)
+                        return;
+                    const row = rowAtIndex(root.controller.currentFolder);
+                    if (row >= 0)
+                        positionViewAtRow(row, TableView.AlignVCenter);
                 }
+
+                anchors.fill: parent
+                clip: true
+                model: root.controller.folderTree
+                boundsBehavior: Flickable.StopAtBounds
+                selectionModel: ItemSelectionModel {
+                    model: tree.model
+                    onModelChanged: {
+                        tree.followCurrentFolder();
+                        Qt.callLater(tree.scrollToCurrentFolder);
+                    }
+                }
+                onModelChanged: root.clearTreeDragState()
+                // Only the name column (QFileSystemModel has size, type and date).
+                columnWidthProvider: function(column) {
+                    return column === 0 ? tree.width : 0;
+                }
+
+                ScrollBar.vertical: ScrollBar {
+                    id: treeScrollBar
+                }
+
+                Component.onCompleted: {
+                    followCurrentFolder();
+                    Qt.callLater(scrollToCurrentFolder);
+                }
+                // QFileSystemModel lists a folder once asked (QTreeView did so
+                // when it expanded one).
+                onExpanded: (row, depth) => root.controller.listFolder(index(row, 0))
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        const current = tree.selectionModel.currentIndex;
+                        if (tree.rowAtIndex(current) >= 0)
+                            root.controller.openFolder(current);
+                        event.accepted = true;
+                    }
+                }
+
+                Connections {
+                    target: root.controller
+
+                    function onCurrentFolderChanged() {
+                        tree.followCurrentFolder();
+                    }
+
+                    function onCurrentFolderScrollRequested() {
+                        tree.scrollToCurrentFolder();
+                    }
+                }
+
+                delegate: TreeRow {}
             }
 
-            delegate: TreeRow {}
+            // Single drop area pinned to the tree viewport (not contentItem) so
+            // edge auto-scrolling and drop targeting share one consistent hit test
+            // and never overlap Bookmarks above.
+            DropArea {
+                id: treeDropArea
+
+                anchors.fill: parent
+                onEntered: drag => root.updateTreeUrlDrag(drag)
+                onPositionChanged: drag => root.updateTreeUrlDrag(drag)
+                onExited: root.clearTreeDragState()
+                onDropped: drop => root.handleTreeUrlDrop(drop)
+            }
         }
 
         Item {
@@ -567,7 +716,8 @@ Rectangle {
             anchors.topMargin: StyleConstants.rowFillInset
             anchors.bottomMargin: StyleConstants.rowFillInset
             selected: treeRow.current
-            hovered: treeHover.hovered || treeDrop.containsDrag
+            hovered: !treeAutoScrollTimer.running
+                     && (treeHover.hovered || tree.dragTargetRow === treeRow.row)
         }
 
         HoverHandler {
@@ -595,19 +745,6 @@ Rectangle {
             onDoubleClicked: mouse => {
                 if (mouse.button === Qt.LeftButton)
                     treeRow.treeView.toggleExpanded(treeRow.row);
-            }
-        }
-
-        DropArea {
-            id: treeDrop
-
-            anchors.fill: parent
-            onEntered: drag => drag.accepted = drag.hasUrls
-            onDropped: drop => {
-                const pos = treeDrop.mapToItem(root, drop.x, drop.y);
-                const index = treeRow.treeView.index(treeRow.row, treeRow.column);
-                if (root.controller.requestDropOnFolder(drop.urls, index, pos))
-                    drop.accept(Qt.CopyAction);
             }
         }
 

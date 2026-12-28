@@ -71,6 +71,20 @@ Item {
         }
 
         SignalSpy {
+            id: placesCopySpy
+
+            target: Fixture.folderView
+            signalName: "copyUrlsRequested"
+        }
+
+        SignalSpy {
+            id: placesDropMenuSpy
+
+            target: Fixture.folderView
+            signalName: "dropMenuRequested"
+        }
+
+        SignalSpy {
             id: windowDragMoveSpy
 
             target: Fixture.folderView
@@ -947,6 +961,184 @@ Item {
                 verify(placesNewTabSpy.signalArguments[0][0].length > 0);
                 compare(targetRow.current, wasCurrent);
             } finally {
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
+        }
+
+        function test_placesPanelTreeDragAutoScrollsAndUpdatesTarget() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            const wasBookmarksExpanded = Fixture.folderView.bookmarksExpanded;
+            const wasTreeExpanded = Fixture.folderView.treeExpanded;
+            const previousHeight = root.height;
+            const testFolder = Fixture.createTempFolder("TreeAutoScroll");
+            const tempSubfolders = [];
+            for (let i = 0; i < 16; ++i)
+                tempSubfolders.push(Fixture.createTempFolder("TreeAutoScroll/sub_" + i));
+            const tempFile = Fixture.createTempFile("TreeAutoScrollSrc/dragged.png");
+            const dragUrl = Qt.resolvedUrl("file:///" + tempFile);
+            try {
+                root.height = 360;
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                if (!wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                if (!wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                tryVerify(() => places.visible && places.width > 0 && places.height > 0);
+                const tree = findType(places, "QQuickTreeView");
+                verify(tree !== null);
+                const model = Fixture.folderView.folderTree;
+                tryVerify(() => model && model.rowCount() > 0);
+
+                // Expand the test folder directly inside the tree so it reliably overflows.
+                Fixture.populateFolder(40, dirCount, testFolder);
+                tryVerify(() => Fixture.folderView.hasCurrentFolder);
+                tree.expandToIndex(Fixture.folderView.currentFolder);
+                tryVerify(() => tree.contentHeight > tree.height + 2 * places.rowHeight,
+                          createTimeout, "tree did not overflow for auto-scroll test");
+                tryVerify(() => {
+                    const children = tree.contentItem.children;
+                    for (let i = 0; i < children.length; ++i) {
+                        if (children[i].toString().startsWith("TreeRow") && children[i].visible)
+                            return true;
+                    }
+                    return false;
+                }, createTimeout, "no visible TreeRow in PlacesPanel");
+
+                function treeRowDelegate(row) {
+                    const children = tree.contentItem.children;
+                    for (let i = 0; i < children.length; ++i) {
+                        const child = children[i];
+                        if (child.toString().startsWith("TreeRow") && child.visible
+                                && child.row === row) {
+                            return child;
+                        }
+                    }
+                    return null;
+                }
+
+                // Scroll to the top and hold a dragged file near the bottom edge.
+                tree.contentY = tree.originY;
+                waitForRendering(view);
+                const treeOriginInRoot = tree.mapToItem(root, 0, 0);
+                const bottomHoldPt = Qt.point(treeOriginInRoot.x + tree.width * 0.5,
+                                              treeOriginInRoot.y + tree.height - 6);
+                const initialContentY = tree.contentY;
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, bottomHoldPt, [dragUrl]));
+                verify(places.treeUrlDragActive);
+                const initialTargetRow = tree.dragTargetRow;
+                verify(initialTargetRow >= 0);
+                verify(places.treeInAutoScrollZone);
+                tryVerify(() => {
+                    const delegate = treeRowDelegate(tree.dragTargetRow);
+                    const bg = delegate ? findType(delegate, "RowBackground") : null;
+                    return bg !== null && !bg.hovered;
+                }, createTimeout, "row hover stayed visible while auto-scrolling started");
+
+                // Without moving the cursor, contentY scrolls down and dragTargetRow advances,
+                // while row hover stays hidden during active scrolling.
+                tryVerify(() => tree.contentY > initialContentY + places.rowHeight
+                                && tree.dragTargetRow > initialTargetRow,
+                          createTimeout, "tree did not auto-scroll down or update target row");
+                tryVerify(() => {
+                    const currentRow = tree.dragTargetRow;
+                    if (currentRow <= initialTargetRow)
+                        return false;
+                    const delegate = treeRowDelegate(currentRow);
+                    const bg = delegate ? findType(delegate, "RowBackground") : null;
+                    if (!bg)
+                        return false;
+                    return places.treeInAutoScrollZone ? !bg.hovered : bg.hovered;
+                }, createTimeout, "row hover did not match active auto-scroll state");
+
+                // Moving out of the edge zone stops auto-scroll and highlights the target row.
+                const centerHoldPt = Qt.point(treeOriginInRoot.x + tree.width * 0.5,
+                                              treeOriginInRoot.y + tree.height * 0.5);
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, centerHoldPt, [dragUrl]));
+                verify(!places.treeInAutoScrollZone);
+                tryVerify(() => {
+                    const delegate = treeRowDelegate(tree.dragTargetRow);
+                    const bg = delegate ? findType(delegate, "RowBackground") : null;
+                    return bg !== null && bg.hovered;
+                }, createTimeout, "target row was not highlighted outside the edge zone");
+
+                // Move near the top edge (still inside TreeView) to auto-scroll back up.
+                const topHoldPt = Qt.point(treeOriginInRoot.x + tree.width * 0.5,
+                                           treeOriginInRoot.y + 6);
+                const midContentY = tree.contentY;
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, topHoldPt, [dragUrl]));
+                const midTargetRow = tree.dragTargetRow;
+                verify(midTargetRow >= 0);
+                tryVerify(() => tree.contentY < midContentY - places.rowHeight
+                                && tree.dragTargetRow < midTargetRow,
+                          createTimeout, "tree did not auto-scroll up or update target row");
+
+                // Reaching the top boundary stops auto-scroll and restores hover on dragTargetRow.
+                tryVerify(() => tree.contentY <= places.treeAutoScrollMinY,
+                          createTimeout, "tree did not reach top auto-scroll boundary");
+                verify(!places.treeInAutoScrollZone);
+                tryVerify(() => {
+                    const delegate = treeRowDelegate(tree.dragTargetRow);
+                    const bg = delegate ? findType(delegate, "RowBackground") : null;
+                    return bg !== null && bg.hovered;
+                }, createTimeout, "target row was not highlighted after reaching top boundary");
+
+                // Drop hits the exact row currently under the stationary pointer after scrolling.
+                // BridgeTestFixture.dropExternalUrls sends DragEnter before Drop, so close
+                // the active hover drag first to avoid two consecutive DragEnter events.
+                const dropRow = tree.dragTargetRow;
+                const dropIndex = tree.index(dropRow, 0);
+                placesNewTabSpy.clear();
+                Fixture.folderView.openFolderInNewTab(dropIndex);
+                compare(placesNewTabSpy.count, 1);
+                const expectedDestination = placesNewTabSpy.signalArguments[0][0];
+                verify(expectedDestination.length > 0);
+                Fixture.dragLeaveExternal(root.Window.window);
+                verify(!places.treeUrlDragActive);
+                compare(tree.dragTargetRow, -1);
+                placesDropMenuSpy.clear();
+                placesCopySpy.clear();
+                verify(Fixture.dropExternalUrls(root.Window.window, topHoldPt, [dragUrl]));
+                verify(!places.treeUrlDragActive);
+                compare(tree.dragTargetRow, -1);
+                if (placesDropMenuSpy.count > 0)
+                    Fixture.folderView.completePendingDrop(copyAction);
+                tryVerify(() => placesCopySpy.count === 1, createTimeout);
+                compare(placesCopySpy.signalArguments[0][1].replace(/\\/g, "/").toLowerCase(),
+                        expectedDestination.replace(/\\/g, "/").toLowerCase());
+
+                // Dragging over Bookmarks above the tree must not activate tree auto-scroll.
+                const bookmarkList = findType(places, "QQuickListView");
+                verify(bookmarkList !== null);
+                tryVerify(() => bookmarkList.count > 0 && bookmarkList.itemAtIndex(0) !== null);
+                const lastBookmark = bookmarkList.itemAtIndex(bookmarkList.count - 1);
+                verify(lastBookmark !== null);
+                const bookmarkPt = lastBookmark.mapToItem(root, lastBookmark.width * 0.5,
+                                                          lastBookmark.height * 0.5);
+                const contentYBeforeBookmarkDrag = tree.contentY;
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, bookmarkPt, [dragUrl]));
+                verify(!places.treeUrlDragActive);
+                compare(tree.dragTargetRow, -1);
+                wait(places.treeAutoScrollIntervalMs * 4);
+                compare(tree.contentY, contentYBeforeBookmarkDrag);
+                Fixture.dragLeaveExternal(root.Window.window);
+
+                // Collapsing the tree while dragging clears drag state and stops scrolling.
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, bottomHoldPt, [dragUrl]));
+                verify(places.treeUrlDragActive);
+                Fixture.folderView.toggleTree();
+                tryVerify(() => !tree.visible);
+                verify(!places.treeUrlDragActive);
+                compare(tree.dragTargetRow, -1);
+                Fixture.dragLeaveExternal(root.Window.window);
+            } finally {
+                Fixture.folderView.cancelPendingDrop();
+                root.height = previousHeight;
+                if (Fixture.folderView.treeExpanded !== wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                if (Fixture.folderView.bookmarksExpanded !== wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
                 Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
             }
         }
