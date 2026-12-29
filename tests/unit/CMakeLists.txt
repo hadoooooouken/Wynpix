@@ -68,6 +68,7 @@ qt_add_executable(wynpix_tests
     "${WYNPIX_APP_SOURCE_DIR}/components/cache/decodedthumbnailcache.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/cache/thumbnailcache.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/cache/thumbnailcachemaintenance.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/components/cache/thumbnailcachewriter.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/thumbnailer/thumbnailgeometry.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/components/thumbnailer/thumbnailtaskregistry.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/gui/quick/adapters/directoryviewadapter.cpp"
@@ -166,6 +167,12 @@ if(TARGET kimg_png)
     add_dependencies(wynpix_tests kimg_png)
     target_compile_definitions(wynpix_tests PRIVATE
         WYNPIX_TEST_PNG_PLUGIN="$<TARGET_FILE:kimg_png>")
+endif()
+
+if(TARGET kimg_jxl)
+    add_dependencies(wynpix_tests kimg_jxl)
+    target_compile_definitions(wynpix_tests PRIVATE
+        WYNPIX_TEST_JXL_PLUGIN="$<TARGET_FILE:kimg_jxl>")
 endif()
 
 if(TARGET kimg_cbz AND TARGET kimg_7z AND TARGET kimg_rar)

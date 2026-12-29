@@ -1020,12 +1020,29 @@ bool QJpegXLHandler::write(const QImage &image)
         m_quality = 90;
     }
 
-    JxlEncoderUseContainer(encoder, JXL_TRUE);
-    JxlEncoderUseBoxes(encoder);
+    bool save_cmyk = false;
+    if (image.format() == QImage::Format_CMYK8888 && image.colorSpace().isValid() && image.colorSpace().colorModel() == QColorSpace::ColorModel::Cmyk) {
+        save_cmyk = true;
+    }
+
+    const bool stripMetadata =
+        image.text(QStringLiteral("stripMetadata")) == QLatin1String("1");
+    QByteArray exif_data;
+    QByteArray xmp_data;
+    if (!stripMetadata) {
+        exif_data = MicroExif::fromImage(image).toByteArray();
+        xmp_data = image.text(QStringLiteral(META_KEY_XMP_ADOBE)).toUtf8();
+    }
+    const bool useContainer = !exif_data.isEmpty() || !xmp_data.isEmpty();
+
+    JxlEncoderUseContainer(encoder, useContainer ? JXL_TRUE : JXL_FALSE);
+    if (useContainer) {
+        JxlEncoderUseBoxes(encoder);
+    }
 
     JxlBasicInfo output_info;
     JxlEncoderInitBasicInfo(&output_info);
-    output_info.have_container = JXL_TRUE;
+    output_info.have_container = useContainer ? JXL_TRUE : JXL_FALSE;
 
     output_info.animation.tps_numerator = 10;
     output_info.animation.tps_denominator = 1;
@@ -1046,18 +1063,10 @@ bool QJpegXLHandler::write(const QImage &image)
         output_info.orientation = JXL_ORIENT_ROTATE_90_CCW;
     }
 
-    bool save_cmyk = false;
-    if (image.format() == QImage::Format_CMYK8888 && image.colorSpace().isValid() && image.colorSpace().colorModel() == QColorSpace::ColorModel::Cmyk) {
-        save_cmyk = true;
-    }
-
     JxlEncoderStatus status;
     JxlPixelFormat pixel_format;
     pixel_format.endianness = JXL_NATIVE_ENDIAN;
     pixel_format.align = 0;
-
-    auto exif_data = MicroExif::fromImage(image).toByteArray();
-    auto xmp_data = image.text(QStringLiteral(META_KEY_XMP_ADOBE)).toUtf8();
 
     if (save_cmyk) { // CMYK is always lossless
         output_info.uses_original_profile = JXL_TRUE;
@@ -1122,33 +1131,35 @@ bool QJpegXLHandler::write(const QImage &image)
             return false;
         }
 
-        if (!exif_data.isEmpty()) {
-            exif_data = QByteArray::fromHex("00000000") + exif_data;
-            const char *box_type = "Exif";
-            status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(exif_data.constData()), exif_data.size(), JXL_FALSE);
-            if (status != JXL_ENC_SUCCESS) {
-                qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
-                if (runner) {
-                    JxlThreadParallelRunnerDestroy(runner);
+        if (useContainer) {
+            if (!exif_data.isEmpty()) {
+                exif_data = QByteArray::fromHex("00000000") + exif_data;
+                const char *box_type = "Exif";
+                status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(exif_data.constData()), exif_data.size(), JXL_FALSE);
+                if (status != JXL_ENC_SUCCESS) {
+                    qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
+                    if (runner) {
+                        JxlThreadParallelRunnerDestroy(runner);
+                    }
+                    JxlEncoderDestroy(encoder);
+                    return false;
                 }
-                JxlEncoderDestroy(encoder);
-                return false;
             }
-        }
 
-        if (!xmp_data.isEmpty()) {
-            const char *box_type = "xml ";
-            status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(xmp_data.constData()), xmp_data.size(), JXL_FALSE);
-            if (status != JXL_ENC_SUCCESS) {
-                qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
-                if (runner) {
-                    JxlThreadParallelRunnerDestroy(runner);
+            if (!xmp_data.isEmpty()) {
+                const char *box_type = "xml ";
+                status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(xmp_data.constData()), xmp_data.size(), JXL_FALSE);
+                if (status != JXL_ENC_SUCCESS) {
+                    qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
+                    if (runner) {
+                        JxlThreadParallelRunnerDestroy(runner);
+                    }
+                    JxlEncoderDestroy(encoder);
+                    return false;
                 }
-                JxlEncoderDestroy(encoder);
-                return false;
             }
+            JxlEncoderCloseBoxes(encoder); // no more metadata
         }
-        JxlEncoderCloseBoxes(encoder); // no more metadata
 
         const size_t extra_buffer_size = size_t(image.width()) * size_t(image.height());
         const size_t cmy_buffer_size = extra_buffer_size * 3;
@@ -1560,33 +1571,35 @@ bool QJpegXLHandler::write(const QImage &image)
             }
         }
 
-        if (!exif_data.isEmpty()) {
-            exif_data = QByteArray::fromHex("00000000") + exif_data;
-            const char *box_type = "Exif";
-            status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(exif_data.constData()), exif_data.size(), JXL_FALSE);
-            if (status != JXL_ENC_SUCCESS) {
-                qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
-                if (runner) {
-                    JxlThreadParallelRunnerDestroy(runner);
+        if (useContainer) {
+            if (!exif_data.isEmpty()) {
+                exif_data = QByteArray::fromHex("00000000") + exif_data;
+                const char *box_type = "Exif";
+                status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(exif_data.constData()), exif_data.size(), JXL_FALSE);
+                if (status != JXL_ENC_SUCCESS) {
+                    qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
+                    if (runner) {
+                        JxlThreadParallelRunnerDestroy(runner);
+                    }
+                    JxlEncoderDestroy(encoder);
+                    return false;
                 }
-                JxlEncoderDestroy(encoder);
-                return false;
             }
-        }
 
-        if (!xmp_data.isEmpty()) {
-            const char *box_type = "xml ";
-            status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(xmp_data.constData()), xmp_data.size(), JXL_FALSE);
-            if (status != JXL_ENC_SUCCESS) {
-                qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
-                if (runner) {
-                    JxlThreadParallelRunnerDestroy(runner);
+            if (!xmp_data.isEmpty()) {
+                const char *box_type = "xml ";
+                status = JxlEncoderAddBox(encoder, box_type, reinterpret_cast<const uint8_t *>(xmp_data.constData()), xmp_data.size(), JXL_FALSE);
+                if (status != JXL_ENC_SUCCESS) {
+                    qCWarning(LOG_JXLPLUGIN, "JxlEncoderAddBox failed!");
+                    if (runner) {
+                        JxlThreadParallelRunnerDestroy(runner);
+                    }
+                    JxlEncoderDestroy(encoder);
+                    return false;
                 }
-                JxlEncoderDestroy(encoder);
-                return false;
             }
+            JxlEncoderCloseBoxes(encoder); // no more metadata
         }
-        JxlEncoderCloseBoxes(encoder); // no more metadata
 
         JxlEncoderFrameSettings *encoder_options = JxlEncoderFrameSettingsCreate(encoder, nullptr);
 

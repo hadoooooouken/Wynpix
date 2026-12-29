@@ -1,6 +1,7 @@
 #include "thumbnailcachewriter.h"
 
 #include <QBuffer>
+#include <QColorSpace>
 #include <QDebug>
 #include <algorithm>
 #include <chrono>
@@ -237,13 +238,23 @@ void ThumbnailCacheWriter::processBatch(
             continue;
         }
 
-        QImage thumbnailCopy = candidate.image;
-        thumbnailCopy.setText(
+        const QImage &src = candidate.image;
+        QImage clean(src.constBits(), src.width(), src.height(),
+                     src.bytesPerLine(), src.format());
+        if (src.format() == QImage::Format_Indexed8)
+            clean.setColorTable(src.colorTable());
+        clean.setDotsPerMeterX(0);
+        clean.setDotsPerMeterY(0);
+        clean.setColorSpace(src.colorSpace());
+        clean.setText(
             QStringLiteral("effort"),
             QString::number(kThumbnailEncodingEffort));
+        clean.setText(
+            QStringLiteral("stripMetadata"),
+            QStringLiteral("1"));
         const bool encoded =
-            thumbnailCopy.save(&buffer, kThumbnailEncodingFormat,
-                               kThumbnailEncodingQuality);
+            clean.save(&buffer, kThumbnailEncodingFormat,
+                       kThumbnailEncodingQuality);
         buffer.close();
         if (!encoded || encodedThumbnail.isEmpty()) {
             qWarning() << "Failed to encode thumbnail as JXL for"

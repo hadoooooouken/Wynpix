@@ -1,5 +1,9 @@
 #include <QBuffer>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QImage>
+#include <QImageWriter>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -7,6 +11,7 @@
 
 #include "components/cache/decodedthumbnailcache.h"
 #include "components/cache/thumbnailcache.h"
+#include "components/cache/thumbnailcachewriter.h"
 #include "testsuites.h"
 
 namespace {
@@ -191,6 +196,121 @@ private slots:
       QVERIFY(upgradedRead.image);
       QCOMPARE(upgradedRead.image->size(), QSize(1024, 256));
     }
+  }
+
+  void writerStripsMetadataAndUsesBareJxlCodestream() {
+#ifndef WYNPIX_TEST_JXL_PLUGIN
+    QSKIP("kimg_jxl plugin is not built in this configuration");
+#else
+    const QFileInfo pluginInfo(QString::fromUtf8(WYNPIX_TEST_JXL_PLUGIN));
+    QDir pluginRootDir = pluginInfo.dir();
+    QVERIFY(pluginRootDir.cdUp());
+    QCoreApplication::addLibraryPath(pluginRootDir.absolutePath());
+    QVERIFY(QImageWriter::supportedImageFormats().contains("jxl"));
+
+    constexpr int kThumbWidth = 256;
+    constexpr int kThumbHeight = 171;
+    constexpr int kOriginalWidth = 4000;
+    constexpr int kOriginalHeight = 2667;
+    constexpr int kDpiMeters = 3780;
+    constexpr int kXmpPayloadBytes = 128 * 1024;
+    constexpr int kMaxExpectedBlobBytes = 32 * 1024;
+    const QString kLabel = u" [a]"_s;
+    const QString id = u"jxl-strip-meta-id"_s;
+    const ThumbnailSourceStamp stamp{u"c:/img/mockup.psd"_s, 200, 8192};
+
+    QImage image(kThumbWidth, kThumbHeight, QImage::Format_RGB32);
+    for (int y = 0; y < kThumbHeight; ++y) {
+      QRgb *scanLine = reinterpret_cast<QRgb *>(image.scanLine(y));
+      for (int x = 0; x < kThumbWidth; ++x) {
+        const int r = (x * 255) / kThumbWidth;
+        const int g = (y * 255) / kThumbHeight;
+        const int b = ((x ^ y) * 3) & 0xFF;
+        scanLine[x] = qRgb(r, g, b);
+      }
+    }
+    image.setDotsPerMeterX(kDpiMeters);
+    image.setDotsPerMeterY(kDpiMeters);
+    image.setText(u"XML:com.adobe.xmp"_s,
+                  QStringLiteral("<x:xmpmeta>") +
+                      QString(kXmpPayloadBytes, QLatin1Char('A')) +
+                      QStringLiteral("</x:xmpmeta>"));
+    image.setText(u"Description"_s, u"Synthetic test description"_s);
+    image.setText(u"originalWidth"_s, QString::number(kOriginalWidth));
+    image.setText(u"originalHeight"_s, QString::number(kOriginalHeight));
+    image.setText(u"label"_s, kLabel);
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString dbPath = dir.filePath(u"strip_meta.db"_s);
+
+    {
+      ThumbnailCache cache(dbPath);
+      ThumbnailCacheWriter writer(cache);
+      ThumbnailCacheCandidate candidate;
+      candidate.image = image;
+      candidate.id = id;
+      candidate.sourceStamp = stamp;
+      candidate.generation = writer.currentGeneration();
+      QVERIFY(writer.enqueue(std::move(candidate)));
+      writer.waitForDone();
+    }
+
+    QByteArray rawBlob;
+    int storedOriginalWidth = 0;
+    int storedOriginalHeight = 0;
+    QString storedLabel;
+    const QString connName = u"strip_meta_verify"_s;
+    {
+      QSqlDatabase db = QSqlDatabase::addDatabase(u"QSQLITE"_s, connName);
+      db.setDatabaseName(dbPath);
+      QVERIFY(db.open());
+      QSqlQuery q(db);
+      QVERIFY(q.prepare(QStringLiteral(
+          "SELECT data, original_width, original_height, label "
+          "FROM thumbnails WHERE id = :id;")));
+      q.bindValue(u":id"_s, id);
+      QVERIFY(q.exec());
+      QVERIFY(q.next());
+      rawBlob = q.value(0).toByteArray();
+      storedOriginalWidth = q.value(1).toInt();
+      storedOriginalHeight = q.value(2).toInt();
+      storedLabel = q.value(3).toString();
+      db.close();
+    }
+    QSqlDatabase::removeDatabase(connName);
+
+    qInfo() << "Stripped JXL thumbnail blob size:" << rawBlob.size() << "bytes";
+
+    QVERIFY(!rawBlob.isEmpty());
+    QVERIFY2(rawBlob.size() < kMaxExpectedBlobBytes,
+             qPrintable(QStringLiteral("Blob too large: %1 bytes")
+                            .arg(rawBlob.size())));
+    QVERIFY2(rawBlob.size() >= 2 &&
+                 static_cast<unsigned char>(rawBlob[0]) == 0xFF &&
+                 static_cast<unsigned char>(rawBlob[1]) == 0x0A,
+             "Expected bare JXL codestream starting with 0xFF 0x0A");
+    QVERIFY2(!rawBlob.contains("Exif"), "Unexpected Exif signature in blob");
+    QVERIFY2(!rawBlob.contains("xml "), "Unexpected xml box signature in blob");
+
+    QCOMPARE(storedOriginalWidth, kOriginalWidth);
+    QCOMPARE(storedOriginalHeight, kOriginalHeight);
+    QCOMPARE(storedLabel, kLabel);
+
+    QImage decoded;
+    QVERIFY(decoded.loadFromData(rawBlob, "JXL"));
+    QCOMPARE(decoded.size(), QSize(kThumbWidth, kThumbHeight));
+
+    ThumbnailCache verifyCache(dbPath);
+    const auto readResult = verifyCache.readThumbnail(id, stamp);
+    QVERIFY(readResult.image);
+    QCOMPARE(readResult.image->size(), QSize(kThumbWidth, kThumbHeight));
+    QCOMPARE(readResult.image->text(u"originalWidth"_s),
+             QString::number(kOriginalWidth));
+    QCOMPARE(readResult.image->text(u"originalHeight"_s),
+             QString::number(kOriginalHeight));
+    QCOMPARE(readResult.image->text(u"label"_s), kLabel);
+#endif
   }
 };
 
