@@ -10,7 +10,10 @@ QRectF FolderGridLayout::itemRect(int index) const {
         return {};
     const int row = index / columns;
     const int column = index % columns;
-    return {left + static_cast<qreal>(column) * cellWidth(),
+    const int extra = columns > 1 && justifyExtra > 0
+                          ? qRound(static_cast<double>(column) * justifyExtra / (columns - 1))
+                          : 0;
+    return {left + static_cast<qreal>(column) * cellWidth() + extra,
             static_cast<qreal>(top) + static_cast<qreal>(row) * cellHeight(),
             static_cast<qreal>(cellWidth()), static_cast<qreal>(cellHeight())};
 }
@@ -60,5 +63,12 @@ FolderGridLayout folderGridLayoutFor(const FolderGridLayoutInput &input) {
                                ? std::floor(std::fmod(available, cellWidth) / 2.0)
                                : 0.0;
     layout.left = FolderGridLayout::kLeftMargin + centring;
+    if (input.justify && !input.centre && input.itemCount >= layout.columns &&
+        layout.columns > 1) {
+        const int remainder =
+            qMax(0, static_cast<int>(std::floor(available - layout.columns * cellWidth)));
+        const int maxGap = qRound(cellWidth * FolderGridLayout::kMaxJustifyGapRatio);
+        layout.justifyExtra = qMin(remainder, maxGap * (layout.columns - 1));
+    }
     return layout;
 }

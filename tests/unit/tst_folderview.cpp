@@ -163,6 +163,58 @@ private slots:
     // Returning to Grid mode restores horizontal centring for the full row.
     fixture.grid.setMasonryEnabled(false);
     QCOMPARE(fixture.grid.layout().left, gridLayout.left);
+    QCOMPARE(fixture.grid.layout().justifyExtra, 0);
+  }
+
+  void masonryFolderRowJustifiesFullRowsWithGapCap() {
+    // Full row of 6 columns (1000 px wide, 128 px icon -> 148 px cell, remainder 84 px):
+    // both outer selection-frame edges align exactly with MasonryLayout::kSideMargin.
+    GridFixture fixture(10);
+    fixture.grid.setViewWidth(1000);
+    fixture.grid.setIconSize(kIconSize);
+    fixture.model.setDirCount(7);
+    fixture.grid.setMasonryEnabled(true);
+
+    const FolderGridLayout justified = fixture.grid.layout();
+    QCOMPARE(justified.columns, 6);
+    QCOMPARE(justified.left, static_cast<qreal>(FolderGridLayout::kLeftMargin));
+    QCOMPARE(justified.justifyExtra, 84);
+    QCOMPARE(justified.itemRect(0).left() + FolderGridLayout::kCellMargin,
+             static_cast<qreal>(MasonryLayout::kSideMargin));
+    QCOMPARE(justified.itemRect(justified.columns - 1).right() - FolderGridLayout::kCellMargin,
+             static_cast<qreal>(1000 - MasonryLayout::kSideMargin));
+    for (int col = 0; col < justified.columns; ++col) {
+      const qreal x = justified.itemRect(col).left();
+      QCOMPARE(x, std::floor(x));
+    }
+    // Incomplete second row starts flush under column 0.
+    QCOMPARE(justified.itemRect(justified.columns).left(), justified.itemRect(0).left());
+
+    // Short folder list (itemCount < columns) does not justify.
+    fixture.model.setDirCount(3);
+    QCOMPARE(fixture.grid.layout().justifyExtra, 0);
+
+    // Single column (columns == 1) does not justify.
+    fixture.grid.setViewWidth(180);
+    QCOMPARE(fixture.grid.layout().columns, 1);
+    QCOMPARE(fixture.grid.layout().justifyExtra, 0);
+
+    // Narrow 2-column window (450 px -> available 422 px, remainder 126 px):
+    // capped to round(148 * 0.25) * (2 - 1) = 37 px.
+    fixture.grid.setViewWidth(450);
+    const FolderGridLayout capped = fixture.grid.layout();
+    QCOMPARE(capped.columns, 2);
+    const int expectedCap =
+        qRound(capped.cellWidth() * FolderGridLayout::kMaxJustifyGapRatio) * (capped.columns - 1);
+    QCOMPARE(capped.justifyExtra, expectedCap);
+    QVERIFY(capped.justifyExtra < 126);
+
+    // Returning to Grid disables justify and restores centring (972 % 148 = 84 -> +42 px).
+    fixture.grid.setViewWidth(1000);
+    fixture.grid.setMasonryEnabled(false);
+    const FolderGridLayout gridLayout = fixture.grid.layout();
+    QCOMPARE(gridLayout.justifyExtra, 0);
+    QCOMPARE(gridLayout.left, 14.0 + 42.0);
   }
 
   void iconSizeIsBounded() {
