@@ -1257,6 +1257,102 @@ private slots:
     QCOMPARE(harness.notifications.notifications.constFirst().kind,
              NotificationKind::Success);
   }
+
+  void cacheOnlyRejectsUndersizedCachedImageAndVideo() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString imagePath = dir.filePath(u"photo.jpg"_s);
+    const QString videoPath = dir.filePath(u"clip.mp4"_s);
+    writeDummyFile(imagePath);
+    writeDummyFile(videoPath);
+
+    const std::optional<ThumbnailSourceStamp> imageStamp =
+        ThumbnailSourceStamp::fromPath(imagePath);
+    const std::optional<ThumbnailSourceStamp> videoStamp =
+        ThumbnailSourceStamp::fromPath(videoPath);
+    QVERIFY(imageStamp.has_value());
+    QVERIFY(videoStamp.has_value());
+
+    const int savedResolution = settings->thumbnailResolution();
+    const bool savedAutoResolution = settings->autoThumbnailResolution();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setThumbnailResolution(savedResolution);
+      settings->setAutoThumbnailResolution(savedAutoResolution);
+    });
+    settings->setThumbnailResolution(256);
+    settings->setAutoThumbnailResolution(true);
+
+    ThumbnailCache cache(dir.filePath(u"thumbnails.db"_s));
+    const auto makeCacheId = [](const QString &path, int resolution) {
+      return QString::fromLatin1(
+          QCryptographicHash::hash((path + QString::number(resolution)).toUtf8(),
+                                   QCryptographicHash::Md5)
+              .toHex());
+    };
+
+    QImage cachedImage(QSize(256, 144), QImage::Format_RGB32);
+    cachedImage.fill(Qt::darkGreen);
+    cachedImage.setText(u"originalWidth"_s, u"1920"_s);
+    cachedImage.setText(u"originalHeight"_s, u"1080"_s);
+    cache.storeDecodedThumbnail(makeCacheId(imagePath, 256), *imageStamp,
+                                cachedImage, false, false, false, 0, 0);
+
+    QImage cachedVideo(QSize(256, 144), QImage::Format_RGB32);
+    cachedVideo.fill(Qt::darkBlue);
+    cachedVideo.setText(u"originalWidth"_s, u"0"_s);
+    cachedVideo.setText(u"originalHeight"_s, u"0"_s);
+    cachedVideo.setText(u"label"_s,
+                        ThumbnailerRunnable::formatVideoCacheLabel(
+                            WinVideoThumbnail::kSmallBucketPx, false));
+    cache.storeDecodedThumbnail(makeCacheId(videoPath, 256), *videoStamp,
+                                cachedVideo, false, false, false, 0, 0);
+
+    const auto runCacheOnly = [&](const QString &path,
+                                  const std::optional<ThumbnailSourceStamp> &stamp,
+                                  QSize targetSize) {
+      ThumbnailRequest req;
+      req.cache = &cache;
+      req.path = path;
+      req.sourceStamp = stamp;
+      req.targetSize = targetSize;
+      req.cacheOnly = true;
+      return ThumbnailerRunnable::generate(req);
+    };
+
+    // Auto ON: 341x192 exceeds both the 256x144 image cache and the 256 video bucket.
+    const ThumbnailTaskResult imageMiss =
+        runCacheOnly(imagePath, imageStamp, QSize(341, 192));
+    QVERIFY(imageMiss.cacheMiss);
+    QVERIFY(imageMiss.thumbnail == nullptr);
+    QVERIFY(!imageMiss.accessTouch.has_value());
+
+    const ThumbnailTaskResult videoMiss =
+        runCacheOnly(videoPath, videoStamp, QSize(341, 192));
+    QVERIFY(videoMiss.cacheMiss);
+    QVERIFY(videoMiss.thumbnail == nullptr);
+    QVERIFY(!videoMiss.accessTouch.has_value());
+
+    // Sufficient size (256x144) still returns the cached thumbnail.
+    const ThumbnailTaskResult imageHit =
+        runCacheOnly(imagePath, imageStamp, QSize(256, 144));
+    QVERIFY(!imageHit.cacheMiss);
+    QVERIFY(imageHit.thumbnail != nullptr);
+    QCOMPARE(imageHit.thumbnail->image().size(), QSize(256, 144));
+
+    const ThumbnailTaskResult videoHit =
+        runCacheOnly(videoPath, videoStamp, QSize(256, 144));
+    QVERIFY(!videoHit.cacheMiss);
+    QVERIFY(videoHit.thumbnail != nullptr);
+    QCOMPARE(videoHit.thumbnail->image().size(), QSize(256, 144));
+
+    // Auto OFF: targetSize is clamped to thumbnailResolution (256), so cache suffices.
+    settings->setAutoThumbnailResolution(false);
+    const ThumbnailTaskResult imageManualHit =
+        runCacheOnly(imagePath, imageStamp, QSize(341, 192));
+    QVERIFY(!imageManualHit.cacheMiss);
+    QVERIFY(imageManualHit.thumbnail != nullptr);
+    QCOMPARE(imageManualHit.thumbnail->image().size(), QSize(256, 144));
+  }
 };
 
 int main(int argc, char **argv) {

@@ -298,18 +298,13 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
     const int desiredBucket =
         WinVideoThumbnail::bucketForLongSide(effectiveLongSide);
 
-    if (image && !request.cacheOnly) {
+    if (image) {
       const std::optional<VideoCacheMeta> meta =
           parseVideoCacheLabel(image->text(QStringLiteral("label")));
       if (!meta || !isVideoCacheSufficient(*meta, desiredBucket)) {
         image.reset();
         accessTouch.reset();
       } else {
-        videoDurationMs = meta->durationMs;
-      }
-    } else if (image && request.cacheOnly) {
-      if (const std::optional<VideoCacheMeta> meta =
-              parseVideoCacheLabel(image->text(QStringLiteral("label")))) {
         videoDurationMs = meta->durationMs;
       }
     }
@@ -363,7 +358,7 @@ ThumbnailerRunnable::generate(const ThumbnailRequest &request) {
   }
 
   std::optional<QSize> overrideDecodeBox;
-  if (!isVideo && image && autoResolution && !request.cacheOnly) {
+  if (!isVideo && image && autoResolution) {
     const QSize storedOriginal(
         image->text(QStringLiteral("originalWidth")).toInt(),
         image->text(QStringLiteral("originalHeight")).toInt());
