@@ -130,6 +130,39 @@ private slots:
     const FolderGridLayout narrow = folderGridLayoutFor(
         {.viewWidth = 50, .iconSize = kIconSize, .itemCount = 3, .textHeight = kTextHeight});
     QCOMPARE(narrow.columns, 1);
+    // Disabling centring keeps a full row with a non-zero remainder left-aligned.
+    const FolderGridLayout leftAligned = folderGridLayoutFor({.viewWidth = 1000,
+                                                              .iconSize = kIconSize,
+                                                              .itemCount = 20,
+                                                              .textHeight = kTextHeight,
+                                                              .centre = false});
+    QCOMPARE(leftAligned.columns, 6);
+    QCOMPARE(leftAligned.left, static_cast<qreal>(FolderGridLayout::kLeftMargin));
+  }
+
+  void masonryFolderStripIsNotCentred() {
+    GridFixture fixture(10);
+    fixture.grid.setViewWidth(1000);
+    fixture.grid.setIconSize(256);
+    fixture.model.setDirCount(6);
+
+    // Grid mode: 972 px / 276 px = 3 columns, remainder 144 px -> +72 px centring.
+    const FolderGridLayout gridLayout = fixture.grid.layout();
+    QVERIFY(fixture.model.itemCount() >= gridLayout.columns);
+    QVERIFY(gridLayout.left > FolderGridLayout::kLeftMargin);
+    QCOMPARE(gridLayout.left, 14.0 + 72.0);
+
+    // Masonry mode: 972 px / 212 px = 4 columns, remainder 124 px, full folder row
+    // (6 >= 4), yet the folder strip stays flush with kLeftMargin.
+    fixture.grid.setMasonryEnabled(true);
+    const FolderGridLayout masonryLayout = fixture.grid.layout();
+    QVERIFY(fixture.model.dirCount() >= masonryLayout.columns);
+    QCOMPARE(masonryLayout.left, static_cast<qreal>(FolderGridLayout::kLeftMargin));
+    QCOMPARE(masonryLayout.itemRect(0).left(), static_cast<qreal>(FolderGridLayout::kLeftMargin));
+
+    // Returning to Grid mode restores horizontal centring for the full row.
+    fixture.grid.setMasonryEnabled(false);
+    QCOMPARE(fixture.grid.layout().left, gridLayout.left);
   }
 
   void iconSizeIsBounded() {

@@ -21,12 +21,15 @@ struct FolderGridLayoutInput {
     // Number of text lines reserved below the thumbnail (2 for name + info in
     // grid mode, 1 for name-only folder cells in masonry mode).
     int labelLines = kDefaultLabelLines;
+    // Whether a full row is horizontally centred between the side margins
+    // (enabled in grid mode, disabled for the left-aligned masonry folder strip).
+    bool centre = true;
 };
 
 // Geometry of the folder grid, as FolderGridView::gridGeometry() and the
 // labelled ThumbnailWidget (THUMB_NORMAL, padding 8) compute it, in logical
-// pixels: the columns that fit between the side margins, centred when the
-// directory fills a row, below a top margin. The cell is described like a
+// pixels: the columns that fit between the side margins, centred when enabled
+// and the directory fills a row, below a top margin. The cell is described like a
 // cell of the thumbnail strip, so the strip's cell item draws it; the cell
 // size is rounded to whole pixels.
 struct FolderGridLayout {

@@ -274,7 +274,8 @@ QColor FolderGridController::labelTextColor(const QColor &background) {
 
 void FolderGridController::updateLayout() {
     mLayoutTimer.stop();
-    // The folder strip of the masonry layout centres by the folders alone.
+    // Keep the masonry folder strip left-aligned with the thumbnail rows;
+    // grid mode centres full rows between the side margins.
     const FolderGridLayout layout = folderGridLayoutFor({
         .viewWidth = mViewWidth,
         .iconSize = mMasonry ? MasonryLayout::folderIconSizeFor(mIconSize) : mIconSize,
@@ -282,6 +283,7 @@ void FolderGridController::updateLayout() {
         .textHeight = QFontMetrics(mLabelFont).height(),
         .labelLines = mMasonry ? MasonryLayout::kFolderLabelLines
                                : FolderGridLayoutInput::kDefaultLabelLines,
+        .centre = !mMasonry,
     });
     if (layout != mLayout) {
         mLayout = layout;
