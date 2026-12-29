@@ -33,6 +33,8 @@ public:
     [[nodiscard]] bool backdrop() const;
 
     void setName(const QString &name);
+    void setTargetPath(const QString &targetPath);
+    [[nodiscard]] QString targetPath() const;
     void setBackdrop(bool backdrop);
     // Shortcut texts that pass through to the action system.
     void setPassThroughShortcuts(const QStringList &shortcuts);
@@ -49,12 +51,13 @@ public:
 signals:
     void nameChanged();
     void backdropChanged();
-    void renameRequested(const QString &newName);
+    void renameRequested(const QString &targetPath, const QString &newName);
     // Accepting or cancelling closes the prompt.
     void closeRequested();
 
 private:
     QString mName;
+    QString mTargetPath;
     bool mBackdrop = false;
     QStringList mPassThroughShortcuts;
 };

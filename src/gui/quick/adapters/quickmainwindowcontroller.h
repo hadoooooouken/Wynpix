@@ -102,11 +102,14 @@ public:
     void notifySortingChanged(SortingMode mode) override;
     void notifyFolderSortingChanged(SortingMode mode) override;
     void refreshFolderTree(const QString &directoryPath) override;
+    void onDirectoryRenamed(const QString &oldPath, const QString &newPath) override;
+    void onDirectoryRemoved(const QString &removedPath, const QString &fallbackParent) override;
     void setSaveOverlayVisible(bool visible) override;
     [[nodiscard]] bool isCropPanelActive() const override;
     void toggleCropPanel() override;
     void toggleFullscreenInfoBar() override;
-    void toggleRenamePrompt(const QString &currentName) override;
+    void toggleRenamePrompt(const QString &currentName,
+                            const QString &targetPath = {}) override;
     [[nodiscard]] bool hasRestoredTabs() const override;
     void loadInitialRestoredTab() override;
     void activateOrOpenTabForPath(const QString &dirPath, bool loadDirectory) override;

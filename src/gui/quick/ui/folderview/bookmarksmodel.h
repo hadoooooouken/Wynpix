@@ -66,6 +66,10 @@ public:
     Q_INVOKABLE void move(int from, int to);
     // Bookmarks the local folders among urls; returns whether there was one.
     Q_INVOKABLE bool addFolders(const QList<QUrl> &urls);
+    // Synchronizes bookmarks (including nested subfolders) after a directory
+    // is renamed or removed on disk (case-insensitive on Windows).
+    void renamePathPrefix(const QString &oldPath, const QString &newPath);
+    void removePathPrefix(const QString &removedPath);
 
 signals:
     void currentPathChanged();

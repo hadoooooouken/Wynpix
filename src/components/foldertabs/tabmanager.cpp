@@ -25,6 +25,40 @@ constexpr int kMaxBackHistoryEntries = 100;
                                        "Folder not found or inaccessible");
 }
 
+[[nodiscard]] bool rewritePathPrefix(QString &path, const QString &cleanOld,
+                                     const QString &normalizedNew) {
+    const QString normalized = normalizeTabPath(path);
+    if (normalized.isEmpty() || cleanOld.isEmpty())
+        return false;
+    if (normalized.compare(cleanOld, Qt::CaseInsensitive) == 0) {
+        if (path == normalizedNew)
+            return false;
+        path = normalizedNew;
+        return true;
+    }
+    const QString oldPrefix = cleanOld.endsWith(u'/') ? cleanOld : (cleanOld + u'/');
+    if (!normalized.startsWith(oldPrefix, Qt::CaseInsensitive))
+        return false;
+    const QString relativeSuffix = normalized.mid(oldPrefix.size());
+    const QString updated = normalizedNew.endsWith(u'/')
+                                ? (normalizedNew + relativeSuffix)
+                                : (normalizedNew + u'/' + relativeSuffix);
+    if (path == updated)
+        return false;
+    path = updated;
+    return true;
+}
+
+[[nodiscard]] bool matchesPathPrefix(const QString &path, const QString &cleanPrefix) {
+    const QString normalized = normalizeTabPath(path);
+    if (normalized.isEmpty() || cleanPrefix.isEmpty())
+        return false;
+    if (normalized.compare(cleanPrefix, Qt::CaseInsensitive) == 0)
+        return true;
+    const QString prefix = cleanPrefix.endsWith(u'/') ? cleanPrefix : (cleanPrefix + u'/');
+    return normalized.startsWith(prefix, Qt::CaseInsensitive);
+}
+
 void applySnapshotToTab(TabState &tab, const TabActiveSnapshot &snapshot) {
     if (!tab.hasError) {
         if (snapshot.hasSelectionAndAnchor) {
@@ -557,6 +591,93 @@ void TabManager::retryActiveTab() {
     mModel.setTabError(active, false, {});
     emit activeTabErrorChanged();
     emitActiveTabLoad();
+}
+
+bool TabManager::renameDirectoryPrefix(const QString &oldPath, const QString &newPath) {
+    const QString normalizedOld = normalizeTabPath(oldPath);
+    const QString normalizedNew = normalizeTabPath(newPath);
+    if (normalizedOld.isEmpty() || normalizedNew.isEmpty())
+        return false;
+
+    bool anyChanged = false;
+    bool activePathChanged = false;
+    const int activeIdx = mModel.activeIndex();
+    const int count = mModel.count();
+    for (int i = 0; i < count; ++i) {
+        TabState *tab = mModel.mutableTabAt(i);
+        if (!tab)
+            continue;
+
+        QString updatedPath = tab->path;
+        if (rewritePathPrefix(updatedPath, normalizedOld, normalizedNew)) {
+            mModel.setTabPath(i, updatedPath);
+            anyChanged = true;
+            if (i == activeIdx)
+                activePathChanged = true;
+        }
+        for (QString &entry : tab->backStack)
+            anyChanged |= rewritePathPrefix(entry, normalizedOld, normalizedNew);
+        for (QString &entry : tab->forwardStack)
+            anyChanged |= rewritePathPrefix(entry, normalizedOld, normalizedNew);
+        anyChanged |= rewritePathPrefix(tab->scrollAnchorPath, normalizedOld, normalizedNew);
+        for (QString &selected : tab->selectedPaths)
+            anyChanged |= rewritePathPrefix(selected, normalizedOld, normalizedNew);
+    }
+
+    if (activePathChanged)
+        emit activeTabChanged();
+    if (anyChanged)
+        emit sessionChanged();
+    return activePathChanged;
+}
+
+bool TabManager::handleDirectoryRemoved(const QString &removedPath,
+                                        const QString &fallbackParent) {
+    const QString normalizedRemoved = normalizeTabPath(removedPath);
+    const QString normalizedFallback = normalizeTabPath(fallbackParent);
+    if (normalizedRemoved.isEmpty())
+        return false;
+
+    bool anyChanged = false;
+    bool activePathChanged = false;
+    const int activeIdx = mModel.activeIndex();
+    const int count = mModel.count();
+    for (int i = 0; i < count; ++i) {
+        TabState *tab = mModel.mutableTabAt(i);
+        if (!tab)
+            continue;
+
+        if (matchesPathPrefix(tab->path, normalizedRemoved) && !normalizedFallback.isEmpty()) {
+            mModel.setTabPath(i, normalizedFallback);
+            mModel.setTabError(i, false, {});
+            tab->scrollAnchorPath.clear();
+            tab->scrollFallbackY = 0.0;
+            tab->selectedPaths.clear();
+            anyChanged = true;
+            if (i == activeIdx) {
+                activePathChanged = true;
+                emit activeTabErrorChanged();
+            }
+        }
+        const auto removeMatching = [&normalizedRemoved](const QString &entry) {
+            return matchesPathPrefix(entry, normalizedRemoved);
+        };
+        const qsizetype backRemoved = tab->backStack.removeIf(removeMatching);
+        const qsizetype forwardRemoved = tab->forwardStack.removeIf(removeMatching);
+        const qsizetype selectedRemoved = tab->selectedPaths.removeIf(removeMatching);
+        if (backRemoved > 0 || forwardRemoved > 0 || selectedRemoved > 0)
+            anyChanged = true;
+        if (matchesPathPrefix(tab->scrollAnchorPath, normalizedRemoved)) {
+            tab->scrollAnchorPath.clear();
+            anyChanged = true;
+        }
+    }
+
+    if (activePathChanged)
+        emit activeTabChanged();
+    if (anyChanged)
+        emit sessionChanged();
+    return activePathChanged;
 }
 
 TabDropValidationResult TabManager::validateDropOnTab(int index,

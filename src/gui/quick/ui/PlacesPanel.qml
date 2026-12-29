@@ -644,7 +644,7 @@ Rectangle {
 
             anchors.fill: parent
             hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             onPressed: mouse => {
                 if (mouse.button !== Qt.LeftButton)
                     return;
@@ -673,6 +673,9 @@ Rectangle {
                     root.controller.openBookmark(row.path);
                 } else if (mouse.button === Qt.MiddleButton && !dragging && containsMouse) {
                     root.controller.openBookmarkInNewTab(row.path);
+                } else if (mouse.button === Qt.RightButton && !dragging && containsMouse) {
+                    const pos = rowArea.mapToItem(root, mouse.x, mouse.y);
+                    root.controller.requestBookmarkContextMenu(row.path, pos);
                 }
             }
             onCanceled: {
@@ -794,12 +797,19 @@ Rectangle {
         }
 
         MouseArea {
+            id: treeRowArea
+
             anchors.fill: parent
-            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             onClicked: mouse => {
                 const index = treeRow.treeView.index(treeRow.row, treeRow.column);
                 if (mouse.button === Qt.MiddleButton) {
                     root.controller.openFolderInNewTab(index);
+                    return;
+                }
+                if (mouse.button === Qt.RightButton) {
+                    const pos = treeRowArea.mapToItem(root, mouse.x, mouse.y);
+                    root.controller.requestTreeFolderContextMenu(index, pos);
                     return;
                 }
                 if (treeRow.hasChildren && mouse.x >= treeRow.branchLeft

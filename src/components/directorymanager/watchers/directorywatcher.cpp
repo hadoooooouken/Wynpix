@@ -2,6 +2,12 @@
 
 #include "windows/windowswatcher.h"
 
+namespace {
+// Exceeds WindowsWorker's 2000 ms IOCP drain deadline so normal handle cleanup
+// completes before the wait expires.
+constexpr unsigned long kStopWaitTimeoutMs = 3000;
+} // namespace
+
 DirectoryWatcherPrivate::DirectoryWatcherPrivate(DirectoryWatcher* qq, WatcherWorker* w) :
     q_ptr(qq),
     worker(w),
@@ -54,6 +60,24 @@ void DirectoryWatcher::stopObserving()
     Q_D(DirectoryWatcher);
     d->pendingRestart = false;
     d->worker->setRunning(false);
+}
+
+bool DirectoryWatcher::stopObservingAndWait()
+{
+    Q_D(DirectoryWatcher);
+    d->pendingRestart = false;
+    d->worker->setRunning(false);
+    // Tell the thread's event loop to exit directly: the finished()->quit()
+    // connection is queued to the GUI thread, which would deadlock while we
+    // block inside wait().
+    d->workerThread->quit();
+    if (!d->workerThread->isRunning())
+        return true;
+    const bool stopped = d->workerThread->wait(kStopWaitTimeoutMs);
+    if (!stopped)
+        qCritical() << "[DirectoryWatcher] Timed out waiting for watcher thread to stop for"
+                    << d->currentDirectory;
+    return stopped;
 }
 
 bool DirectoryWatcher::isObserving()

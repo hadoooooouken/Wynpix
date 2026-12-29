@@ -58,6 +58,76 @@ constexpr int ModelDelayLoadDelayMs = 40;
 constexpr int FolderViewRevealDelayMs = 100;
 constexpr int DocumentReadyFallbackMs = 1000;
 constexpr int SettledDocumentRevealDelayMs = 0;
+
+[[nodiscard]] bool isDriveRootPath(const QString &path) {
+  if (path.isEmpty())
+    return false;
+  const QFileInfo info(path);
+  const QString candidate =
+      info.exists() ? info.absoluteFilePath() : QDir::cleanPath(path);
+  return QDir(candidate).isRoot();
+}
+
+[[nodiscard]] bool isPathEqualOrDescendant(const QString &path,
+                                           const QString &prefix) {
+  const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(path));
+  const QString cleanPrefix =
+      QDir::cleanPath(QDir::fromNativeSeparators(prefix));
+  if (cleanPath.isEmpty() || cleanPrefix.isEmpty())
+    return false;
+  if (cleanPath.compare(cleanPrefix, Qt::CaseInsensitive) == 0)
+    return true;
+  const QString withSlash =
+      cleanPrefix.endsWith(u'/') ? cleanPrefix : (cleanPrefix + u'/');
+  return cleanPath.startsWith(withSlash, Qt::CaseInsensitive);
+}
+
+[[nodiscard]] bool rewritePathPrefixInPlace(QString &path,
+                                            const QString &oldPath,
+                                            const QString &newPath) {
+  const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(path));
+  const QString cleanOld = QDir::cleanPath(QDir::fromNativeSeparators(oldPath));
+  const QString cleanNew = QDir::cleanPath(QDir::fromNativeSeparators(newPath));
+  if (cleanPath.isEmpty() || cleanOld.isEmpty() || cleanNew.isEmpty())
+    return false;
+  if (cleanPath.compare(cleanOld, Qt::CaseInsensitive) == 0) {
+    if (path == cleanNew)
+      return false;
+    path = cleanNew;
+    return true;
+  }
+  const QString cleanOldPrefix =
+      cleanOld.endsWith(u'/') ? cleanOld : (cleanOld + u'/');
+  if (!cleanPath.startsWith(cleanOldPrefix, Qt::CaseInsensitive))
+    return false;
+  const QString suffix = cleanPath.mid(cleanOldPrefix.size());
+  const QString updated = cleanNew.endsWith(u'/')
+                              ? (cleanNew + suffix)
+                              : (cleanNew + u'/' + suffix);
+  if (path == updated)
+    return false;
+  path = updated;
+  return true;
+}
+
+[[nodiscard]] QString nearestExistingParent(const QString &removedPath) {
+  const QString clean = QDir::cleanPath(QDir::fromNativeSeparators(removedPath));
+  if (clean.isEmpty())
+    return {};
+  QString candidate = QFileInfo(clean).absolutePath();
+  while (!candidate.isEmpty()) {
+    const QFileInfo info(candidate);
+    if (info.exists() && info.isDir())
+      return QDir::cleanPath(QDir::fromNativeSeparators(candidate));
+    if (QDir(candidate).isRoot())
+      return QDir::cleanPath(QDir::fromNativeSeparators(candidate));
+    const QString parent = info.absolutePath();
+    if (parent == candidate)
+      break;
+    candidate = parent;
+  }
+  return {};
+}
 // Explorer starts one instance per selected file; their requests arrived up
 // to 90 ms apart. The raised window is revealed once requests stop, so it
 // shows the last file only.
@@ -893,8 +963,22 @@ void Core::connectUiEvents() {
           &Core::showBatchConverter);
   connect(events, &UiEvents::batchAddRequested, this,
           &Core::addToBatchConverter);
+  connect(events, &UiEvents::addPathsToBatchRequested, this,
+          &Core::addPathsToBatch);
   connect(events, &UiEvents::renameRequested, this,
-          &Core::renameCurrentSelection);
+          [this](QString targetPath, QString newName) {
+            renamePath(targetPath, std::move(newName));
+          });
+  connect(events, &UiEvents::createDirectoryInRequested, this,
+          &Core::createDirectoryIn);
+  connect(events, &UiEvents::showPathInDirectoryRequested, this,
+          &Core::showPathInDirectory);
+  connect(events, &UiEvents::renamePathDialogRequested, this,
+          &Core::showRenameDialogForPath);
+  connect(events, &UiEvents::removePathsRequested, this,
+          [this](QList<QString> paths, bool trash) {
+            removePaths(paths, trash, false);
+          });
   connect(events, &UiEvents::sortingSelected, this, &Core::sortBy);
   connect(events, &UiEvents::folderSortingSelected, this,
           &Core::onFolderSortingSelected);
@@ -1356,8 +1440,29 @@ void Core::onTrashUndoFinished(const UndoRestoreReport &report) {
 }
 
 void Core::removeSelection(bool trash) {
-  auto paths = currentSelection();
-  if (!paths.count())
+  removePaths(currentSelection(), trash, true);
+}
+
+void Core::removePaths(const QList<QString> &rawPaths, bool trash,
+                       bool fromSelection) {
+  if (!model)
+    return;
+
+  QList<QString> paths;
+  paths.reserve(rawPaths.size());
+  for (const QString &rawPath : rawPaths) {
+    if (rawPath.isEmpty())
+      continue;
+    const QString clean = QDir::cleanPath(QDir::fromNativeSeparators(rawPath));
+    if (isDriveRootPath(clean)) {
+      ui.notifications.showError(
+          trash ? tr("Cannot move a drive root directory to trash.")
+                : tr("Cannot remove a drive root directory."));
+      return;
+    }
+    paths.append(clean);
+  }
+  if (paths.isEmpty())
     return;
 
   int dirCount = 0;
@@ -1396,15 +1501,59 @@ void Core::removeSelection(bool trash) {
     if (!ui.dialogs.confirm({title, msg}).accepted)
       return;
   }
-  FileOpResult result;
+
+  QString sharedParent;
+  bool sameParent = true;
+  for (const QString &path : std::as_const(paths)) {
+    const QString parent = QDir::cleanPath(QFileInfo(path).absolutePath());
+    if (sharedParent.isEmpty()) {
+      sharedParent = parent;
+    } else if (!sameCleanPath(sharedParent, parent)) {
+      sameParent = false;
+      break;
+    }
+  }
+
+  const QString activeDir = model->directoryPath();
+  bool watcherReleased = false;
+  QString activeRemovedFallback;
+  struct RemovedDirInfo {
+    QString path;
+    QString fallbackParent;
+  };
+  QList<RemovedDirInfo> removedDirs;
+
+  FileOpResult result = FileOpResult::NOTHING_TO_DO;
   int successCount = 0;
   TrashBatch batch{
-      .sourceDir = model->directoryPath(),
-      .fromSourceList = (model->source() == SOURCE_LIST),
+      .sourceDir = (sameParent && !sharedParent.isEmpty()) ? sharedParent
+                                                           : activeDir,
+      .fromSourceList = fromSelection && (model->source() == SOURCE_LIST),
   };
+
   for (const auto &path : std::as_const(paths)) {
     const QFileInfo fi(path);
     const bool isDir = fi.isDir();
+    const bool affectsActiveDir =
+        isDir && !activeDir.isEmpty() && isPathEqualOrDescendant(activeDir, path);
+    const QString fallbackParent = isDir ? nearestExistingParent(path) : QString();
+
+    if (isDir) {
+      folderViewPresenter.cancelExpandedPathsScan();
+      if (!state.currentFilePath.isEmpty() &&
+          isPathEqualOrDescendant(state.currentFilePath, path)) {
+        ui.viewer.closeImage();
+        state.hasActiveImage = false;
+        state.currentFilePath.clear();
+        state.currentImg.reset();
+      }
+    }
+
+    if (affectsActiveDir && !watcherReleased) {
+      model->releaseWatcherForMutation();
+      watcherReleased = true;
+    }
+
     QString pathInTrash;
     QString *trashPathOut = trash ? &pathInTrash : nullptr;
     if (isDir)
@@ -1413,6 +1562,11 @@ void Core::removeSelection(bool trash) {
       result = removeFile(path, trash, trashPathOut);
     if (result == FileOpResult::SUCCESS) {
       successCount++;
+      if (isDir) {
+        removedDirs.append({.path = path, .fallbackParent = fallbackParent});
+        if (affectsActiveDir)
+          activeRemovedFallback = fallbackParent;
+      }
       if (trash && !pathInTrash.isEmpty()) {
         batch.entries.append({
             .originalPath = path,
@@ -1422,6 +1576,25 @@ void Core::removeSelection(bool trash) {
       }
     }
   }
+
+  for (const RemovedDirInfo &removed : std::as_const(removedDirs)) {
+    const auto matchesRemoved = [&removed](const QString &entry) {
+      return isPathEqualOrDescendant(entry, removed.path);
+    };
+    backHistory.removeIf(matchesRemoved);
+    forwardHistory.removeIf(matchesRemoved);
+    ui.shell.onDirectoryRemoved(removed.path, removed.fallbackParent);
+    ui.shell.refreshFolderTree(QFileInfo(removed.path).absolutePath());
+  }
+
+  if (!activeRemovedFallback.isEmpty()) {
+    blockHistory = true;
+    setDirectory(activeRemovedFallback);
+    blockHistory = false;
+  } else if (watcherReleased) {
+    model->restoreWatcher();
+  }
+
   if (trash && !batch.entries.isEmpty() && trashUndoController) {
     trashUndoController->pushBatch(std::move(batch));
   }
@@ -1438,7 +1611,6 @@ void Core::removeSelection(bool trash) {
   if (paths.count() == 1) {
     if (result == FileOpResult::SUCCESS) {
       if (dirCount > 0) {
-        ui.shell.refreshFolderTree(QFileInfo(paths.first()).absolutePath());
         showRemovalSuccess(trash ? tr("Folder moved to trash")
                                  : tr("Folder removed"));
       } else {
@@ -1689,23 +1861,95 @@ void Core::onDraggedOut(QList<QString> paths) {
 void Core::sortBy(SortingMode mode) { model->setSortingMode(mode); }
 
 void Core::renameCurrentSelection(QString newName) {
-  if (newName.isEmpty() || selectedPath().isEmpty())
+  renamePath(selectedPath(), std::move(newName));
+}
+
+void Core::renamePath(const QString &targetPath, QString newName) {
+  if (!model || newName.isEmpty())
     return;
+
   // The overwrite prompt runs a nested event loop that can change the
-  // selection, so the retry must rename the file the user confirmed.
-  const QString sourcePath = selectedPath();
+  // selection, so always keep the concrete source path passed in.
+  const QString rawSource = targetPath.isEmpty() ? selectedPath() : targetPath;
+  if (rawSource.isEmpty())
+    return;
+
+  const QString sourcePath =
+      QDir::cleanPath(QDir::fromNativeSeparators(rawSource));
+  if (isDriveRootPath(sourcePath)) {
+    ui.notifications.showError(tr("Cannot rename a drive root directory."));
+    return;
+  }
+
+  const QFileInfo sourceInfo(sourcePath);
+  const bool isDir = sourceInfo.isDir();
+  const QString parentPath =
+      QDir::cleanPath(QDir::fromNativeSeparators(sourceInfo.absolutePath()));
+  const QString newPath = QDir::cleanPath(parentPath + u'/' + newName);
+  const QString activeDir = model->directoryPath();
+  const bool affectsActiveDir =
+      isDir && !activeDir.isEmpty() && isPathEqualOrDescendant(activeDir, sourcePath);
+
+  if (isDir) {
+    folderViewPresenter.cancelExpandedPathsScan();
+    if (!state.currentFilePath.isEmpty() &&
+        isPathEqualOrDescendant(state.currentFilePath, sourcePath)) {
+      ui.viewer.closeImage();
+      state.hasActiveImage = false;
+      state.currentFilePath.clear();
+      state.currentImg.reset();
+    }
+  }
+
+  if (affectsActiveDir) {
+    model->releaseWatcherForMutation();
+  }
+
   FileOpResult result;
   model->renameEntry(sourcePath, newName, false, result);
   if (result == FileOpResult::DESTINATION_DIR_EXISTS) {
-    ui.shell.toggleRenamePrompt(newName);
-  } else if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
+    if (affectsActiveDir)
+      model->restoreWatcher();
+    ui.shell.toggleRenamePrompt(newName, sourcePath);
+    outputError(result);
+    return;
+  }
+  if (result == FileOpResult::DESTINATION_FILE_EXISTS) {
     if (ui.dialogs.confirm({tr("File exists"), tr("Overwrite file?")}).accepted) {
       model->renameEntry(sourcePath, newName, true, result);
     } else {
+      if (affectsActiveDir)
+        model->restoreWatcher();
       // show rename dialog again
-      ui.shell.toggleRenamePrompt(newName);
+      ui.shell.toggleRenamePrompt(newName, sourcePath);
+      return;
     }
   }
+
+  if (result == FileOpResult::SUCCESS && isDir) {
+    for (QString &entry : backHistory)
+      rewritePathPrefixInPlace(entry, sourcePath, newPath);
+    for (QString &entry : forwardHistory)
+      rewritePathPrefixInPlace(entry, sourcePath, newPath);
+    ui.shell.onDirectoryRenamed(sourcePath, newPath);
+    ui.shell.refreshFolderTree(parentPath);
+    if (affectsActiveDir) {
+      QString updatedActiveDir = activeDir;
+      rewritePathPrefixInPlace(updatedActiveDir, sourcePath, newPath);
+      if (model->directoryPath() == updatedActiveDir) {
+        // Core::setDirectory() skips reloading when the path matches exactly
+        // (e.g. a normalized case-only rename), so restart the watcher here.
+        model->restoreWatcher();
+      } else {
+        blockHistory = true;
+        setDirectory(updatedActiveDir);
+        blockHistory = false;
+      }
+    }
+  } else if (affectsActiveDir) {
+    model->restoreWatcher();
+  }
+
   outputError(result);
 }
 
@@ -1822,23 +2066,38 @@ void Core::outputError(const FileOpResult &error) const {
 }
 
 void Core::showInDirectory() {
+  showPathInDirectory(selectedPath());
+}
+
+void Core::showPathInDirectory(const QString &path) {
   if (!model)
     return;
-  if (selectedPath().isEmpty()) {
+  if (path.isEmpty()) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(model->directoryPath()));
     return;
   }
   QStringList args;
-  args << "/select," << QDir::toNativeSeparators(selectedPath());
+  args << "/select," << QDir::toNativeSeparators(path);
   QProcess::startDetached("explorer", args);
 }
 
 void Core::createDirectory() {
   if (!model)
     return;
-  QString currentDirPath = model->directoryPath();
-  if (currentDirPath.isEmpty())
+  createDirectoryIn(model->directoryPath());
+}
+
+void Core::createDirectoryIn(const QString &parentPath) {
+  if (!model || parentPath.isEmpty())
     return;
+
+  const QString cleanParent =
+      QDir::cleanPath(QDir::fromNativeSeparators(parentPath));
+  QDir parentDir(cleanParent);
+  if (!parentDir.exists()) {
+    ui.notifications.showError(tr("Folder does not exist"));
+    return;
+  }
 
   const TextInputResult input =
       ui.dialogs.requestText({tr("Add folder"), tr("Folder name:"), QString()});
@@ -1846,16 +2105,16 @@ void Core::createDirectory() {
   if (!input.accepted || newFolderName.trimmed().isEmpty())
     return;
 
-  QDir currentDir(currentDirPath);
-  if (currentDir.exists(newFolderName)) {
+  if (parentDir.exists(newFolderName)) {
     ui.notifications.showError(tr("Folder already exists"));
     return;
   }
 
-  if (currentDir.mkdir(newFolderName)) {
-    QString newDirPath = currentDir.absoluteFilePath(newFolderName);
-    model->insertDir(newDirPath);
-    ui.shell.refreshFolderTree(currentDirPath);
+  if (parentDir.mkdir(newFolderName)) {
+    const QString newDirPath = parentDir.absoluteFilePath(newFolderName);
+    if (sameCleanPath(cleanParent, model->directoryPath()))
+      model->insertDir(newDirPath);
+    ui.shell.refreshFolderTree(cleanParent);
   } else {
     ui.notifications.showError(tr("Failed to create folder"));
   }
@@ -2187,6 +2446,17 @@ void Core::addToBatchConverter() {
   // do the same background scan here instead of blocking; onBatchConverterPathsReady()
   // adds the files and opens the dialog once expandedSelectedPathsReady() arrives.
   folderViewPresenter.requestExpandedSelectedPathsAsync();
+}
+
+void Core::addPathsToBatch(const QList<QString> &paths) {
+  if (paths.isEmpty())
+    return;
+  QString defaultOutputDir;
+  const QFileInfo firstInfo(paths.first());
+  if (firstInfo.exists())
+    defaultOutputDir =
+        firstInfo.isDir() ? firstInfo.absoluteFilePath() : firstInfo.absolutePath();
+  folderViewPresenter.requestExpandedPathsAsync(paths, defaultOutputDir);
 }
 
 void Core::onBatchConverterPathsReady(QList<QString> filePaths, QString defaultOutputDir) {
@@ -2681,10 +2951,15 @@ void Core::sortBySize() {
 }
 
 void Core::showRenameDialog() {
-  if (selectedPath().isEmpty())
+  showRenameDialogForPath(selectedPath());
+}
+
+void Core::showRenameDialogForPath(const QString &path) {
+  if (path.isEmpty() || isDriveRootPath(path))
     return;
-  QFileInfo fi(selectedPath());
-  ui.shell.toggleRenamePrompt(fi.fileName());
+  const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(path));
+  const QFileInfo fi(cleanPath);
+  ui.shell.toggleRenamePrompt(fi.fileName(), cleanPath);
 }
 
 void Core::runScript(const QString &scriptName) {

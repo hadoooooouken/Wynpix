@@ -94,6 +94,16 @@ void QuickFolderViewActions::forwardIntents() {
             &UiEvents::pathOpened);
     connect(&folderView, &FolderViewController::openDirectoryInNewTabRequested, uiEvents,
             &UiEvents::openFolderInNewTabRequested);
+    connect(&folderView, &FolderViewController::createDirectoryInRequested, uiEvents,
+            &UiEvents::createDirectoryInRequested);
+    connect(&folderView, &FolderViewController::showPathInDirectoryRequested, uiEvents,
+            &UiEvents::showPathInDirectoryRequested);
+    connect(&folderView, &FolderViewController::renamePathDialogRequested, uiEvents,
+            &UiEvents::renamePathDialogRequested);
+    connect(&folderView, &FolderViewController::removePathsRequested, uiEvents,
+            &UiEvents::removePathsRequested);
+    connect(&folderView, &FolderViewController::addPathsToBatchRequested, uiEvents,
+            &UiEvents::addPathsToBatchRequested);
     connect(&folderView, &FolderViewController::copyUrlsRequested, uiEvents,
             &UiEvents::copyUrlsRequested);
     connect(&folderView, &FolderViewController::moveUrlsRequested, uiEvents,

@@ -219,7 +219,7 @@ public:
   bool isCropPanelActive() const override { return false; }
   void toggleCropPanel() override {}
   void toggleFullscreenInfoBar() override {}
-  void toggleRenamePrompt(const QString &) override {}
+  void toggleRenamePrompt(const QString &, const QString & = {}) override {}
   bool hasRestoredTabs() const override {
     return hasRestoredTabsFn ? hasRestoredTabsFn() : restoredTab.has_value();
   }

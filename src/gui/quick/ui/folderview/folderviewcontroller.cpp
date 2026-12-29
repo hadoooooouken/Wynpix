@@ -32,6 +32,14 @@ bool isFolder(const QFileInfo &info) {
     return info.isSymLink() && QFileInfo(info.symLinkTarget()).isDir();
 }
 
+bool isDriveRootPath(const QString &path) {
+    if (path.isEmpty())
+        return false;
+    const QFileInfo info(path);
+    const QString candidate = info.exists() ? info.absoluteFilePath() : QDir::cleanPath(path);
+    return QDir(candidate).isRoot();
+}
+
 Qt::KeyboardModifiers effectiveDropModifiers(int modifiers) {
     if (modifiers >= 0)
         return Qt::KeyboardModifiers::fromInt(modifiers);
@@ -500,6 +508,69 @@ void FolderViewController::openFolderInNewTab(const QModelIndex &index) {
     const QString path = folderPathForIndex(index);
     if (!path.isEmpty())
         emit openDirectoryInNewTabRequested(path, false, -1);
+}
+
+void FolderViewController::openPathInNewTab(const QString &path) {
+    if (!path.isEmpty())
+        emit openDirectoryInNewTabRequested(path, false, -1);
+}
+
+void FolderViewController::requestBookmarkContextMenu(const QString &path, QPointF position) {
+    if (path.isEmpty() || isDriveRootPath(path))
+        return;
+    const QFileInfo info(path);
+    if (!info.exists() || !isFolder(info))
+        return;
+    emit folderContextMenuRequested(info.absoluteFilePath(),
+                                    static_cast<int>(ContextMenuMode::Bookmark), position);
+}
+
+void FolderViewController::requestTreeFolderContextMenu(const QModelIndex &index,
+                                                        QPointF position) {
+    const QString path = folderPathForIndex(index);
+    if (path.isEmpty() || isDriveRootPath(path))
+        return;
+    emit folderContextMenuRequested(path, static_cast<int>(ContextMenuMode::Tree), position);
+}
+
+void FolderViewController::requestCreateDirectoryIn(const QString &path) {
+    if (!path.isEmpty())
+        emit createDirectoryInRequested(path);
+}
+
+void FolderViewController::requestShowPathInDirectory(const QString &path) {
+    if (!path.isEmpty())
+        emit showPathInDirectoryRequested(path);
+}
+
+void FolderViewController::requestRenamePath(const QString &path) {
+    if (path.isEmpty() || isDriveRootPath(path))
+        return;
+    emit renamePathDialogRequested(path);
+}
+
+void FolderViewController::requestRemovePath(const QString &path, bool trash) {
+    if (path.isEmpty() || isDriveRootPath(path))
+        return;
+    emit removePathsRequested({path}, trash);
+}
+
+void FolderViewController::requestAddPathToBatch(const QString &path) {
+    if (!path.isEmpty())
+        emit addPathsToBatchRequested({path});
+}
+
+void FolderViewController::onDirectoryRenamed(const QString &oldPath, const QString &newPath) {
+    mBookmarks.renamePathPrefix(oldPath, newPath);
+    if (mTabManager)
+        mTabManager->renameDirectoryPrefix(oldPath, newPath);
+}
+
+void FolderViewController::onDirectoryRemoved(const QString &removedPath,
+                                              const QString &fallbackParent) {
+    mBookmarks.removePathPrefix(removedPath);
+    if (mTabManager)
+        mTabManager->handleDirectoryRemoved(removedPath, fallbackParent);
 }
 
 void FolderViewController::listFolder(const QModelIndex &index) {

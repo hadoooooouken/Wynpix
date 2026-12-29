@@ -105,6 +105,27 @@ FocusScope {
     property bool dropMenuCreated: false
     property point dropMenuPosition
     property bool pendingGridDrop: false
+    property bool placesContextMenuCreated: false
+    property point placesContextMenuPosition
+    property string placesContextMenuPath
+    property int placesContextMenuMode: FolderViewController.Tree
+
+    function openPlacesContextMenu(path: string, mode: int, position: point): void {
+        placesContextMenuPath = path;
+        placesContextMenuMode = mode;
+        placesContextMenuPosition = placesPanel.mapToItem(root, position.x, position.y);
+        const menu = placesContextMenuLoader.item as FolderContextMenu;
+        if (menu)
+            menu.popup(root, placesContextMenuPosition);
+        else
+            placesContextMenuCreated = true;
+    }
+
+    function closePlacesContextMenu(): void {
+        const menu = placesContextMenuLoader.item as FolderContextMenu;
+        if (menu)
+            menu.close();
+    }
 
     function openDropMenu(sourceItem: Item, position: point, gridDrop: bool): void {
         pendingGridDrop = gridDrop;
@@ -756,9 +777,15 @@ FocusScope {
                 root.closeDropMenu();
         }
 
+        function onFolderContextMenuRequested(path: string, mode: int, position: point) {
+            root.openPlacesContextMenu(path, mode, position);
+        }
+
         function onActiveChanged() {
-            if (!root.controller.active)
+            if (!root.controller.active) {
                 root.closeDropMenu();
+                root.closePlacesContextMenu();
+            }
         }
     }
 
@@ -781,6 +808,26 @@ FocusScope {
         active: root.dropMenuCreated
         sourceComponent: DropActionMenu {}
         onLoaded: (item as DropActionMenu).openAt(root.dropMenuPosition)
+    }
+
+    Loader {
+        id: placesContextMenuLoader
+
+        active: root.placesContextMenuCreated
+        sourceComponent: FolderContextMenu {
+            targetPath: root.placesContextMenuPath
+            mode: root.placesContextMenuMode
+            showShortcuts: false
+
+            onOpenInNewTabTriggered: path => root.controller.openPathInNewTab(path)
+            onAddToBatchTriggered: path => root.controller.requestAddPathToBatch(path)
+            onAddFolderTriggered: path => root.controller.requestCreateDirectoryIn(path)
+            onShowInFolderTriggered: path => root.controller.requestShowPathInDirectory(path)
+            onRenameTriggered: path => root.controller.requestRenamePath(path)
+            onMoveToTrashTriggered: path => root.controller.requestRemovePath(path, true)
+            onDeletePermanentlyTriggered: path => root.controller.requestRemovePath(path, false)
+        }
+        onLoaded: (item as FolderContextMenu).popup(root, root.placesContextMenuPosition)
     }
 
     Connections {

@@ -105,7 +105,7 @@ public:
     void toggleImageInfo();
     void toggleCopy();
     void toggleMove();
-    void toggleRename(const QString &currentName);
+    void toggleRename(const QString &currentName, const QString &targetPath = {});
     void toggleColorAdjustments();
     void toggleCasSettings();
     void setSaveConfirmVisible(bool visible);

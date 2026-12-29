@@ -79,7 +79,7 @@ constexpr EntrySpec kItems[] = {
      .icon = FluentIcon::Move20, .requiresImage = true},
     {.action = "folderView", .text = QT_TRANSLATE_NOOP("ContextMenu", "Folder View"),
      .icon = FluentIcon::Grid20},
-    {.action = "showInDirectory", .text = QT_TRANSLATE_NOOP("ContextMenu", "Show in folder"),
+    {.action = "showInDirectory", .text = QT_TRANSLATE_NOOP("ContextMenu", "Show in Explorer"),
      .icon = FluentIcon::ShowInFolder20, .requiresImage = true},
     {.action = "toggleImageInfo", .text = QT_TRANSLATE_NOOP("ContextMenu", "Image info"),
      .icon = FluentIcon::Info20, .requiresImage = true},

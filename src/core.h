@@ -230,6 +230,7 @@ private slots:
     void showResizeDialog();
     void showBatchConverter();
     void addToBatchConverter();
+    void addPathsToBatch(const QList<QString> &paths);
     void resize(const ResizeRequest &request);
     void flipH();
     void flipV();
@@ -246,6 +247,8 @@ private slots:
     void setWallpaper();
     void removePermanent();
     void moveToTrash();
+    void removePaths(const QList<QString> &paths, bool trash,
+                     bool fromSelection = false);
     void undoTrash();
     void onTrashUndoFinished(const UndoRestoreReport &report);
     void syncTrashUndoState();
@@ -257,11 +260,13 @@ private slots:
     void pasteFromClipboard();
     void openFromClipboard();
     void renameCurrentSelection(QString newName);
+    void renamePath(const QString &targetPath, QString newName);
     void sortBy(SortingMode mode);
     void sortByName();
     void sortByTime();
     void sortBySize();
     void showRenameDialog();
+    void showRenameDialogForPath(const QString &path);
     void onDraggedOut();
     void onDraggedOut(QList<QString> paths);
     void onDropIn(const QList<QUrl> &urls, QObject *source);
@@ -269,7 +274,9 @@ private slots:
     void onModelLoaded();
     void outputError(const FileOpResult &error) const;
     void showInDirectory();
+    void showPathInDirectory(const QString &path);
     void createDirectory();
+    void createDirectoryIn(const QString &parentPath);
     void onDirectoryViewFileActivated(QString filePath);
     void onThumbPanelDirActivated(QString dirPath);
     void onDirectoryViewFilesActivated(QList<QString> filePaths, QString activePath);

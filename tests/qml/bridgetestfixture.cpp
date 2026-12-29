@@ -265,7 +265,9 @@ BridgeTestFixture::BridgeTestFixture(QObject *parent)
   connect(targets, &CopyTargetsModel::moveRequested, this,
           [this](const QString &dir) { mLastFileRequest = u"move:"_s + dir; });
   connect(mOverlays.renamePrompt(), &RenamePromptController::renameRequested,
-          this, [this](const QString &name) { mLastFileRequest = u"rename:"_s + name; });
+          this, [this](const QString &, const QString &name) {
+            mLastFileRequest = u"rename:"_s + name;
+          });
   connect(&mOverlays, &OverlayCoordinator::saveRequested, this,
           [this]() { mLastFileRequest = u"save"_s; });
   connect(&mOverlays, &OverlayCoordinator::saveAsRequested, this,

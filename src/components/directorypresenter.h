@@ -80,6 +80,14 @@ public:
     // selectionExpansionFailed() instead of returning a partial list if the
     // limit is exceeded.
     void requestExpandedSelectedPathsAsync();
+    // Same background scan as requestExpandedSelectedPathsAsync(), but driven
+    // by explicit filesystem paths (used for sidebar folders and bookmarks
+    // that are not part of the active DirectoryModel).
+    void requestExpandedPathsAsync(const QList<QString> &paths,
+                                   const QString &defaultOutputDir = {});
+    // Requests cancellation of any scan in progress and drops any queued
+    // restart; safe to call unconditionally.
+    void cancelExpandedPathsScan();
 
 
 signals:
@@ -238,7 +246,11 @@ private:
         ExpandPurpose purpose = ExpandPurpose::OpenSelected;
         int fallbackAbsoluteIndex = -1;
         QString fallbackActivePath;
-        // Only populated (in launchExpandScan()) when purpose == BatchConvert.
+        // When true, launchExpandScan() classifies explicitPaths directly on
+        // the filesystem instead of reading the active grid selection.
+        bool useExplicitPaths = false;
+        QList<QString> explicitPaths;
+        // Only populated (in launchExpandScan() or caller) when purpose == BatchConvert.
         QString batchConvertDefaultOutputDir;
         // Assigned once when the request is made. Every queued worker callback
         // carries this value so it cannot be mistaken for a later request.
@@ -258,12 +270,10 @@ private:
     // stopped (see onExpandScanFinished()).
     void startExpandedPathsScan(ExpandPurpose purpose, int fallbackAbsoluteIndex,
                                  const QString &fallbackActivePath);
+    void startExpandContext(PendingExpandContext ctx);
     void launchExpandScan(const PendingExpandContext &ctx);
     QString expandResultLimitErrorMessage(int resultLimit) const;
     void onExpandScanFailed(ExpandFailure failure);
-    // Requests cancellation of any scan in progress and drops any queued
-    // restart; safe to call unconditionally (destructor, unsetModel()).
-    void cancelExpandedPathsScan();
 
     QPointer<QThread> expandThread;
     QPointer<DirectoryExpandWorker> expandWorker;

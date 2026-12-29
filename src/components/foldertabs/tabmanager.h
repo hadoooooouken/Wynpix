@@ -80,6 +80,12 @@ public:
     // Error state management for a tab identified by its monotonic id.
     void setTabError(quint64 tabId, bool hasError, const QString &errorMessage = {});
 
+    // Synchronizes open tabs and their navigation histories after a folder is
+    // renamed or removed (case-insensitive prefix match on Windows).
+    // Returns whether the active tab's path changed.
+    bool renameDirectoryPrefix(const QString &oldPath, const QString &newPath);
+    bool handleDirectoryRemoved(const QString &removedPath, const QString &fallbackParent);
+
     // Requests loading the active tab into Folder View (e.g., on startup).
     void loadActiveTab();
 

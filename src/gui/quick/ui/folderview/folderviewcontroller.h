@@ -77,6 +77,13 @@ class FolderViewController : public QObject {
     Q_PROPERTY(bool hasImages READ hasImages NOTIFY hasImagesChanged FINAL)
 
 public:
+    enum class ContextMenuMode {
+        Grid = 0,
+        Tree = 1,
+        Bookmark = 2,
+    };
+    Q_ENUM(ContextMenuMode)
+
     // The places panel needs a view at least this wide.
     static constexpr int kPlacesPanelMinimumViewWidth = 600;
     static constexpr int kPlacesPanelMinimumWidth = 260;
@@ -158,6 +165,17 @@ public:
     Q_INVOKABLE void openBookmarkInNewTab(const QString &path);
     Q_INVOKABLE void openFolder(const QModelIndex &index);
     Q_INVOKABLE void openFolderInNewTab(const QModelIndex &index);
+    Q_INVOKABLE void openPathInNewTab(const QString &path);
+    // Sidebar context menus (ignored on drive roots and missing bookmarks).
+    Q_INVOKABLE void requestBookmarkContextMenu(const QString &path, QPointF position);
+    Q_INVOKABLE void requestTreeFolderContextMenu(const QModelIndex &index, QPointF position);
+    Q_INVOKABLE void requestCreateDirectoryIn(const QString &path);
+    Q_INVOKABLE void requestShowPathInDirectory(const QString &path);
+    Q_INVOKABLE void requestRenamePath(const QString &path);
+    Q_INVOKABLE void requestRemovePath(const QString &path, bool trash);
+    Q_INVOKABLE void requestAddPathToBatch(const QString &path);
+    void onDirectoryRenamed(const QString &oldPath, const QString &newPath);
+    void onDirectoryRemoved(const QString &removedPath, const QString &fallbackParent);
     // Lists the subfolders of a folder of the tree that expanded.
     Q_INVOKABLE void listFolder(const QModelIndex &index);
     // A folder picked in the "new bookmark" dialog.
@@ -221,6 +239,12 @@ signals:
     void nameFilterSelected(const QString &nameFilter);
     void directorySelected(const QString &path);
     void openDirectoryInNewTabRequested(const QString &path, bool appendToEnd, int insertIndex);
+    void folderContextMenuRequested(const QString &path, int mode, QPointF position);
+    void createDirectoryInRequested(const QString &parentPath);
+    void showPathInDirectoryRequested(const QString &path);
+    void renamePathDialogRequested(const QString &path);
+    void removePathsRequested(const QList<QString> &paths, bool trash);
+    void addPathsToBatchRequested(const QList<QString> &paths);
     void minimizeRequested();
     void restoreWindowedRequested();
     void windowDragMoveRequested(const QPointF &globalPos);

@@ -355,8 +355,19 @@ void QuickMainWindowController::toggleFullscreenInfoBar() {
     overlays.fullscreenChrome()->toggleInfoBar();
 }
 
-void QuickMainWindowController::toggleRenamePrompt(const QString &currentName) {
-    overlays.toggleRename(currentName);
+void QuickMainWindowController::toggleRenamePrompt(const QString &currentName,
+                                                   const QString &targetPath) {
+    overlays.toggleRename(currentName, targetPath);
+}
+
+void QuickMainWindowController::onDirectoryRenamed(const QString &oldPath,
+                                                   const QString &newPath) {
+    folderView.onDirectoryRenamed(oldPath, newPath);
+}
+
+void QuickMainWindowController::onDirectoryRemoved(const QString &removedPath,
+                                                   const QString &fallbackParent) {
+    folderView.onDirectoryRemoved(removedPath, fallbackParent);
 }
 
 bool QuickMainWindowController::hasRestoredTabs() const {

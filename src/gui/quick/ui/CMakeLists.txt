@@ -127,6 +127,7 @@ qt_add_qml_module(wynpix_ui
         DialogWindow.qml
         FileReplaceDialog.qml
         FloatingMessage.qml
+        FolderContextMenu.qml
         FolderGridView.qml
         FolderMasonryView.qml
         FolderTabBar.qml

@@ -892,6 +892,19 @@ void DirectoryPresenter::requestExpandedSelectedPathsAsync() {
   startExpandedPathsScan(ExpandPurpose::BatchConvert, -1, QString());
 }
 
+void DirectoryPresenter::requestExpandedPathsAsync(const QList<QString> &paths,
+                                                   const QString &defaultOutputDir) {
+  if (paths.isEmpty())
+    return;
+
+  PendingExpandContext ctx;
+  ctx.purpose = ExpandPurpose::BatchConvert;
+  ctx.useExplicitPaths = true;
+  ctx.explicitPaths = paths;
+  ctx.batchConvertDefaultOutputDir = defaultOutputDir;
+  startExpandContext(std::move(ctx));
+}
+
 void DirectoryPresenter::startExpandedPathsScan(ExpandPurpose purpose, int fallbackAbsoluteIndex,
                                                 const QString &fallbackActivePath) {
   if (!model)
@@ -901,6 +914,10 @@ void DirectoryPresenter::startExpandedPathsScan(ExpandPurpose purpose, int fallb
   ctx.purpose = purpose;
   ctx.fallbackAbsoluteIndex = fallbackAbsoluteIndex;
   ctx.fallbackActivePath = fallbackActivePath;
+  startExpandContext(std::move(ctx));
+}
+
+void DirectoryPresenter::startExpandContext(PendingExpandContext ctx) {
   ctx.generation = ++expandEpoch;
 
   if (expandWorker) {
@@ -908,7 +925,7 @@ void DirectoryPresenter::startExpandedPathsScan(ExpandPurpose purpose, int fallb
     // onExpandScanFinished() launches it once the in-flight worker has
     // actually stopped, so two QDirIterator scans never race against
     // each other over the same presenter/model state.
-    expandNextContext = ctx;
+    expandNextContext = std::move(ctx);
     expandRestartPending = true;
     expandWorker->requestStop();
     return;
@@ -930,32 +947,53 @@ void DirectoryPresenter::launchExpandScan(const PendingExpandContext &ctx) {
   // selection the entries below are built from (matters if this launch
   // was deferred - see startExpandedPathsScan() - and the selection
   // changed while an earlier scan was still winding down).
-  if (expandContext.purpose == ExpandPurpose::BatchConvert)
+  if (expandContext.purpose == ExpandPurpose::BatchConvert &&
+      !expandContext.useExplicitPaths) {
     expandContext.batchConvertDefaultOutputDir = firstSelectedDirectoryPath();
+  }
 
-  // Classify each selected path as a file or a directory here, on the UI
-  // thread, using cheap in-memory DirectoryModel lookups - the worker
-  // itself never touches the model, since it lives on a background thread.
-  const QList<QString> selected = selectedPaths();
   QList<DirectoryExpandWorker::SelectedEntry> entries;
-  entries.reserve(selected.size());
-  for (const QString &path : selected) {
-    DirectoryExpandWorker::SelectedEntry entry;
-    entry.path = path;
-    if (model->containsFile(path)) {
-      // Exclude videos from expanded image lists (Batch Convert / Open Selected).
-      if (model->isVideoFile(path))
+  if (expandContext.useExplicitPaths) {
+    entries.reserve(expandContext.explicitPaths.size());
+    for (const QString &path : expandContext.explicitPaths) {
+      const QFileInfo info(path);
+      if (!info.exists())
         continue;
-      entry.isDirectory = false;
-    } else if (model->containsDir(path)) {
-      entry.isDirectory = true;
-    } else {
-      // Neither a known file nor a known directory any more (e.g. removed
-      // from under the selection between the click and this scan
-      // starting) - drop it, same as the old synchronous scan implicitly did.
-      continue;
+      DirectoryExpandWorker::SelectedEntry entry;
+      entry.path = info.absoluteFilePath();
+      if (info.isDir()) {
+        entry.isDirectory = true;
+      } else {
+        if (FormatRegistry::isVideoFile(info.fileName()))
+          continue;
+        entry.isDirectory = false;
+      }
+      entries << entry;
     }
-    entries << entry;
+  } else {
+    // Classify each selected path as a file or a directory here, on the UI
+    // thread, using cheap in-memory DirectoryModel lookups - the worker
+    // itself never touches the model, since it lives on a background thread.
+    const QList<QString> selected = selectedPaths();
+    entries.reserve(selected.size());
+    for (const QString &path : selected) {
+      DirectoryExpandWorker::SelectedEntry entry;
+      entry.path = path;
+      if (model && model->containsFile(path)) {
+        // Exclude videos from expanded image lists (Batch Convert / Open Selected).
+        if (model->isVideoFile(path))
+          continue;
+        entry.isDirectory = false;
+      } else if (model && model->containsDir(path)) {
+        entry.isDirectory = true;
+      } else {
+        // Neither a known file nor a known directory any more (e.g. removed
+        // from under the selection between the click and this scan
+        // starting) - drop it, same as the old synchronous scan implicitly did.
+        continue;
+      }
+      entries << entry;
+    }
   }
 
   auto *thread = new QThread();

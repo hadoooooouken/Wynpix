@@ -331,8 +331,23 @@ void FileOperations::removeFile(const QString &filePath, FileOpResult &result) {
     return;
 }
 
+namespace {
+[[nodiscard]] bool isDriveRootPath(const QString &path) {
+    if (path.isEmpty())
+        return false;
+    const QFileInfo info(path);
+    const QString candidate = info.exists() ? info.absoluteFilePath() : QDir::cleanPath(path);
+    return QDir(candidate).isRoot();
+}
+} // namespace
+
 // non-recursive
 void FileOperations::removeDir(const QString &dirPath, bool recursive, FileOpResult &result) {
+    if (isDriveRootPath(dirPath)) {
+        g_lastErrorMsg = QObject::tr("Cannot remove a drive root directory.");
+        result = FileOpResult::OTHER_ERROR;
+        return;
+    }
     QDir dir(dirPath);
     if(!dir.exists()) {
         result = FileOpResult::SOURCE_DOES_NOT_EXIST;
@@ -602,6 +617,11 @@ void FileOperations::rename(const QString &srcFilePath, const QString &newName, 
         result = FileOpResult::SOURCE_DOES_NOT_EXIST;
         return;
     }
+    if (isDriveRootPath(srcFilePath)) {
+        g_lastErrorMsg = QObject::tr("Cannot rename a drive root directory.");
+        result = FileOpResult::OTHER_ERROR;
+        return;
+    }
     if(!srcFile.isDir() && !srcFile.isWritable()) {
         result = FileOpResult::SOURCE_NOT_WRITABLE;
         return;
@@ -668,6 +688,9 @@ void FileOperations::moveToTrash(const QString &filePath, FileOpResult &result,
     QFileInfo file(filePath);
     if(!file.exists()) {
         result = FileOpResult::SOURCE_DOES_NOT_EXIST;
+    } else if (isDriveRootPath(filePath)) {
+        g_lastErrorMsg = QObject::tr("Cannot move a drive root directory to trash.");
+        result = FileOpResult::OTHER_ERROR;
     } else if(!file.isDir() && !file.isWritable()) {
         result = FileOpResult::SOURCE_NOT_WRITABLE;
     } else {

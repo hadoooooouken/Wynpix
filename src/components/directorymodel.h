@@ -101,6 +101,8 @@ public:
                                            const QString &destPath);
 
     bool containsDir(QString dirPath) const;
+    bool releaseWatcherForMutation();
+    void restoreWatcher();
     FileListSource source();
 signals:
     void fileRemoved(QString filePath, int index);

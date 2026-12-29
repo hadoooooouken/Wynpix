@@ -153,6 +153,13 @@ public:
     void removeDirEntry(const QString &dirPath);
     void renameDirEntry(const QString &oldDirPath, const QString &newName);
 
+    // Stops the watcher and waits for its thread to release the directory
+    // handle so Windows can rename or delete the watched directory (or an
+    // ancestor). Call restoreWatcher() if the mutation fails or after moving
+    // to the updated directory path.
+    bool releaseWatcherForMutation();
+    void restoreWatcher();
+
     FileListSource source() const;
 
     QStringList fileList() const;

@@ -55,14 +55,25 @@ public:
     virtual void notifyFolderSortingChanged(SortingMode mode) = 0;
     // Re-reads the given directory in the folder tree.
     virtual void refreshFolderTree(const QString &directoryPath) = 0;
+    // Synchronizes bookmarks and open tabs after a folder is renamed/removed.
+    virtual void onDirectoryRenamed(const QString &oldPath, const QString &newPath) {
+        Q_UNUSED(oldPath)
+        Q_UNUSED(newPath)
+    }
+    virtual void onDirectoryRemoved(const QString &removedPath, const QString &fallbackParent) {
+        Q_UNUSED(removedPath)
+        Q_UNUSED(fallbackParent)
+    }
 
     virtual void setSaveOverlayVisible(bool visible) = 0;
     [[nodiscard]] virtual bool isCropPanelActive() const = 0;
     virtual void toggleCropPanel() = 0;
     virtual void toggleFullscreenInfoBar() = 0;
     // Opens (or closes, when open) the rename prompt pre-filled with
-    // currentName. The chosen name arrives via UiEvents::renameRequested.
-    virtual void toggleRenamePrompt(const QString &currentName) = 0;
+    // currentName for targetPath. The chosen name arrives via
+    // UiEvents::renameRequested(targetPath, newName).
+    virtual void toggleRenamePrompt(const QString &currentName,
+                                    const QString &targetPath = {}) = 0;
 
     // Folder tabs synchronization
     [[nodiscard]] virtual bool hasRestoredTabs() const = 0;

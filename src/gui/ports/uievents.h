@@ -40,7 +40,12 @@ signals:
     void moveRequested(QString destDirectory);
     void copyUrlsRequested(QList<QString> paths, QString destDirectory);
     void moveUrlsRequested(QList<QString> paths, QString destDirectory);
-    void renameRequested(QString newName);
+    void renameRequested(QString targetPath, QString newName);
+    void createDirectoryInRequested(QString parentPath);
+    void showPathInDirectoryRequested(QString path);
+    void renamePathDialogRequested(QString path);
+    void removePathsRequested(QList<QString> paths, bool trash);
+    void addPathsToBatchRequested(QList<QString> paths);
     // The Batch convert button: opens the converter with the files collected
     // so far, or with the selection when none were collected.
     void batchConversionRequested();

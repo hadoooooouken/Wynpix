@@ -180,7 +180,7 @@ void Actions::init() {
   add(u"toggleScalingFilter"_s, QT_TRANSLATE_NOOP("Actions", "Toggle scaling filter"), ActionCategory::Viewer, ActionGroup::View);
   add(u"cycleScalingFilter"_s, QT_TRANSLATE_NOOP("Actions", "Next scaling filter"), ActionCategory::Viewer, ActionGroup::View);
   add(u"toggleSlideshow"_s, QT_TRANSLATE_NOOP("Actions", "Toggle slideshow"), ActionCategory::Viewer, ActionGroup::Navigation);
-  add(u"showInDirectory"_s, QT_TRANSLATE_NOOP("Actions", "Show in folder"), ActionCategory::Common, ActionGroup::File);
+  add(u"showInDirectory"_s, QT_TRANSLATE_NOOP("Actions", "Show in Explorer"), ActionCategory::Common, ActionGroup::File);
   add(u"goUp"_s, QT_TRANSLATE_NOOP("Actions", "Parent folder"), ActionCategory::FolderView, ActionGroup::Navigation);
   add(u"discardEdits"_s, QT_TRANSLATE_NOOP("Actions", "Discard edits"), ActionCategory::Common, ActionGroup::Editing);
   add(u"nextDirectory"_s, QT_TRANSLATE_NOOP("Actions", "Next folder"), ActionCategory::Viewer, ActionGroup::Navigation);

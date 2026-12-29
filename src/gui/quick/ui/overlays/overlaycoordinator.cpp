@@ -186,12 +186,15 @@ void OverlayCoordinator::toggleCopyMode(CopyTargetsModel::Mode mode) {
     mCopy.setOpen(true);
 }
 
-void OverlayCoordinator::toggleRename(const QString &currentName) {
+void OverlayCoordinator::toggleRename(const QString &currentName,
+                                      const QString &targetPath) {
     if (mRename.isOpen()) {
+        mRenamePrompt.setTargetPath({});
         mRename.close();
         return;
     }
     mRenamePrompt.setBackdrop(mFolderViewActive);
+    mRenamePrompt.setTargetPath(targetPath);
     mRenamePrompt.setName(currentName);
     mRename.setOpen(true);
 }

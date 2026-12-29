@@ -352,10 +352,13 @@ private slots:
     RenamePromptController prompt;
     QSignalSpy renamed(&prompt, &RenamePromptController::renameRequested);
     QSignalSpy closed(&prompt, &RenamePromptController::closeRequested);
+    prompt.setTargetPath(u"C:/photos/old.png"_s);
     QVERIFY(!prompt.accept(QString()));
     QCOMPARE(closed.size(), 0);
     QVERIFY(prompt.accept(u"new.png"_s));
-    QCOMPARE(renamed.last().at(0).toString(), u"new.png"_s);
+    QCOMPARE(renamed.last().at(0).toString(), u"C:/photos/old.png"_s);
+    QCOMPARE(renamed.last().at(1).toString(), u"new.png"_s);
+    QCOMPARE(prompt.targetPath(), QString());
     QCOMPARE(closed.size(), 1);
     prompt.cancel();
     QCOMPARE(closed.size(), 2);

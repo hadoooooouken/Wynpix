@@ -328,6 +328,26 @@ void DirectoryManager::stopFileWatcher() {
     disconnect(watcher, &DirectoryWatcher::fileRenamed,  this, &DirectoryManager::onFileRenamedExternal);
 }
 
+bool DirectoryManager::releaseWatcherForMutation() {
+    clearPendingRemovalStates();
+    clearTransientSettleStates();
+    if (!watcher)
+        return true;
+
+    disconnect(watcher, &DirectoryWatcher::fileCreated,  this, &DirectoryManager::onFileAddedExternal);
+    disconnect(watcher, &DirectoryWatcher::fileDeleted,  this, &DirectoryManager::onFileRemovedExternal);
+    disconnect(watcher, &DirectoryWatcher::fileModified, this, &DirectoryManager::onFileModifiedExternal);
+    disconnect(watcher, &DirectoryWatcher::fileRenamed,  this, &DirectoryManager::onFileRenamedExternal);
+
+    return watcher->stopObservingAndWait();
+}
+
+void DirectoryManager::restoreWatcher() {
+    if (mDirectoryPath.isEmpty() || !QDir(mDirectoryPath).exists())
+        return;
+    startFileWatcher(mDirectoryPath);
+}
+
 // ##############################################################
 // ####################### PUBLIC METHODS #######################
 // ##############################################################
@@ -1091,10 +1111,17 @@ void DirectoryManager::removeDirEntry(const QString &dirPath) {
 // it joins.
 void DirectoryManager::renameDirEntry(const QString &oldDirPath, const QString &newDirName) {
     QFileInfo fi(oldDirPath);
-    QString newDirPath = fi.absolutePath() + "/" + newDirName;
+    const QString parentPath = fi.absolutePath();
+    QString newDirPath = parentPath + "/" + newDirName;
     if(!containsDir(oldDirPath)) {
-        if (!matchesNameFilter(fi.fileName(), mNameFilter))
+        // Only insert when the renamed folder belongs to the directory
+        // currently shown in the grid; otherwise renaming an unrelated folder
+        // from the sidebar would leak it into this view.
+        if (!mDirectoryPath.isEmpty() &&
+            lookupKey(parentPath) == lookupKey(mDirectoryPath) &&
+            !matchesNameFilter(fi.fileName(), mNameFilter)) {
             insertDirEntry(newDirPath);
+        }
         return;
     }
     if (!matchesNameFilter(newDirName, mNameFilter)) {

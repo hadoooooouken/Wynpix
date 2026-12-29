@@ -26,6 +26,14 @@ void RenamePromptController::setName(const QString &name) {
     emit nameChanged();
 }
 
+QString RenamePromptController::targetPath() const {
+    return mTargetPath;
+}
+
+void RenamePromptController::setTargetPath(const QString &targetPath) {
+    mTargetPath = targetPath;
+}
+
 void RenamePromptController::setBackdrop(bool backdrop) {
     if (mBackdrop == backdrop)
         return;
@@ -40,12 +48,15 @@ void RenamePromptController::setPassThroughShortcuts(const QStringList &shortcut
 bool RenamePromptController::accept(const QString &text) {
     if (text.isEmpty())
         return false;
+    const QString target = mTargetPath;
+    mTargetPath.clear();
     emit closeRequested();
-    emit renameRequested(text);
+    emit renameRequested(target, text);
     return true;
 }
 
 void RenamePromptController::cancel() {
+    mTargetPath.clear();
     emit closeRequested();
 }
 

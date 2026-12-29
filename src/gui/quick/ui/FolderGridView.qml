@@ -344,117 +344,42 @@ FocusScope {
         visible: root.masonry
     }
 
+    // FolderGridView::mouseReleaseEvent(): the selection rows are enabled
+    // while something is selected; the actions run after the menu closed.
     Loader {
         id: menuLoader
 
         active: root.contextMenuCreated
-        sourceComponent: FolderContextMenu {}
-        onLoaded: (item as FolderContextMenu).popup(root, root.contextMenuPosition)
-    }
+        sourceComponent: FolderContextMenu {
+            mode: FolderViewController.Grid
+            showShortcuts: true
+            hasSelection: root.thumbnails.currentIndex >= 0
+            singleFolderSelected: root.controller.singleFolderSelected
+            singleVideoSelected: root.controller.singleVideoSelected
+            onlyVideosSelected: root.controller.onlyVideosSelected
+            canUndoTrash: root.controller.canUndoTrash
+            undoTrashCount: root.controller.undoTrashCount
 
-    // FolderGridView::mouseReleaseEvent(): the selection rows are enabled
-    // while something is selected; the actions run after the menu closed.
-    component FolderContextMenu: Menu {
-        id: folderMenu
-
-        readonly property bool hasSelection: root.thumbnails.currentIndex >= 0
-
-        popupType: T.Popup.Item
-        width: Theme.metrics.contextMenuWidth
-
-        MenuRow {
-            text: qsTr("Open in new tab")
-            glyph: FluentIcons.FolderAdd20
-            visible: root.controller.singleFolderSelected
-            enabled: root.controller.singleFolderSelected
-            height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(() => {
+            onOpenInNewTabTriggered: {
                 if (root && root.controller)
                     root.controller.openSelectedFolderInNewTab();
-            })
-        }
-        MenuRow {
-            text: qsTr("Open in player")
-            glyph: FluentIcons.Video20
-            visible: root.controller.singleVideoSelected
-            enabled: root.controller.singleVideoSelected
-            height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(() => {
+            }
+            onOpenInPlayerTriggered: {
                 if (root && root.controller)
                     root.controller.activateCurrent();
-            })
-        }
-        MenuRow {
-            text: qsTr("Open only selected")
-            glyph: FluentIcons.OpenOnlySelected20
-            visible: !root.controller.onlyVideosSelected
-            enabled: folderMenu.hasSelection && !root.controller.onlyVideosSelected
-            height: visible ? implicitHeight : 0
-            onTriggered: Qt.callLater(() => {
+            }
+            onOpenOnlySelectedTriggered: {
                 if (root && root.controller)
                     root.controller.openSelected();
-            })
+            }
+            onAddToBatchTriggered: root.controller.requestAddToBatch()
+            onAddFolderTriggered: Actions.invoke("createDirectory")
+            onShowInFolderTriggered: Actions.invoke("showInDirectory")
+            onRenameTriggered: Actions.invoke("renameFile")
+            onUndoTrashTriggered: Actions.invoke("undoTrash")
+            onMoveToTrashTriggered: Actions.invoke("moveToTrash")
+            onDeletePermanentlyTriggered: Actions.invoke("removeFile")
         }
-        MenuRow {
-            text: qsTr("Add to Batch Converter")
-            glyph: FluentIcons.BatchConvert20
-            visible: !root.controller.onlyVideosSelected
-            enabled: folderMenu.hasSelection && !root.controller.onlyVideosSelected
-            height: visible ? implicitHeight : 0
-            onTriggered: root.controller.requestAddToBatch()
-        }
-        MenuSeparator {}
-        MenuRow {
-            text: qsTr("Add folder")
-            glyph: FluentIcons.FolderAdd20
-            shortcutText: ShortcutText.of(Actions.shortcutFor("createDirectory"))
-            onTriggered: Actions.invoke("createDirectory")
-        }
-        MenuRow {
-            text: qsTr("Show in folder")
-            glyph: FluentIcons.ShowInFolder20
-            shortcutText: ShortcutText.of(Actions.shortcutFor("showInDirectory"))
-            enabled: folderMenu.hasSelection
-            onTriggered: Actions.invoke("showInDirectory")
-        }
-        MenuRow {
-            text: qsTr("Rename")
-            glyph: FluentIcons.Rename20
-            enabled: folderMenu.hasSelection
-            onTriggered: Actions.invoke("renameFile")
-        }
-        MenuSeparator {}
-        MenuRow {
-            text: root.controller.undoTrashCount > 1
-                  ? qsTr("Undo delete (%1)").arg(root.controller.undoTrashCount)
-                  : qsTr("Undo delete")
-            glyph: FluentIcons.ArrowUndo20
-            shortcutText: ShortcutText.of(Actions.shortcutFor("undoTrash"))
-            visible: root.controller.canUndoTrash
-            enabled: root.controller.canUndoTrash
-            height: visible ? implicitHeight : 0
-            onTriggered: Actions.invoke("undoTrash")
-        }
-        MenuRow {
-            text: qsTr("Move to trash")
-            glyph: FluentIcons.Delete20
-            glyphColor: Theme.tokens.trash
-            labelColor: Theme.tokens.trash
-            enabled: folderMenu.hasSelection
-            onTriggered: Actions.invoke("moveToTrash")
-        }
-        MenuRow {
-            text: qsTr("Delete permanently")
-            glyph: FluentIcons.Dismiss20
-            glyphColor: Theme.tokens.danger
-            labelColor: Theme.tokens.danger
-            enabled: folderMenu.hasSelection
-            onTriggered: Actions.invoke("removeFile")
-        }
-    }
-
-    component MenuRow: MenuItem {
-        hasGlyph: true
-        shortcutText: ""
+        onLoaded: (item as FolderContextMenu).popup(root, root.contextMenuPosition)
     }
 }

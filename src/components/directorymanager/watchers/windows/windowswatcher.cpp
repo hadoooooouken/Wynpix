@@ -95,9 +95,17 @@ WindowsWatcher::WindowsWatcher()
 
     auto windowsWorker = static_cast<WindowsWorker*>(d->worker.data());
 
-    connect(windowsWorker, &WindowsWorker::finished, d->workerThread.data(), &QThread::quit);
+    // DirectConnection: run QThread::quit() on the worker thread right before
+    // run() returns so a finished() event can never sit queued on the GUI
+    // thread and kill a restarted watcher after stopObservingAndWait().
+    connect(windowsWorker, &WindowsWorker::finished, d->workerThread.data(),
+            &QThread::quit, Qt::DirectConnection);
 
     connect(d->workerThread.data(), &QThread::finished, this, [this, d]() {
+        // Ignore a stale queued finished() emitted before a new watch session
+        // restarted workerThread.
+        if (d->workerThread->isRunning())
+            return;
         if (d->pendingRestart) {
             d->pendingRestart = false;
             if (!d->currentDirectory.isEmpty()) {

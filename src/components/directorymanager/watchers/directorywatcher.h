@@ -18,6 +18,9 @@ public:
 public slots:
     void observe();
     void stopObserving();
+    // Stops watching and waits until the worker thread has exited and closed
+    // its directory handle (bounded by kStopWaitTimeoutMs).
+    bool stopObservingAndWait();
 
 signals:
     void fileCreated(const QString& filePath);

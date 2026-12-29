@@ -4,6 +4,14 @@
 #include <QDir>
 #include <QFileInfo>
 
+namespace {
+[[nodiscard]] QString normalizedBookmarkKey(const QString &path) {
+    if (path.isEmpty())
+        return {};
+    return QDir::cleanPath(QDir::fromNativeSeparators(path)).toCaseFolded();
+}
+} // namespace
+
 BookmarksModel::BookmarksModel(QString homePath, QObject *parent)
     : QObject(parent), mHomePath(std::move(homePath)), mEntries(std::vector<BookmarkEntry>{}) {}
 
@@ -108,6 +116,74 @@ bool BookmarksModel::addFolders(const QList<QUrl> &urls) {
         added = true;
     }
     return added;
+}
+
+void BookmarksModel::renamePathPrefix(const QString &oldPath, const QString &newPath) {
+    const QString cleanOld = QDir::cleanPath(QDir::fromNativeSeparators(oldPath));
+    const QString cleanNew = QDir::cleanPath(QDir::fromNativeSeparators(newPath));
+    if (cleanOld.isEmpty() || cleanNew.isEmpty())
+        return;
+
+    const QString oldPrefix = cleanOld.endsWith(u'/') ? cleanOld : (cleanOld + u'/');
+    std::vector<BookmarkEntry> updated;
+    QStringList seenKeys;
+    bool changed = false;
+
+    for (const BookmarkEntry &entry : mEntries.range()) {
+        const QString cleanEntry = QDir::cleanPath(QDir::fromNativeSeparators(entry.path));
+        QString nextPath = entry.path;
+
+        if (cleanEntry.compare(cleanOld, Qt::CaseInsensitive) == 0) {
+            nextPath = cleanNew;
+            changed = true;
+        } else if (cleanEntry.startsWith(oldPrefix, Qt::CaseInsensitive)) {
+            const QString relative = cleanEntry.mid(oldPrefix.size());
+            nextPath = cleanNew.endsWith(u'/') ? (cleanNew + relative)
+                                               : (cleanNew + u'/' + relative);
+            changed = true;
+        }
+
+        const QString nextKey = normalizedBookmarkKey(nextPath);
+        if (seenKeys.contains(nextKey)) {
+            changed = true;
+            continue;
+        }
+        seenKeys.append(nextKey);
+        updated.push_back(entryFor(nextPath));
+    }
+
+    if (!changed)
+        return;
+
+    mEntries.assign(std::move(updated));
+    publish();
+}
+
+void BookmarksModel::removePathPrefix(const QString &removedPath) {
+    const QString cleanRemoved = QDir::cleanPath(QDir::fromNativeSeparators(removedPath));
+    if (cleanRemoved.isEmpty())
+        return;
+
+    const QString removedPrefix =
+        cleanRemoved.endsWith(u'/') ? cleanRemoved : (cleanRemoved + u'/');
+    std::vector<BookmarkEntry> kept;
+    bool changed = false;
+
+    for (const BookmarkEntry &entry : mEntries.range()) {
+        const QString cleanEntry = QDir::cleanPath(QDir::fromNativeSeparators(entry.path));
+        if (cleanEntry.compare(cleanRemoved, Qt::CaseInsensitive) == 0 ||
+            cleanEntry.startsWith(removedPrefix, Qt::CaseInsensitive)) {
+            changed = true;
+            continue;
+        }
+        kept.push_back(entry);
+    }
+
+    if (!changed)
+        return;
+
+    mEntries.assign(std::move(kept));
+    publish();
 }
 
 int BookmarksModel::rowOf(const QString &path) const {
