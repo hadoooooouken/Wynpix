@@ -126,7 +126,7 @@ DialogWindow {
                     implicitContentWidthPolicy: T.ComboBox.WidestText
                     // In the order of ResizeDialogModel.Filter.
                     model: [qsTr("Nearest"), qsTr("Bilinear"), qsTr("Smart sharpen"),
-                        qsTr("Magic Kernel Sharp 2021")]
+                        qsTr("Magic Kernel Sharp 2021"), qsTr("Magic Kernel Sharp 2021/26")]
                     currentIndex: root.dialog.filterIndex
                     onActivated: index => root.dialog.setFilterIndex(index)
                 }

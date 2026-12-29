@@ -268,20 +268,24 @@ private slots:
     QCOMPARE(ScalingFilterSelection::next(QI_FILTER_BILINEAR), QI_FILTER_CAS);
     QCOMPARE(ScalingFilterSelection::next(QI_FILTER_CAS), QI_FILTER_SMART_GPU);
     QCOMPARE(ScalingFilterSelection::next(QI_FILTER_SMART_GPU), QI_FILTER_MKS2021_GPU);
-    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021_GPU), QI_FILTER_NEAREST);
+    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021_GPU), QI_FILTER_MKS2021_26_GPU);
+    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021_26_GPU), QI_FILTER_NEAREST);
     // From a CPU-only filter it continues after its GPU counterpart.
     QCOMPARE(ScalingFilterSelection::next(QI_FILTER_SMART), QI_FILTER_MKS2021_GPU);
-    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021), QI_FILTER_NEAREST);
+    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021), QI_FILTER_MKS2021_26_GPU);
+    QCOMPARE(ScalingFilterSelection::next(QI_FILTER_MKS2021_26), QI_FILTER_NEAREST);
   }
 
   void viewingFiltersAreTheGpuFilters() {
     const std::array expected{QI_FILTER_NEAREST, QI_FILTER_BILINEAR, QI_FILTER_CAS,
-                              QI_FILTER_SMART_GPU, QI_FILTER_MKS2021_GPU};
+                              QI_FILTER_SMART_GPU, QI_FILTER_MKS2021_GPU,
+                              QI_FILTER_MKS2021_26_GPU};
     QVERIFY(std::ranges::equal(ScalingFilterSelection::viewingFilters(), expected));
     for (const ScalingFilter filter : expected)
       QCOMPARE(ScalingFilterSelection::forViewing(filter), filter);
     // The CPU display filters stored by 3.6.4.
     QCOMPARE(ScalingFilterSelection::forViewing(QI_FILTER_MKS2021), QI_FILTER_MKS2021_GPU);
+    QCOMPARE(ScalingFilterSelection::forViewing(QI_FILTER_MKS2021_26), QI_FILTER_MKS2021_26_GPU);
     QCOMPARE(ScalingFilterSelection::forViewing(QI_FILTER_SMART), QI_FILTER_SMART_GPU);
   }
 

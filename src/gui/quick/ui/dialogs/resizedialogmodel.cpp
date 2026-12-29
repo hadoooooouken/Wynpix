@@ -20,6 +20,7 @@ constexpr std::array kFilters{
     QI_FILTER_BILINEAR,
     QI_FILTER_SMART,
     QI_FILTER_MKS2021,
+    QI_FILTER_MKS2021_26,
 };
 constexpr auto kDefaultFilter = ResizeDialogModel::Filter::MagicKernelSharp2021;
 

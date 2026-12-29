@@ -7,7 +7,7 @@
 namespace {
 constexpr std::array kViewingFilters{
     QI_FILTER_NEAREST,   QI_FILTER_BILINEAR,    QI_FILTER_CAS,
-    QI_FILTER_SMART_GPU, QI_FILTER_MKS2021_GPU,
+    QI_FILTER_SMART_GPU, QI_FILTER_MKS2021_GPU, QI_FILTER_MKS2021_26_GPU,
 };
 
 // Same fallback as Settings::scalingFilter() for an unknown stored value.
@@ -24,11 +24,14 @@ ScalingFilter ScalingFilterSelection::forViewing(ScalingFilter filter) {
         return QI_FILTER_SMART_GPU;
     case QI_FILTER_MKS2021:
         return QI_FILTER_MKS2021_GPU;
+    case QI_FILTER_MKS2021_26:
+        return QI_FILTER_MKS2021_26_GPU;
     case QI_FILTER_NEAREST:
     case QI_FILTER_BILINEAR:
     case QI_FILTER_CAS:
     case QI_FILTER_SMART_GPU:
     case QI_FILTER_MKS2021_GPU:
+    case QI_FILTER_MKS2021_26_GPU:
         return filter;
     }
     return kUnknownFilterFallback;

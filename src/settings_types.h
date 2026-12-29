@@ -31,7 +31,11 @@ enum ScalingFilter {
   // Magic Kernel Sharp 2021 computed by the Qt Quick GPU renderer. Appended
   // so that the values stored in existing configuration files keep their
   // meaning.
-  QI_FILTER_MKS2021_GPU
+  QI_FILTER_MKS2021_GPU,
+  // Magic Kernel Sharp 2021/26 (combined MK -> Sharp 2021 upscale kernel).
+  // Appended so that stored configuration values keep their meaning.
+  QI_FILTER_MKS2021_26,
+  QI_FILTER_MKS2021_26_GPU
 };
 
 enum ZoomIndicatorMode {

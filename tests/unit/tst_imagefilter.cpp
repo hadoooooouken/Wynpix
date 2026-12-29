@@ -2,6 +2,7 @@
 #include <QRegion>
 #include <QRgba64>
 #include <algorithm>
+#include <array>
 #include <QTest>
 #include <cmath>
 #include <vector>
@@ -258,6 +259,12 @@ private slots:
     QTest::newRow("mks2021 gpu")
         << int(QI_FILTER_MKS2021_GPU) << TextureSampling::Trilinear
         << Sharpening::None << Resampling::Mks2021;
+    QTest::newRow("mks2021/26") << int(QI_FILTER_MKS2021_26)
+                                << TextureSampling::Trilinear
+                                << Sharpening::None << Resampling::Mks2021_26;
+    QTest::newRow("mks2021/26 gpu")
+        << int(QI_FILTER_MKS2021_26_GPU) << TextureSampling::Trilinear
+        << Sharpening::None << Resampling::Mks2021_26;
   }
 
   void scalingFiltersMapToRenderModes() {
@@ -288,6 +295,148 @@ private slots:
     QCOMPARE(downscale.centre(10), 41.5);
     QCOMPARE(downscale.firstTap(10), 23);
     QCOMPARE(downscale.lastTap(10), 60);
+  }
+
+  // Same taps as buildMksAxisTaps() in CombinedMkSharp mode: combined
+  // MK -> Sharp support (1.5 + 3 * ratio) on upscale, and a 4.5 px kernel half
+  // width widened by the reduction factor at 1:1 and below.
+  void mks2021_26AxisMatchesCpuTaps() {
+    const Mks2021Axis upscale{100, 300, MksUpscaleMode::CombinedMkSharp};
+    QCOMPARE(upscale.filterScale(), 1.0);
+    QCOMPARE(upscale.support(), 2.5);
+    QCOMPARE(upscale.centre(0), (0.5 / 3.0) - 0.5);
+    QCOMPARE(upscale.firstTap(0), -3);
+    QCOMPARE(upscale.lastTap(0), 3);
+
+    const Mks2021Axis downscale{400, 100, MksUpscaleMode::CombinedMkSharp};
+    QCOMPARE(downscale.ratio(), 4.0);
+    QCOMPARE(downscale.support(), 4.0 * Mks2021Axis::kSupport);
+    QCOMPARE(downscale.centre(10), 41.5);
+    QCOMPARE(downscale.firstTap(10), 23);
+    QCOMPARE(downscale.lastTap(10), 60);
+  }
+
+  // On upscale in CombinedMkSharp mode, the combined 1D kernel must match a
+  // two-pass float pipeline: pure Magic Kernel (m3) interpolation with source
+  // edge clamping followed by 1:1 Sharp2021 with output edge clamping.
+  void mks2021_26UpscaleMatchesTwoPassMkThenSharp() {
+    constexpr double kTolerance = 1e-12;
+    constexpr double kMagicSupport = 1.5;
+    constexpr int kSharpRadius = 3;
+    constexpr std::array<double, 2 * kSharpRadius + 1> kSharpCoeffs = {
+        -1.0 / 144.0, 1.0 / 24.0, -35.0 / 144.0, 17.0 / 12.0,
+        -35.0 / 144.0, 1.0 / 24.0, -1.0 / 144.0};
+    const auto magicKernelA3 = [](double x) {
+      if (x <= -kMagicSupport || x >= kMagicSupport)
+        return 0.0;
+      const double x2 = x * x;
+      if (x <= -0.5)
+        return x2 / 2.0 + 1.5 * x + 9.0 / 8.0;
+      if (x <= 0.5)
+        return -x2 + 0.75;
+      return x2 / 2.0 - 1.5 * x + 9.0 / 8.0;
+    };
+
+    struct Case {
+      int src;
+      int dst;
+    };
+    const std::array<Case, 5> cases = {{
+        {100, 300},
+        {17, 53},
+        {10, 20},
+        {2, 5},
+        {1, 4},
+    }};
+
+    for (const Case &c : cases) {
+      const Mks2021Axis axis{c.src, c.dst, MksUpscaleMode::CombinedMkSharp};
+      const double ratio = static_cast<double>(c.src) / c.dst;
+      QVERIFY(std::abs(axis.support() - (kMagicSupport + kSharpRadius * ratio)) <
+              kTolerance);
+
+      // Non-flat signal with sharp edges and spikes at both borders.
+      std::vector<double> signal(static_cast<std::size_t>(c.src));
+      for (int i = 0; i < c.src; ++i) {
+        signal[static_cast<std::size_t>(i)] =
+            (i == 0 || i == c.src - 1) ? 1.0 : ((i % 3 == 0) ? 0.85 : 0.15 * (i % 5));
+      }
+
+      // Pass 1: pure m3 interpolation onto the output grid.
+      std::vector<double> mk(static_cast<std::size_t>(c.dst), 0.0);
+      for (int o = 0; o < c.dst; ++o) {
+        const double u = (o + 0.5) * ratio - 0.5;
+        const int first = static_cast<int>(std::floor(u - kMagicSupport));
+        const int last = static_cast<int>(std::ceil(u + kMagicSupport));
+        double acc = 0.0;
+        for (int i = first; i <= last; ++i) {
+          const int clamped = std::clamp(i, 0, c.src - 1);
+          acc += magicKernelA3(u - i) * signal[static_cast<std::size_t>(clamped)];
+        }
+        mk[static_cast<std::size_t>(o)] = acc;
+      }
+
+      // Pass 2: 1:1 Sharp2021 on the output grid with edge clamping.
+      for (int o = 0; o < c.dst; ++o) {
+        double expected = 0.0;
+        for (int s = -kSharpRadius; s <= kSharpRadius; ++s) {
+          const int clamped = std::clamp(o + s, 0, c.dst - 1);
+          expected += kSharpCoeffs[static_cast<std::size_t>(s + kSharpRadius)] *
+                      mk[static_cast<std::size_t>(clamped)];
+        }
+
+        const int first = axis.firstTap(o);
+        const int last = axis.lastTap(o);
+        const std::vector<double> w = axis.weights(o);
+        QCOMPARE(int(w.size()), last - first + 1);
+        QVERIFY(w.size() <= 11);
+
+        double wSum = 0.0;
+        double actual = 0.0;
+        for (std::size_t t = 0; t < w.size(); ++t) {
+          const int clamped = std::clamp(first + static_cast<int>(t), 0, c.src - 1);
+          actual += w[t] * signal[static_cast<std::size_t>(clamped)];
+          wSum += w[t];
+        }
+        QVERIFY(std::abs(wSum - 1.0) < kTolerance);
+        QVERIFY(std::abs(actual - expected) < kTolerance);
+      }
+    }
+
+    // Continuity at r = 1: as ratio -> 1-, support and interior weights match
+    // the pre-convolved kernel k(u - i) used at 1:1. Two odd sizes map their
+    // middle output (5001) exactly onto the middle source pixel (5000.0).
+    constexpr double kContinuityTolerance = 1e-3;
+    const Mks2021Axis oneToOne{100, 100, MksUpscaleMode::CombinedMkSharp};
+    const Mks2021Axis barelyUpscaled{10001, 10003,
+                                     MksUpscaleMode::CombinedMkSharp};
+    QCOMPARE(oneToOne.support(), Mks2021Axis::kSupport);
+    QVERIFY(std::abs(barelyUpscaled.support() - Mks2021Axis::kSupport) <
+            kContinuityTolerance);
+    const std::vector<double> w1 = oneToOne.weights(50);
+    const std::vector<double> wBarely = barelyUpscaled.weights(5001);
+    const int base1 = oneToOne.firstTap(50) - 50;
+    const int baseBarely = barelyUpscaled.firstTap(5001) - 5000;
+    for (int offset = -5; offset <= 5; ++offset) {
+      const int idx1 = offset - base1;
+      const int idxBarely = offset - baseBarely;
+      const double val1 =
+          (idx1 >= 0 && idx1 < int(w1.size())) ? w1[static_cast<std::size_t>(idx1)] : 0.0;
+      const double valBarely =
+          (idxBarely >= 0 && idxBarely < int(wBarely.size()))
+              ? wBarely[static_cast<std::size_t>(idxBarely)]
+              : 0.0;
+      QVERIFY(std::abs(val1 - valBarely) < kContinuityTolerance);
+    }
+
+    // Downscale weights remain identical to PreConvolved (widened kernel).
+    const Mks2021Axis downscale{400, 100, MksUpscaleMode::CombinedMkSharp};
+    const Mks2021Axis downscale2021{400, 100, MksUpscaleMode::PreConvolved};
+    const std::vector<double> dWeights = downscale.weights(10);
+    const std::vector<double> dWeights2021 = downscale2021.weights(10);
+    QCOMPARE(dWeights.size(), dWeights2021.size());
+    for (std::size_t t = 0; t < dWeights.size(); ++t)
+      QVERIFY(std::abs(dWeights[t] - dWeights2021[t]) < kTolerance);
   }
 
   // The weights of every output are the CPU's normalized taps: they sum to 1,

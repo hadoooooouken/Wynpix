@@ -33,6 +33,10 @@ QString filterName(ScalingFilter filter) {
         return QCoreApplication::translate("MW", "Magic Kernel Sharp 2021");
     case QI_FILTER_MKS2021_GPU:
         return QCoreApplication::translate("MW", "Magic Kernel Sharp 2021 (GPU)");
+    case QI_FILTER_MKS2021_26:
+        return QCoreApplication::translate("MW", "Magic Kernel Sharp 2021/26");
+    case QI_FILTER_MKS2021_26_GPU:
+        return QCoreApplication::translate("MW", "Magic Kernel Sharp 2021/26 (GPU)");
     }
     return QCoreApplication::translate("MW", "Configured ") + QString::number(static_cast<int>(filter));
 }

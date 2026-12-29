@@ -68,7 +68,13 @@ class ResizeDialogModel final : public DialogSession {
 
 public:
     // Order of the filter list; the default is Magic Kernel Sharp 2021.
-    enum class Filter { Nearest, Bilinear, SmartSharpen, MagicKernelSharp2021 };
+    enum class Filter {
+        Nearest,
+        Bilinear,
+        SmartSharpen,
+        MagicKernelSharp2021,
+        MagicKernelSharp2021_26
+    };
     Q_ENUM(Filter)
 
     explicit ResizeDialogModel(QObject *parent = nullptr);

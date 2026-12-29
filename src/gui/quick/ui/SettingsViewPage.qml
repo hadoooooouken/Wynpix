@@ -243,6 +243,7 @@ SettingsPage {
         title: qsTranslate("SettingsDialog", "Scaling quality")
 
         RowLayout {
+            Layout.fillWidth: true
             spacing: StyleConstants.dialogSpacing
 
             Label {
@@ -252,6 +253,23 @@ SettingsPage {
                 options: root.editor.scalingFilters
                 value: root.editor.view.scalingFilter
                 onPicked: value => root.editor.view.scalingFilter = value
+            }
+            Label {
+                objectName: "scalingFilterHint"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                visible: text.length > 0
+                text: root.editor.view.scalingFilter === SettingsEnums.ScalingFilter.Mks2021Gpu
+                      ? qsTr("Sharper upscaling")
+                      : root.editor.view.scalingFilter === SettingsEnums.ScalingFilter.Mks2021_26Gpu
+                        ? qsTr("Non-ringing upscaling")
+                        : ""
+                color: Theme.tokens.textSecondary
+                font: Theme.fonts.caption
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                maximumLineCount: 2
             }
         }
         ColumnLayout {

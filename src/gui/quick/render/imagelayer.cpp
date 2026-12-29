@@ -179,6 +179,17 @@ struct FilterPasses {
   bool liveResample = false;
 };
 
+bool isMksResampling(RenderEnums::Resampling resampling) {
+  return resampling == RenderEnums::Resampling::Mks2021 ||
+         resampling == RenderEnums::Resampling::Mks2021_26;
+}
+
+MksUpscaleMode mksUpscaleModeFor(RenderEnums::Resampling resampling) {
+  return resampling == RenderEnums::Resampling::Mks2021_26
+             ? MksUpscaleMode::CombinedMkSharp
+             : MksUpscaleMode::PreConvolved;
+}
+
 LayerFilter layerFilter(const RenderFrame &frame, qreal scale,
                         const FilterPasses &passes) {
   LayerFilter filter;
@@ -196,9 +207,8 @@ LayerFilter layerFilter(const RenderFrame &frame, qreal scale,
   const bool liveResample = passes.liveResample && smooth &&
                             !filter.downscaling && !oneToOne &&
                             !frame.image.animationFrame;
-  filter.resample =
-      passes.resample && (settledSmooth || liveResample) && !oneToOne &&
-      frame.filter.resampling == RenderEnums::Resampling::Mks2021;
+  filter.resample = passes.resample && (settledSmooth || liveResample) &&
+                    !oneToOne && isMksResampling(frame.filter.resampling);
   filter.exactReduce = passes.reduce && settledSmooth &&
                        filter.downscaling && !filter.resample;
   return filter;
@@ -711,6 +721,7 @@ void ImageLayer::invalidateFilteredTiles() {
     tile.reduced.reset();
     tile.reducedBindings.reset();
     tile.resampledScale.reset();
+    tile.resampledMode.reset();
     tile.resampledOutputs = QRect();
     tile.resampled.reset();
     tile.resampledBindings.reset();
@@ -770,12 +781,14 @@ void ImageLayer::prepareDraws(QRhiCommandBuffer *cb, const RenderFrame &frame,
     return tile.reducedScale == params.scale &&
            tile.reducedWindow.contains(entry.reducedWindow);
   };
+  const RenderEnums::Resampling resampling = frame.filter.resampling;
   for (VisibleTile &entry : visible) {
     GpuTile &tile = *entry.tile;
     if (filter.resample) {
       if (tile.resampledScale != params.scale ||
+          tile.resampledMode != resampling ||
           tile.resampledOutputs != entry.outputs)
-        buildResampledTile(cb, tile, params.scale, entry.outputs);
+        buildResampledTile(cb, tile, params.scale, entry.outputs, resampling);
     } else if (filter.exactReduce && !reducedServes(tile, entry)) {
       buildReducedTile(cb, tile, params.scale, entry.reducedWindow);
     }
@@ -789,6 +802,7 @@ void ImageLayer::prepareDraws(QRhiCommandBuffer *cb, const RenderFrame &frame,
     DrawSource source = DrawSource::MipChain;
     if (filter.resample && tile.resampled &&
         tile.resampledScale == params.scale &&
+        tile.resampledMode == resampling &&
         tile.resampledOutputs == entry.outputs)
       source = DrawSource::Resampled;
     else if (filter.exactReduce && tile.reduced && reducedServes(tile, entry))
@@ -930,15 +944,20 @@ void ImageLayer::buildReducedTile(QRhiCommandBuffer *cb, GpuTile &tile,
 // then the vertical pass. Taps are clamped to the tile's texture, which
 // matches the CPU's clamp to the image at the image edges.
 void ImageLayer::buildResampledTile(QRhiCommandBuffer *cb, GpuTile &tile,
-                                    qreal scale, const QRect &outputs) {
+                                    qreal scale, const QRect &outputs,
+                                    RenderEnums::Resampling resampling) {
   tile.resampledScale = scale;
+  tile.resampledMode = resampling;
   tile.resampledOutputs = outputs;
   tile.resampled.reset();
   tile.resampledBindings.reset();
 
   const QSize outputSize = ResampleGrid::outputSize(mUploadedSize, scale);
-  const Mks2021Axis xAxis{mUploadedSize.width(), outputSize.width()};
-  const Mks2021Axis yAxis{mUploadedSize.height(), outputSize.height()};
+  const MksUpscaleMode upscaleMode = mksUpscaleModeFor(resampling);
+  const Mks2021Axis xAxis{mUploadedSize.width(), outputSize.width(),
+                          upscaleMode};
+  const Mks2021Axis yAxis{mUploadedSize.height(), outputSize.height(),
+                          upscaleMode};
   const QRect &texture = tile.region.texture;
   const int firstRow = std::clamp(yAxis.firstTap(outputs.top()),
                                   texture.top(), texture.bottom());

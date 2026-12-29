@@ -628,7 +628,7 @@ private slots:
     void filtersMapToTheScalingFilters() {
         ResizeDialogModel dialog;
         const std::array expected{QI_FILTER_NEAREST, QI_FILTER_BILINEAR, QI_FILTER_SMART,
-                                  QI_FILTER_MKS2021};
+                                  QI_FILTER_MKS2021, QI_FILTER_MKS2021_26};
         for (std::size_t index = 0; index < expected.size(); ++index) {
             QVERIFY(dialog.start(resizeInput()));
             dialog.setPercent(50);

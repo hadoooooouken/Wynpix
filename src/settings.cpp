@@ -1180,7 +1180,7 @@ void Settings::setModernSaveQuality(int value) {
 ScalingFilter Settings::scalingFilter() {
   int mode = settings->settingsConf->value("scalingFilter", QI_FILTER_MKS2021_GPU)
                  .toInt();
-  if (mode < 0 || mode > QI_FILTER_MKS2021_GPU)
+  if (mode < 0 || mode > QI_FILTER_MKS2021_26_GPU)
     mode = QI_FILTER_BILINEAR; // default to Bilinear if out of range
   // 3.6.4 stored its CPU display filters here; the viewer has GPU filters
   // only.

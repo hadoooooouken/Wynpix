@@ -131,6 +131,8 @@ SettingsOptionList scalingFilters() {
         option(QI_FILTER_SMART_GPU, QT_TRANSLATE_NOOP("SettingsDialog", "Smart sharpen (GPU)")),
         option(QI_FILTER_MKS2021_GPU,
                QT_TRANSLATE_NOOP("SettingsDialog", "Magic Kernel Sharp 2021 (GPU)")),
+        option(QI_FILTER_MKS2021_26_GPU,
+               QT_TRANSLATE_NOOP("SettingsDialog", "Magic Kernel Sharp 2021/26 (GPU)")),
     };
 }
 

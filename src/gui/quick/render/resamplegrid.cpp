@@ -2,6 +2,7 @@
 
 #include <QtGlobal>
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace {
@@ -17,6 +18,10 @@ constexpr double kMks3C0 = 17.0 / 12.0;
 constexpr double kMks3C1 = -35.0 / 144.0;
 constexpr double kMks3C2 = 1.0 / 24.0;
 constexpr double kMks3C3 = -1.0 / 144.0;
+constexpr int kMksSharpRadius = 3;
+constexpr int kMksSharpTapCount = 2 * kMksSharpRadius + 1;
+constexpr std::array<double, kMksSharpTapCount> kMksSharpCoeffs = {
+    kMks3C3, kMks3C2, kMks3C1, kMks3C0, kMks3C1, kMks3C2, kMks3C3};
 constexpr double kMagicSupport = 1.5;
 constexpr double kMagicInner = 0.5;
 
@@ -50,7 +55,11 @@ double Mks2021Axis::filterScale() const {
   return std::max(ratio(), kNoReduction);
 }
 
-double Mks2021Axis::support() const { return kSupport * filterScale(); }
+double Mks2021Axis::support() const {
+  if (upscaleMode == MksUpscaleMode::CombinedMkSharp && outputSize > sourceSize)
+    return kMagicSupport + static_cast<double>(kMksSharpRadius) * ratio();
+  return kSupport * filterScale();
+}
 
 double Mks2021Axis::centre(int output) const {
   return (output + kPixelCentre) * ratio() - kPixelCentre;
@@ -67,14 +76,34 @@ int Mks2021Axis::lastTap(int output) const {
 
 std::vector<double> Mks2021Axis::weights(int output) const {
   const double u = centre(output);
+  const bool combinedUpscale =
+      upscaleMode == MksUpscaleMode::CombinedMkSharp && outputSize > sourceSize;
   const double scale = filterScale();
   const int first = firstTap(output);
   const int last = lastTap(output);
   std::vector<double> result;
   result.reserve(static_cast<std::size_t>(last - first + 1));
+
+  std::array<double, kMksSharpTapCount> shiftedCentres{};
+  if (combinedUpscale) {
+    for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+      const int clamped = std::clamp(output + s, 0, outputSize - 1);
+      shiftedCentres[static_cast<std::size_t>(s + kMksSharpRadius)] =
+          centre(clamped);
+    }
+  }
+
   double sum = 0.0;
   for (int i = first; i <= last; ++i) {
-    const double w = kernel((u - i) / scale) / scale;
+    double w = 0.0;
+    if (combinedUpscale) {
+      for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+        const std::size_t idx = static_cast<std::size_t>(s + kMksSharpRadius);
+        w += kMksSharpCoeffs[idx] * magicKernelA3(shiftedCentres[idx] - i);
+      }
+    } else {
+      w = kernel((u - i) / scale) / scale;
+    }
     result.push_back(w);
     sum += w;
   }

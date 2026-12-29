@@ -30,7 +30,7 @@ constexpr auto kCreateSubfolderKey = "createSubfolder"_L1;
 // Enums are stored as integers; these are the largest values that are valid.
 constexpr int kLastResizeMode = static_cast<int>(ResizeMode::ByMegapixels);
 constexpr int kLastAspectFitMode = static_cast<int>(AspectFitMode::Height);
-constexpr int kLastScalingFilter = static_cast<int>(QI_FILTER_MKS2021_GPU);
+constexpr int kLastScalingFilter = static_cast<int>(QI_FILTER_MKS2021_26_GPU);
 
 // Enters the section for the lifetime of the object.
 class GroupScope {

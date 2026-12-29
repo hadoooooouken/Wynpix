@@ -87,11 +87,17 @@ constexpr double kMks3C0 = 17.0 / 12.0;
 constexpr double kMks3C1 = -35.0 / 144.0;
 constexpr double kMks3C2 = 1.0 / 24.0;
 constexpr double kMks3C3 = -1.0 / 144.0;
-constexpr double kMks2021Support = 4.5;
+constexpr double kMagicKernelA3Support = 1.5;
+constexpr int kMksSharpRadius = 3;
+constexpr int kMksSharpTapCount = 2 * kMksSharpRadius + 1;
+constexpr std::array<double, kMksSharpTapCount> kMksSharpCoeffs = {
+    kMks3C3, kMks3C2, kMks3C1, kMks3C0, kMks3C1, kMks3C2, kMks3C3};
+constexpr double kMks2021Support =
+    kMagicKernelA3Support + static_cast<double>(kMksSharpRadius);
 
 // m3(x): the Magic Kernel for a = 3.
 inline double magicKernelA3(double x) {
-  if (x <= -1.5 || x >= 1.5)
+  if (x <= -kMagicKernelA3Support || x >= kMagicKernelA3Support)
     return 0.0;
   double x2 = x * x;
   if (x <= -0.5)
@@ -101,7 +107,8 @@ inline double magicKernelA3(double x) {
   return x2 / 2.0 - 1.5 * x + 9.0 / 8.0;
 }
 
-// k(x): the full Magic Kernel Sharp 2021 kernel.
+// k(x): the full Magic Kernel Sharp 2021 kernel (always used for 2021, and
+// used for 2021/26 when nDst <= nSrc).
 inline double mks2021Kernel(double x) {
   if (x <= -kMks2021Support || x >= kMks2021Support)
     return 0.0;
@@ -124,16 +131,30 @@ struct MksAxisTap {
 };
 
 // Builds the per-output-sample resampling taps for one axis (horizontal or
-// vertical). When downscaling (nSrc > nDst) the kernel is widened by
-// 1 / scale and its output re-normalized by the same factor, which is the
-// standard way to turn an interpolation kernel into a (single-pass)
-// anti-aliasing minification filter.
-void buildMksAxisTaps(int nSrc, int nDst, std::vector<MksAxisTap> &taps,
-                       std::vector<float> &weightPool) {
+// vertical).
+// When upscaleMode is CombinedMkSharp and upscaling (nDst > nSrc), uses the
+// combined MK -> Sharp 2021 kernel:
+//   w_i = sum_{s=-3}^{3} c_s * m3(u_s - i)
+// where u_s = (clamp(x + s, 0, nDst - 1) + 0.5) * ratio - 0.5, which applies
+// Sharp 2021 on the output pixel grid after m3 interpolation (support in
+// source pixels shrinks to 1.5 + 3.0 * ratio, continuously matching 4.5 at
+// ratio = 1).
+// Otherwise (PreConvolved mode, or downscaling / 1:1), the pre-convolved
+// kernel is widened by max(ratio, 1.0) (standard single-pass anti-aliasing
+// minification filter).
+void buildMksAxisTaps(int nSrc, int nDst, ImageLib::MksUpscaleMode upscaleMode,
+                      std::vector<MksAxisTap> &taps,
+                      std::vector<float> &weightPool) {
   taps.resize(nDst);
   double scale = (double)nSrc / (double)nDst;
-  double filterScale = std::max(scale, 1.0);
-  double support = kMks2021Support * filterScale;
+  bool combinedUpscale =
+      upscaleMode == ImageLib::MksUpscaleMode::CombinedMkSharp && nDst > nSrc;
+  double filterScale = combinedUpscale ? 1.0 : std::max(scale, 1.0);
+  double support =
+      combinedUpscale
+          ? (kMagicKernelA3Support +
+             static_cast<double>(kMksSharpRadius) * scale)
+          : (kMks2021Support * filterScale);
 
   weightPool.clear();
   weightPool.reserve((size_t)nDst * (size_t)(support * 2.0 + 2.0));
@@ -145,10 +166,27 @@ void buildMksAxisTaps(int nSrc, int nDst, std::vector<MksAxisTap> &taps,
     if (right < left)
       right = left;
 
+    std::array<double, kMksSharpTapCount> shiftedCentres{};
+    if (combinedUpscale) {
+      for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+        int clamped = std::clamp(x + s, 0, nDst - 1);
+        shiftedCentres[static_cast<size_t>(s + kMksSharpRadius)] =
+            (clamped + 0.5) * scale - 0.5;
+      }
+    }
+
     int weightOffset = (int)weightPool.size();
     double sum = 0.0;
     for (int i = left; i <= right; ++i) {
-      double w = mks2021Kernel((u - i) / filterScale) / filterScale;
+      double w = 0.0;
+      if (combinedUpscale) {
+        for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+          size_t idx = static_cast<size_t>(s + kMksSharpRadius);
+          w += kMksSharpCoeffs[idx] * magicKernelA3(shiftedCentres[idx] - i);
+        }
+      } else {
+        w = mks2021Kernel((u - i) / filterScale) / filterScale;
+      }
       weightPool.push_back((float)w);
       sum += w;
     }
@@ -167,11 +205,13 @@ void buildMksAxisTaps(int nSrc, int nDst, std::vector<MksAxisTap> &taps,
 }
 
 // --- Fixed-width (K = 11) AVX2 fast path ---
-// buildMksAxisTaps() proves that scale <= 1 (upscaling, or no resize at all)
-// always needs at most 11 taps (filterScale is clamped to 1, so the support
-// never widens past its base 9px width, +/-1 for integer floor/ceil
-// alignment). Any actual downscale exceeds 11 taps almost immediately (12+
-// at just 1% reduction), so this path is only ever selected for upscale /
+// buildMksAxisTaps() guarantees that scale <= 1 (upscaling, or no resize at
+// all) always needs at most 11 taps for both upscale modes: PreConvolved keeps
+// support at 4.5, CombinedMkSharp shrinks it to 1.5 + 3.0 * scale (< 4.5,
+// typically 5..9 taps at high zoom), and at 1:1 support is 4.5 (+/-1 for
+// integer floor/ceil alignment). Unused trailing slots in MksFixedTaps are
+// zero-initialized. Any actual downscale exceeds 11 taps almost immediately
+// (12+ at just 1% reduction), so this path is only ever selected for upscale /
 // 1:1, which is exactly the interactive zoom / Fit-to-window / Resize-up
 // case. Genuine downscaling always falls back to the variable-tap path
 // below, which stays correct (just not AVX2-widened to 2 pixels/iteration)
@@ -799,7 +839,11 @@ QImage ImageLib::scaledWithMode(std::shared_ptr<const QImage> source, QSize dest
   case QI_FILTER_SMART:
     return scaled_SmartWithMode(scaleTarget, destSize, executionMode);
   case QI_FILTER_MKS2021:
-    return scaled_MKS2021WithMode(scaleTarget, destSize, executionMode);
+    return scaled_MKS2021WithMode(scaleTarget, destSize, executionMode,
+                                  MksUpscaleMode::PreConvolved);
+  case QI_FILTER_MKS2021_26:
+    return scaled_MKS2021WithMode(scaleTarget, destSize, executionMode,
+                                  MksUpscaleMode::CombinedMkSharp);
   default:
     return scaled_Qt(scaleTarget, destSize, true);
   }
@@ -1358,11 +1402,18 @@ QImage ImageLib::scaled_SmartWithMode(std::shared_ptr<const QImage> source,
 }
 
 QImage ImageLib::scaled_MKS2021(std::shared_ptr<const QImage> source, QSize destSize) {
-  return scaled_MKS2021WithMode(std::move(source), destSize, ExecutionMode::Interactive);
+  return scaled_MKS2021WithMode(std::move(source), destSize, ExecutionMode::Interactive,
+                                MksUpscaleMode::PreConvolved);
+}
+
+QImage ImageLib::scaled_MKS2021_26(std::shared_ptr<const QImage> source, QSize destSize) {
+  return scaled_MKS2021WithMode(std::move(source), destSize, ExecutionMode::Interactive,
+                                MksUpscaleMode::CombinedMkSharp);
 }
 
 QImage ImageLib::scaled_MKS2021WithMode(std::shared_ptr<const QImage> source,
-                                         QSize destSize, ExecutionMode executionMode) {
+                                        QSize destSize, ExecutionMode executionMode,
+                                        MksUpscaleMode upscaleMode) {
   if (!source || source->isNull())
     return QImage();
 
@@ -1415,8 +1466,8 @@ QImage ImageLib::scaled_MKS2021WithMode(std::shared_ptr<const QImage> source,
   // and downscaling (the kernel is simply widened for the latter).
   std::vector<MksAxisTap> hTaps, vTaps;
   std::vector<float> hWeightPool, vWeightPool;
-  buildMksAxisTaps(W_src, W_dst, hTaps, hWeightPool);
-  buildMksAxisTaps(H_src, H_dst, vTaps, vWeightPool);
+  buildMksAxisTaps(W_src, W_dst, upscaleMode, hTaps, hWeightPool);
+  buildMksAxisTaps(H_src, H_dst, upscaleMode, vTaps, vWeightPool);
 
   const bool hUseFixed = std::ranges::all_of(
       hTaps, [](const MksAxisTap &t) { return t.count <= kMksFixedTaps; });

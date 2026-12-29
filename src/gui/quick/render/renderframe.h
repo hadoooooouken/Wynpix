@@ -54,6 +54,10 @@ enum class Resampling {
   // Magic Kernel Sharp 2021, separable, same kernel as the CPU
   // ImageLib::scaled_MKS2021() (the viewer's "MKS2021 (GPU)" filter).
   Mks2021,
+  // Magic Kernel Sharp 2021/26, combined MK -> Sharp 2021 upscale kernel
+  // (1.5 + 3.0 * ratio support, output-grid edge clamp); identical to
+  // Mks2021 at 1:1 and below.
+  Mks2021_26,
 };
 Q_ENUM_NS(Resampling)
 

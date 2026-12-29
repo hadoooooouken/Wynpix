@@ -1462,6 +1462,101 @@ private slots:
     QCOMPARE(errors.count(), 0);
   }
 
+  void mks2021_26MatchesReference_data() {
+    QTest::addColumn<ImageKind>("kind");
+    QTest::addColumn<qreal>("scale");
+    const struct {
+      const char *name;
+      ImageKind kind;
+    } kinds[] = {{"opaque", ImageKind::Opaque}, {"alpha", ImageKind::Alpha}};
+    const struct {
+      const char *name;
+      qreal scale;
+    } scales[] = {{"300%", kMksWholeUpscale},
+                  {"170%", kMksFractionalUpscale},
+                  {"50%", kMksHalf},
+                  {"37%", kMksFractionalReduction},
+                  {"20%", kMksStrongReduction}};
+    for (const auto &kind : kinds) {
+      for (const auto &scale : scales)
+        QTest::addRow("%s %s", kind.name, scale.name) << kind.kind << scale.scale;
+    }
+  }
+
+  void mks2021_26MatchesReference() {
+    QFETCH(ImageKind, kind);
+    QFETCH(qreal, scale);
+
+    Scene scene;
+    CREATE_SCENE(scene, kFrameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+    const QImage image = makeTestImage(kind, kTestImageSize);
+    scene.item->setImage(shared(image));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021_26);
+    scene.item->setSettled(true);
+    scene.item->setPlacement(ImagePlacement{QPointF(kImageOrigin), scale});
+    RENDER(scene, frame);
+
+    const FloatImage expected = composeOver(
+        mks2021Resample(uploadedSource(image),
+                        ResampleGrid::outputSize(kTestImageSize, scale), false,
+                        true),
+        kFrameSize, kImageOrigin, kBackground);
+    COMPARE_TO_REFERENCE(frame, expected, kMks2021Tolerance);
+    QCOMPARE(errors.count(), 0);
+  }
+
+  // Switching between Mks2021 and Mks2021_26 at the same scale and outputs
+  // invalidates the cached resampled tile and redraws immediately.
+  void switchingBetweenMks2021AndMks2021_26RebuildsTile() {
+    Scene scene;
+    CREATE_SCENE(scene, kFrameSize);
+    QSignalSpy errors(scene.item.get(), &ImageRenderItem::renderError);
+
+    // High-contrast vertical step amplifies the difference between S->MK and
+    // MK->Sharp2021 upscaling kernels.
+    QImage step(kTestImageSize, QImage::Format_ARGB32);
+    for (int y = 0; y < step.height(); ++y) {
+      for (int x = 0; x < step.width(); ++x) {
+        const int v = (x < step.width() / 2) ? 0 : 255;
+        step.setPixel(x, y, qRgba(v, v, v, 255));
+      }
+    }
+
+    const QSize outSize =
+        ResampleGrid::outputSize(kTestImageSize, kMksWholeUpscale);
+    const FloatImage ref2021 =
+        composeOver(mks2021Resample(uploadedSource(step), outSize, false, false),
+                    kFrameSize, kImageOrigin, kBackground);
+    const FloatImage ref2021_26 =
+        composeOver(mks2021Resample(uploadedSource(step), outSize, false, true),
+                    kFrameSize, kImageOrigin, kBackground);
+
+    scene.item->setImage(shared(step));
+    scene.item->setRenderSettings(
+        settingsWith(RenderEnums::TextureSampling::Trilinear));
+    scene.item->setSettled(true);
+    scene.item->setPlacement(
+        ImagePlacement{QPointF(kImageOrigin), kMksWholeUpscale});
+
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    RENDER(scene, frame2021);
+    COMPARE_TO_REFERENCE(frame2021, ref2021, kMks2021Tolerance);
+
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021_26);
+    RENDER(scene, frame2021_26);
+    COMPARE_TO_REFERENCE(frame2021_26, ref2021_26, kMks2021Tolerance);
+    QVERIFY(maxDifference(frame2021, frame2021_26) > 0);
+
+    scene.item->setResampling(RenderEnums::Resampling::Mks2021);
+    RENDER(scene, frame2021Again);
+    COMPARE_TO_REFERENCE(frame2021Again, ref2021, kMks2021Tolerance);
+    QCOMPARE(maxDifference(frame2021, frame2021Again), 0);
+    QCOMPARE(errors.count(), 0);
+  }
+
   // Below 1:1 the resampling is only drawn while settled, is rebuilt for a
   // panned view and is replaced by the mip chain while interacting.
   void mks2021BelowOneToOneFollowsSettledState() {

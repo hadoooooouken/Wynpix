@@ -20,6 +20,11 @@ class ImageLib {
             Batch
         };
 
+        enum class MksUpscaleMode {
+            PreConvolved,
+            CombinedMkSharp
+        };
+
         static QImage rotatedRaw(const QImage *src, int grad);
         static QImage rotated(std::shared_ptr<const QImage> src, int grad);
 
@@ -54,6 +59,12 @@ class ImageLib {
         // 1 / scale when downscaling, which acts as the anti-aliasing step).
         static QImage scaled_MKS2021(std::shared_ptr<const QImage> source, QSize destSize);
 
+        // Magic Kernel Sharp 2021/26: identical to scaled_MKS2021 at 1:1 and
+        // when downscaling, and uses the combined MK -> Sharp 2021 1D kernel
+        // (support 1.5 + 3.0 * ratio, clamped at output grid edges) when
+        // upscaling to avoid ringing.
+        static QImage scaled_MKS2021_26(std::shared_ptr<const QImage> source, QSize destSize);
+
         static std::unique_ptr<const QImage> exifRotated(std::unique_ptr<const QImage> src, int orientation);
         static std::unique_ptr<QImage> exifRotated(std::unique_ptr<QImage> src, int orientation);
         static void recolor(QPixmap &pixmap, QColor color);
@@ -76,7 +87,8 @@ class ImageLib {
         static QImage scaled_SmartWithMode(std::shared_ptr<const QImage> source, QSize destSize,
                                            ExecutionMode executionMode);
         static QImage scaled_MKS2021WithMode(std::shared_ptr<const QImage> source, QSize destSize,
-                                             ExecutionMode executionMode);
+                                             ExecutionMode executionMode,
+                                             MksUpscaleMode upscaleMode);
         static QImage applyColorAdjustmentsWithMode(std::shared_ptr<const QImage> source,
                                                      const ColorAdjustments &adjustments,
                                                      ExecutionMode executionMode,

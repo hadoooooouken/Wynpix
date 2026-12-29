@@ -34,6 +34,8 @@ enum class ScalingFilter {
   SmartGpu = QI_FILTER_SMART_GPU,
   Mks2021 = QI_FILTER_MKS2021,
   Mks2021Gpu = QI_FILTER_MKS2021_GPU,
+  Mks2021_26 = QI_FILTER_MKS2021_26,
+  Mks2021_26Gpu = QI_FILTER_MKS2021_26_GPU,
 };
 Q_ENUM_NS(ScalingFilter)
 

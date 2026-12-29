@@ -13,6 +13,7 @@ TestCase {
 
     // SettingsEditorModel.Page values.
     readonly property int generalPage: 0
+    readonly property int viewerPage: 1
     readonly property int themePage: 2
     readonly property int controlsPage: 3
     readonly property int scriptsPage: 4
@@ -522,5 +523,37 @@ TestCase {
         mouseClick(button(settingsWindow.contentItem, "OK"));
         tryVerify(() => !settingsWindow.visible);
         compare(Fixture.storedSetting("general", "folderViewSnapWheelToRows"), true);
+    }
+
+    function test_scalingFilterHintShowsOnlyForMksFilters() {
+        const page = openOn(viewerPage);
+        const hints = findAll(page, "", []).filter(item => item.objectName === "scalingFilterHint");
+        compare(hints.length, 1);
+        const hint = hints[0];
+        const combos = findAll(page, "SettingsComboBox", []).filter(combo => combo.options !== undefined);
+        const filterCombos = combos.filter(combo =>
+            combo.options.some(option => option.text === "Magic Kernel Sharp 2021/26 (GPU)"));
+        compare(filterCombos.length, 1);
+        const combo = filterCombos[0];
+
+        const indexOfText = text => combo.options.findIndex(option => option.text === text);
+        const mks2021Idx = indexOfText("Magic Kernel Sharp 2021 (GPU)");
+        const mks2021_26Idx = indexOfText("Magic Kernel Sharp 2021/26 (GPU)");
+        const bilinearIdx = indexOfText("Bilinear");
+        compare(mks2021_26Idx, mks2021Idx + 1);
+
+        combo.picked(combo.options[mks2021Idx].value);
+        tryCompare(hint, "text", "Sharper upscaling");
+        verify(hint.visible);
+        verify(hint.x + hint.width <= hint.parent.width);
+
+        combo.picked(combo.options[mks2021_26Idx].value);
+        tryCompare(hint, "text", "Non-ringing upscaling");
+        verify(hint.visible);
+        verify(hint.x + hint.width <= hint.parent.width);
+
+        combo.picked(combo.options[bilinearIdx].value);
+        tryCompare(hint, "text", "");
+        verify(!hint.visible);
     }
 }

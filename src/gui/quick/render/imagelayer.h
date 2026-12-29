@@ -64,10 +64,12 @@ public:
     QRect reducedWindow;
     std::unique_ptr<QRhiTexture> reduced;
     std::unique_ptr<QRhiShaderResourceBindings> reducedBindings;
-    // MKS2021 resampling of the tile's outputs resampledOutputs (output
-    // grid coordinates) at resampledScale, drawn 1:1 with nearest sampling.
-    // Like reducedScale, the key is set even when the build failed.
+    // MKS2021 / MKS2021/26 resampling of the tile's outputs resampledOutputs
+    // (output grid coordinates) at resampledScale with resampledMode, drawn
+    // 1:1 with nearest sampling. Like reducedScale, the key is set even when
+    // the build failed.
     std::optional<qreal> resampledScale;
+    std::optional<RenderEnums::Resampling> resampledMode;
     QRect resampledOutputs;
     std::unique_ptr<QRhiTexture> resampled;
     std::unique_ptr<QRhiShaderResourceBindings> resampledBindings;
@@ -147,7 +149,8 @@ private:
   void buildReducedTile(QRhiCommandBuffer *cb, GpuTile &tile, qreal scale,
                         const QRect &window);
   void buildResampledTile(QRhiCommandBuffer *cb, GpuTile &tile, qreal scale,
-                          const QRect &outputs);
+                          const QRect &outputs,
+                          RenderEnums::Resampling resampling);
 
   RenderDevice &mDevice;
   std::vector<GpuTile> mTiles;

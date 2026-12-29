@@ -18,9 +18,19 @@
 // One axis of the resampling of sourceSize source pixels to outputSize output
 // pixels; the same kernel and taps as buildMksAxisTaps() in
 // utils/imagelib.cpp.
+enum class MksUpscaleMode {
+  // Pre-convolved Magic Kernel Sharp 2021 kernel (S -> MK, support 4.5).
+  PreConvolved,
+  // Combined MK -> Sharp 2021 kernel on the output grid (support
+  // 1.5 + 3.0 * ratio(), clamped at output grid edges).
+  CombinedMkSharp,
+};
+
 struct Mks2021Axis {
-  // Half width of the kernel in source pixels at scales >= 1. Below 1:1 the
-  // kernel is widened by the reduction factor (filterScale()).
+  // Half width of the kernel in source pixels at 1:1 (and above 1:1 in
+  // PreConvolved mode). In CombinedMkSharp mode above 1:1 the kernel shrinks
+  // to 1.5 + 3.0 * ratio() in source pixels; below 1:1 the kernel is widened
+  // by the reduction factor (filterScale()).
   static constexpr double kSupport = 4.5;
 
   // k(x): the Magic Kernel Sharp 2021 kernel (a = 3, v = 3).
@@ -28,6 +38,7 @@ struct Mks2021Axis {
 
   int sourceSize = 1;
   int outputSize = 1;
+  MksUpscaleMode upscaleMode = MksUpscaleMode::PreConvolved;
 
   // Source pixels per output pixel.
   [[nodiscard]] double ratio() const;

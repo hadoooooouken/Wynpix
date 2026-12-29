@@ -3,6 +3,7 @@
 #include <QRgba64>
 #include <QTest>
 
+#include <array>
 #include <cmath>
 #include <memory>
 
@@ -42,7 +43,7 @@ constexpr int kFlatRed = 101;
 constexpr int kFlatGreen = 37;
 constexpr int kFlatBlue = 201;
 
-enum class Scaler { Smart, Mks2021 };
+enum class Scaler { Smart, Mks2021, Mks2021_26 };
 
 QImage flatImage(QSize size) {
   QImage image(size, QImage::Format_ARGB32);
@@ -68,9 +69,13 @@ QImage levelRamp() {
 
 QImage scaledWith(Scaler scaler, const QImage &source, QSize target) {
   auto shared = std::make_shared<const QImage>(source);
-  const QImage result = (scaler == Scaler::Smart)
-                            ? ImageLib::scaled_Smart(shared, target)
-                            : ImageLib::scaled_MKS2021(shared, target);
+  QImage result;
+  if (scaler == Scaler::Smart)
+    result = ImageLib::scaled_Smart(shared, target);
+  else if (scaler == Scaler::Mks2021_26)
+    result = ImageLib::scaled_MKS2021_26(shared, target);
+  else
+    result = ImageLib::scaled_MKS2021(shared, target);
   return result.convertToFormat(QImage::Format_ARGB32);
 }
 
@@ -98,6 +103,31 @@ private slots:
     QTest::newRow("smart downscale") << Scaler::Smart << kDownscaledSize;
     QTest::newRow("mks2021 upscale") << Scaler::Mks2021 << kUpscaledSize;
     QTest::newRow("mks2021 downscale") << Scaler::Mks2021 << kDownscaledSize;
+    QTest::newRow("mks2021/26 upscale") << Scaler::Mks2021_26 << kUpscaledSize;
+    QTest::newRow("mks2021/26 downscale") << Scaler::Mks2021_26 << kDownscaledSize;
+  }
+
+  void mks2021_26HandlesTinyUpscales() {
+    const QImage tiny2x2 = flatImage(QSize(2, 2));
+    const QImage res2to5 = scaledWith(Scaler::Mks2021_26, tiny2x2, QSize(5, 5));
+    QCOMPARE(res2to5.size(), QSize(5, 5));
+    QCOMPARE(firstMismatch(res2to5, qRgba(kFlatRed, kFlatGreen, kFlatBlue, kOpaque)), -1);
+
+    const QImage tiny1x1 = flatImage(QSize(1, 1));
+    const QImage res1to4 = scaledWith(Scaler::Mks2021_26, tiny1x1, QSize(4, 4));
+    QCOMPARE(res1to4.size(), QSize(4, 4));
+    QCOMPARE(firstMismatch(res1to4, qRgba(kFlatRed, kFlatGreen, kFlatBlue, kOpaque)), -1);
+
+    // Non-flat 2x1 step upscaled to 5x1 exercises the fixed-11-tap fast path
+    // with fewer non-zero taps and clamped output/source edges.
+    QImage step(2, 1, QImage::Format_ARGB32);
+    step.setPixel(0, 0, qRgba(0, 0, 0, kOpaque));
+    step.setPixel(1, 0, qRgba(kMaxLevel, kMaxLevel, kMaxLevel, kOpaque));
+    const QImage resStep = scaledWith(Scaler::Mks2021_26, step, QSize(5, 1));
+    QCOMPARE(resStep.size(), QSize(5, 1));
+    QVERIFY(qRed(resStep.pixel(0, 0)) < qRed(resStep.pixel(4, 0)));
+    // Linear-light midpoint of 0 and 255 is 0.5 linear (~188 sRGB).
+    QVERIFY(qRed(resStep.pixel(2, 0)) >= 184 && qRed(resStep.pixel(2, 0)) <= 192);
   }
 
   void scalersKeepFlatLevels() {
@@ -676,21 +706,42 @@ private slots:
       const double c = std::clamp(y, 0.0, 1.0);
       return c <= 0.0031308 ? c * 12.92 : 1.055 * std::pow(c, 1.0 / 2.4) - 0.055;
     };
-    auto refScale1D = [&](const QImage &src, int dstW) {
+    auto refScale1D = [&](const QImage &src, int dstW, bool combinedUpscale) {
+      constexpr int kSharpRadius = 3;
+      constexpr std::array<double, 2 * kSharpRadius + 1> kSharpCoeffs = {
+          -1.0 / 144.0, 1.0 / 24.0, -35.0 / 144.0, 17.0 / 12.0,
+          -35.0 / 144.0, 1.0 / 24.0, -1.0 / 144.0};
       const int srcW = src.width();
       const int h = src.height();
       const double scale = double(srcW) / double(dstW);
-      const double fScale = std::max(scale, 1.0);
-      const double support = 4.5 * fScale;
+      const bool useCombined = combinedUpscale && dstW > srcW;
+      const double fScale = useCombined ? 1.0 : std::max(scale, 1.0);
+      const double support =
+          useCombined ? (1.5 + double(kSharpRadius) * scale) : (4.5 * fScale);
       QImage out(dstW, h, QImage::Format_RGB32);
       for (int o = 0; o < dstW; ++o) {
         const double u = (o + 0.5) * scale - 0.5;
         const int left = int(std::floor(u - support));
         const int right = std::max(left, int(std::ceil(u + support)));
+        std::array<double, 2 * kSharpRadius + 1> shifted{};
+        if (useCombined) {
+          for (int s = -kSharpRadius; s <= kSharpRadius; ++s) {
+            const int clamped = std::clamp(o + s, 0, dstW - 1);
+            shifted[std::size_t(s + kSharpRadius)] = (clamped + 0.5) * scale - 0.5;
+          }
+        }
         std::vector<double> w;
         double sum = 0.0;
         for (int i = left; i <= right; ++i) {
-          const double wt = mksK((u - i) / fScale) / fScale;
+          double wt = 0.0;
+          if (useCombined) {
+            for (int s = -kSharpRadius; s <= kSharpRadius; ++s) {
+              const std::size_t idx = std::size_t(s + kSharpRadius);
+              wt += kSharpCoeffs[idx] * magic3(shifted[idx] - i);
+            }
+          } else {
+            wt = mksK((u - i) / fScale) / fScale;
+          }
           w.push_back(wt);
           sum += wt;
         }
@@ -726,30 +777,37 @@ private slots:
       }
     }
 
-    for (const int dstW : {kW * 2, kW / 2}) {
-      for (const QImage &src : {gray, colored}) {
-        const QImage actual = scaledWith(Scaler::Mks2021, src, QSize(dstW, kH));
-        const QImage expected = refScale1D(src, dstW);
-        int maxDiff = 0;
-        for (int y = 0; y < kH; ++y) {
-          for (int x = 0; x < dstW; ++x) {
-            const QRgb a = actual.pixel(x, y);
-            const QRgb e = expected.pixel(x, y);
-            maxDiff = std::max({maxDiff, std::abs(qRed(a) - qRed(e)),
-                                std::abs(qGreen(a) - qGreen(e)),
-                                std::abs(qBlue(a) - qBlue(e))});
-            if (x > 0 && y == kH / 2) {
-              const QRgb prev = actual.pixel(x - 1, y);
-              QVERIFY(qRed(a) >= qRed(prev));
-              QVERIFY(qGreen(a) >= qGreen(prev));
-              QVERIFY(qBlue(a) >= qBlue(prev));
+    for (const Scaler scaler : {Scaler::Mks2021, Scaler::Mks2021_26}) {
+      const bool combined = scaler == Scaler::Mks2021_26;
+      for (const int dstW : {kW * 2, kW / 2}) {
+        for (const QImage &src : {gray, colored}) {
+          const QImage actual = scaledWith(scaler, src, QSize(dstW, kH));
+          const QImage expected = refScale1D(src, dstW, combined);
+          int maxDiff = 0;
+          for (int y = 0; y < kH; ++y) {
+            for (int x = 0; x < dstW; ++x) {
+              const QRgb a = actual.pixel(x, y);
+              const QRgb e = expected.pixel(x, y);
+              maxDiff = std::max({maxDiff, std::abs(qRed(a) - qRed(e)),
+                                  std::abs(qGreen(a) - qGreen(e)),
+                                  std::abs(qBlue(a) - qBlue(e))});
+              if (x > 0 && y == kH / 2) {
+                const QRgb prev = actual.pixel(x - 1, y);
+                QVERIFY(qRed(a) >= qRed(prev));
+                QVERIFY(qGreen(a) >= qGreen(prev));
+                QVERIFY(qBlue(a) >= qBlue(prev));
+              }
             }
           }
+          // Verify dark ramp did not collapse to 0 across the shadow range.
+          const QRgb mid = actual.pixel(dstW / 2, kH / 2);
+          QVERIFY(qRed(mid) >= 12 && qRed(mid) <= 20);
+          QVERIFY2(maxDiff <= 1,
+                   qPrintable(u"dark gradient maxDiff=%1 dstW=%2 combined=%3"_s
+                                  .arg(maxDiff)
+                                  .arg(dstW)
+                                  .arg(combined)));
         }
-        // Verify dark ramp did not collapse to 0 across the shadow range.
-        const QRgb mid = actual.pixel(dstW / 2, kH / 2);
-        QVERIFY(qRed(mid) >= 12 && qRed(mid) <= 20);
-        QVERIFY2(maxDiff <= 1, qPrintable(u"dark gradient maxDiff=%1 dstW=%2"_s.arg(maxDiff).arg(dstW)));
       }
     }
   }

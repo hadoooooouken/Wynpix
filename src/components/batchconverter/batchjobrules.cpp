@@ -179,6 +179,7 @@ QList<ScalingFilterOption> scalingFilters() {
         {QCoreApplication::translate("BatchConverterDialog", "Bilinear"), QI_FILTER_BILINEAR},
         {QCoreApplication::translate("BatchConverterDialog", "Smart sharpen"), QI_FILTER_SMART},
         {QCoreApplication::translate("BatchConverterDialog", "Magic Kernel Sharp 2021"), QI_FILTER_MKS2021},
+        {QCoreApplication::translate("BatchConverterDialog", "Magic Kernel Sharp 2021/26"), QI_FILTER_MKS2021_26},
     };
 }
 

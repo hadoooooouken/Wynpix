@@ -75,7 +75,8 @@ struct ReferenceScene {
 // for filtering, then un-premultiplied, clamped to [0, 1], encoded back to
 // sRGB and premultiplied at the end.
 [[nodiscard]] FloatImage mks2021Resample(const FloatImage &image, QSize target,
-                                         bool linearInput = false);
+                                         bool linearInput = false,
+                                         bool combinedUpscale = false);
 
 // ImageRenderer's exact-ratio downsample: the same chain of exact-area box
 // passes (each at most halving a side, rounding up), in double precision.

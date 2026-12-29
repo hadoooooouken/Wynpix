@@ -3,6 +3,7 @@
 #include <QRect>
 #include <QtGlobal>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -160,10 +161,15 @@ constexpr double kMks3C0 = 17.0 / 12.0;
 constexpr double kMks3C1 = -35.0 / 144.0;
 constexpr double kMks3C2 = 1.0 / 24.0;
 constexpr double kMks3C3 = -1.0 / 144.0;
+constexpr int kMksSharpRadius = 3;
+constexpr int kMksSharpTapCount = 2 * kMksSharpRadius + 1;
+constexpr std::array<double, kMksSharpTapCount> kMksSharpCoeffs = {
+    kMks3C3, kMks3C2, kMks3C1, kMks3C0, kMks3C1, kMks3C2, kMks3C3};
+constexpr double kMagicSupport = 1.5;
 constexpr double kMks2021Support = 4.5;
 
 double magicKernelA3(double x) {
-  if (x <= -1.5 || x >= 1.5)
+  if (x <= -kMagicSupport || x >= kMagicSupport)
     return 0.0;
   const double x2 = x * x;
   if (x <= -0.5)
@@ -189,17 +195,40 @@ struct MksTaps {
   std::vector<double> weights;
 };
 
-MksTaps mksTaps(int sourceSize, int outputSize, int output) {
+MksTaps mksTaps(int sourceSize, int outputSize, int output,
+                bool combinedUpscale) {
   const double scale = double(sourceSize) / double(outputSize);
-  const double filterScale = std::max(scale, 1.0);
-  const double support = kMks2021Support * filterScale;
+  const bool useCombined = combinedUpscale && outputSize > sourceSize;
+  const double filterScale = useCombined ? 1.0 : std::max(scale, 1.0);
+  const double support = useCombined
+                             ? (kMagicSupport +
+                                static_cast<double>(kMksSharpRadius) * scale)
+                             : (kMks2021Support * filterScale);
   const double u = (output + kPixelCentre) * scale - kPixelCentre;
   MksTaps taps;
   taps.first = int(std::floor(u - support));
   const int last = std::max(taps.first, int(std::ceil(u + support)));
+
+  std::array<double, kMksSharpTapCount> shiftedCentres{};
+  if (useCombined) {
+    for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+      const int clamped = std::clamp(output + s, 0, outputSize - 1);
+      shiftedCentres[static_cast<std::size_t>(s + kMksSharpRadius)] =
+          (clamped + kPixelCentre) * scale - kPixelCentre;
+    }
+  }
+
   double sum = 0.0;
   for (int i = taps.first; i <= last; ++i) {
-    const double w = mks2021Kernel((u - i) / filterScale) / filterScale;
+    double w = 0.0;
+    if (useCombined) {
+      for (int s = -kMksSharpRadius; s <= kMksSharpRadius; ++s) {
+        const std::size_t idx = static_cast<std::size_t>(s + kMksSharpRadius);
+        w += kMksSharpCoeffs[idx] * magicKernelA3(shiftedCentres[idx] - i);
+      }
+    } else {
+      w = mks2021Kernel((u - i) / filterScale) / filterScale;
+    }
     taps.weights.push_back(w);
     sum += w;
   }
@@ -237,14 +266,16 @@ double linearToSrgb(double linear) {
 
 // One MKS2021 pass along x (horizontal) or y, clamped to the image edges,
 // without clamping or quantizing intermediate values.
-FloatImage mksPass(const FloatImage &image, int outputLength, bool horizontal) {
+FloatImage mksPass(const FloatImage &image, int outputLength, bool horizontal,
+                   bool combinedUpscale) {
   const QSize source = image.size();
   const int sourceLength = horizontal ? source.width() : source.height();
   const QSize size = horizontal ? QSize(outputLength, source.height())
                                 : QSize(source.width(), outputLength);
   FloatImage result(size);
   for (int o = 0; o < outputLength; ++o) {
-    const MksTaps taps = mksTaps(sourceLength, outputLength, o);
+    const MksTaps taps =
+        mksTaps(sourceLength, outputLength, o, combinedUpscale);
     const int across = horizontal ? size.height() : size.width();
     for (int a = 0; a < across; ++a) {
       Rgba sum{};
@@ -376,7 +407,7 @@ FloatImage exactReduce(const FloatImage &image, QSize target) {
 }
 
 FloatImage mks2021Resample(const FloatImage &image, QSize target,
-                           bool linearInput) {
+                           bool linearInput, bool combinedUpscale) {
   FloatImage linear(image.size());
   for (int y = 0; y < image.size().height(); ++y) {
     for (int x = 0; x < image.size().width(); ++x) {
@@ -396,8 +427,8 @@ FloatImage mks2021Resample(const FloatImage &image, QSize target,
     }
   }
 
-  FloatImage rows = mksPass(linear, target.width(), true);
-  FloatImage result = mksPass(rows, target.height(), false);
+  FloatImage rows = mksPass(linear, target.width(), true, combinedUpscale);
+  FloatImage result = mksPass(rows, target.height(), false, combinedUpscale);
   for (int y = 0; y < target.height(); ++y) {
     for (int x = 0; x < target.width(); ++x) {
       Rgba &pixel = result.at(x, y);
