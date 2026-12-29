@@ -57,6 +57,8 @@ DialogWindow {
                     decimals: root.percentDecimals
                     value: root.dialog.percent
                     editable: true
+                    liveEdit: true
+                    onLiveValueEdited: value => root.dialog.setPercent(value)
                     onValueModified: root.dialog.setPercent(percentBox.value)
                 }
             }
@@ -84,6 +86,8 @@ DialogWindow {
                     to: root.dialog.maximumSide
                     value: root.dialog.targetWidth
                     editable: true
+                    liveEdit: true
+                    onLiveValueEdited: value => root.dialog.setTargetWidth(value)
                     onValueModified: root.dialog.setTargetWidth(widthBox.value)
                 }
 
@@ -100,6 +104,8 @@ DialogWindow {
                     to: root.dialog.maximumSide
                     value: root.dialog.targetHeight
                     editable: true
+                    liveEdit: true
+                    onLiveValueEdited: value => root.dialog.setTargetHeight(value)
                     onValueModified: root.dialog.setTargetHeight(heightBox.value)
                 }
             }

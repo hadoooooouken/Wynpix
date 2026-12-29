@@ -10,6 +10,22 @@ import wynpix.bridges
 T.DoubleSpinBox {
     id: control
 
+    // When true, emits liveValueEdited(value) as the user types acceptable
+    // text while keeping the typed text intact until commit (Enter, focus
+    // loss, step button, arrow key, or wheel).
+    property bool liveEdit: false
+    signal liveValueEdited(real value)
+
+    QtObject {
+        id: internal
+
+        property bool editingText: false
+
+        function finishTextEdit() {
+            editingText = false
+        }
+    }
+
     // The step buttons are part of the horizontal padding.
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                             contentItem.implicitWidth + leftPadding + rightPadding)
@@ -34,9 +50,32 @@ T.DoubleSpinBox {
         decimals: control.decimals
     }
 
+    onValueModified: internal.finishTextEdit()
+
+    onVisibleChanged: {
+        if (!control.visible)
+            internal.finishTextEdit()
+    }
+
+    onLiveEditChanged: {
+        if (!control.liveEdit)
+            internal.finishTextEdit()
+    }
+
+    up.onPressedChanged: {
+        if (control.up.pressed)
+            internal.finishTextEdit()
+    }
+
+    down.onPressedChanged: {
+        if (control.down.pressed)
+            internal.finishTextEdit()
+    }
+
     contentItem: TextInput {
+        id: input
+
         z: 2
-        text: control.displayText
         clip: width < implicitWidth
 
         font: control.font
@@ -50,6 +89,48 @@ T.DoubleSpinBox {
         readOnly: !control.editable
         validator: control.validator
         inputMethodHints: control.inputMethodHints
+
+        onTextEdited: {
+            if (!control.liveEdit)
+                return
+            internal.editingText = true
+            if (input.acceptableInput)
+                control.liveValueEdited(control.valueFromText(input.text, control.locale))
+        }
+
+        onEditingFinished: internal.finishTextEdit()
+
+        onActiveFocusChanged: {
+            if (!input.activeFocus)
+                internal.finishTextEdit()
+        }
+
+        Keys.onPressed: event => {
+            event.accepted = false
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                internal.finishTextEdit()
+            } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                       && !input.acceptableInput) {
+                internal.finishTextEdit()
+            }
+        }
+    }
+
+    Binding {
+        target: input
+        property: "text"
+        value: control.displayText
+        when: !internal.editingText
+        restoreMode: Binding.RestoreNone
+    }
+
+    WheelHandler {
+        enabled: control.liveEdit && control.wheelEnabled
+        blocking: false
+        onWheel: event => {
+            internal.finishTextEdit()
+            event.accepted = false
+        }
     }
 
     up.indicator: SpinStepIndicator {

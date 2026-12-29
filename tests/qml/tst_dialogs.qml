@@ -283,6 +283,138 @@ TestCase {
         compare(Fixture.lastDialogAnswer, "resize:2000x1000:" + magicKernelFilter + ":0:");
     }
 
+    function test_resizePercentLiveEditEnablesUpscaylWithoutBlur() {
+        verify(Fixture.requestResize(Qt.size(2560, 1440), Qt.size(1920, 1080), ["modelA"], false));
+        const window = openedWindow(resizeIndex);
+        const dialog = Fixture.dialogs.resize;
+        const percentBox = findType(window.contentItem, "DoubleSpinBox");
+        const checkBoxes = findAll(window.contentItem, "CheckBox", []);
+        verify(percentBox !== null);
+        compare(checkBoxes.length, 2);
+        const upscaylBox = checkBoxes[1];
+        verify(!upscaylBox.enabled);
+
+        mouseClick(percentBox);
+        tryVerify(() => percentBox.activeFocus);
+        percentBox.contentItem.selectAll();
+        Fixture.sendText(window, "200");
+
+        verify(percentBox.activeFocus);
+        compare(percentBox.contentItem.text, "200");
+        compare(dialog.percent, 200);
+        compare(dialog.targetWidth, 5120);
+        compare(dialog.targetHeight, 2880);
+        verify(dialog.upscaylApplies);
+        verify(upscaylBox.enabled);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
+    function test_resizeStepAfterManualEditUpdatesValueAndText() {
+        verify(Fixture.requestResize(Qt.size(1000, 500), Qt.size(1920, 1080), ["modelA"], false));
+        const window = openedWindow(resizeIndex);
+        const dialog = Fixture.dialogs.resize;
+        const percentBox = findType(window.contentItem, "DoubleSpinBox");
+        verify(percentBox !== null);
+
+        mouseClick(percentBox);
+        tryVerify(() => percentBox.activeFocus);
+        percentBox.contentItem.selectAll();
+        Fixture.sendText(window, "200");
+        compare(percentBox.value, 200);
+        compare(percentBox.contentItem.text, "200");
+
+        Fixture.sendKey(window, Qt.Key_Up);
+        compare(percentBox.value, 201);
+        compare(dialog.percent, 201);
+        compare(percentBox.contentItem.text, percentBox.displayText);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
+    function test_resizeIncompleteAndEmptyEditRevertOnBlur() {
+        verify(Fixture.requestResize(Qt.size(1000, 500), Qt.size(1920, 1080), ["modelA"], false));
+        const window = openedWindow(resizeIndex);
+        const dialog = Fixture.dialogs.resize;
+        const percentBox = findType(window.contentItem, "DoubleSpinBox");
+        const spinBoxes = findAll(window.contentItem, "SpinBox", []);
+        verify(percentBox !== null);
+        compare(spinBoxes.length, 2);
+        const widthBox = spinBoxes[0];
+
+        // Clearing the field and moving focus out restores displayText.
+        mouseClick(percentBox);
+        tryVerify(() => percentBox.activeFocus);
+        percentBox.contentItem.selectAll();
+        Fixture.sendKey(window, Qt.Key_Backspace);
+        compare(percentBox.contentItem.text, "");
+        mouseClick(widthBox);
+        tryVerify(() => !percentBox.activeFocus);
+        compare(dialog.percent, 100);
+        compare(percentBox.contentItem.text, percentBox.displayText);
+
+        // Trailing decimal separator is replaced by formatted displayText on blur.
+        const incomplete = "150" + percentBox.locale.decimalPoint;
+        mouseClick(percentBox);
+        tryVerify(() => percentBox.activeFocus);
+        percentBox.contentItem.selectAll();
+        Fixture.sendText(window, incomplete);
+        mouseClick(widthBox);
+        tryVerify(() => !percentBox.activeFocus);
+        compare(percentBox.contentItem.text, percentBox.displayText);
+        verify(percentBox.contentItem.text !== incomplete);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
+    function test_resizeWidthAndHeightLiveEditEnableUpscaylWithoutBlur() {
+        verify(Fixture.requestResize(Qt.size(2560, 1440), Qt.size(1920, 1080), ["modelA"], false));
+        const window = openedWindow(resizeIndex);
+        const dialog = Fixture.dialogs.resize;
+        const spinBoxes = findAll(window.contentItem, "SpinBox", []);
+        const checkBoxes = findAll(window.contentItem, "CheckBox", []);
+        compare(spinBoxes.length, 2);
+        compare(checkBoxes.length, 2);
+        const widthBox = spinBoxes[0];
+        const heightBox = spinBoxes[1];
+        const upscaylBox = checkBoxes[1];
+        verify(!upscaylBox.enabled);
+
+        mouseClick(widthBox);
+        tryVerify(() => widthBox.activeFocus);
+        widthBox.contentItem.selectAll();
+        Fixture.sendText(window, "5");
+        compare(dialog.targetWidth, 5);
+        compare(dialog.targetHeight, 2);
+        verify(!upscaylBox.enabled);
+        Fixture.sendText(window, "120");
+        verify(widthBox.activeFocus);
+        compare(dialog.targetWidth, 5120);
+        compare(dialog.targetHeight, 2880);
+        verify(upscaylBox.enabled);
+
+        mouseClick(heightBox);
+        tryVerify(() => heightBox.activeFocus);
+        heightBox.contentItem.selectAll();
+        Fixture.sendText(window, "720");
+        verify(heightBox.activeFocus);
+        compare(dialog.targetWidth, 1280);
+        compare(dialog.targetHeight, 720);
+        verify(!upscaylBox.enabled);
+        heightBox.contentItem.selectAll();
+        Fixture.sendText(window, "2880");
+        verify(heightBox.activeFocus);
+        compare(dialog.targetWidth, 5120);
+        compare(dialog.targetHeight, 2880);
+        verify(upscaylBox.enabled);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
     function test_resizeCommonSizeAndUpscaylModel() {
         verify(Fixture.requestResize(Qt.size(1000, 500), Qt.size(1920, 1080), ["modelA", "modelB"], true));
         const window = openedWindow(resizeIndex);
