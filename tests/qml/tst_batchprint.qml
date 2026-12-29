@@ -235,6 +235,125 @@ TestCase {
         tryCompare(window, "visible", false);
     }
 
+    function test_batchPercentLiveEditEnablesUpscaylWithoutBlur() {
+        verify(Fixture.requestBatchConversion(sources(), ["modelA", "modelB"], true));
+        const window = openedWindow(batchIndex);
+        const dialog = Fixture.dialogs.batchConverter;
+        dialog.setResizeEnabled(true);
+        dialog.setByPercent(true);
+
+        const percentBox = findNamed(window.contentItem, "batchPercent");
+        const upscaylBox = findNamed(window.contentItem, "batchUpscaylBox");
+        const modelControls = findNamed(window.contentItem, "batchUpscaylModelControls");
+        verify(percentBox !== null);
+        verify(upscaylBox !== null);
+        verify(modelControls !== null);
+        verify(!upscaylBox.enabled);
+        verify(!modelControls.enabled);
+
+        mouseClick(percentBox);
+        tryVerify(() => percentBox.activeFocus);
+        percentBox.contentItem.selectAll();
+        Fixture.sendText(window, "200");
+
+        verify(percentBox.activeFocus);
+        compare(percentBox.contentItem.text, "200");
+        compare(dialog.percent, 200);
+        compare(dialog.targetWidth, 2000);
+        compare(dialog.targetHeight, 1000);
+        verify(upscaylBox.enabled);
+        verify(modelControls.enabled);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
+    function test_batchWidthHeightAndMegapixelsLiveEdit() {
+        verify(Fixture.requestBatchConversion(sources()));
+        const window = openedWindow(batchIndex);
+        const dialog = Fixture.dialogs.batchConverter;
+        dialog.setResizeEnabled(true);
+        dialog.setByPercent(false);
+
+        const widthBox = findNamed(window.contentItem, "batchWidth");
+        const heightBox = findNamed(window.contentItem, "batchHeight");
+        const megapixelBox = findNamed(window.contentItem, "batchMegapixels");
+        verify(widthBox !== null);
+        verify(heightBox !== null);
+        verify(megapixelBox !== null);
+
+        mouseClick(widthBox);
+        tryVerify(() => widthBox.activeFocus);
+        widthBox.contentItem.selectAll();
+        Fixture.sendText(window, "2");
+        compare(dialog.targetWidth, 2);
+        compare(dialog.targetHeight, 1);
+        Fixture.sendText(window, "000");
+        verify(widthBox.activeFocus);
+        compare(dialog.targetWidth, 2000);
+        compare(dialog.targetHeight, 1000);
+
+        mouseClick(heightBox);
+        tryVerify(() => heightBox.activeFocus);
+        heightBox.contentItem.selectAll();
+        Fixture.sendText(window, "750");
+        verify(heightBox.activeFocus);
+        compare(dialog.targetWidth, 1500);
+        compare(dialog.targetHeight, 750);
+
+        dialog.setByMegapixels(true);
+        mouseClick(megapixelBox);
+        tryVerify(() => megapixelBox.activeFocus);
+        megapixelBox.contentItem.selectAll();
+        Fixture.sendText(window, "1");
+        compare(dialog.targetMegapixels, 1);
+        Fixture.sendText(window, "2");
+        compare(dialog.targetMegapixels, 12);
+        const fractional = megapixelBox.locale.decimalPoint + "5";
+        Fixture.sendText(window, fractional);
+        verify(megapixelBox.activeFocus);
+        compare(megapixelBox.contentItem.text, "12" + fractional);
+        compare(dialog.targetMegapixels, 12.5);
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
+    function test_batchQualityLiveEditAndExternalUpdate() {
+        verify(Fixture.requestBatchConversion(sources()));
+        const window = openedWindow(batchIndex);
+        const dialog = Fixture.dialogs.batchConverter;
+        const qualitySlider = findNamed(window.contentItem, "batchQualitySlider");
+        const qualityBox = findNamed(window.contentItem, "batchQuality");
+        verify(qualitySlider !== null);
+        verify(qualityBox !== null);
+        verify(dialog.qualityAvailable);
+
+        mouseClick(qualityBox);
+        tryVerify(() => qualityBox.activeFocus);
+        qualityBox.contentItem.selectAll();
+        Fixture.sendText(window, "8");
+        compare(dialog.quality, 8);
+        compare(qualitySlider.value, 8);
+        compare(qualityBox.contentItem.text, "8");
+        Fixture.sendText(window, "5");
+        verify(qualityBox.activeFocus);
+        compare(dialog.quality, 85);
+        compare(qualitySlider.value, 85);
+        compare(qualityBox.contentItem.text, "85");
+
+        // An external update (such as moving the slider or a model setter)
+        // resets edit mode and refreshes the displayed text.
+        dialog.setQuality(42);
+        compare(qualityBox.value, 42);
+        compare(qualitySlider.value, 42);
+        compare(qualityBox.contentItem.text, qualityBox.displayText);
+        compare(qualityBox.contentItem.text, "42");
+
+        Fixture.sendKey(window, Qt.Key_Escape);
+        tryCompare(window, "visible", false);
+    }
+
     function test_batchColorSliderDoubleClickResets() {
         verify(Fixture.requestBatchConversion(sources()));
         const window = openedWindow(batchIndex);

@@ -254,6 +254,7 @@ Window {
                             Slider {
                                 id: qualitySlider
 
+                                objectName: "batchQualitySlider"
                                 Layout.fillWidth: true
                                 from: root.dialog.qualityMinimum
                                 to: root.dialog.qualityMaximum
@@ -270,11 +271,14 @@ Window {
                             SpinBox {
                                 id: qualityBox
 
+                                objectName: "batchQuality"
                                 Layout.preferredWidth: root.fieldWidth
                                 from: root.dialog.qualityMinimum
                                 to: root.dialog.qualityMaximum
                                 value: root.dialog.quality
                                 editable: true
+                                liveEdit: true
+                                onLiveValueEdited: value => root.dialog.setQuality(value)
                                 onValueModified: root.dialog.setQuality(qualityBox.value)
                             }
                         }
@@ -319,12 +323,15 @@ Window {
                                     DoubleSpinBox {
                                         id: percentBox
 
+                                        objectName: "batchPercent"
                                         Layout.preferredWidth: root.fieldWidth
                                         from: root.dialog.minimumPercent
                                         to: root.dialog.maximumPercent
                                         decimals: root.dialog.percentDecimals
                                         value: root.dialog.percent
                                         editable: true
+                                        liveEdit: true
+                                        onLiveValueEdited: value => root.dialog.setPercent(value)
                                         onValueModified: root.dialog.setPercent(percentBox.value)
                                     }
                                 }
@@ -367,6 +374,8 @@ Window {
                                             to: root.dialog.maximumSide
                                             value: root.dialog.targetWidth
                                             editable: true
+                                            liveEdit: true
+                                            onLiveValueEdited: value => root.dialog.setTargetWidth(value)
                                             onValueModified: root.dialog.setTargetWidth(widthBox.value)
                                         }
                                     }
@@ -405,6 +414,8 @@ Window {
                                         to: root.dialog.maximumSide
                                         value: root.dialog.targetHeight
                                         editable: true
+                                        liveEdit: true
+                                        onLiveValueEdited: value => root.dialog.setTargetHeight(value)
                                         onValueModified: root.dialog.setTargetHeight(heightBox.value)
                                     }
                                 }
@@ -442,6 +453,8 @@ Window {
                                             decimals: root.dialog.megapixelDecimals
                                             value: root.dialog.targetMegapixels
                                             editable: true
+                                            liveEdit: true
+                                            onLiveValueEdited: value => root.dialog.setTargetMegapixels(value)
                                             onValueModified: root.dialog.setTargetMegapixels(megapixelBox.value)
                                         }
                                     }

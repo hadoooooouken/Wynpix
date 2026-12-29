@@ -19,6 +19,7 @@ T.SpinBox {
         id: internal
 
         property bool editingText: false
+        property bool emittingLiveValue: false
 
         function finishTextEdit() {
             editingText = false
@@ -46,6 +47,17 @@ T.SpinBox {
         locale: control.locale.name
         bottom: Math.min(control.from, control.to)
         top: Math.max(control.from, control.to)
+    }
+
+    valueFromText: function(text, locale) {
+        if (text.trim().length === 0 || !input.acceptableInput)
+            return control.value
+        return Math.round(Number.fromLocaleString(locale, text))
+    }
+
+    onValueChanged: {
+        if (internal.editingText && !internal.emittingLiveValue)
+            internal.finishTextEdit()
     }
 
     onValueModified: internal.finishTextEdit()
@@ -92,8 +104,14 @@ T.SpinBox {
             if (!control.liveEdit)
                 return
             internal.editingText = true
-            if (input.acceptableInput)
-                control.liveValueEdited(control.valueFromText(input.text, control.locale))
+            if (input.acceptableInput) {
+                internal.emittingLiveValue = true
+                try {
+                    control.liveValueEdited(control.valueFromText(input.text, control.locale))
+                } finally {
+                    internal.emittingLiveValue = false
+                }
+            }
         }
 
         onEditingFinished: internal.finishTextEdit()
