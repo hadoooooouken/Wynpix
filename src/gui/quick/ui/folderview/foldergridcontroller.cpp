@@ -167,6 +167,8 @@ void FolderGridController::setMasonryEnabled(bool enabled) {
     resetMasonryReadiness();
     emit masonryEnabledChanged();
     updateLayout();
+    if (!mMasonry || masonryReady())
+        mModel.flushPendingThumbnailLoad();
 }
 
 //------------------------------------------------------------------------------

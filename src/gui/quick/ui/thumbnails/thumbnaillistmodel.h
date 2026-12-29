@@ -276,6 +276,9 @@ public:
     void setScrollConfig(const ThumbnailScrollConfig &config);
     // While blocked (the panel slides), nothing is requested.
     void setLoadingBlocked(bool blocked);
+    // Fires a pending debounced thumbnail load immediately (no-op if none is
+    // scheduled), keeping all active/loading checks in loadVisibleThumbnails().
+    void flushPendingThumbnailLoad();
     // Whether the inactive view requests what it shows first (the hidden
     // strip while the panel can be shown).
     void setInactivePrefetch(bool enabled);

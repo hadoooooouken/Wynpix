@@ -737,6 +737,110 @@ private slots:
     QCOMPARE(fixture.model.requestConfig().folderTargetSize, QSize(256, 192));
   }
 
+  void folderHandleClearsSourceSizeWhileFilesKeepNoUpscale() {
+    GridFixture fixture(4);
+    fixture.model.setDirCount(1);
+    fixture.grid.setDevicePixelRatio(1.0);
+    fixture.grid.setIconSize(256);
+    fixture.grid.setMasonryEnabled(true);
+    fixture.grid.tiles()->setViewport(0.0, kViewHeight);
+
+    const QSize masonryFolderTarget(192, 144);
+    QImage folderImage(masonryFolderTarget, QImage::Format_RGB32);
+    folderImage.fill(Qt::gray);
+    fixture.model.setThumbnail(
+        0,
+        ThumbnailEntry{
+            .handle = {.image = folderImage, .sourceSize = masonryFolderTarget},
+            .name = u"folder0"_s,
+            .targetSize = masonryFolderTarget,
+        });
+
+    const QSize fileTarget = fixture.model.requestConfig().targetSizeFor(1, 1);
+    const QSize tinyFileSize(120, 90);
+    QImage fileImage(tinyFileSize, QImage::Format_RGB32);
+    fileImage.fill(Qt::blue);
+    fixture.model.setThumbnail(
+        1,
+        ThumbnailEntry{
+            .handle = {.image = fileImage, .sourceSize = tinyFileSize},
+            .name = u"tiny.png"_s,
+            .targetSize = fileTarget,
+        });
+
+    const auto folderHandle = fixture.model
+                                  .data(fixture.model.index(0), ThumbnailListModel::ThumbnailRole)
+                                  .value<ThumbnailHandle>();
+    QVERIFY(!folderHandle.sourceSize.isValid());
+    QCOMPARE(thumbnailDeviceDrawSize(folderHandle.pixelSize(), folderHandle.sourceSize,
+                                     QSize(256, 192), 1.0),
+             QSize(256, 192));
+
+    const auto fileHandle = fixture.model
+                                .data(fixture.model.index(1), ThumbnailListModel::ThumbnailRole)
+                                .value<ThumbnailHandle>();
+    QCOMPARE(fileHandle.sourceSize, tinyFileSize);
+    QCOMPARE(thumbnailDeviceDrawSize(fileHandle.pixelSize(), fileHandle.sourceSize,
+                                     QSize(256, 192), 1.0),
+             tinyFileSize);
+  }
+
+  void switchingMasonryToGridRequestsFoldersImmediately() {
+    GridFixture fixture(4);
+    fixture.model.setDirCount(2);
+    fixture.grid.setDevicePixelRatio(1.0);
+    fixture.grid.setIconSize(256);
+    fixture.grid.setMasonryEnabled(true);
+    fixture.grid.tiles()->setViewport(0.0, kViewHeight);
+
+    const QSize masonryFolderTarget(192, 144);
+    const QSize gridFolderTarget(256, 192);
+    QImage folderImage(masonryFolderTarget, QImage::Format_RGB32);
+    folderImage.fill(Qt::gray);
+    fixture.model.setThumbnail(
+        0,
+        ThumbnailEntry{
+            .handle = {.image = folderImage, .sourceSize = masonryFolderTarget},
+            .name = u"folder0"_s,
+            .targetSize = masonryFolderTarget,
+        });
+    fixture.model.setThumbnail(
+        1,
+        ThumbnailEntry{
+            .handle = {.image = folderImage, .sourceSize = masonryFolderTarget},
+            .name = u"folder1"_s,
+            .targetSize = masonryFolderTarget,
+        });
+
+    // While transitioning back to Grid, the existing folder thumbnail must
+    // immediately scale to the full Grid box before the reload arrives.
+    QSignalSpy requests(&fixture.model, &ThumbnailListModel::thumbnailsNeeded);
+    fixture.grid.setMasonryEnabled(false);
+
+    QCOMPARE(requests.count(), 1);
+    const auto batch = requests.first().at(0).value<QList<ThumbnailItemRequest>>();
+    bool sawFolder0 = false;
+    bool sawFolder1 = false;
+    for (const ThumbnailItemRequest &req : batch) {
+      if (req.index == 0) {
+        QCOMPARE(req.targetSize, gridFolderTarget);
+        sawFolder0 = true;
+      } else if (req.index == 1) {
+        QCOMPARE(req.targetSize, gridFolderTarget);
+        sawFolder1 = true;
+      }
+    }
+    QVERIFY(sawFolder0);
+    QVERIFY(sawFolder1);
+
+    const auto folderHandle = fixture.model
+                                  .data(fixture.model.index(0), ThumbnailListModel::ThumbnailRole)
+                                  .value<ThumbnailHandle>();
+    QCOMPARE(thumbnailDeviceDrawSize(folderHandle.pixelSize(), folderHandle.sourceSize,
+                                     gridFolderTarget, 1.0),
+             gridFolderTarget);
+  }
+
   void imageSizeProviderCachePreservesAcrossReset() {
     ImageSizeProvider provider;
     const QString path = QStringLiteral("C:/test/sample.jpg");

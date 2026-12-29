@@ -210,15 +210,21 @@ void ThumbnailListModel::setThumbnail(int pos, const ThumbnailEntry &entry) {
         // or not, but reports it as stored: the tile follows the thumbnail,
         // which is rotated by the EXIF orientation. A folder icon shows no
         // image.
+        ThumbnailEntry stored = entry;
         if (pos >= mDirCount) {
             setSourceSize(pos, sourceSizeInThumbnailOrientation(entry.handle.pixelSize(),
                                                                  entry.handle.sourceSize));
+        } else {
+            // Clear sourceSize on folder composites so ThumbnailItem scales the
+            // previous icon smoothly to maximumSize during transitions instead
+            // of clamping it to the old pixel dimensions.
+            stored.handle.sourceSize = {};
         }
         const bool keepLoaded =
             !mRequest.unloadOffscreen || preloadRange().contains(pos) ||
             (mAnimating && preloadRangeFor(mAnimationTarget).contains(pos));
         if (keepLoaded)
-            mLoaded.insert(pos, entry);
+            mLoaded.insert(pos, stored);
     }
     emitRowChanged(pos, kThumbnailRoles);
     notifyIfVisibleThumbnailsReady();
@@ -620,6 +626,13 @@ void ThumbnailListModel::setLoadingBlocked(bool blocked) {
     mLoadingBlocked = blocked;
     if (!blocked)
         loadVisibleThumbnails();
+}
+
+void ThumbnailListModel::flushPendingThumbnailLoad() {
+    if (!mLoadTimer.isActive())
+        return;
+    mLoadTimer.stop();
+    loadVisibleThumbnails();
 }
 
 void ThumbnailListModel::setInactivePrefetch(bool enabled) {
