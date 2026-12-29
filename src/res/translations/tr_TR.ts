@@ -359,8 +359,8 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="183"/>
-        <source>Show in folder</source>
-        <translation>Klasörde göster</translation>
+        <source>Show in Explorer</source>
+        <translation>Gezgin&apos;de göster</translation>
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="184"/>
@@ -706,12 +706,12 @@
 <context>
     <name>BatchConverter</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="516"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="517"/>
         <source>Stopped</source>
         <translation>Durduruldu</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="514"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="515"/>
         <source>Failed</source>
         <translation>Başarısız</translation>
     </message>
@@ -731,7 +731,7 @@
         <translation>GPU aygıtı sıfırlandı</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="255"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="256"/>
         <source>Resolution Limit Exceeded (%1x%2, max %3 px / %4 MP)</source>
         <translation>Çözünürlük Sınırı Aşıldı (%1x%2, maks. %3 px / %4 MP)</translation>
     </message>
@@ -753,7 +753,7 @@
         <translation>Dönüştürme hatası</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="512"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="513"/>
         <source>Done</source>
         <translation>Bitti</translation>
     </message>
@@ -828,7 +828,7 @@
         <translation>Hedef planlama başarısız: benzersiz bir çıktı yolu yok</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="510"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="511"/>
         <source>Processing...</source>
         <translation>İşleniyor...</translation>
     </message>
@@ -941,37 +941,37 @@
         <translation>Renk ayarları</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="284"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="285"/>
         <source>Smart Enhance:</source>
         <translation>Akıllı Geliştirme:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="285"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="286"/>
         <source>Exposure:</source>
         <translation>Pozlama:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="286"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="287"/>
         <source>Contrast:</source>
         <translation>Kontrast:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="287"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="288"/>
         <source>Brightness:</source>
         <translation>Parlaklık:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="288"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="289"/>
         <source>Temperature:</source>
         <translation>Sıcaklık:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="289"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="290"/>
         <source>Tint:</source>
         <translation>Ton:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="292"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="293"/>
         <source>Saturation:</source>
         <translation>Doygunluk:</translation>
     </message>
@@ -991,12 +991,12 @@
         <translation>Yükseklik</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="290"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="291"/>
         <source>Hue:</source>
         <translation>Renk tonu:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="291"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="292"/>
         <source>Vibrance:</source>
         <translation>Canlılık:</translation>
     </message>
@@ -1021,12 +1021,12 @@
         <translation>Dosya adı şablonu:</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="355"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="356"/>
         <source>{name}_converted</source>
         <translation>{name}_converted</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="359"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="360"/>
         <source>Available: {name}, {ext}, {date}, {index}</source>
         <translation>Kullanılabilir: {name}, {ext}, {date}, {index}</translation>
     </message>
@@ -1036,7 +1036,7 @@
         <translation>Mevcut dosyaların üzerine yaz</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="536"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="537"/>
         <source>Ready to convert.</source>
         <translation>Dönüştürmeye hazır.</translation>
     </message>
@@ -1071,22 +1071,22 @@
         <translation>Upscayl kullan</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="268"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="269"/>
         <source>0°</source>
         <translation>0°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="270"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="271"/>
         <source>90°</source>
         <translation>90°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="272"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="273"/>
         <source>180°</source>
         <translation>180°</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="274"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="275"/>
         <source>270°</source>
         <translation>270°</translation>
     </message>
@@ -1136,7 +1136,7 @@
         <translation>Upscayl yalnızca %100&apos;ün üzerinde ölçeklendirirken uygulanır; bu yüzdede etkisi yoktur ve atlanacaktır.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="529"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="530"/>
         <source>%1 files selected (%2 MB)</source>
         <translation>%1 dosya seçildi (%2 MB)</translation>
     </message>
@@ -1157,7 +1157,7 @@
     </message>
     <message>
         <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="548"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="549"/>
         <source>Stopping...</source>
         <translation>Durduruluyor...</translation>
     </message>
@@ -1167,42 +1167,42 @@
         <translation>Durdur</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="479"/>
         <source>Invalid Directory</source>
         <translation>Geçersiz Dizin</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="478"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="479"/>
         <source>Please select a valid output directory.</source>
         <translation>Lütfen geçerli bir çıkış dizini seçin.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="480"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="481"/>
         <source>Invalid Pattern</source>
         <translation>Geçersiz Şablon</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="481"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="482"/>
         <source>Filename pattern cannot contain path traversal sequences (..) or absolute paths.</source>
         <translation>Dosya adı şablonu, yol geçiş dizilimleri (..) veya mutlak yollar içeremez.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="484"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="485"/>
         <source>No files</source>
         <translation>Dosya yok</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="485"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="486"/>
         <source>No files selected in the queue. Please check at least one file.</source>
         <translation>Kuyrukta hiç dosya seçilmedi. Lütfen en az bir dosyayı işaretleyin.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="488"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="489"/>
         <source>Resolution Limit Exceeded</source>
         <translation>Çözünürlük Sınırı Aşıldı</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="489"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="490"/>
         <source>Target resolution (%1x%2) exceeds safety limits.
 
 Maximum allowed dimension: %3 px
@@ -1217,42 +1217,42 @@ Please reduce the percentage or absolute size.</source>
 Lütfen yüzdeyi veya mutlak boyutu azaltın.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="540"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="541"/>
         <source>Processing...</source>
         <translation>İşleniyor...</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="556"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="557"/>
         <source>Stopped by user. Success: %1, Failed: %2</source>
         <translation>Kullanıcı tarafından durduruldu. Başarılı: %1, Başarısız: %2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="560"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="561"/>
         <source>Batch aborted.</source>
         <translation>Toplu işlem durduruldu.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="573"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="574"/>
         <source>Batch Conversion Failed</source>
         <translation>Toplu dönüştürme başarısız</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="544"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="545"/>
         <source>Processed %1 / %2 files.</source>
         <translation>%1 / %2 dosya işlendi.</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="552"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="553"/>
         <source>Finished. Success: %1, Failed: %2</source>
         <translation>Bitti. Başarılı: %1, Başarısız: %2</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="564"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="565"/>
         <source>Batch Conversion Complete</source>
         <translation>Toplu Dönüştürme Tamamlandı</translation>
     </message>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="565"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="566"/>
         <source>Batch process complete.
 
 Successfully converted: %1
@@ -1273,7 +1273,7 @@ Toplam dosya: %3</translation>
 <context>
     <name>BatchItemWidget</name>
     <message>
-        <location filename="../../components/batchconverter/batchjobrules.cpp" line="508"/>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="509"/>
         <source>Pending</source>
         <translation>Beklemede</translation>
     </message>
@@ -1652,8 +1652,8 @@ Toplam dosya: %3</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="82"/>
-        <source>Show in folder</source>
-        <translation>Bulunduğu klasörü aç</translation>
+        <source>Show in Explorer</source>
+        <translation>Gezgin&apos;de göster</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/menus/contextmenumodel.cpp" line="108"/>
@@ -1683,10 +1683,6 @@ Toplam dosya: %3</translation>
         <source>Close</source>
         <translation>Kapat</translation>
     </message>
-    <message>
-        <source>Exit</source>
-        <translation type="vanished">Çıkış</translation>
-    </message>
 </context>
 <context>
     <name>CopyOverlay</name>
@@ -1710,326 +1706,326 @@ Toplam dosya: %3</translation>
 <context>
     <name>Core</name>
     <message>
-        <location filename="../../core.cpp" line="957"/>
+        <location filename="../../core.cpp" line="1074"/>
         <source>Updated: </source>
         <translation>Güncellendi: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="964"/>
+        <location filename="../../core.cpp" line="1081"/>
         <source>Welcome to </source>
-        <translation>Hoş geldiniz</translation>
+        <translation>Hoş geldiniz </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="965"/>
+        <location filename="../../core.cpp" line="1082"/>
         <source> version </source>
         <translation> sürüm </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="983"/>
+        <location filename="../../core.cpp" line="1100"/>
         <source>Shuffle mode: OFF</source>
         <translation>Karıştırma modu: KAPALI</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="986"/>
+        <location filename="../../core.cpp" line="1103"/>
         <source>Shuffle mode: ON</source>
         <translation>Karıştırma modu: AÇIK</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="995"/>
+        <location filename="../../core.cpp" line="1112"/>
         <source>Slideshow: OFF</source>
         <translation>Slayt gösterisi: KAPALI</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="999"/>
+        <location filename="../../core.cpp" line="1116"/>
         <source>Slideshow: ON</source>
         <translation>Slayt gösterisi: AÇIK</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1344"/>
+        <location filename="../../core.cpp" line="1482"/>
         <source>Delete </source>
         <translation>Sil </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1347"/>
+        <location filename="../../core.cpp" line="1485"/>
         <source> folders permanently?</source>
         <translation> klasörü kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1350"/>
+        <location filename="../../core.cpp" line="1488"/>
         <source> files permanently?</source>
         <translation> dosyayı kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1353"/>
+        <location filename="../../core.cpp" line="1491"/>
         <source> items permanently?</source>
         <translation> öge kalıcı olarak silinsin mi?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1362"/>
+        <location filename="../../core.cpp" line="1500"/>
         <source>Delete permanently</source>
         <translation>Kalıcı olarak sil</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1413"/>
+        <location filename="../../core.cpp" line="1618"/>
         <source>File removed</source>
         <translation>Dosya kaldırıldı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1419"/>
+        <location filename="../../core.cpp" line="1624"/>
         <source>Removed: </source>
         <translation>Kaldırıldı: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1425"/>
+        <location filename="../../core.cpp" line="1630"/>
         <source> files</source>
         <translation> dosya</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1344"/>
+        <location filename="../../core.cpp" line="1482"/>
         <source>Move </source>
         <translation>Taşı </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1353"/>
+        <location filename="../../core.cpp" line="1491"/>
         <source> items to trash?</source>
         <translation> öge çöp kutusuna taşınsın mı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1362"/>
+        <location filename="../../core.cpp" line="1500"/>
         <source>Move to trash</source>
         <translation>Çöp kutusuna taşı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1409"/>
+        <location filename="../../core.cpp" line="1614"/>
         <source>Folder moved to trash</source>
         <translation>Klasör çöp kutusuna taşındı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1412"/>
+        <location filename="../../core.cpp" line="1617"/>
         <source>Moved to trash</source>
         <translation>Çöp kutusuna taşındı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1419"/>
+        <location filename="../../core.cpp" line="1624"/>
         <source>Moved to trash: </source>
         <translation>Çöp kutusuna taşındı: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1547"/>
+        <location filename="../../core.cpp" line="1752"/>
         <source>Path copied</source>
         <translation>Dosya yolu kopyalandı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1669"/>
+        <location filename="../../core.cpp" line="1918"/>
         <source>File exists</source>
         <translation>Dosya zaten var</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1669"/>
+        <location filename="../../core.cpp" line="1918"/>
         <source>Overwrite file?</source>
         <translation>Dosyanın üzerine yazılsın mı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1811"/>
+        <location filename="../../core.cpp" line="2103"/>
         <source>Add folder</source>
         <translation>Klasör ekle</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1811"/>
+        <location filename="../../core.cpp" line="2103"/>
         <source>Folder name:</source>
         <translation>Klasör adı:</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1818"/>
+        <location filename="../../core.cpp" line="2109"/>
         <source>Folder already exists</source>
         <translation>Klasör zaten var</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1827"/>
+        <location filename="../../core.cpp" line="2119"/>
         <source>Failed to create folder</source>
         <translation>Klasör oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1979"/>
+        <location filename="../../core.cpp" line="2334"/>
         <source>File moved.</source>
         <translation>Dosya taşındı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2016"/>
+        <location filename="../../core.cpp" line="2371"/>
         <source>File copied.</source>
         <translation>Dosya kopyalandı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2191"/>
+        <location filename="../../core.cpp" line="2557"/>
         <source>Perform action &quot;</source>
         <translation>Eylemi gerçekleştir: &quot;</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2192"/>
+        <location filename="../../core.cpp" line="2558"/>
         <source>Changes will be saved immediately.</source>
         <translation>Değişiklikler hemen kaydedilecektir.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2257"/>
+        <location filename="../../core.cpp" line="2623"/>
         <source>Flip horizontal</source>
         <translation>Yatay çevir</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2262"/>
+        <location filename="../../core.cpp" line="2628"/>
         <source>Flip vertical</source>
         <translation>Dikey çevir</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2267"/>
+        <location filename="../../core.cpp" line="2633"/>
         <source>Rotate</source>
         <translation>Döndür</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2248"/>
+        <location filename="../../core.cpp" line="2614"/>
         <source>Resize</source>
         <translation>Yeniden boyutlandır</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2398"/>
+        <location filename="../../core.cpp" line="2764"/>
         <source>AI resize finished, but the image has changed.</source>
         <translation>Yapay Zekâ boyutlandırma bitti ancak resim değişti.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2419"/>
-        <location filename="../../core.cpp" line="2430"/>
+        <location filename="../../core.cpp" line="2785"/>
+        <location filename="../../core.cpp" line="2796"/>
         <source>Crop</source>
         <translation>Kırp</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2522"/>
+        <location filename="../../core.cpp" line="2888"/>
         <source>File saved</source>
         <translation>Dosya kaydedildi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="242"/>
+        <location filename="../../core.cpp" line="341"/>
         <source>Could not save file</source>
         <translation>Dosya kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="229"/>
+        <location filename="../../core.cpp" line="328"/>
         <source>Could not save file: the destination could not be replaced (Windows error %1)</source>
         <translation>Dosya kaydedilemedi: hedef değiştirilemedi (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="234"/>
+        <location filename="../../core.cpp" line="333"/>
         <source>Could not save file: automatic recovery failed (Windows error %1)</source>
         <translation>Dosya kaydedilemedi: otomatik kurtarma başarısız (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2612"/>
-        <location filename="../../core.cpp" line="2618"/>
+        <location filename="../../core.cpp" line="2983"/>
+        <location filename="../../core.cpp" line="2989"/>
         <source>Set wallpaper: file not supported</source>
         <translation>Duvar kağıdı yap: dosya desteklenmiyor</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2643"/>
-        <location filename="../../core.cpp" line="2652"/>
+        <location filename="../../core.cpp" line="3014"/>
+        <location filename="../../core.cpp" line="3023"/>
         <source>Could not open image</source>
         <translation>Görüntü açılamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2647"/>
+        <location filename="../../core.cpp" line="3018"/>
         <source>Can only print static images</source>
         <translation>Sadece hareketsiz görüntüler yazdırılabilir</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="399"/>
+        <location filename="../../core.cpp" line="498"/>
         <source>AI Upscaling...</source>
         <translation>Yapay Zeka Ölçekleme...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="72"/>
+        <location filename="../../core.cpp" line="171"/>
         <source>Set wallpaper: failed to create application data directory</source>
         <translation>Duvar kağıdı yap: uygulama veri klasörü oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="75"/>
+        <location filename="../../core.cpp" line="174"/>
         <source>Set wallpaper: failed to open desktop settings (Windows error %1)</source>
         <translation>Duvar kağıdı yap: masaüstü ayarları açılamadı (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="80"/>
+        <location filename="../../core.cpp" line="179"/>
         <source>Set wallpaper: failed to write wallpaper style (Windows error %1)</source>
         <translation>Duvar kağıdı yap: duvar kağıdı stili yazılamadı (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="85"/>
+        <location filename="../../core.cpp" line="184"/>
         <source>Set wallpaper: failed to write wallpaper tiling (Windows error %1)</source>
         <translation>Duvar kağıdı yap: duvar kağıdı döşeme ayarı yazılamadı (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="90"/>
+        <location filename="../../core.cpp" line="189"/>
         <source>Set wallpaper: failed to close desktop settings (Windows error %1)</source>
         <translation>Duvar kağıdı yap: masaüstü ayarları kapatılamadı (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="95"/>
+        <location filename="../../core.cpp" line="194"/>
         <source>Set wallpaper: Windows wallpaper update failed (Windows error %1)</source>
         <translation>Duvar kağıdı yap: Windows duvar kağıdı güncellenemedi (Windows hatası %1)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="103"/>
+        <location filename="../../core.cpp" line="202"/>
         <source>Set wallpaper: unknown error</source>
         <translation>Duvar kağıdı yap: bilinmeyen hata</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="124"/>
+        <location filename="../../core.cpp" line="223"/>
         <source>Restored to %1</source>
         <translation>%1 konumuna geri yüklendi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="125"/>
+        <location filename="../../core.cpp" line="224"/>
         <source>Restored %1 items to %2</source>
         <translation>%1 öğe %2 konumuna geri yüklendi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="132"/>
+        <location filename="../../core.cpp" line="231"/>
         <source>Restored from trash</source>
         <translation>Çöp kutusundan geri yüklendi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="133"/>
-        <location filename="../../core.cpp" line="155"/>
+        <location filename="../../core.cpp" line="232"/>
+        <location filename="../../core.cpp" line="254"/>
         <source>Restored: %1</source>
         <translation>Geri yüklendi: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="143"/>
+        <location filename="../../core.cpp" line="242"/>
         <source>Already exists</source>
         <translation>Zaten mevcut</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="147"/>
+        <location filename="../../core.cpp" line="246"/>
         <source>Missing from trash</source>
         <translation>Çöp kutusunda bulunamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="150"/>
+        <location filename="../../core.cpp" line="249"/>
         <source>Failed to restore</source>
         <translation>Geri yüklenemedi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="159"/>
+        <location filename="../../core.cpp" line="258"/>
         <source>Already exists: %1</source>
         <translation>Zaten mevcut: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="163"/>
+        <location filename="../../core.cpp" line="262"/>
         <source>Missing from trash: %1</source>
         <translation>Çöp kutusunda bulunamadı: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="167"/>
+        <location filename="../../core.cpp" line="266"/>
         <source>Failed: %1</source>
         <translation>Başarısız: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="184"/>
+        <location filename="../../core.cpp" line="283"/>
         <source>Could not save file. Recovery files were retained:
 Original backup:
 %1
@@ -2044,333 +2040,427 @@ Ara kopya:
 %2</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="193"/>
+        <location filename="../../core.cpp" line="292"/>
         <source>Could not save file. A staged recovery copy was retained at:
 %1</source>
         <translation>Dosya kaydedilemedi. Kurtarma için ara kopya şurada saklandı:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="200"/>
+        <location filename="../../core.cpp" line="299"/>
         <source>Could not save file. A recovery backup was retained at:
 %1</source>
         <translation>Dosya kaydedilemedi. Kurtarma yedeği şurada saklandı:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="208"/>
+        <location filename="../../core.cpp" line="307"/>
         <source>Could not save file: the image is invalid</source>
         <translation>Dosya kaydedilemedi: resim geçersiz</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="211"/>
+        <location filename="../../core.cpp" line="310"/>
         <source>Could not save file: the destination path is invalid</source>
         <translation>Dosya kaydedilemedi: hedef yolu geçersiz</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="214"/>
+        <location filename="../../core.cpp" line="313"/>
         <source>Could not save file: the source is unavailable</source>
         <translation>Dosya kaydedilemedi: kaynak kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="217"/>
+        <location filename="../../core.cpp" line="316"/>
         <source>Could not save file: a temporary file could not be created</source>
         <translation>Dosya kaydedilemedi: geçici dosya oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="220"/>
+        <location filename="../../core.cpp" line="319"/>
         <source>Could not save file: the image could not be encoded</source>
         <translation>Dosya kaydedilemedi: resim kodlanamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="223"/>
+        <location filename="../../core.cpp" line="322"/>
         <source>Could not save file: the temporary file could not be written</source>
         <translation>Dosya kaydedilemedi: geçici dosya yazılamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="226"/>
+        <location filename="../../core.cpp" line="325"/>
         <source>Could not save file: the file copy failed</source>
         <translation>Dosya kaydedilemedi: dosya kopyalanamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="246"/>
+        <location filename="../../core.cpp" line="345"/>
         <source>File saved, but a backup could not be removed:
 %1</source>
         <translation>Dosya kaydedildi ancak bir yedek kaldırılamadı:
 %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="254"/>
+        <location filename="../../core.cpp" line="353"/>
         <source>Could not prepare image transfer: the image is unavailable</source>
         <translation>Resim aktarımı hazırlanamadı: resim kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="257"/>
+        <location filename="../../core.cpp" line="356"/>
         <source>Could not prepare image transfer: the source path is unavailable</source>
         <translation>Resim aktarımı hazırlanamadı: kaynak yolu kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="261"/>
+        <location filename="../../core.cpp" line="360"/>
         <source>Could not prepare image transfer: temporary storage is unavailable</source>
         <translation>Resim aktarımı hazırlanamadı: geçici depolama kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="265"/>
+        <location filename="../../core.cpp" line="364"/>
         <source>Could not prepare image transfer: the temporary directory could not be created</source>
         <translation>Resim aktarımı hazırlanamadı: geçici klasör oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="270"/>
+        <location filename="../../core.cpp" line="369"/>
         <source>Could not prepare image transfer: the temporary file could not be created</source>
         <translation>Resim aktarımı hazırlanamadı: geçici dosya oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="275"/>
+        <location filename="../../core.cpp" line="374"/>
         <source>Could not prepare image transfer: the image could not be encoded</source>
         <translation>Resim aktarımı hazırlanamadı: resim kodlanamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="278"/>
+        <location filename="../../core.cpp" line="377"/>
         <source>Could not prepare image transfer: the temporary file could not be written</source>
         <translation>Resim aktarımı hazırlanamadı: geçici dosya yazılamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="286"/>
+        <location filename="../../core.cpp" line="385"/>
         <source>Could not prepare image transfer</source>
         <translation>Resim aktarımı hazırlanamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="366"/>
+        <location filename="../../core.cpp" line="465"/>
         <source>Failed to clean up temporary image-transfer data: %1</source>
         <translation>Geçici resim aktarım verileri temizlenemedi: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="394"/>
+        <location filename="../../core.cpp" line="493"/>
         <source>Set wallpaper: failed to clean up wallpaper file: %1</source>
         <translation>Duvar kağıdı yap: duvar kağıdı dosyası temizlenemedi: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="587"/>
-        <location filename="../../core.cpp" line="1880"/>
+        <location filename="../../core.cpp" line="690"/>
+        <location filename="../../core.cpp" line="2235"/>
         <source>Failed to clear thumbnail cache</source>
         <translation>Küçük resim önbelleği temizlenemedi</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1358"/>
+        <location filename="../../core.cpp" line="1496"/>
         <source>Delete folder permanently?</source>
         <translation>Klasörü kalıcı olarak sil?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1360"/>
+        <location filename="../../core.cpp" line="1498"/>
         <source>Delete file permanently?</source>
         <translation>Dosyayı kalıcı olarak sil?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1399"/>
+        <location filename="../../core.cpp" line="1605"/>
         <source>Undo</source>
         <translation>Geri al</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1410"/>
+        <location filename="../../core.cpp" line="1615"/>
         <source>Folder removed</source>
         <translation>Klasör kaldırıldı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1423"/>
+        <location filename="../../core.cpp" line="1628"/>
         <source> folders</source>
         <translation> klasör</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1427"/>
+        <location filename="../../core.cpp" line="1632"/>
         <source> items</source>
         <translation> öğe</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3448"/>
+        <location filename="../../core.cpp" line="3819"/>
         <source>Could not load folder: %1</source>
         <translation>Klasör yüklenemedi: %1</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1347"/>
+        <location filename="../../core.cpp" line="1485"/>
         <source> folders to trash?</source>
         <translation> klasörü çöp kutusuna taşı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1350"/>
+        <location filename="../../core.cpp" line="1488"/>
         <source> files to trash?</source>
         <translation> dosyayı çöp kutusuna taşı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1357"/>
+        <location filename="../../core.cpp" line="1495"/>
         <source>Move folder to trash?</source>
         <translation>Klasörü çöp kutusuna taşı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1360"/>
+        <location filename="../../core.cpp" line="1498"/>
         <source>Move file to trash?</source>
         <translation>Dosyayı çöp kutusuna taşı?</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1850"/>
+        <location filename="../../core.cpp" line="2144"/>
         <source>Moving: %1 (%2)</source>
         <translation>Taşınıyor: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1851"/>
+        <location filename="../../core.cpp" line="2145"/>
         <source>Copying: %1 (%2)</source>
         <translation>Kopyalanıyor: %1 (%2)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1866"/>
+        <location filename="../../core.cpp" line="2221"/>
         <source>Moved %n file(s)</source>
         <translation>
             <numerusform>%n dosya taşındı</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1867"/>
+        <location filename="../../core.cpp" line="2222"/>
         <source>Copied %n file(s)</source>
         <translation>
             <numerusform>%n dosya kopyalandı</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1872"/>
+        <location filename="../../core.cpp" line="2227"/>
         <source>Moved %n folder(s)</source>
         <translation>
             <numerusform>%n klasör taşındı</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../core.cpp" line="1873"/>
+        <location filename="../../core.cpp" line="2228"/>
         <source>Copied %n folder(s)</source>
         <translation>
             <numerusform>%n klasör kopyalandı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1961"/>
-        <location filename="../../core.cpp" line="1987"/>
-        <location filename="../../core.cpp" line="2002"/>
-        <location filename="../../core.cpp" line="2020"/>
+        <location filename="../../core.cpp" line="2316"/>
+        <location filename="../../core.cpp" line="2342"/>
+        <location filename="../../core.cpp" line="2357"/>
+        <location filename="../../core.cpp" line="2375"/>
         <source>Already in target folder</source>
         <translation>Zaten hedef klasörde</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="1981"/>
+        <location filename="../../core.cpp" line="2336"/>
         <source>File moved as &quot;%1&quot;.</source>
         <translation>Dosya &quot;%1&quot; olarak taşındı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2018"/>
+        <location filename="../../core.cpp" line="2373"/>
         <source>File copied as &quot;%1&quot;.</source>
         <translation>Dosya &quot;%1&quot; olarak kopyalandı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2205"/>
-        <location filename="../../core.cpp" line="2333"/>
+        <location filename="../../core.cpp" line="2571"/>
+        <location filename="../../core.cpp" line="2699"/>
         <source>%1 failed: the image could not be edited.</source>
         <translation>%1 başarısız: resim düzenlenemedi.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2282"/>
-        <location filename="../../core.cpp" line="2307"/>
+        <location filename="../../core.cpp" line="2648"/>
+        <location filename="../../core.cpp" line="2673"/>
         <source>AI resize is already running.</source>
         <translation>Yapay Zekâ boyutlandırma zaten çalışıyor.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2291"/>
+        <location filename="../../core.cpp" line="2657"/>
         <source>AI resize supports one image at a time.</source>
         <translation>Yapay Zekâ boyutlandırma aynı anda yalnızca bir resmi destekler.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2313"/>
-        <location filename="../../core.cpp" line="2319"/>
+        <location filename="../../core.cpp" line="2679"/>
+        <location filename="../../core.cpp" line="2685"/>
         <source>Could not resize image.</source>
         <translation>Resim boyutlandırılamadı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2354"/>
+        <location filename="../../core.cpp" line="2720"/>
         <source>AI resizing...</source>
         <translation>Yapay Zekâ ile boyutlandırılıyor...</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2385"/>
+        <location filename="../../core.cpp" line="2751"/>
         <source>AI resize failed.</source>
         <translation>Yapay Zekâ ile boyutlandırma başarısız.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2390"/>
+        <location filename="../../core.cpp" line="2756"/>
         <source>AI resize finished, but the image is no longer in the list.</source>
         <translation>Yapay Zekâ boyutlandırma bitti ancak resim artık listede değil.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2408"/>
+        <location filename="../../core.cpp" line="2774"/>
         <source>AI resize finished.</source>
         <translation>Yapay Zekâ boyutlandırma bitti.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2410"/>
+        <location filename="../../core.cpp" line="2776"/>
         <source>AI resize finished for %1.</source>
         <translation>%1 için Yapay Zekâ boyutlandırma bitti.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2457"/>
+        <location filename="../../core.cpp" line="2823"/>
         <source>Could not adjust the image colors.</source>
         <translation>Resim renkleri ayarlanamadı.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2624"/>
+        <location filename="../../core.cpp" line="2995"/>
         <source>Set wallpaper: failed to get image</source>
         <translation>Duvar kağıdı ayarla: resim alınamadı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="382"/>
+        <location filename="../../core.cpp" line="481"/>
         <source>Wallpaper set</source>
         <translation>Duvar kağıdı ayarlandı</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2742"/>
-        <location filename="../../core.cpp" line="2805"/>
+        <location filename="../../core.cpp" line="3113"/>
+        <location filename="../../core.cpp" line="3176"/>
         <source>Could not open path: </source>
         <translation>Dosya yolu açılamadı: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2847"/>
+        <location filename="../../core.cpp" line="3218"/>
         <source>Could not load folder: </source>
         <translation>Klasör yüklenemedi: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="2943"/>
-        <location filename="../../core.cpp" line="2967"/>
+        <location filename="../../core.cpp" line="3314"/>
+        <location filename="../../core.cpp" line="3338"/>
         <source>Could not enumerate sibling folders: </source>
         <translation>Komşu klasörler listelenemedi: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3107"/>
+        <location filename="../../core.cpp" line="3478"/>
         <source>End of directory.</source>
         <translation>Dizin sonu.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3148"/>
+        <location filename="../../core.cpp" line="3519"/>
         <source>Load failed: </source>
         <translation>Yükleme başarısız: </translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3231"/>
-        <location filename="../../core.cpp" line="3238"/>
+        <location filename="../../core.cpp" line="3602"/>
+        <location filename="../../core.cpp" line="3609"/>
         <source>Error: could not load image.</source>
         <translation>Hata: Görüntü yüklenemedi.</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3255"/>
+        <location filename="../../core.cpp" line="3626"/>
         <source>HDR Profile</source>
         <translation>HDR profili</translation>
     </message>
     <message>
-        <location filename="../../core.cpp" line="3261"/>
+        <location filename="../../core.cpp" line="3632"/>
         <source>MaxCLL / MaxFALL</source>
         <translation>MaxCLL / MaxFALL</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1459"/>
+        <source>Cannot move a drive root directory to trash.</source>
+        <translation>Sürücü kök dizini çöp kutusuna taşınamaz.</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1460"/>
+        <source>Cannot remove a drive root directory.</source>
+        <translation>Sürücü kök dizini silinemez.</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="1880"/>
+        <source>Cannot rename a drive root directory.</source>
+        <translation>Sürücü kök dizini yeniden adlandırılamaz.</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2098"/>
+        <source>Folder does not exist</source>
+        <translation>Klasör mevcut değil</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2162"/>
+        <location filename="../../core.cpp" line="2186"/>
+        <source>Unknown error</source>
+        <translation>Bilinmeyen hata</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2165"/>
+        <source>Failed to move %1: %2</source>
+        <translation>%1 taşınamadı: %2</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2166"/>
+        <source>Failed to copy %1: %2</source>
+        <translation>%1 kopyalanamadı: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="2172"/>
+        <source>Failed to move %n item(s) (%1, ...)</source>
+        <translation>
+            <numerusform>%n öğe taşınamadı (%1, ...)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="2174"/>
+        <source>Failed to copy %n item(s) (%1, ...)</source>
+        <translation>
+            <numerusform>%n öğe kopyalanamadı (%1, ...)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="2180"/>
+        <source>Failed to move %n item(s)</source>
+        <translation>
+            <numerusform>%n öğe taşınamadı</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../core.cpp" line="2181"/>
+        <source>Failed to copy %n item(s)</source>
+        <translation>
+            <numerusform>%n öğe kopyalanamadı</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2189"/>
+        <source>Moved %1 item(s), 1 failed (%2: %3)</source>
+        <translation>%1 öğe taşındı, 1 başarısız (%2: %3)</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2192"/>
+        <source>Copied %1 item(s), 1 failed (%2: %3)</source>
+        <translation>%1 öğe kopyalandı, 1 başarısız (%2: %3)</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2200"/>
+        <source>Moved %1 item(s), %2 failed (%3, ...)</source>
+        <translation>%1 öğe taşındı, %2 başarısız (%3, ...)</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2204"/>
+        <source>Copied %1 item(s), %2 failed (%3, ...)</source>
+        <translation>%1 öğe kopyalandı, %2 başarısız (%3, ...)</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2212"/>
+        <source>Moved %1 item(s), %2 failed</source>
+        <translation>%1 öğe taşındı, %2 başarısız</translation>
+    </message>
+    <message>
+        <location filename="../../core.cpp" line="2213"/>
+        <source>Copied %1 item(s), %2 failed</source>
+        <translation>%1 öğe kopyalandı, %2 başarısız</translation>
     </message>
 </context>
 <context>
@@ -2479,12 +2569,12 @@ Ara kopya:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="981"/>
+        <location filename="../../components/directorypresenter.cpp" line="1019"/>
         <source>Directory expansion failed: %1</source>
         <translation>Klasör genişletilemedi: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="1025"/>
+        <location filename="../../components/directorypresenter.cpp" line="1063"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>Seçim %1 adetten fazla desteklenen dosya içerdiği için klasör genişletme durduruldu. Seçimi daraltıp yeniden deneyin.</translation>
     </message>
@@ -2515,32 +2605,37 @@ Ara kopya:
 <context>
     <name>FileOperationTask</name>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="237"/>
-        <source>Cannot copy a directory into itself or a subdirectory of itself.</source>
-        <translation>Bir klasör kendi içine veya alt klasörlerinden birine kopyalanamaz.</translation>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="272"/>
+        <source>Cannot copy a directory into itself or a subdirectory of itself</source>
+        <translation>Bir klasör kendi içine veya alt klasörlerinden birine kopyalanamaz</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="252"/>
-        <source>Could not generate a unique copy name.</source>
-        <translation>Benzersiz bir kopya adı oluşturulamadı.</translation>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="288"/>
+        <source>Could not generate a unique copy name</source>
+        <translation>Benzersiz bir kopya adı oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="304"/>
-        <source>Could not generate a unique directory copy name.</source>
-        <translation>Benzersiz bir klasör kopyası adı oluşturulamadı.</translation>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="339"/>
+        <source>Could not generate a unique directory copy name</source>
+        <translation>Benzersiz bir klasör kopyası adı oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="334"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="342"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="452"/>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="460"/>
-        <source>Could not create directory </source>
-        <translation>Klasör oluşturulamadı: </translation>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="366"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="372"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="477"/>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="483"/>
+        <source>Could not create directory</source>
+        <translation>Klasör oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="381"/>
-        <source>Cannot move a directory into itself or a subdirectory of itself.</source>
-        <translation>Bir klasör kendi içine veya alt klasörlerinden birine taşınamaz.</translation>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="411"/>
+        <source>Cannot move a directory into itself or a subdirectory of itself</source>
+        <translation>Bir klasör kendi içine veya alt klasörlerinden birine taşınamaz</translation>
+    </message>
+    <message>
+        <location filename="../../components/fileoptask/fileoptaskrunnable.cpp" line="100"/>
+        <source>Operation failed</source>
+        <translation>İşlem başarısız</translation>
     </message>
 </context>
 <context>
@@ -2663,57 +2758,57 @@ Ara kopya:
 <context>
     <name>FolderGridView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="421"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="97"/>
         <source>Rename</source>
         <translation>Yeniden adlandır</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="388"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="65"/>
         <source>Open only selected</source>
         <translation>Yalnızca seçilenleri aç</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="366"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="48"/>
         <source>Open in new tab</source>
         <translation>Yeni sekmede aç</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="377"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="58"/>
         <source>Open in player</source>
         <translation>Oynatıcıda aç</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="399"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="72"/>
         <source>Add to Batch Converter</source>
         <translation>Toplu Dönüştürücüye Ekle</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="408"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="82"/>
         <source>Add folder</source>
         <translation>Klasör ekle</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="414"/>
-        <source>Show in folder</source>
-        <translation>Klasörde göster</translation>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="90"/>
+        <source>Show in Explorer</source>
+        <translation>Gezgin&apos;de göster</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="429"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="108"/>
         <source>Undo delete (%1)</source>
         <translation>Silmeyi geri al (%1)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="430"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="109"/>
         <source>Undo delete</source>
         <translation>Silmeyi geri al</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="439"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="117"/>
         <source>Move to trash</source>
         <translation>Çöp kutusuna taşı</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderGridView.qml" line="447"/>
+        <location filename="../../gui/quick/ui/FolderContextMenu.qml" line="126"/>
         <source>Delete permanently</source>
         <translation>Kalıcı olarak sil</translation>
     </message>
@@ -2817,170 +2912,170 @@ Ara kopya:
 <context>
     <name>FolderView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="201"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="221"/>
         <source>Toggle side panel</source>
         <translation>Yan paneli aç/kapat</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="242"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="262"/>
         <source>Go up</source>
         <translation>Yukarı git</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="342"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="362"/>
         <source>Batch convert</source>
         <translation>Toplu dönüştür</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="357"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="377"/>
         <source>Grid size</source>
         <translation>Izgara boyutu</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
         <source>A - Z</source>
         <translation>A - Z</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
         <source>Z - A</source>
         <translation>Z - A</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
         <source>Size</source>
         <translation>Boyut</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
         <source>Size (desc)</source>
         <translation>Boyut (azalan)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
         <source>Oldest</source>
         <translation>En eski</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="99"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
         <source>Newest</source>
         <translation>En yeni</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="424"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="444"/>
         <source>Choose folder cover image</source>
         <translation>Klasör kapak resmini seç</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="433"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="453"/>
         <source>Sort folders and images</source>
         <translation>Klasörleri ve resimleri sırala</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="449"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="469"/>
         <source>Filter by file format</source>
         <translation>Dosya biçimine göre filtrele</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="469"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="489"/>
         <source>Name filter</source>
         <translation>İsim filtresi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="490"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="510"/>
         <source>Filter folders and images by name</source>
         <translation>Klasörleri ve resimleri ada göre filtrele</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="499"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="519"/>
         <source>Masonry view</source>
         <translation>Masonry görünümü</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="507"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="527"/>
         <source>Viewer</source>
         <translation>Görüntüleyici</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="517"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="537"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="527"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="547"/>
         <source>Quit Wynpix</source>
         <translation>Wynpix&apos;tan çık</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="560"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="563"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="580"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="583"/>
         <source>Minimize</source>
         <translation>Küçült</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="578"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="581"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="598"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="601"/>
         <source>Restore</source>
         <translation>Geri yükle</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="600"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="603"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="620"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="623"/>
         <source>Close</source>
         <translation>Kapat</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="682"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="714"/>
         <source>Folder is unavailable</source>
         <translation>Klasör kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="709"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="741"/>
         <source>Retry</source>
         <translation>Yeniden dene</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="718"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="750"/>
         <source>Close tab</source>
         <translation>Sekmeyi kapat</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="909"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="967"/>
         <source>Copy here</source>
         <translation>Buraya kopyala</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="920"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="978"/>
         <source>Move here</source>
         <translation>Buraya taşı</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="931"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="989"/>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="83"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="257"/>
         <source>Bookmarks</source>
         <translation>Hızlı erişim</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="144"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="318"/>
         <source>Filesystem</source>
         <translation>Dosya sistemi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="311"/>
+        <location filename="../../gui/quick/ui/PlacesPanel.qml" line="522"/>
         <source>Select directory</source>
         <translation>Klasör seç</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="307"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="327"/>
         <source>1 image selected</source>
         <translation>1 resim seçildi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="308"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
         <source>%1 images selected</source>
         <translation>%1 resim seçildi</translation>
     </message>
@@ -3080,27 +3175,27 @@ Ara kopya:
 <context>
     <name>MW</name>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="97"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="101"/>
         <source>Zoom lock: ON</source>
         <translation>Yakınlaştırma kilidi: AÇIK</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="98"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="102"/>
         <source>Zoom lock: OFF</source>
         <translation>Yakınlaştırma kilidi: KAPALI</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="103"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="107"/>
         <source>View lock: ON</source>
         <translation>Görünüm kilidi: AÇIK</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="104"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="108"/>
         <source>View lock: OFF</source>
         <translation>Görünüm kilidi: KAPALI</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="119"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="123"/>
         <source>Filter: </source>
         <translation>Filtre: </translation>
     </message>
@@ -3145,7 +3240,7 @@ Ara kopya:
         <translation>Magic Kernel Sharp 2021/26 (GPU)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="37"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="41"/>
         <source>Configured </source>
         <translation>Yapılandırılmış </translation>
     </message>
@@ -3175,17 +3270,17 @@ Ara kopya:
         <translation>Model: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="73"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="77"/>
         <source>No viewport image available to copy.</source>
         <translation>Kopyalanacak görünüm resmi yok.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="89"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="93"/>
         <source>Zoom temporary disabled</source>
         <translation>Yakınlaştırma geçici olarak devre dışı bırakıldı</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="133"/>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="137"/>
         <source>Viewport image copied to clipboard</source>
         <translation>Görünüm resmi panoya kopyalandı</translation>
     </message>
@@ -3273,9 +3368,19 @@ Ara kopya:
 <context>
     <name>MainPanel</name>
     <message>
-        <location filename="../../gui/quick/ui/MainPanel.qml" line="259"/>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="454"/>
         <source>Close</source>
         <translation>Kapat</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="427"/>
+        <source>Minimize</source>
+        <translation>Küçült</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/MainPanel.qml" line="440"/>
+        <source>Restore</source>
+        <translation>Geri yükle</translation>
     </message>
 </context>
 <context>
@@ -3527,59 +3632,109 @@ Ara kopya:
         <translation>Prompt</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="267"/>
+        <location filename="../../utils/fileoperations.cpp" line="368"/>
         <source>Operation completed succesfully.</source>
         <translation>İşlem başarıyla tamamlandı.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="269"/>
+        <location filename="../../utils/fileoperations.cpp" line="370"/>
         <source>Destination file exists.</source>
         <translation>Dosya hedefte var.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="271"/>
+        <location filename="../../utils/fileoperations.cpp" line="372"/>
         <source>Destination directory exists.</source>
         <translation>Dizin hedefte var.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="273"/>
+        <location filename="../../utils/fileoperations.cpp" line="374"/>
         <source>Source file is not writable.</source>
         <translation>Kaynak dosya yazılabilir değildir.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="275"/>
+        <location filename="../../utils/fileoperations.cpp" line="376"/>
         <source>Destination is not writable.</source>
         <translation>Hedef yazılabilir değildir.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="277"/>
+        <location filename="../../utils/fileoperations.cpp" line="378"/>
         <source>Source file does not exist.</source>
         <translation>Kaynak dosya mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="279"/>
+        <location filename="../../utils/fileoperations.cpp" line="380"/>
         <source>Destination does not exist.</source>
         <translation>Hedef mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="281"/>
+        <location filename="../../utils/fileoperations.cpp" line="382"/>
         <source>Directory is not empty.</source>
         <translation>Dizin boş değil.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="283"/>
+        <location filename="../../utils/fileoperations.cpp" line="386"/>
         <source>Nothing to do.</source>
         <translation>Yapılacak bir şey yok.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="285"/>
+        <location filename="../../utils/fileoperations.cpp" line="388"/>
         <source>Other error.</source>
         <translation>Belirtilmeyen hata.</translation>
     </message>
     <message>
-        <location filename="../../utils/fileoperations.cpp" line="484"/>
+        <location filename="../../utils/fileoperations.cpp" line="677"/>
         <source>Rename failed: %1 (Error %2)</source>
         <translation>Yeniden adlandırma başarısız: %1 (Hata %2)</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="66"/>
+        <source>%1 (%2, Error %3)</source>
+        <translation>%1 (%2, Hata %3)</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="68"/>
+        <source>%1 (%2): %3 (Error %4)</source>
+        <translation>%1 (%2): %3 (Hata %4)</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="323"/>
+        <source>Delete failed</source>
+        <translation>Silme başarısız</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="347"/>
+        <source>Cannot remove a drive root directory.</source>
+        <translation>Sürücü kök dizini silinemez.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="384"/>
+        <source>File is in use by another process.</source>
+        <translation>Dosya başka bir işlem tarafından kullanılıyor.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="483"/>
+        <source>Failed to clear read-only attribute</source>
+        <translation>Salt okunur özniteliği kaldırılamadı</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="518"/>
+        <source>Move failed</source>
+        <translation>Taşıma başarısız</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="581"/>
+        <source>Copy failed (%1 -&gt; %2): %3</source>
+        <translation>Kopyalama başarısız (%1 -&gt; %2): %3</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="621"/>
+        <source>Cannot rename a drive root directory.</source>
+        <translation>Sürücü kök dizini yeniden adlandırılamaz.</translation>
+    </message>
+    <message>
+        <location filename="../../utils/fileoperations.cpp" line="692"/>
+        <source>Cannot move a drive root directory to trash.</source>
+        <translation>Sürücü kök dizini çöp kutusuna taşınamaz.</translation>
     </message>
 </context>
 <context>
@@ -3900,7 +4055,7 @@ Ara kopya:
         <translation>Kullanıcı arayüzü</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="127"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="135"/>
         <source>Drag &amp; drop action:</source>
         <translation>Sürükle ve bırak eylemi:</translation>
     </message>
@@ -3961,17 +4116,17 @@ Ara kopya:
         <translation>Otomatik</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="99"/>
         <source>Automatic window resize</source>
         <translation>Otomatik pencere boyutlandırma</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="96"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="104"/>
         <source>Match displayed content</source>
         <translation>Gösterilen içerikle eşleştir</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="100"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="108"/>
         <source>Screen area limit for auto resize:</source>
         <translation>Otomatik boyutlandırmada ekran alanı limiti:</translation>
     </message>
@@ -4093,7 +4248,7 @@ Ara kopya:
         <translation>Sağda</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="109"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="117"/>
         <source>Files &amp; folders</source>
         <translation>Dosyalar ve klasörler</translation>
     </message>
@@ -4118,7 +4273,7 @@ Ara kopya:
         <translation>Sonuna ulaştıktan sonra:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="115"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="123"/>
         <source>Default sorting mode:</source>
         <translation>Varsayılan sıralama modu:</translation>
     </message>
@@ -4153,7 +4308,7 @@ Ara kopya:
         <translation>En yeni</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="136"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="144"/>
         <source>Apply sorting to folders</source>
         <translation>Klasörlerde sıralamayı etkinleştir</translation>
     </message>
@@ -4251,27 +4406,27 @@ Sorunları bildirin / özellik talep edin [buradan](https://github.com/hadoooooo
         <translation>Wynpix Hakkında</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="141"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="149"/>
         <source>Show hidden files</source>
         <translation>Gizli dosyaları göster</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="148"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="156"/>
         <source>Slideshow</source>
         <translation>Slayt gösterisi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="154"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="162"/>
         <source>Switch interval:</source>
         <translation>Slayt geçiş süresi:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="163"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="171"/>
         <source>ms</source>
         <translation>ms</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="168"/>
+        <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="176"/>
         <source>Loop slideshow</source>
         <translation>Slayt gösterisini döngüye al</translation>
     </message>
@@ -4386,7 +4541,7 @@ Sorunları bildirin / özellik talep edin [buradan](https://github.com/hadoooooo
         <translation>Ölçekleme kalitesi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="249"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="250"/>
         <source>Scaling filter:</source>
         <translation>Ölçekleme filtresi:</translation>
     </message>
@@ -4401,12 +4556,12 @@ Sorunları bildirin / özellik talep edin [buradan](https://github.com/hadoooooo
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="176"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="178"/>
         <source>Dark</source>
         <translation>Koyu</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="179"/>
         <source>Light</source>
         <translation>Açık</translation>
     </message>
@@ -4472,17 +4627,17 @@ Sorunları bildirin / özellik talep edin [buradan](https://github.com/hadoooooo
         <translation>Görüntüyü kaydırmak için:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="192"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="194"/>
         <source>None</source>
         <translation>Hiçbiri</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="193"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="195"/>
         <source>Touchpad</source>
         <translation>Dokunmatik yüzey</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="195"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="197"/>
         <source>Touchpad &amp; Mouse Wheel</source>
         <translation>Dokunmatik yüzey ve fare tekerleği</translation>
     </message>
@@ -4717,7 +4872,7 @@ Example: %1</source>
         <translation>Tema modu:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="175"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="177"/>
         <source>System Default (Auto)</source>
         <translation>Sistem Varsayılanı (Otomatik)</translation>
     </message>
@@ -4727,17 +4882,17 @@ Example: %1</source>
         <translation>Metin oluşturma:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="184"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="185"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="187"/>
         <source>Native</source>
         <translation>Yerel</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="186"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="188"/>
         <source>Curve</source>
         <translation>Eğri</translation>
     </message>
@@ -4759,12 +4914,12 @@ Example: %1</source>
         <translation>FidelityFX-CAS (GPU)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="263"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="281"/>
         <source>Sharpness:</source>
         <translation>Keskinlik:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="270"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="288"/>
         <source>Contrast:</source>
         <translation>Kontrast:</translation>
     </message>
@@ -4779,17 +4934,17 @@ Example: %1</source>
         <translation>PNG sıkıştırma seviyesi:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="280"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="298"/>
         <source>Color Management</source>
         <translation>Renk Yönetimi</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="283"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="301"/>
         <source>Enable color management</source>
         <translation>Renk yönetimini etkinleştir</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="292"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="310"/>
         <source>Monitor profile:</source>
         <translation>Monitör profili:</translation>
     </message>
@@ -4819,58 +4974,58 @@ Example: %1</source>
         <translation>Magic Kernel Sharp 2021/26 (GPU)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="144"/>
         <source>System / Auto (Recommended)</source>
         <translation>Sistem / Otomatik (Önerilen)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="143"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="145"/>
         <source>sRGB</source>
         <translation>sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="144"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="146"/>
         <source>Display P3</source>
         <translation>Display P3</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="145"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="147"/>
         <source>Adobe RGB</source>
         <translation>Adobe RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="146"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
         <source>Rec. 2020</source>
         <translation>Rec. 2020</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="147"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="149"/>
         <source>ProPhoto RGB</source>
         <translation>ProPhoto RGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="148"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
         <source>Linear sRGB</source>
         <translation>Doğrusal sRGB</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="150"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="152"/>
         <source>Custom Profile (.icc/.icm)...</source>
         <translation>Özel Profil (.icc/.icm)...</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="178"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="180"/>
         <source>Black</source>
         <translation>Siyah</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="306"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="324"/>
         <source>Profile file:</source>
         <translation>Profil dosyası:</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/SettingsAdvancedPage.qml" line="263"/>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="314"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="332"/>
         <source>Browse...</source>
         <translation>Göz at...</translation>
     </message>
@@ -4895,62 +5050,62 @@ Example: %1</source>
         <translation>Çalıştırılabilir dosyalar (*.exe *.bat *.cmd)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="321"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="339"/>
         <source>HDR Tone-Mapping</source>
         <translation>HDR Ton Eşleme</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="324"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="342"/>
         <source>Enable HDR Tone-Mapping</source>
         <translation>HDR Ton Eşlemeyi etkinleştir</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="334"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="352"/>
         <source>Tone-mapping operator:</source>
         <translation>Ton eşleme işleci:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="156"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
         <source>ITU-R BT.2408 (Recommended)</source>
         <translation>ITU-R BT.2408 (Önerilen)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="157"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
         <source>Reinhard-Jodie</source>
         <translation>Reinhard-Jodie</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="158"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="160"/>
         <source>ACES Filmic</source>
         <translation>ACES Filmic</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="159"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="161"/>
         <source>Hable (Uncharted 2)</source>
         <translation>Hable (Uncharted 2)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="342"/>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="360"/>
         <source>Target white level:</source>
         <translation>Hedef beyaz düzeyi:</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="166"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
         <source>203 nits (ITU-R BT.2408 Default)</source>
         <translation>203 nit (ITU-R BT.2408 Varsayılan)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="167"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
         <source>100 nits (Standard sRGB)</source>
         <translation>100 nit (Standart sRGB)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="168"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="170"/>
         <source>80 nits (Dim Environment)</source>
         <translation>80 nit (Loş Ortam)</translation>
     </message>
     <message>
-        <location filename="../../components/settingseditor/settingsoptions.cpp" line="169"/>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="171"/>
         <source>300 nits (Bright Room)</source>
         <translation>300 nit (Aydınlık Oda)</translation>
     </message>
