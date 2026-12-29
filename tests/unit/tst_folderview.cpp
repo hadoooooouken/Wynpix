@@ -116,6 +116,10 @@ private slots:
     QCOMPARE(layout.columns, 6);
     QCOMPARE(layout.left, 14.0 + 42.0);
     QCOMPARE(layout.itemRect(7), QRectF(56.0 + 148.0, 14.0 + 155.0, 148.0, 155.0));
+    // An odd remainder (973 % 148 = 85) floors to a whole pixel (42, not 42.5).
+    const FolderGridLayout oddRemainder = folderGridLayoutFor(
+        {.viewWidth = 1001, .iconSize = kIconSize, .itemCount = 20, .textHeight = kTextHeight});
+    QCOMPARE(oddRemainder.left, 14.0 + 42.0);
   }
 
   void shortDirectoriesAreNotCentred() {
@@ -161,9 +165,15 @@ private slots:
     QVERIFY(!fixture.model.scrollConfig().snapWheelToRows);
   }
 
-  void masonryPreservesFolderThumbnailTargetSize() {
+  // At kIconSize (128 == kMinimumIconSize), Masonry clamps folderIconSizeFor(128)
+  // to 128, so the folder target box stays unchanged while image targets switch
+  // to Masonry's box; larger icon sizes scale folders to 0.75x (covered by
+  // masonryScalesFoldersToThreeQuartersOfIconSize).
+  void masonryPreservesClampedFolderTargetAtMinIconSize() {
     GridFixture fixture;
     fixture.model.setDirCount(2);
+    QCOMPARE(MasonryLayout::folderIconSizeFor(fixture.grid.iconSize()),
+             fixture.grid.iconSize());
     const QSize gridFolderTarget = fixture.grid.layout().cell.imageTargetSize(1.0);
     QCOMPARE(fixture.model.requestConfig().folderTargetSize, gridFolderTarget);
     QCOMPARE(fixture.model.requestConfig().targetSize, gridFolderTarget);
@@ -190,9 +200,14 @@ private slots:
     QVERIFY(fixture.model.requestConfig().itemTargetSizes.isEmpty());
   }
 
-  void togglingMasonryDoesNotReloadFolderThumbnails() {
+  // At kIconSize (128 == kMinimumIconSize), toggling Masonry keeps folder target
+  // size clamped at 128x96, so cached/in-flight folders are neither cancelled nor
+  // reloaded. At iconSize > 128, folders resize to 0.75x and are re-requested.
+  void togglingMasonryAtMinIconSizeDoesNotReloadFolders() {
     GridFixture fixture(6);
     fixture.model.setDirCount(2);
+    QCOMPARE(MasonryLayout::folderIconSizeFor(fixture.grid.iconSize()),
+             fixture.grid.iconSize());
     const QSize folderTarget = fixture.grid.layout().cell.imageTargetSize(1.0);
 
     QImage folderImage(40, 30, QImage::Format_RGB32);
@@ -627,6 +642,66 @@ private slots:
     // Toggling back restores the two-line cell height for grid mode.
     fixture.grid.setMasonryEnabled(false);
     QCOMPARE(fixture.grid.layout().cellHeight(), gridCellHeight);
+  }
+
+  void masonryScalesFoldersToThreeQuartersOfIconSize() {
+    QCOMPARE(MasonryLayout::folderIconSizeFor(128), FolderGridLayout::kMinimumIconSize);
+    QCOMPARE(MasonryLayout::folderIconSizeFor(256), 192);
+    QCOMPARE(MasonryLayout::folderIconSizeFor(1024), 768);
+    QCOMPARE(MasonryLayout::folderIconSizeFor(10), FolderGridLayout::kMinimumIconSize);
+
+    GridFixture fixture(6);
+    fixture.model.setDirCount(2);
+    fixture.grid.setDevicePixelRatio(1.0);
+    fixture.grid.setIconSize(256);
+
+    QCOMPARE(fixture.grid.layout().cell.imageArea, QSize(256, 192));
+    QCOMPARE(fixture.model.requestConfig().folderTargetSize, QSize(256, 192));
+
+    QImage folderImage(40, 30, QImage::Format_RGB32);
+    folderImage.fill(Qt::gray);
+    fixture.model.setThumbnail(
+        0,
+        ThumbnailEntry{
+            .handle = {.image = folderImage},
+            .name = u"folder0"_s,
+            .info = u"Folder"_s,
+            .targetSize = QSize(256, 192),
+        });
+    QSignalSpy requests(&fixture.model, &ThumbnailListModel::thumbnailsNeeded);
+
+    fixture.grid.setMasonryEnabled(true);
+    fixture.grid.tiles()->setViewport(0.0, kViewHeight);
+    const QSize expectedMasonryFolder(192, 144);
+    QCOMPARE(fixture.grid.layout().cell.imageArea, expectedMasonryFolder);
+    QCOMPARE(fixture.model.requestConfig().folderTargetSize, expectedMasonryFolder);
+    QCOMPARE(fixture.grid.layout().cell.imageArea.height(),
+             MasonryLayout::targetRowHeightFor(256));
+
+    QTRY_VERIFY(!requests.isEmpty());
+    bool sawScaledFolderRequest = false;
+    for (const QList<QVariant> &args : std::as_const(requests)) {
+      const auto batch = args.at(0).value<QList<ThumbnailItemRequest>>();
+      for (const ThumbnailItemRequest &req : batch) {
+        if (req.index == 0) {
+          QCOMPARE(req.targetSize, expectedMasonryFolder);
+          sawScaledFolderRequest = true;
+        }
+      }
+    }
+    QVERIFY(sawScaledFolderRequest);
+
+    const auto folderTileCell = fixture.grid.tiles()
+                                    ->data(fixture.grid.tiles()->index(0, 0),
+                                           MasonryTilesModel::CellLayoutRole)
+                                    .value<ThumbnailStripLayout>();
+    QCOMPARE(folderTileCell.imageArea, expectedMasonryFolder);
+    QCOMPARE(folderTileCell.cellWidth, fixture.grid.layout().cellWidth());
+    QCOMPARE(folderTileCell.cellHeight, fixture.grid.layout().cellHeight());
+
+    fixture.grid.setMasonryEnabled(false);
+    QCOMPARE(fixture.grid.layout().cell.imageArea, QSize(256, 192));
+    QCOMPARE(fixture.model.requestConfig().folderTargetSize, QSize(256, 192));
   }
 
   void imageSizeProviderCachePreservesAcrossReset() {

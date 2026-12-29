@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "gui/quick/ui/folderview/foldergridlayout.h"
+#include "gui/quick/ui/thumbnails/thumbnailstriplayout.h"
 #include "gui/quick/ui/thumbnails/tilerows.h"
 
 // What the masonry layout depends on.
@@ -53,6 +54,9 @@ public:
     // Height of the row relative to the icon size, targeted so that a 16:9
     // image matches the icon size in width without exceeding it.
     static constexpr double kTargetAspect = 9.0 / 16.0;
+    // Scale of folder icons in masonry mode relative to iconSize, matching the
+    // 4:3 folder image height to targetRowHeightFor(iconSize) (0.75 * 0.75 = 9/16).
+    static constexpr double kFolderIconScale = ThumbnailStripLayout::kImageAspect;
     // Thumbnails are made in a square box whose side is this many target
     // row heights, which fits the usual proportions up to 16:9, rounded up to
     // a step so that small size changes keep the same box.
@@ -62,6 +66,9 @@ public:
     [[nodiscard]] static std::shared_ptr<const MasonryLayout> create(const MasonryLayoutInput &input);
     // The row height that goes with the icon size of the grid.
     [[nodiscard]] static int targetRowHeightFor(int iconSize);
+    // The folder icon size in masonry mode (clamped to kMinimumIconSize so
+    // covers stay readable at minimum zoom).
+    [[nodiscard]] static int folderIconSizeFor(int iconSize);
     // The box, in device pixels, the thumbnails of the images are made for.
     [[nodiscard]] static QSize thumbnailBoxFor(int targetRowHeight, qreal devicePixelRatio);
 

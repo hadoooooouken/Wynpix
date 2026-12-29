@@ -57,7 +57,7 @@ FolderGridLayout folderGridLayoutFor(const FolderGridLayoutInput &input) {
                                            FolderGridLayout::kRightMargin));
     layout.columns = qMax(1, static_cast<int>(available / cellWidth));
     const qreal centring =
-        input.itemCount >= layout.columns ? std::fmod(available, cellWidth) / 2.0 : 0.0;
+        input.itemCount >= layout.columns ? std::floor(std::fmod(available, cellWidth) / 2.0) : 0.0;
     layout.left = FolderGridLayout::kLeftMargin + centring;
     return layout;
 }

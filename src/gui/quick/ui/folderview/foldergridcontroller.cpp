@@ -277,7 +277,7 @@ void FolderGridController::updateLayout() {
     // The folder strip of the masonry layout centres by the folders alone.
     const FolderGridLayout layout = folderGridLayoutFor({
         .viewWidth = mViewWidth,
-        .iconSize = mIconSize,
+        .iconSize = mMasonry ? MasonryLayout::folderIconSizeFor(mIconSize) : mIconSize,
         .itemCount = mMasonry ? mModel.dirCount() : mModel.itemCount(),
         .textHeight = QFontMetrics(mLabelFont).height(),
         .labelLines = mMasonry ? MasonryLayout::kFolderLabelLines
@@ -435,8 +435,8 @@ void FolderGridController::setMasonryReady(bool ready) {
 
 // The grid requests thumbnails for the image area times the device pixel
 // ratio and never crops; the masonry layout for a box that fits the usual
-// proportions of its tiles. Folders keep their cell target box in both layouts
-// so their cover previews never change size or reload when masonry is toggled.
+// proportions of its tiles. Folders always request the image area of their
+// current cell layout (scaled to 0.75x in masonry, clamped to kMinimumIconSize).
 // The rows of the masonry layout replace the uniform ones, which are left empty
 // so that only the rows differ while the layout follows the sizes of the images.
 void FolderGridController::configureModel() {

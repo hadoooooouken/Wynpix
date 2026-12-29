@@ -62,6 +62,10 @@ int MasonryLayout::targetRowHeightFor(int iconSize) {
     return qRound(boundedFolderIconSize(iconSize) * kTargetAspect);
 }
 
+int MasonryLayout::folderIconSizeFor(int iconSize) {
+    return boundedFolderIconSize(qRound(boundedFolderIconSize(iconSize) * kFolderIconScale));
+}
+
 QSize MasonryLayout::thumbnailBoxFor(int targetRowHeight, qreal devicePixelRatio) {
     const qreal ratio = devicePixelRatio > 0.0 ? devicePixelRatio : 1.0;
     const int side = static_cast<int>(
