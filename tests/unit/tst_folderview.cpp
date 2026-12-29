@@ -446,52 +446,42 @@ private slots:
     QTRY_VERIFY_WITH_TIMEOUT(fixture.grid.masonryReady(), 300);
   }
 
-  void masonryTargetRowHeightMatchesFolderCoverAspect() {
-    // Standard icon size is 256. Target row height matches the 3:4 folder cover
-    // height (256 * 0.75 = 192) so image rows stay on par with folders and grid cells.
+  void masonryTargetRowHeightBoundsWideImagesToIconSize() {
+    // Standard icon size is 256. Target row height aims for 16:9 width <= iconSize.
     const int iconSize = 256;
     const int rowHeight = MasonryLayout::targetRowHeightFor(iconSize);
-    QCOMPARE(MasonryLayout::kTargetAspect, ThumbnailStripLayout::kImageAspect);
-    QCOMPARE(rowHeight, 192);
-    const FolderGridLayout gridLayout = folderGridLayoutFor(
-        {.viewWidth = 1000, .iconSize = iconSize, .itemCount = 1, .textHeight = kTextHeight});
-    QCOMPARE(rowHeight, gridLayout.cell.imageArea.height());
+    QCOMPARE(rowHeight, 144);
 
-    // At target row height, the 16:9 width fits within the shared thumbnail box
-    // without upscaling (192 * 16 / 9 = 341 <= 352).
-    constexpr double kWideAspect = 16.0 / 9.0;
-    const int targetWideWidth = qRound(rowHeight * kWideAspect);
-    QCOMPARE(targetWideWidth, 341);
-    const QSize box = MasonryLayout::thumbnailBoxFor(rowHeight, 1.0);
-    QVERIFY(box.width() >= targetWideWidth);
-    QVERIFY(box.height() >= rowHeight);
+    // At target row height, 16:9 image width equals icon size exactly.
+    const double wideAspect = 16.0 / 9.0;
+    const int targetWideWidth = qRound(rowHeight * wideAspect);
+    QCOMPARE(targetWideWidth, iconSize);
 
-    // Full layout test with 16:9 images to verify tiles stay bounded near targetWideWidth.
+    // Full layout test with 16:9 images to verify tiles do not blow up beyond icon size.
     MasonryLayoutInput input;
     input.viewWidth = 1000;
     input.targetRowHeight = rowHeight;
-    input.itemCount = 3;
+    input.itemCount = 4;
     input.dirCount = 0;
-    input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
+    input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
     const auto layout = MasonryLayout::create(input);
     QVERIFY(layout != nullptr);
-    QCOMPARE(layout->rowCount(), 1);
     for (int i = 0; i < input.itemCount; ++i) {
       const QRectF rect = layout->itemRect(i);
-      QVERIFY(rect.width() <= targetWideWidth + 16);
-      QVERIFY(rect.width() <= box.width());
+      // With justified row planning across 1000px, 16:9 tiles stay bounded near iconSize.
+      QVERIFY(rect.width() <= iconSize + 16);
     }
 
     // Incomplete final row inherits height from previous full row so identical photos align.
-    input.itemCount = 5;
+    input.itemCount = 6;
     input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080),
-                         QSize(1920, 1080), QSize(1920, 1080)};
+                         QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
     const auto multiRowLayout = MasonryLayout::create(input);
     QVERIFY(multiRowLayout != nullptr);
     QCOMPARE(multiRowLayout->rowCount(), 2);
     QCOMPARE(multiRowLayout->rowExtent(1), multiRowLayout->rowExtent(0));
-    QCOMPARE(multiRowLayout->itemRect(3).x(), multiRowLayout->itemRect(0).x());
-    QCOMPARE(multiRowLayout->itemRect(3).width(), multiRowLayout->itemRect(0).width());
+    QCOMPARE(multiRowLayout->itemRect(4).x(), multiRowLayout->itemRect(0).x());
+    QCOMPARE(multiRowLayout->itemRect(4).width(), multiRowLayout->itemRect(0).width());
   }
 
   void masonryOuterMarginsAreFixedAndPreserveInnerGaps() {
@@ -510,10 +500,10 @@ private slots:
     MasonryLayoutInput input;
     input.viewWidth = kViewWidth;
     input.targetRowHeight = rowHeight;
-    input.itemCount = 5;
+    input.itemCount = 6;
     input.dirCount = 0;
     input.sourceSizes = {QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080),
-                         QSize(1920, 1080), QSize(1920, 1080)};
+                         QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
     const auto layout = MasonryLayout::create(input);
     QVERIFY(layout != nullptr);
     QCOMPARE(layout->rowCount(), 2);
@@ -523,14 +513,16 @@ private slots:
     const QRectF r2 = layout->itemRect(2);
     const QRectF r3 = layout->itemRect(3);
     const QRectF r4 = layout->itemRect(4);
+    const QRectF r5 = layout->itemRect(5);
 
     QCOMPARE(r0.left(), static_cast<qreal>(MasonryLayout::kSideMargin));
-    QCOMPARE(r2.left() + r2.width(), static_cast<qreal>(kViewWidth - MasonryLayout::kSideMargin));
+    QCOMPARE(r3.left() + r3.width(), static_cast<qreal>(kViewWidth - MasonryLayout::kSideMargin));
     QCOMPARE(r1.left() - (r0.left() + r0.width()), static_cast<qreal>(MasonryLayout::kSpacing));
     QCOMPARE(r2.left() - (r1.left() + r1.width()), static_cast<qreal>(MasonryLayout::kSpacing));
+    QCOMPARE(r3.left() - (r2.left() + r2.width()), static_cast<qreal>(MasonryLayout::kSpacing));
 
-    QCOMPARE(r3.left(), static_cast<qreal>(MasonryLayout::kSideMargin));
-    QCOMPARE(r4.left() - (r3.left() + r3.width()), static_cast<qreal>(MasonryLayout::kSpacing));
+    QCOMPARE(r4.left(), static_cast<qreal>(MasonryLayout::kSideMargin));
+    QCOMPARE(r5.left() - (r4.left() + r4.width()), static_cast<qreal>(MasonryLayout::kSpacing));
 
     QCOMPARE(layout->rowStart(0), static_cast<qreal>(MasonryLayout::kTopMargin));
     QCOMPARE(layout->rowStart(1) - (layout->rowStart(0) + layout->rowExtent(0)),
@@ -543,7 +535,7 @@ private slots:
     QCOMPARE(layout->itemAt(QPointF(0.0, midY)), -1);
     QCOMPARE(layout->itemAt(QPointF(MasonryLayout::kSideMargin - 1, midY)), -1);
     QCOMPARE(layout->itemAt(QPointF(MasonryLayout::kSideMargin, midY)), 0);
-    QCOMPARE(layout->itemAt(QPointF(kViewWidth - MasonryLayout::kSideMargin - 1, midY)), 2);
+    QCOMPARE(layout->itemAt(QPointF(kViewWidth - MasonryLayout::kSideMargin - 1, midY)), 3);
     // QRectF::contains() is inclusive on right(), so strictly inside the margin starts past it.
     QCOMPARE(layout->itemAt(QPointF(kViewWidth - MasonryLayout::kSideMargin + 0.5, midY)), -1);
     QCOMPARE(layout->itemAt(QPointF(kViewWidth - 1, midY)), -1);
@@ -557,7 +549,7 @@ private slots:
              QList<int>({0}));
     QCOMPARE(
         layout->itemsIn(QRectF(kViewWidth - MasonryLayout::kSideMargin - 1.0, midY - 1.0, 2.0, 2.0)),
-        QList<int>({2}));
+        QList<int>({3}));
 
     // Image strip width and X coordinates do not depend on dynamic folder centring.
     const FolderGridLayout centeredFolders = folderGridLayoutFor(
@@ -570,23 +562,24 @@ private slots:
     MasonryLayoutInput withCenteredFolders;
     withCenteredFolders.viewWidth = kViewWidth;
     withCenteredFolders.targetRowHeight = rowHeight;
-    withCenteredFolders.itemCount = 6;
+    withCenteredFolders.itemCount = 7;
     withCenteredFolders.dirCount = 3;
     withCenteredFolders.folders = centeredFolders;
     withCenteredFolders.sourceSizes = {QSize(), QSize(), QSize(),
-                                       QSize(1920, 1080), QSize(1920, 1080), QSize(1920, 1080)};
+                                       QSize(1920, 1080), QSize(1920, 1080),
+                                       QSize(1920, 1080), QSize(1920, 1080)};
 
     MasonryLayoutInput withUncenteredFolders = withCenteredFolders;
     withUncenteredFolders.folders = uncenteredFolders;
 
     const auto centeredLayout = MasonryLayout::create(withCenteredFolders);
     const auto uncenteredLayout = MasonryLayout::create(withUncenteredFolders);
-    for (int i = 3; i < 6; ++i) {
+    for (int i = 3; i < 7; ++i) {
       QCOMPARE(centeredLayout->itemRect(i).left(), uncenteredLayout->itemRect(i).left());
       QCOMPARE(centeredLayout->itemRect(i).width(), uncenteredLayout->itemRect(i).width());
     }
     QCOMPARE(centeredLayout->itemRect(3).left(), static_cast<qreal>(MasonryLayout::kSideMargin));
-    QCOMPARE(centeredLayout->itemRect(5).left() + centeredLayout->itemRect(5).width(),
+    QCOMPARE(centeredLayout->itemRect(6).left() + centeredLayout->itemRect(6).width(),
              static_cast<qreal>(kViewWidth - MasonryLayout::kSideMargin));
     QCOMPARE(centeredLayout->rowStart(1) -
                  (centeredLayout->rowStart(0) + centeredLayout->rowExtent(0)),
