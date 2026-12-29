@@ -1108,6 +1108,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="182"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../components/batchconverter/batchjobrules.cpp" line="170"/>
         <source>Original size</source>
         <translation type="unfinished">Original size</translation>
@@ -3182,6 +3187,16 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="37"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="39"/>
+        <source>Magic Kernel Sharp 2021/26 (GPU)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="37"/>
         <source>Configured </source>
         <translation type="unfinished"></translation>
     </message>
@@ -3610,6 +3625,11 @@ Staged copy:
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../gui/quick/ui/ResizeDialog.qml" line="156"/>
         <source>No AI models found in models/ directory.</source>
         <translation type="unfinished"></translation>
@@ -4004,6 +4024,11 @@ Staged copy:
     <message>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="133"/>
         <source>Magic Kernel Sharp 2021 (GPU)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="135"/>
+        <source>Magic Kernel Sharp 2021/26 (GPU)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4971,6 +4996,19 @@ Results in a much faster image switching (at the expense of wasting more RAM).</
     <message>
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsViewPage</name>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="263"/>
+        <source>Sharper upscaling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="265"/>
+        <source>Non-ringing upscaling</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

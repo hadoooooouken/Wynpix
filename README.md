@@ -18,7 +18,7 @@
 
 <p align="center">
   <b>A fast, Windows-optimized image viewer built for speed, visual fidelity, and modern formats.</b><br>
-  Featuring real-time AI upscaling (Upscayl), GPU-accelerated MKS2021 scaling, shader color adjustments,<br>
+  Featuring real-time AI upscaling (Upscayl), GPU-accelerated MKS 2021 & 2021/26 scaling, shader color adjustments,<br>
   360° spherical panorama viewing, HDR tone-mapping, ComfyUI workflow inspection, a Windows Explorer thumbnail extension, and a multi-threaded batch converter.
 </p>
 
@@ -34,7 +34,7 @@
 
 * **Simple UI & Fast**: Lightweight and highly responsive interface.
 
-* **High-Quality Image Scaling**: Every viewer filter runs on the GPU: MKS2021 (Magic Kernel Sharp 2021, the default), FidelityFX CAS, Smart sharpen, Bilinear and Nearest. The batch converter and the resize dialog scale on the CPU with an AVX2-optimized MKS2021.
+* **High-Quality Image Scaling**: Every viewer filter runs on the GPU: Magic Kernel Sharp 2021 (default) and 2021/26 (non-ringing upscaling), FidelityFX CAS, Smart sharpen, Bilinear and Nearest. The batch converter and the resize dialog scale on the CPU with AVX2-optimized MKS 2021 and 2021/26.
 
 * **Real-Time AI Upscaling (Upscayl)**: Real-time AI image upscaling powered by **[upscayl-ncnn](https://github.com/upscayl/upscayl-ncnn) (NCNN/Vulkan & RealESRGAN)**. Upscales only the visible viewport crop to conserve VRAM, using background threads to keep the UI fully responsive. Includes an optional preloading mechanism to warm up Vulkan shader pipelines and eliminate startup latency.
 
@@ -198,7 +198,9 @@ Wynpix offers modern options to personalize your image viewing experience:
 
 The viewer renders every image on the GPU through Qt Quick (Direct3D 11 by default; Direct3D 12 or Vulkan can be selected with the `quickGraphicsApi` key in the configuration file). All viewer filters run on the GPU; choose one under **Settings > Viewer > Scaling quality**, toggle between Nearest and the configured filter with **N**, or cycle through them with **Shift+N**:
 
-* **Magic Kernel Sharp 2021 (Default)**: The default high-quality scaling and sharpening filter. While the view moves, the image is shown with trilinear filtering; once it rests, the MKS2021 resampling kernel draws the final frame. When zoomed in, the kernel also runs while the view moves.
+* **Magic Kernel Sharp 2021 (Default)**: High-quality linear-light scaling and sharpening filter (`S → MK`, sharper upscaling). While the view moves, the image is shown with trilinear filtering; once it rests, the MKS 2021 resampling kernel draws the final frame. When zoomed in, the kernel also runs while the view moves.
+
+* **Magic Kernel Sharp 2021/26**: Identical to MKS 2021 for downscaling and 1:1 viewing, using John Costella's December 2026 [non-ringing upscaling](https://johncostella.com/magic/#enlarge) (`MK → S`) above 100% (same GPU behavior while moving and resting).
 
 * **FidelityFX Contrast Adaptive Sharpening (CAS)**: Trilinear scaling with AMD's Contrast Adaptive Sharpening.
 
@@ -208,7 +210,7 @@ The viewer renders every image on the GPU through Qt Quick (Direct3D 11 by defau
 
 * **Nearest**: Pixel-exact nearest-neighbor scaling.
 
-The batch converter and the resize dialog scale on the CPU (Nearest, Bilinear, Smart sharpen and an AVX2-optimized MKS2021, the default).
+The batch converter and the resize dialog scale on the CPU (Nearest, Bilinear, Smart sharpen, and AVX2-optimized MKS 2021 (default) and MKS 2021/26).
 
 ## Real-Time AI Upscaling
 
@@ -265,7 +267,7 @@ Multi-threaded background queue processor:
 
 * **Resizing**: Scaling by percentage, by absolute resolution (with `Common sizes` presets, aspect ratio lock, and `Auto` / `Width` / `Height` fit modes), or by target **Megapixels** (decimal or binary `1M = 1024x1024`).
 
-* **Scaling Filters**: Supports CPU filters (Nearest, Bilinear, Smart sharpen, and MKS2021, the default) and **Vulkan-accelerated AI Upscaling (Upscayl)** using customizable models such as `4xLSDIRCompactC3` (when scaling above 100%).
+* **Scaling Filters**: Supports CPU filters (Nearest, Bilinear, Smart sharpen, MKS 2021 (default), and MKS 2021/26) and **Vulkan-accelerated AI Upscaling (Upscayl)** using customizable models such as `4xLSDIRCompactC3` (when scaling above 100%).
 
 * **Color Correction**: Applies Smart Enhance, Exposure, Contrast, Brightness, Temperature, Tint, Hue, Vibrance, and Saturation adjustments. Includes a **Paste** button to import adjustments copied from the viewer overlay and a one-click reset button to clear all sliders.
 

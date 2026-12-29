@@ -1111,6 +1111,11 @@
         <translation>Magic Kernel Sharp 2021</translation>
     </message>
     <message>
+        <location filename="../../components/batchconverter/batchjobrules.cpp" line="182"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation>Magic Kernel Sharp 2021/26</translation>
+    </message>
+    <message>
         <location filename="../../components/batchconverter/batchjobrules.cpp" line="170"/>
         <source>Original size</source>
         <translation>原始大小</translation>
@@ -3131,6 +3136,16 @@ Staged copy:
     </message>
     <message>
         <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="37"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation>Magic Kernel Sharp 2021/26</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="39"/>
+        <source>Magic Kernel Sharp 2021/26 (GPU)</source>
+        <translation>Magic Kernel Sharp 2021/26 (GPU)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickvieweractions.cpp" line="37"/>
         <source>Configured </source>
         <translation>已配置 </translation>
     </message>
@@ -3633,6 +3648,11 @@ Staged copy:
         <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
         <source>Magic Kernel Sharp 2021</source>
         <translation>Magic Kernel Sharp 2021</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <source>Magic Kernel Sharp 2021/26</source>
+        <translation>Magic Kernel Sharp 2021/26</translation>
     </message>
     <message>
         <location filename="../../gui/quick/ui/ResizeDialog.qml" line="144"/>
@@ -4726,6 +4746,11 @@ Example: %1</source>
         <translation>Magic Kernel Sharp 2021 (GPU)</translation>
     </message>
     <message>
+        <location filename="../../components/settingseditor/settingsoptions.cpp" line="135"/>
+        <source>Magic Kernel Sharp 2021/26 (GPU)</source>
+        <translation>Magic Kernel Sharp 2021/26 (GPU)</translation>
+    </message>
+    <message>
         <location filename="../../components/settingseditor/settingsoptions.cpp" line="142"/>
         <source>System / Auto (Recommended)</source>
         <translation>系统 / 自动 (推荐)</translation>
@@ -4998,6 +5023,19 @@ Wynpix 采用 [GNU GPL 第 3 版](https://www.gnu.org/licenses/gpl-3.0.en.html) 
         <location filename="../../gui/quick/ui/SettingsGeneralPage.qml" line="91"/>
         <source>Open new tabs in background</source>
         <translation>在后台打开新标签页</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsViewPage</name>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="263"/>
+        <source>Sharper upscaling</source>
+        <translation>更锐利的放大</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/ui/SettingsViewPage.qml" line="265"/>
+        <source>Non-ringing upscaling</source>
+        <translation>无振铃放大</translation>
     </message>
 </context>
 <context>
