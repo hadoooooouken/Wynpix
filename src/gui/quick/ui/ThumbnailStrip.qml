@@ -339,6 +339,7 @@ Item {
                 y: tileY
                 hoveredIndex: strip.hoveredIndex === itemIndex ? index : -1
                 surfaceColor: "transparent"
+                selectionGapColor: Theme.tokens.surfaceChrome
                 hoverColor: Theme.tokens.contrastOnChrome
                 labelOnSurface: strip.controller.labelTextColor(Theme.tokens.surfaceChrome)
                 labelOnHover: strip.controller.labelTextColor(Theme.tokens.contrastOnChrome)

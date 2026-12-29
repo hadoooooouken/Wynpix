@@ -36,6 +36,9 @@ Item {
     required property color labelOnSurface
     required property color labelOnHover
     required property color selectedLabelColor
+    // Background colour of the view behind masonry tiles (defaults to
+    // surfaceColor; translucent panels pass their chrome surface).
+    property color selectionGapColor: surfaceColor
 
     readonly property bool hovered: index === hoveredIndex
     // 0 - 1, follows hovered with the widget's fade in and out.
@@ -43,6 +46,7 @@ Item {
 
     // ThumbnailWidget constants.
     readonly property int frameWidth: 2
+    readonly property int masonrySelectionGapWidth: 2
     readonly property real hoverHighlight: 0.2
     readonly property int hoverInDuration: 100
     readonly property int hoverOutDuration: 60
@@ -241,20 +245,27 @@ Item {
         }
     }
 
-    Rectangle {
+    // Draw the full 4 px theme-background border underneath so fractional DPI
+    // leaves no seam between the outer accent frame and the inner gap.
+    Item {
         anchors.fill: parent
-        radius: StyleConstants.controlRadius
-        color: Theme.tokens.accentTint
         visible: cell.selected && cell.selectionOver
-    }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: StyleConstants.controlRadius
-        color: "transparent"
-        border.width: cell.frameWidth
-        border.color: Theme.tokens.accentFrame
-        visible: cell.selected && cell.selectionOver
+        Rectangle {
+            anchors.fill: parent
+            radius: StyleConstants.controlRadius
+            color: "transparent"
+            border.width: cell.frameWidth + cell.masonrySelectionGapWidth
+            border.color: cell.selectionGapColor
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: StyleConstants.controlRadius
+            color: "transparent"
+            border.width: cell.frameWidth
+            border.color: Theme.tokens.accent
+        }
     }
 
     IconGlyph {
