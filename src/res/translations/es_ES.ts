@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="227"/>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Toggle fullscreen</source>
         <translation>Alternar pantalla completa</translation>
     </message>
@@ -219,16 +219,21 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="161"/>
+        <source>Toggle taskbar in fullscreen</source>
+        <translation>Alternar la barra de tareas en pantalla completa</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="162"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="162"/>
+        <location filename="../../utils/actions.cpp" line="163"/>
         <source>Flip horizontal</source>
         <translation>Voltear horizontalmente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="163"/>
+        <location filename="../../utils/actions.cpp" line="164"/>
         <source>Flip vertical</source>
         <translation>Voltear verticalmente</translation>
     </message>
@@ -263,362 +268,362 @@
         <translation>Deshacer eliminación</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="164"/>
+        <location filename="../../utils/actions.cpp" line="165"/>
         <source>Go to folder view</source>
         <translation>Ir a la vista de carpetas</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="165"/>
+        <location filename="../../utils/actions.cpp" line="166"/>
         <source>Go to image view</source>
         <translation>Ir a la vista de imagen</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="166"/>
+        <location filename="../../utils/actions.cpp" line="167"/>
         <source>Toggle folder/image view</source>
         <translation>Alternar vista de carpetas/imagen</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="167"/>
+        <location filename="../../utils/actions.cpp" line="168"/>
         <source>Move to trash</source>
         <translation>Mover a la papelera</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="168"/>
+        <location filename="../../utils/actions.cpp" line="169"/>
         <source>Reload image</source>
         <translation>Recargar imagen</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="169"/>
+        <location filename="../../utils/actions.cpp" line="170"/>
         <source>Copy image to clipboard</source>
         <translation>Copiar imagen al portapapeles</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="170"/>
+        <location filename="../../utils/actions.cpp" line="171"/>
         <source>Copy file path</source>
         <translation>Copiar ruta del archivo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="171"/>
+        <location filename="../../utils/actions.cpp" line="172"/>
         <source>Copy visible area to clipboard</source>
         <translation>Copiar área visible al portapapeles</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="172"/>
+        <location filename="../../utils/actions.cpp" line="173"/>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="173"/>
+        <location filename="../../utils/actions.cpp" line="174"/>
         <source>Context menu</source>
         <translation>Menú contextual</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="174"/>
+        <location filename="../../utils/actions.cpp" line="175"/>
         <source>Toggle transparency grid</source>
         <translation>Alternar cuadrícula de transparencia</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="175"/>
+        <location filename="../../utils/actions.cpp" line="176"/>
         <source>Sort by name</source>
         <translation>Ordenar por nombre</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="176"/>
+        <location filename="../../utils/actions.cpp" line="177"/>
         <source>Sort by date</source>
         <translation>Ordenar por fecha</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="177"/>
+        <location filename="../../utils/actions.cpp" line="178"/>
         <source>Sort by size</source>
         <translation>Ordenar por tamaño</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="178"/>
+        <location filename="../../utils/actions.cpp" line="179"/>
         <source>Toggle image info</source>
         <translation>Alternar información de la imagen</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="179"/>
+        <location filename="../../utils/actions.cpp" line="180"/>
         <source>Toggle shuffle</source>
         <translation>Alternar orden aleatorio</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="180"/>
+        <location filename="../../utils/actions.cpp" line="181"/>
         <source>Toggle scaling filter</source>
         <translation>Alternar filtro de escalado</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="181"/>
+        <location filename="../../utils/actions.cpp" line="182"/>
         <source>Next scaling filter</source>
         <translation>Siguiente filtro de escalado</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="182"/>
+        <location filename="../../utils/actions.cpp" line="183"/>
         <source>Toggle slideshow</source>
         <translation>Alternar presentación</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="183"/>
+        <location filename="../../utils/actions.cpp" line="184"/>
         <source>Show in Explorer</source>
         <translation>Mostrar en el Explorador</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="184"/>
+        <location filename="../../utils/actions.cpp" line="185"/>
         <source>Parent folder</source>
         <translation>Carpeta superior</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="185"/>
+        <location filename="../../utils/actions.cpp" line="186"/>
         <source>Discard edits</source>
         <translation>Descartar cambios</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="186"/>
+        <location filename="../../utils/actions.cpp" line="187"/>
         <source>Next folder</source>
         <translation>Carpeta siguiente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="187"/>
+        <location filename="../../utils/actions.cpp" line="188"/>
         <source>Previous folder</source>
         <translation>Carpeta anterior</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="188"/>
+        <location filename="../../utils/actions.cpp" line="189"/>
         <source>Lock zoom</source>
         <translation>Bloquear zoom</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="189"/>
+        <location filename="../../utils/actions.cpp" line="190"/>
         <source>Lock view</source>
         <translation>Bloquear vista</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="190"/>
+        <location filename="../../utils/actions.cpp" line="191"/>
         <source>Print</source>
         <translation>Imprimir</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="191"/>
+        <location filename="../../utils/actions.cpp" line="192"/>
         <source>Toggle fullscreen info bar</source>
         <translation>Alternar barra de información en pantalla completa</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="192"/>
+        <location filename="../../utils/actions.cpp" line="193"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="193"/>
+        <location filename="../../utils/actions.cpp" line="194"/>
         <source>Open from clipboard</source>
         <translation>Abrir desde el portapapeles</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="194"/>
+        <location filename="../../utils/actions.cpp" line="195"/>
         <source>Panorama mode</source>
         <translation>Modo panorama</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="195"/>
+        <location filename="../../utils/actions.cpp" line="196"/>
         <source>Color adjustments</source>
         <translation>Ajustes de color</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="196"/>
+        <location filename="../../utils/actions.cpp" line="197"/>
         <source>CAS settings</source>
         <translation>Ajustes de CAS</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="197"/>
+        <location filename="../../utils/actions.cpp" line="198"/>
         <source>New folder</source>
         <translation>Nueva carpeta</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="198"/>
+        <location filename="../../utils/actions.cpp" line="199"/>
         <source>Next page</source>
         <translation>Página siguiente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="199"/>
+        <location filename="../../utils/actions.cpp" line="200"/>
         <source>Previous page</source>
         <translation>Página anterior</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="200"/>
+        <location filename="../../utils/actions.cpp" line="201"/>
         <source>First page</source>
         <translation>Primera página</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="201"/>
+        <location filename="../../utils/actions.cpp" line="202"/>
         <source>Last page</source>
         <translation>Última página</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="202"/>
+        <location filename="../../utils/actions.cpp" line="203"/>
         <source>Page overview</source>
         <translation>Vista general de páginas</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="203"/>
+        <location filename="../../utils/actions.cpp" line="204"/>
         <source>Toggle AI upscale</source>
         <translation>Alternar escalado con IA</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="204"/>
+        <location filename="../../utils/actions.cpp" line="205"/>
         <source>Next AI upscale model</source>
         <translation>Siguiente modelo de escalado con IA</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="205"/>
+        <location filename="../../utils/actions.cpp" line="206"/>
         <source>Toggle HDR tone mapping</source>
         <translation>Alternar mapeo de tonos HDR</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="206"/>
+        <location filename="../../utils/actions.cpp" line="207"/>
         <source>Name filter</source>
         <translation>Filtro de nombre</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="207"/>
+        <location filename="../../utils/actions.cpp" line="208"/>
         <source>Toggle masonry view</source>
         <translation>Alternar vista de mosaico</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="208"/>
+        <location filename="../../utils/actions.cpp" line="209"/>
         <source>Toggle side panel</source>
         <translation>Alternar panel lateral</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Open selected</source>
         <translation>Abrir la selección</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Quick preview</source>
         <translation>Vista previa rápida</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Select all</source>
         <translation>Seleccionar todo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
         <source>Back</source>
         <translation>Atrás</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="214"/>
         <source>Forward</source>
         <translation>Adelante</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="215"/>
         <source>New tab</source>
         <translation>Nueva pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="216"/>
         <source>Close tab</source>
         <translation>Cerrar pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="217"/>
         <source>Next tab</source>
         <translation>Pestaña siguiente</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="218"/>
         <source>Previous tab</source>
         <translation>Pestaña anterior</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="218"/>
+        <location filename="../../utils/actions.cpp" line="219"/>
         <source>Switch to tab 1</source>
         <translation>Cambiar a la pestaña 1</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="219"/>
+        <location filename="../../utils/actions.cpp" line="220"/>
         <source>Switch to tab 2</source>
         <translation>Cambiar a la pestaña 2</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="220"/>
+        <location filename="../../utils/actions.cpp" line="221"/>
         <source>Switch to tab 3</source>
         <translation>Cambiar a la pestaña 3</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="221"/>
+        <location filename="../../utils/actions.cpp" line="222"/>
         <source>Switch to tab 4</source>
         <translation>Cambiar a la pestaña 4</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="222"/>
+        <location filename="../../utils/actions.cpp" line="223"/>
         <source>Switch to tab 5</source>
         <translation>Cambiar a la pestaña 5</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="223"/>
+        <location filename="../../utils/actions.cpp" line="224"/>
         <source>Switch to tab 6</source>
         <translation>Cambiar a la pestaña 6</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="224"/>
+        <location filename="../../utils/actions.cpp" line="225"/>
         <source>Switch to tab 7</source>
         <translation>Cambiar a la pestaña 7</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="225"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Switch to tab 8</source>
         <translation>Cambiar a la pestaña 8</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="226"/>
+        <location filename="../../utils/actions.cpp" line="227"/>
         <source>Switch to last tab</source>
         <translation>Cambiar a la última pestaña</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="228"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Cut selected items</source>
         <translation>Cortar elementos seleccionados</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="229"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection left</source>
         <translation>Mover la selección a la izquierda</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="230"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection right</source>
         <translation>Mover la selección a la derecha</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="231"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection up</source>
         <translation>Mover la selección hacia arriba</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="232"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection down</source>
         <translation>Mover la selección hacia abajo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="233"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>Move selection a page up</source>
         <translation>Mover la selección una página hacia arriba</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="234"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>Move selection a page down</source>
         <translation>Mover la selección una página hacia abajo</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="235"/>
+        <location filename="../../utils/actions.cpp" line="236"/>
         <source>First item</source>
         <translation>Primer elemento</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="236"/>
+        <location filename="../../utils/actions.cpp" line="237"/>
         <source>Last item</source>
         <translation>Último elemento</translation>
     </message>
@@ -866,82 +871,82 @@
         <translation>Guardar como tipo:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="285"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="289"/>
         <source>Resize</source>
         <translation>Redimensionar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="301"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="305"/>
         <source>By Percent:</source>
         <translation>Por porcentaje:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="343"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="350"/>
         <source>By Absolute Size:</source>
         <translation>Por tamaño absoluto:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="418"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="429"/>
         <source>By Megapixels:</source>
         <translation>Por megapíxeles:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="433"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="444"/>
         <source>Megapixels:</source>
         <translation>Megapíxeles:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="455"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="468"/>
         <source>Binary (1M = 1024x1024)</source>
         <translation>Binario (1M = 1024x1024)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="805"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="818"/>
         <source>OK</source>
         <translation>Confirmar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="317"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="321"/>
         <source>Percent:</source>
         <translation>Porcentaje:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="474"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="487"/>
         <source>Keep aspect ratio</source>
         <translation>Mantener relación de aspecto</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="511"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
         <source>Upscayl</source>
         <translation>Usar Upscayl</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="540"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="553"/>
         <source>Filter:</source>
         <translation>Filtro:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="558"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="571"/>
         <source>Model:</source>
         <translation>Modelo:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="596"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="609"/>
         <source>Flip horizontal</source>
         <translation>Voltear horizontalmente</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="602"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="615"/>
         <source>Flip vertical</source>
         <translation>Voltear verticalmente</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="385"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="394"/>
         <source>Common sizes:</source>
         <translation>Tamaños comunes:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="614"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="627"/>
         <source>Color adjustments</source>
         <translation>Ajustes de color</translation>
     </message>
@@ -981,17 +986,17 @@
         <translation>Saturación:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Auto</source>
         <translation>Automático</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Width</source>
         <translation>Ancho</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Height</source>
         <translation>Altura</translation>
     </message>
@@ -1006,22 +1011,22 @@
         <translation>Intensidad:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="661"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="674"/>
         <source>Output folder:</source>
         <translation>Carpeta de salida:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="673"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="686"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="679"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="692"/>
         <source>Create subfolder for batch</source>
         <translation>Crear subcarpeta para el lote</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="685"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="698"/>
         <source>Filename pattern:</source>
         <translation>Patrón de nombre de archivo:</translation>
     </message>
@@ -1036,7 +1041,7 @@
         <translation>Disponible: {name}, {ext}, {date}, {index}</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="700"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="713"/>
         <source>Overwrite existing files</source>
         <translation>Sobrescribir archivos existentes</translation>
     </message>
@@ -1046,27 +1051,27 @@
         <translation>Listo para convertir.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="744"/>
         <source>Convert</source>
         <translation>Convertir</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="752"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="666"/>
         <source>Reset Color Adjustments</source>
         <translation>Restablecer ajustes de color</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="359"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="366"/>
         <source>Max Width:</source>
         <translation>Ancho máx.:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="397"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="406"/>
         <source>Max Height:</source>
         <translation>Alto máx.:</translation>
     </message>
@@ -1121,17 +1126,17 @@
         <translation>Tamaño original</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="464"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="477"/>
         <source>Reset: %1 x %2</source>
         <translation>Restablecer: %1 x %2</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="537"/>
         <source>No AI models found in models/ directory.</source>
         <translation>No se encontraron modelos de IA en el directorio models/.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="526"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="539"/>
         <source>Upscayl only applies when scaling above 100%; it has no effect at this percentage and will be skipped.</source>
         <translation>Upscayl solo se aplica al escalar por encima del 100 %; con este porcentaje no tiene efecto y se omitirá.</translation>
     </message>
@@ -1141,7 +1146,7 @@
         <translation>%1 archivos seleccionados (%2 MB)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="750"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="763"/>
         <source>Select Output Directory</source>
         <translation>Seleccionar directorio de salida</translation>
     </message>
@@ -1156,13 +1161,13 @@
         <translation>Calidad (1 - más baja, 100 - más alta)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="751"/>
         <location filename="../../components/batchconverter/batchjobrules.cpp" line="549"/>
         <source>Stopping...</source>
         <translation>Deteniendo...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="752"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
@@ -1265,7 +1270,7 @@ Fallidos: %2
 Archivos totales: %3</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="624"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="637"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
@@ -3279,6 +3284,16 @@ Copia provisional:
         <translation>HDR Tone-Mapping: DESACTIVADO</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="497"/>
+        <source>Taskbar in fullscreen: ON</source>
+        <translation>Barra de tareas en pantalla completa: ACTIVADA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="498"/>
+        <source>Taskbar in fullscreen: OFF</source>
+        <translation>Barra de tareas en pantalla completa: DESACTIVADA</translation>
+    </message>
+    <message>
         <location filename="../../components/viewertoggles/viewertoggles.cpp" line="37"/>
         <source>Model: %1</source>
         <translation>Modelo: %1</translation>
@@ -3778,7 +3793,7 @@ Copia provisional:
         <translation>Por porcentaje:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="65"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="67"/>
         <source>By Absolute Size:</source>
         <translation>Por tamaño absoluto:</translation>
     </message>
@@ -3788,102 +3803,102 @@ Copia provisional:
         <translation>Porcentaje:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="156"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="162"/>
         <source>No AI models found in models/ directory.</source>
         <translation>No se encontraron modelos de IA en el directorio models/.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="77"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="79"/>
         <source>Width:</source>
         <translation>Ancho:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="93"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="97"/>
         <source>Height:</source>
         <translation>Altura:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="108"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="114"/>
         <source>Keep aspect ratio</source>
         <translation>Mantener relacion de aspecto</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="121"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="127"/>
         <source>Filter:</source>
         <translation>Filtro:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="135"/>
         <source>Magic Kernel Sharp 2021</source>
         <translation>Magic Kernel Sharp 2021</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="135"/>
         <source>Magic Kernel Sharp 2021/26</source>
         <translation>Magic Kernel Sharp 2021/26</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="144"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="150"/>
         <source>Use Upscayl</source>
         <translation>Usar Upscayl</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="172"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="178"/>
         <source>Model:</source>
         <translation>Modelo:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="189"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="195"/>
         <source>Common sizes:</source>
         <translation>Tamaños comunes:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="194"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="200"/>
         <source>Select:</source>
         <translation>Seleccionar:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="202"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="208"/>
         <source>Fit to desktop</source>
         <translation>Encajar al escritorio</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="208"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="214"/>
         <source>Fill desktop (expanding)</source>
         <translation>Rellenar escritorio (expandiendo)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="232"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="238"/>
         <source>OK</source>
         <translation>Confirmar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="236"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="242"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="158"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="164"/>
         <source>Use Upscayl only applies when the target size is larger than the original; it has no effect at this size and will be skipped.</source>
         <translation>«Usar Upscayl» solo se aplica cuando el tamaño de destino es mayor que el original; con este tamaño no tiene efecto y se omitirá.</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="214"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="220"/>
         <source>Reset:</source>
         <translation>Resetear:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Nearest</source>
         <translation>Vecino más cercano</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Bilinear</source>
         <translation>Bilineal</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Smart sharpen</source>
         <translation>Enfoque inteligente</translation>
     </message>

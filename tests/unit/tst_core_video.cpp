@@ -1,3 +1,4 @@
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -5,6 +6,7 @@
 #include <QImage>
 #include <QQuickWindow>
 #include <QScopeGuard>
+#include <QScreen>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -42,8 +44,10 @@
 #include "gui/quick/ui/mainwindowshell.h"
 #include "gui/quick/ui/menus/contextmenumodel.h"
 #include "gui/quick/ui/overlays/fullscreenchromecontroller.h"
+#include "gui/quick/ui/overlays/notificationoverlaymodel.h"
 #include "gui/quick/ui/overlays/overlaycoordinator.h"
 #include "gui/quick/ui/thumbnails/thumbnailpanelcontroller.h"
+#include "gui/settingseditor/settingsvaluemapping.h"
 #include "settings.h"
 #include "utils/winvideothumbnail.h"
 
@@ -1078,6 +1082,121 @@ private slots:
     thumbnailPanel.requestWindowClose();
     QCOMPARE(suspendSpy.count(), 2);
     QCOMPARE(exitSpy.count(), 2);
+  }
+
+  void toggleTaskbarInFullscreenSyncsSettingsWindowStateAndNotification() {
+    const bool savedShowTaskbar = settings->showTaskbarInFullscreen();
+    const QRect savedGeometry = settings->windowGeometry();
+    const bool savedMaximized = settings->maximizedWindow();
+    const int savedDisplay = settings->lastDisplay();
+    const auto restoreSettings = qScopeGuard([&]() {
+      settings->setShowTaskbarInFullscreen(savedShowTaskbar);
+      settings->setWindowGeometry(savedGeometry);
+      settings->setMaximizedWindow(savedMaximized);
+      settings->setLastDisplay(savedDisplay);
+    });
+
+    const QString actionName = u"toggleTaskbarInFullscreen"_s;
+    QVERIFY(appActions->contains(actionName));
+    QCOMPARE(appActions->category(actionName), ActionCategory::Common);
+    QCOMPARE(appActions->group(actionName), ActionGroup::Application);
+    QVERIFY(actionManager->defaultShortcuts().keys(actionName).isEmpty());
+
+    // Start with the setting enabled so startup sync is exercised before the first call.
+    settings->setShowTaskbarInFullscreen(true);
+    settings->setLastDisplay(0);
+
+    const UiSettingsSnapshot uiSettings = BridgeSnapshots::readUiSettings(*settings);
+    QQuickWindow window;
+    const auto hideWindow = qScopeGuard([&]() { window.hide(); });
+    MainWindowShell shell;
+    ImageViewportController viewport(uiSettings);
+    OverlayCoordinator overlays(uiSettings);
+    DirectoryViewAdapter thumbnailView;
+    ThumbnailPanelController thumbnailPanel(thumbnailView, uiSettings);
+    ActionManagerDispatcher dispatcher(*actionManager);
+    ContextMenuModel contextMenu(dispatcher);
+    CropController crop(uiSettings);
+    DirectoryViewAdapter folderGridView;
+    FolderGridController folderGrid(folderGridView, uiSettings);
+    TabManager tabManager(QDir::homePath(), false);
+    FolderViewController folderView(folderGrid, uiSettings, QDir::homePath());
+    UiEvents events;
+    QuickFolderViewActions folderViewActions(QuickFolderViewContext{
+        .folderView = folderView,
+        .grid = folderGrid,
+        .gridView = folderGridView,
+        .events = events,
+        .settings = *settings,
+        .actions = *actionManager,
+        .tabManager = &tabManager,
+    });
+    ViewModeController viewMode(MODE_DOCUMENT);
+    QuickMainWindowController controller(QuickMainWindowContext{
+        .window = window,
+        .shell = shell,
+        .viewport = viewport,
+        .overlays = overlays,
+        .thumbnailPanel = thumbnailPanel,
+        .contextMenu = contextMenu,
+        .crop = crop,
+        .folderView = folderView,
+        .folderViewActions = folderViewActions,
+        .tabManager = tabManager,
+        .viewMode = viewMode,
+        .events = events,
+        .settings = *settings,
+        .actions = *actionManager,
+    });
+
+    const QList<QScreen *> screens = QGuiApplication::screens();
+    QVERIFY(!screens.isEmpty());
+    QScreen *targetScreen = screens.at(0);
+    const QRect fullGeometry = targetScreen->geometry();
+    const QRect availableGeometry = targetScreen->availableGeometry();
+
+    QSignalSpy settingsChangedSpy(settings, &Settings::settingsChanged);
+
+    // Entering fullscreen reflects the pre-existing setting immediately.
+    emit actionManager->toggleFullscreen();
+    QVERIFY(controller.isFullscreen());
+    QTRY_COMPARE(window.geometry(), availableGeometry);
+
+    // Toggling off in fullscreen updates Settings, AppSettingsStore mapping,
+    // window geometry, and OSD without emitting global settingsChanged.
+    QVERIFY(actionManager->invokeAction(actionName));
+    QVERIFY(!settings->showTaskbarInFullscreen());
+    QVERIFY(!SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
+    QVERIFY(overlays.messages()->isVisible());
+    QCOMPARE(overlays.messages()->text(),
+             QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
+    QCOMPARE(settingsChangedSpy.count(), 0);
+    QTRY_COMPARE(window.geometry(), fullGeometry);
+
+    // Toggling back on in fullscreen updates everything live again.
+    QVERIFY(actionManager->invokeAction(actionName));
+    QVERIFY(settings->showTaskbarInFullscreen());
+    QVERIFY(SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
+    QVERIFY(overlays.messages()->isVisible());
+    QCOMPARE(overlays.messages()->text(),
+             QCoreApplication::translate("MW", "Taskbar in fullscreen: ON"));
+    QCOMPARE(settingsChangedSpy.count(), 0);
+    QTRY_COMPARE(window.geometry(), availableGeometry);
+
+    // Exiting fullscreen and toggling while windowed persists and applies on next entry.
+    emit actionManager->toggleFullscreen();
+    QVERIFY(!controller.isFullscreen());
+    QVERIFY(actionManager->invokeAction(actionName));
+    QVERIFY(!settings->showTaskbarInFullscreen());
+    QVERIFY(!SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
+    QVERIFY(overlays.messages()->isVisible());
+    QCOMPARE(overlays.messages()->text(),
+             QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
+    QCOMPARE(settingsChangedSpy.count(), 0);
+
+    emit actionManager->toggleFullscreen();
+    QVERIFY(controller.isFullscreen());
+    QTRY_COMPARE(window.geometry(), fullGeometry);
   }
 
   void interactiveMoveClosesActiveViewerOnlyWhenAffected() {

@@ -174,6 +174,8 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { windowState.toggleFullscreen(); });
     connect(&actions, &ActionManager::closeFullScreenOrExit, this,
             &QuickMainWindowController::closeFullscreenOrExit);
+    connect(&actions, &ActionManager::toggleTaskbarInFullscreen, this,
+            &QuickMainWindowController::toggleTaskbarInFullscreen);
     connect(overlays.fullscreenChrome(), &FullscreenChromeController::minimizeRequested, this,
             [this]() { windowState.showMinimized(); });
     connect(overlays.fullscreenChrome(), &FullscreenChromeController::restoreWindowedRequested, this,
@@ -486,6 +488,14 @@ void QuickMainWindowController::closeFullscreenOrExit() {
         windowState.showWindowed();
     else
         actions.invokeAction(exitActionName);
+}
+
+void QuickMainWindowController::toggleTaskbarInFullscreen() {
+    const bool show = !windowState.isTaskbarShownInFullscreen();
+    settings.setShowTaskbarInFullscreen(show);
+    windowState.setShowTaskbarInFullscreen(show);
+    showMessage(show ? QCoreApplication::translate("MW", "Taskbar in fullscreen: ON")
+                     : QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
 }
 
 void QuickMainWindowController::persistPlacement(const WindowPlacement &placement) {

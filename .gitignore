@@ -44,3 +44,4 @@ AUDIT_FINDINGS.md
 .qtcreator/
 .qmlls.ini
 temp/
+commit.bat

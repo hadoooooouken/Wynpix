@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="227"/>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Toggle fullscreen</source>
         <translation>全画面表示の切り替え</translation>
     </message>
@@ -219,16 +219,21 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="161"/>
+        <source>Toggle taskbar in fullscreen</source>
+        <translation>フルスクリーン時のタスクバーの切り替え</translation>
+    </message>
+    <message>
+        <location filename="../../utils/actions.cpp" line="162"/>
         <source>Quit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="162"/>
+        <location filename="../../utils/actions.cpp" line="163"/>
         <source>Flip horizontal</source>
         <translation>左右反転</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="163"/>
+        <location filename="../../utils/actions.cpp" line="164"/>
         <source>Flip vertical</source>
         <translation>上下反転</translation>
     </message>
@@ -263,362 +268,362 @@
         <translation>削除を元に戻す</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="164"/>
+        <location filename="../../utils/actions.cpp" line="165"/>
         <source>Go to folder view</source>
         <translation>フォルダービューに移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="165"/>
+        <location filename="../../utils/actions.cpp" line="166"/>
         <source>Go to image view</source>
         <translation>画像ビューに移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="166"/>
+        <location filename="../../utils/actions.cpp" line="167"/>
         <source>Toggle folder/image view</source>
         <translation>フォルダー/画像ビューの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="167"/>
+        <location filename="../../utils/actions.cpp" line="168"/>
         <source>Move to trash</source>
         <translation>ごみ箱に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="168"/>
+        <location filename="../../utils/actions.cpp" line="169"/>
         <source>Reload image</source>
         <translation>画像の再読み込み</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="169"/>
+        <location filename="../../utils/actions.cpp" line="170"/>
         <source>Copy image to clipboard</source>
         <translation>画像をクリップボードにコピー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="170"/>
+        <location filename="../../utils/actions.cpp" line="171"/>
         <source>Copy file path</source>
         <translation>ファイルパスをコピー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="171"/>
+        <location filename="../../utils/actions.cpp" line="172"/>
         <source>Copy visible area to clipboard</source>
         <translation>表示領域をクリップボードにコピー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="172"/>
+        <location filename="../../utils/actions.cpp" line="173"/>
         <source>Rename</source>
         <translation>名前の変更</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="173"/>
+        <location filename="../../utils/actions.cpp" line="174"/>
         <source>Context menu</source>
         <translation>コンテキストメニュー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="174"/>
+        <location filename="../../utils/actions.cpp" line="175"/>
         <source>Toggle transparency grid</source>
         <translation>透明グリッドの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="175"/>
+        <location filename="../../utils/actions.cpp" line="176"/>
         <source>Sort by name</source>
         <translation>名前で並べ替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="176"/>
+        <location filename="../../utils/actions.cpp" line="177"/>
         <source>Sort by date</source>
         <translation>日付で並べ替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="177"/>
+        <location filename="../../utils/actions.cpp" line="178"/>
         <source>Sort by size</source>
         <translation>サイズで並べ替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="178"/>
+        <location filename="../../utils/actions.cpp" line="179"/>
         <source>Toggle image info</source>
         <translation>画像情報の切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="179"/>
+        <location filename="../../utils/actions.cpp" line="180"/>
         <source>Toggle shuffle</source>
         <translation>シャッフルの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="180"/>
+        <location filename="../../utils/actions.cpp" line="181"/>
         <source>Toggle scaling filter</source>
         <translation>スケーリングフィルターの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="181"/>
+        <location filename="../../utils/actions.cpp" line="182"/>
         <source>Next scaling filter</source>
         <translation>次のスケーリングフィルター</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="182"/>
+        <location filename="../../utils/actions.cpp" line="183"/>
         <source>Toggle slideshow</source>
         <translation>スライドショーの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="183"/>
+        <location filename="../../utils/actions.cpp" line="184"/>
         <source>Show in Explorer</source>
         <translation>エクスプローラーで表示</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="184"/>
+        <location filename="../../utils/actions.cpp" line="185"/>
         <source>Parent folder</source>
         <translation>親フォルダー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="185"/>
+        <location filename="../../utils/actions.cpp" line="186"/>
         <source>Discard edits</source>
         <translation>編集を破棄</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="186"/>
+        <location filename="../../utils/actions.cpp" line="187"/>
         <source>Next folder</source>
         <translation>次のフォルダー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="187"/>
+        <location filename="../../utils/actions.cpp" line="188"/>
         <source>Previous folder</source>
         <translation>前のフォルダー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="188"/>
+        <location filename="../../utils/actions.cpp" line="189"/>
         <source>Lock zoom</source>
         <translation>ズームを固定</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="189"/>
+        <location filename="../../utils/actions.cpp" line="190"/>
         <source>Lock view</source>
         <translation>表示を固定</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="190"/>
+        <location filename="../../utils/actions.cpp" line="191"/>
         <source>Print</source>
         <translation>印刷</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="191"/>
+        <location filename="../../utils/actions.cpp" line="192"/>
         <source>Toggle fullscreen info bar</source>
         <translation>全画面時の情報バーの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="192"/>
+        <location filename="../../utils/actions.cpp" line="193"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="193"/>
+        <location filename="../../utils/actions.cpp" line="194"/>
         <source>Open from clipboard</source>
         <translation>クリップボードから開く</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="194"/>
+        <location filename="../../utils/actions.cpp" line="195"/>
         <source>Panorama mode</source>
         <translation>パノラマモード</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="195"/>
+        <location filename="../../utils/actions.cpp" line="196"/>
         <source>Color adjustments</source>
         <translation>色調整</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="196"/>
+        <location filename="../../utils/actions.cpp" line="197"/>
         <source>CAS settings</source>
         <translation>CAS 設定</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="197"/>
+        <location filename="../../utils/actions.cpp" line="198"/>
         <source>New folder</source>
         <translation>新しいフォルダー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="198"/>
+        <location filename="../../utils/actions.cpp" line="199"/>
         <source>Next page</source>
         <translation>次のページ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="199"/>
+        <location filename="../../utils/actions.cpp" line="200"/>
         <source>Previous page</source>
         <translation>前のページ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="200"/>
+        <location filename="../../utils/actions.cpp" line="201"/>
         <source>First page</source>
         <translation>最初のページ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="201"/>
+        <location filename="../../utils/actions.cpp" line="202"/>
         <source>Last page</source>
         <translation>最後のページ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="202"/>
+        <location filename="../../utils/actions.cpp" line="203"/>
         <source>Page overview</source>
         <translation>ページ一覧</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="203"/>
+        <location filename="../../utils/actions.cpp" line="204"/>
         <source>Toggle AI upscale</source>
         <translation>AI アップスケールの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="204"/>
+        <location filename="../../utils/actions.cpp" line="205"/>
         <source>Next AI upscale model</source>
         <translation>次の AI アップスケールモデル</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="205"/>
+        <location filename="../../utils/actions.cpp" line="206"/>
         <source>Toggle HDR tone mapping</source>
         <translation>HDR トーンマッピングの切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="206"/>
+        <location filename="../../utils/actions.cpp" line="207"/>
         <source>Name filter</source>
         <translation>名前フィルター</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="207"/>
+        <location filename="../../utils/actions.cpp" line="208"/>
         <source>Toggle masonry view</source>
         <translation>メイソンリー表示の切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="208"/>
+        <location filename="../../utils/actions.cpp" line="209"/>
         <source>Toggle side panel</source>
         <translation>サイドパネルを切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="209"/>
+        <location filename="../../utils/actions.cpp" line="210"/>
         <source>Open selected</source>
         <translation>選択項目を開く</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="210"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Quick preview</source>
         <translation>クイックプレビュー</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Select all</source>
         <translation>すべて選択</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
         <source>Back</source>
         <translation>戻る</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="214"/>
         <source>Forward</source>
         <translation>進む</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="215"/>
         <source>New tab</source>
         <translation>新しいタブ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="216"/>
         <source>Close tab</source>
         <translation>タブを閉じる</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="217"/>
         <source>Next tab</source>
         <translation>次のタブ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="218"/>
         <source>Previous tab</source>
         <translation>前のタブ</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="218"/>
+        <location filename="../../utils/actions.cpp" line="219"/>
         <source>Switch to tab 1</source>
         <translation>タブ 1 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="219"/>
+        <location filename="../../utils/actions.cpp" line="220"/>
         <source>Switch to tab 2</source>
         <translation>タブ 2 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="220"/>
+        <location filename="../../utils/actions.cpp" line="221"/>
         <source>Switch to tab 3</source>
         <translation>タブ 3 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="221"/>
+        <location filename="../../utils/actions.cpp" line="222"/>
         <source>Switch to tab 4</source>
         <translation>タブ 4 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="222"/>
+        <location filename="../../utils/actions.cpp" line="223"/>
         <source>Switch to tab 5</source>
         <translation>タブ 5 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="223"/>
+        <location filename="../../utils/actions.cpp" line="224"/>
         <source>Switch to tab 6</source>
         <translation>タブ 6 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="224"/>
+        <location filename="../../utils/actions.cpp" line="225"/>
         <source>Switch to tab 7</source>
         <translation>タブ 7 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="225"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Switch to tab 8</source>
         <translation>タブ 8 に切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="226"/>
+        <location filename="../../utils/actions.cpp" line="227"/>
         <source>Switch to last tab</source>
         <translation>最後のタブに切り替え</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="228"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Cut selected items</source>
         <translation>選択した項目を切り取り</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="229"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection left</source>
         <translation>選択を左に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="230"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection right</source>
         <translation>選択を右に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="231"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection up</source>
         <translation>選択を上に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="232"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection down</source>
         <translation>選択を下に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="233"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>Move selection a page up</source>
         <translation>選択を1ページ上に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="234"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>Move selection a page down</source>
         <translation>選択を1ページ下に移動</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="235"/>
+        <location filename="../../utils/actions.cpp" line="236"/>
         <source>First item</source>
         <translation>最初の項目</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="236"/>
+        <location filename="../../utils/actions.cpp" line="237"/>
         <source>Last item</source>
         <translation>最後の項目</translation>
     </message>
@@ -866,77 +871,77 @@
         <translation>ファイルの種類:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="285"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="289"/>
         <source>Resize</source>
         <translation>サイズ変更</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="301"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="305"/>
         <source>By Percent:</source>
         <translation>パーセント指定:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="343"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="350"/>
         <source>By Absolute Size:</source>
         <translation>絶対サイズ指定:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="418"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="429"/>
         <source>By Megapixels:</source>
         <translation>メガピクセル指定:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="433"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="444"/>
         <source>Megapixels:</source>
         <translation>メガピクセル:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="455"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="468"/>
         <source>Binary (1M = 1024x1024)</source>
         <translation>バイナリ (1M = 1024x1024)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="805"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="818"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="317"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="321"/>
         <source>Percent:</source>
         <translation>パーセント:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="474"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="487"/>
         <source>Keep aspect ratio</source>
         <translation>縦横比を維持</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="540"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="553"/>
         <source>Filter:</source>
         <translation>フィルター:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="558"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="571"/>
         <source>Model:</source>
         <translation>モデル:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="596"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="609"/>
         <source>Flip horizontal</source>
         <translation>水平反転</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="602"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="615"/>
         <source>Flip vertical</source>
         <translation>垂直反転</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="385"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="394"/>
         <source>Common sizes:</source>
         <translation>一般的なサイズ:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="614"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="627"/>
         <source>Color adjustments</source>
         <translation>色調整</translation>
     </message>
@@ -976,17 +981,17 @@
         <translation>彩度:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Width</source>
         <translation>幅</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="482"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="495"/>
         <source>Height</source>
         <translation>高さ</translation>
     </message>
@@ -1001,22 +1006,22 @@
         <translation>自然な彩度:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="661"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="674"/>
         <source>Output folder:</source>
         <translation>出力フォルダー:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="673"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="686"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="679"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="692"/>
         <source>Create subfolder for batch</source>
         <translation>バッチ用のサブフォルダーを作成する</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="685"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="698"/>
         <source>Filename pattern:</source>
         <translation>ファイル名のパターン:</translation>
     </message>
@@ -1031,7 +1036,7 @@
         <translation>利用可能: {name}, {ext}, {date}, {index}</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="700"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="713"/>
         <source>Overwrite existing files</source>
         <translation>既存のファイルを上書きする</translation>
     </message>
@@ -1041,32 +1046,32 @@
         <translation>変換の準備ができました。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="731"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="744"/>
         <source>Convert</source>
         <translation>変換</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="752"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="653"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="666"/>
         <source>Reset Color Adjustments</source>
         <translation>色調整をリセット</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="359"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="366"/>
         <source>Max Width:</source>
         <translation>最大幅:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="397"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="406"/>
         <source>Max Height:</source>
         <translation>最大高:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="511"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
         <source>Upscayl</source>
         <translation>Upscaylを使用する</translation>
     </message>
@@ -1121,17 +1126,17 @@
         <translation>オリジナルサイズ</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="464"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="477"/>
         <source>Reset: %1 x %2</source>
         <translation>リセット: %1 x %2</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="524"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="537"/>
         <source>No AI models found in models/ directory.</source>
         <translation>models/ ディレクトリにAIモデルが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="526"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="539"/>
         <source>Upscayl only applies when scaling above 100%; it has no effect at this percentage and will be skipped.</source>
         <translation>Upscayl は 100% を超える拡大時のみ適用されます。この倍率では効果がないため、スキップされます。</translation>
     </message>
@@ -1141,7 +1146,7 @@
         <translation>選択されたファイル: %1 (%2 MB)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="750"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="763"/>
         <source>Select Output Directory</source>
         <translation>出力ディレクトリを選択</translation>
     </message>
@@ -1156,13 +1161,13 @@
         <translation>品質 (1 - 最低, 100 - 最高)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="738"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="751"/>
         <location filename="../../components/batchconverter/batchjobrules.cpp" line="549"/>
         <source>Stopping...</source>
         <translation>停止中...</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="739"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="752"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
@@ -1265,7 +1270,7 @@ Total files: %3</source>
 総ファイル数: %3</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="624"/>
+        <location filename="../../gui/quick/ui/BatchConverterDialog.qml" line="637"/>
         <source>Paste</source>
         <translation>貼り付け</translation>
     </message>
@@ -3265,6 +3270,16 @@ Staged copy:
         <translation>HDRトーンマッピング: オフ</translation>
     </message>
     <message>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="497"/>
+        <source>Taskbar in fullscreen: ON</source>
+        <translation>フルスクリーン時のタスクバー: オン</translation>
+    </message>
+    <message>
+        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="498"/>
+        <source>Taskbar in fullscreen: OFF</source>
+        <translation>フルスクリーン時のタスクバー: オフ</translation>
+    </message>
+    <message>
         <location filename="../../components/viewertoggles/viewertoggles.cpp" line="37"/>
         <source>Model: %1</source>
         <translation>モデル: %1</translation>
@@ -3764,7 +3779,7 @@ Staged copy:
         <translation>パーセントで:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="65"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="67"/>
         <source>By Absolute Size:</source>
         <translation>絶対サイズで:</translation>
     </message>
@@ -3774,102 +3789,102 @@ Staged copy:
         <translation>パーセント:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="156"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="162"/>
         <source>No AI models found in models/ directory.</source>
         <translation>models/ ディレクトリにAIモデルが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="77"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="79"/>
         <source>Width:</source>
         <translation>幅:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="93"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="97"/>
         <source>Height:</source>
         <translation>高さ:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="108"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="114"/>
         <source>Keep aspect ratio</source>
         <translation>アスペクト比を維持</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="144"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="150"/>
         <source>Use Upscayl</source>
         <translation>Upscaylを使用する</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="121"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="127"/>
         <source>Filter:</source>
         <translation>フィルター:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="135"/>
         <source>Magic Kernel Sharp 2021</source>
         <translation>Magic Kernel Sharp 2021</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="129"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="135"/>
         <source>Magic Kernel Sharp 2021/26</source>
         <translation>Magic Kernel Sharp 2021/26</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="172"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="178"/>
         <source>Model:</source>
         <translation>モデル:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="189"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="195"/>
         <source>Common sizes:</source>
         <translation>一般的なサイズ:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="194"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="200"/>
         <source>Select:</source>
         <translation>選択:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="202"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="208"/>
         <source>Fit to desktop</source>
         <translation>デスクトップに合わせる</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="208"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="214"/>
         <source>Fill desktop (expanding)</source>
         <translation>デスクトップに合わせる (拡大)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="232"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="238"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="236"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="242"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="158"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="164"/>
         <source>Use Upscayl only applies when the target size is larger than the original; it has no effect at this size and will be skipped.</source>
         <translation>「Upscaylを使用する」は目標サイズが元のサイズより大きい場合にのみ適用されます。このサイズでは効果がないため、スキップされます。</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="214"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="220"/>
         <source>Reset:</source>
         <translation>リセット:</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Nearest</source>
         <translation>ニアレストネイバー</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Bilinear</source>
         <translation>バイリニア</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="128"/>
+        <location filename="../../gui/quick/ui/ResizeDialog.qml" line="134"/>
         <source>Smart sharpen</source>
         <translation>スマートシャープ</translation>
     </message>

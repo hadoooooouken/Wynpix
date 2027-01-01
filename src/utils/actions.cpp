@@ -158,6 +158,7 @@ void Actions::init() {
   add(u"jumpToLast"_s, QT_TRANSLATE_NOOP("Actions", "Last image"), ActionCategory::Viewer, ActionGroup::Navigation);
   add(u"openSettings"_s, QT_TRANSLATE_NOOP("Actions", "Settings"), ActionCategory::Common, ActionGroup::Application);
   add(u"closeFullScreenOrExit"_s, QT_TRANSLATE_NOOP("Actions", "Exit fullscreen or quit"), ActionCategory::Common, ActionGroup::Application);
+  add(u"toggleTaskbarInFullscreen"_s, QT_TRANSLATE_NOOP("Actions", "Toggle taskbar in fullscreen"), ActionCategory::Common, ActionGroup::Application);
   add(u"exit"_s, QT_TRANSLATE_NOOP("Actions", "Quit"), ActionCategory::Common, ActionGroup::Application);
   add(u"flipH"_s, QT_TRANSLATE_NOOP("Actions", "Flip horizontal"), ActionCategory::Common, ActionGroup::Editing);
   add(u"flipV"_s, QT_TRANSLATE_NOOP("Actions", "Flip vertical"), ActionCategory::Common, ActionGroup::Editing);

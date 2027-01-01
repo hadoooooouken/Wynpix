@@ -132,6 +132,7 @@ private:
     bool eventFilter(QObject *watched, QEvent *event) override;
     void onCloseRequested();
     void closeFullscreenOrExit();
+    void toggleTaskbarInFullscreen();
     void persistPlacement(const WindowPlacement &placement);
     // Shows text in the floating message; an empty text shows nothing.
     void showMessage(const QString &text);

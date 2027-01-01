@@ -135,6 +135,7 @@ signals:
     void lockView();
     void print();
     void toggleFullscreenInfoBar();
+    void toggleTaskbarInFullscreen();
     void pasteFile();
     void openFromClipboard();
     void togglePanorama();
