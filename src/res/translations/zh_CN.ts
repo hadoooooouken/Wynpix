@@ -98,7 +98,7 @@
     </message>
     <message>
         <location filename="../../utils/actions.cpp" line="132"/>
-        <location filename="../../utils/actions.cpp" line="228"/>
+        <location filename="../../utils/actions.cpp" line="227"/>
         <source>Toggle fullscreen</source>
         <translation>切换全屏</translation>
     </message>
@@ -498,132 +498,131 @@
         <translation>打开所选项</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Quick preview</source>
-        <translation>快速预览</translation>
+        <translation type="vanished">快速预览</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="212"/>
+        <location filename="../../utils/actions.cpp" line="211"/>
         <source>Select all</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="213"/>
+        <location filename="../../utils/actions.cpp" line="212"/>
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="214"/>
+        <location filename="../../utils/actions.cpp" line="213"/>
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="215"/>
+        <location filename="../../utils/actions.cpp" line="214"/>
         <source>New tab</source>
         <translation>新建标签页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="216"/>
+        <location filename="../../utils/actions.cpp" line="215"/>
         <source>Close tab</source>
         <translation>关闭标签页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="217"/>
+        <location filename="../../utils/actions.cpp" line="216"/>
         <source>Next tab</source>
         <translation>下一个标签页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="218"/>
+        <location filename="../../utils/actions.cpp" line="217"/>
         <source>Previous tab</source>
         <translation>上一个标签页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="219"/>
+        <location filename="../../utils/actions.cpp" line="218"/>
         <source>Switch to tab 1</source>
         <translation>切换到标签页 1</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="220"/>
+        <location filename="../../utils/actions.cpp" line="219"/>
         <source>Switch to tab 2</source>
         <translation>切换到标签页 2</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="221"/>
+        <location filename="../../utils/actions.cpp" line="220"/>
         <source>Switch to tab 3</source>
         <translation>切换到标签页 3</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="222"/>
+        <location filename="../../utils/actions.cpp" line="221"/>
         <source>Switch to tab 4</source>
         <translation>切换到标签页 4</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="223"/>
+        <location filename="../../utils/actions.cpp" line="222"/>
         <source>Switch to tab 5</source>
         <translation>切换到标签页 5</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="224"/>
+        <location filename="../../utils/actions.cpp" line="223"/>
         <source>Switch to tab 6</source>
         <translation>切换到标签页 6</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="225"/>
+        <location filename="../../utils/actions.cpp" line="224"/>
         <source>Switch to tab 7</source>
         <translation>切换到标签页 7</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="226"/>
+        <location filename="../../utils/actions.cpp" line="225"/>
         <source>Switch to tab 8</source>
         <translation>切换到标签页 8</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="227"/>
+        <location filename="../../utils/actions.cpp" line="226"/>
         <source>Switch to last tab</source>
         <translation>切换到最后一个标签页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="229"/>
+        <location filename="../../utils/actions.cpp" line="228"/>
         <source>Cut selected items</source>
         <translation>剪切选中项</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="230"/>
+        <location filename="../../utils/actions.cpp" line="229"/>
         <source>Move selection left</source>
         <translation>向左移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="231"/>
+        <location filename="../../utils/actions.cpp" line="230"/>
         <source>Move selection right</source>
         <translation>向右移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="232"/>
+        <location filename="../../utils/actions.cpp" line="231"/>
         <source>Move selection up</source>
         <translation>向上移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="233"/>
+        <location filename="../../utils/actions.cpp" line="232"/>
         <source>Move selection down</source>
         <translation>向下移动选择</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="234"/>
+        <location filename="../../utils/actions.cpp" line="233"/>
         <source>Move selection a page up</source>
         <translation>向上移动选择一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="235"/>
+        <location filename="../../utils/actions.cpp" line="234"/>
         <source>Move selection a page down</source>
         <translation>向下移动选择一页</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="236"/>
+        <location filename="../../utils/actions.cpp" line="235"/>
         <source>First item</source>
         <translation>第一项</translation>
     </message>
     <message>
-        <location filename="../../utils/actions.cpp" line="237"/>
+        <location filename="../../utils/actions.cpp" line="236"/>
         <source>Last item</source>
         <translation>最后一项</translation>
     </message>
@@ -703,9 +702,8 @@
 <context>
     <name>AppFolderPeekLoader</name>
     <message>
-        <location filename="../../gui/quick/adapters/appfolderpeekloader.cpp" line="57"/>
         <source>Could not open &quot;%1&quot;.</source>
-        <translation>无法打开“%1”。</translation>
+        <translation type="vanished">无法打开“%1”。</translation>
     </message>
 </context>
 <context>
@@ -2574,12 +2572,12 @@ Staged copy:
 <context>
     <name>DirectoryPresenter</name>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="1019"/>
+        <location filename="../../components/directorypresenter.cpp" line="1002"/>
         <source>Directory expansion failed: %1</source>
         <translation>展开目录失败: %1</translation>
     </message>
     <message>
-        <location filename="../../components/directorypresenter.cpp" line="1063"/>
+        <location filename="../../components/directorypresenter.cpp" line="1046"/>
         <source>Directory expansion stopped because the selection contains more than %1 supported files. Narrow the selection and try again.</source>
         <translation>所选内容包含超过 %1 个受支持的文件，已停止展开目录。请缩小选择范围后重试。</translation>
     </message>
@@ -2821,9 +2819,8 @@ Staged copy:
 <context>
     <name>FolderPeekController</name>
     <message>
-        <location filename="../../gui/quick/ui/folderview/folderpeekcontroller.cpp" line="178"/>
         <source>Could not display the selected image.</source>
-        <translation>无法显示所选图像。</translation>
+        <translation type="vanished">无法显示所选图像。</translation>
     </message>
 </context>
 <context>
@@ -2917,145 +2914,145 @@ Staged copy:
 <context>
     <name>FolderView</name>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="221"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="217"/>
         <source>Toggle side panel</source>
         <translation>切换侧边栏</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="262"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="258"/>
         <source>Go up</source>
         <translation>向上</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="362"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="358"/>
         <source>Batch convert</source>
         <translation>批量转换</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="377"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="373"/>
         <source>Grid size</source>
         <translation>网格大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="93"/>
         <source>A - Z</source>
         <translation>A - Z</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="93"/>
         <source>Z - A</source>
         <translation>Z - A</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="93"/>
         <source>Size</source>
         <translation>大小</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="93"/>
         <source>Size (desc)</source>
         <translation>大小 (降序)</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="97"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="93"/>
         <source>Oldest</source>
         <translation>最旧</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="98"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="94"/>
         <source>Newest</source>
         <translation>最新</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="444"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="440"/>
         <source>Choose folder cover image</source>
         <translation>选择文件夹封面图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="453"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="449"/>
         <source>Sort folders and images</source>
         <translation>对文件夹和图像进行排序</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="469"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="465"/>
         <source>Filter by file format</source>
         <translation>按文件格式筛选</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="489"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="485"/>
         <source>Name filter</source>
         <translation>名称筛选</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="510"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="506"/>
         <source>Filter folders and images by name</source>
         <translation>按名称筛选文件夹和图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="519"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="515"/>
         <source>Masonry view</source>
         <translation>瀑布流视图</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="527"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="523"/>
         <source>Viewer</source>
         <translation>查看器</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="537"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="533"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="547"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="543"/>
         <source>Quit Wynpix</source>
         <translation>退出 Wynpix</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="580"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="583"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="576"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="579"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="598"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="601"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="594"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="597"/>
         <source>Restore</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="620"/>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="623"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="616"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="619"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="714"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="710"/>
         <source>Folder is unavailable</source>
         <translation>文件夹不可用</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="741"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="737"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="750"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="746"/>
         <source>Close tab</source>
         <translation>关闭标签页</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="967"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="859"/>
         <source>Copy here</source>
         <translation>复制到此处</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="978"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="870"/>
         <source>Move here</source>
         <translation>移动到此处</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="989"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="881"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -3075,12 +3072,12 @@ Staged copy:
         <translation>选择目录</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="327"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="323"/>
         <source>1 image selected</source>
         <translation>已选择 1 张图像</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/ui/FolderView.qml" line="328"/>
+        <location filename="../../gui/quick/ui/FolderView.qml" line="324"/>
         <source>%1 images selected</source>
         <translation>已选择 %1 张图像</translation>
     </message>
@@ -3270,14 +3267,12 @@ Staged copy:
         <translation>HDR 色调映射: 关闭</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="497"/>
         <source>Taskbar in fullscreen: ON</source>
-        <translation>全屏时显示任务栏: 开启</translation>
+        <translation type="vanished">全屏时显示任务栏: 开启</translation>
     </message>
     <message>
-        <location filename="../../gui/quick/adapters/quickmainwindowcontroller.cpp" line="498"/>
         <source>Taskbar in fullscreen: OFF</source>
-        <translation>全屏时显示任务栏: 关闭</translation>
+        <translation type="vanished">全屏时显示任务栏: 关闭</translation>
     </message>
     <message>
         <location filename="../../components/viewertoggles/viewertoggles.cpp" line="37"/>
