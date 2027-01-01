@@ -1,13 +1,21 @@
 #include <QGuiApplication>
+#include <QHash>
+#include <QList>
 #include <QScreen>
 #include <QSignalSpy>
 #include <QTest>
 #include <QWindow>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 #include "components/windowstate/windowstatecontroller.h"
 #include "testsuites.h"
 
 namespace {
+constexpr wchar_t kNonRudeHwndProperty[] = L"NonRudeHWND";
 constexpr QRect kSavedGeometry(60, 40, 400, 300);
 constexpr QRect kMovedGeometry(80, 70, 420, 310);
 // Far outside any display of the offscreen platform.
@@ -30,6 +38,42 @@ QRect primaryScreenGeometry() {
 QRect primaryScreenAvailableGeometry() {
   return QGuiApplication::primaryScreen()->availableGeometry();
 }
+
+struct TaskbarPolicyCall {
+  enum class Kind { Apply, Clear };
+
+  Kind kind = Kind::Apply;
+  quintptr hwnd = 0;
+  FullscreenTaskbarPolicy policy;
+};
+
+struct FakeTaskbarPolicyState {
+  QHash<quintptr, bool> nonRudeByHwnd;
+  QList<TaskbarPolicyCall> calls;
+
+  [[nodiscard]] bool hasNonRude(quintptr hwnd) const {
+    return nonRudeByHwnd.value(hwnd, false);
+  }
+
+  [[nodiscard]] TaskbarPolicyBackend backend() {
+    return {
+        .apply = [this](quintptr hwnd, const FullscreenTaskbarPolicy &policy) {
+          nonRudeByHwnd.insert(hwnd, policy.nonRudeProperty);
+          calls.append({.kind = TaskbarPolicyCall::Kind::Apply,
+                        .hwnd = hwnd,
+                        .policy = policy});
+        },
+        .clear = [this](quintptr hwnd) {
+          nonRudeByHwnd.remove(hwnd);
+          calls.append({.kind = TaskbarPolicyCall::Kind::Clear,
+                        .hwnd = hwnd,
+                        .policy = {}});
+        },
+        .isValidWindow = [](quintptr hwnd) { return hwnd != 0; },
+        .hasNonRudeProperty = [this](quintptr hwnd) { return hasNonRude(hwnd); },
+    };
+  }
+};
 } // namespace
 
 class WindowStateTests : public QObject {
@@ -497,6 +541,261 @@ private slots:
     QCOMPARE(window.geometry(), before);
     QCOMPARE(window.windowStates(), Qt::WindowStates(Qt::WindowNoState));
     QCOMPARE(fullscreenSpy.count(), 0);
+  }
+
+  void fullscreenTaskbarPolicyMapping() {
+    const FullscreenTaskbarPolicy windowedHidden = fullscreenTaskbarPolicyFor(false, false);
+    QVERIFY(!windowedHidden.nonRudeProperty);
+    QVERIFY(!windowedHidden.markFullscreen);
+
+    const FullscreenTaskbarPolicy windowedShown = fullscreenTaskbarPolicyFor(false, true);
+    QVERIFY(!windowedShown.nonRudeProperty);
+    QVERIFY(!windowedShown.markFullscreen);
+
+    const FullscreenTaskbarPolicy fullscreenHidden = fullscreenTaskbarPolicyFor(true, false);
+    QVERIFY(!fullscreenHidden.nonRudeProperty);
+    QVERIFY(fullscreenHidden.markFullscreen);
+
+    const FullscreenTaskbarPolicy fullscreenShown = fullscreenTaskbarPolicyFor(true, true);
+    QVERIFY(fullscreenShown.nonRudeProperty);
+    QVERIFY(!fullscreenShown.markFullscreen);
+  }
+
+  void enteringAndExitingFullscreenUpdatesNonRudePolicy() {
+    FakeTaskbarPolicyState policyState;
+    QWindow window;
+    WindowStateController controller(window, savedPlacement(), nullptr, policyState.backend());
+    controller.showWindowed();
+    const quintptr hwnd = static_cast<quintptr>(window.winId());
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QVERIFY(policyState.calls.isEmpty());
+
+    controller.showFullscreen();
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QVERIFY(!policyState.calls.isEmpty());
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Apply);
+    QCOMPARE(policyState.calls.last().hwnd, hwnd);
+    QVERIFY(!policyState.calls.last().policy.nonRudeProperty);
+    QVERIFY(policyState.calls.last().policy.markFullscreen);
+
+    controller.showWindowed();
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Clear);
+    QCOMPARE(policyState.calls.last().hwnd, hwnd);
+
+    controller.setShowTaskbarInFullscreen(true);
+    controller.showFullscreen();
+    QVERIFY(policyState.hasNonRude(hwnd));
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Apply);
+    QCOMPARE(policyState.calls.last().hwnd, hwnd);
+    QVERIFY(policyState.calls.last().policy.nonRudeProperty);
+    QVERIFY(!policyState.calls.last().policy.markFullscreen);
+
+    controller.showWindowed();
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Clear);
+    QCOMPARE(policyState.calls.last().hwnd, hwnd);
+  }
+
+  void togglingTaskbarInFullscreenUpdatesPolicyLive() {
+    FakeTaskbarPolicyState policyState;
+    QWindow window;
+    WindowStateController controller(window, savedPlacement(), nullptr, policyState.backend());
+    controller.showWindowed();
+    controller.showFullscreen();
+    const quintptr hwnd = static_cast<quintptr>(window.winId());
+    QVERIFY(!policyState.hasNonRude(hwnd));
+
+    policyState.calls.clear();
+    controller.setShowTaskbarInFullscreen(true);
+    QVERIFY(policyState.hasNonRude(hwnd));
+    QCOMPARE(policyState.calls.count(), 1);
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Apply);
+    QVERIFY(policyState.calls.last().policy.nonRudeProperty);
+    QVERIFY(!policyState.calls.last().policy.markFullscreen);
+
+    policyState.calls.clear();
+    controller.setShowTaskbarInFullscreen(false);
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QCOMPARE(policyState.calls.count(), 1);
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Apply);
+    QVERIFY(!policyState.calls.last().policy.nonRudeProperty);
+    QVERIFY(policyState.calls.last().policy.markFullscreen);
+  }
+
+  void restoringFromMinimizedReappliesTaskbarPolicy() {
+    FakeTaskbarPolicyState policyState;
+    QWindow window;
+    WindowStateController controller(window, savedPlacement(), nullptr, policyState.backend());
+    controller.showWindowed();
+
+    for (const bool showTaskbar : {false, true}) {
+      controller.setShowTaskbarInFullscreen(showTaskbar);
+      controller.showFullscreen();
+      const quintptr hwnd = static_cast<quintptr>(window.winId());
+      QCOMPARE(policyState.hasNonRude(hwnd), showTaskbar);
+
+      // Simulate the Shell dropping the property while minimized.
+      policyState.nonRudeByHwnd.remove(hwnd);
+      policyState.calls.clear();
+
+      window.setWindowStates(Qt::WindowMinimized);
+      QTRY_VERIFY(window.windowStates().testFlag(Qt::WindowMinimized));
+      window.setWindowStates(Qt::WindowNoState);
+      QTRY_VERIFY(!policyState.calls.isEmpty());
+      QCOMPARE(policyState.hasNonRude(hwnd), showTaskbar);
+      QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Apply);
+      QCOMPARE(policyState.calls.last().policy.nonRudeProperty, showTaskbar);
+      QCOMPARE(policyState.calls.last().policy.markFullscreen, !showTaskbar);
+    }
+  }
+
+  void tearOffClearsNonRudePolicy() {
+    FakeTaskbarPolicyState policyState;
+    QWindow window;
+    WindowStateController controller(window, savedPlacement(), nullptr, policyState.backend());
+    controller.setShowTaskbarInFullscreen(true);
+    controller.showWindowed();
+    controller.showFullscreen();
+    const quintptr hwnd = static_cast<quintptr>(window.winId());
+    QVERIFY(policyState.hasNonRude(hwnd));
+
+    policyState.calls.clear();
+    controller.tearOffAndStartMove(QPointF(500, 4));
+    QVERIFY(!controller.isFullscreen());
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    QVERIFY(!policyState.calls.isEmpty());
+    QCOMPARE(policyState.calls.last().kind, TaskbarPolicyCall::Kind::Clear);
+    QCOMPARE(policyState.calls.last().hwnd, hwnd);
+  }
+
+  void destroyingControllerClearsPolicyWithoutCreatingHandle() {
+    FakeTaskbarPolicyState hiddenWindowPolicy;
+    {
+      QWindow hiddenWindow;
+      QVERIFY(!hiddenWindow.handle());
+      {
+        WindowStateController controller(hiddenWindow, savedPlacement(), nullptr,
+                                         hiddenWindowPolicy.backend());
+      }
+      QVERIFY(!hiddenWindow.handle());
+      QVERIFY(hiddenWindowPolicy.calls.isEmpty());
+    }
+
+    FakeTaskbarPolicyState fullscreenPolicy;
+    QWindow window;
+    quintptr hwnd = 0;
+    {
+      WindowStateController controller(window, savedPlacement(), nullptr,
+                                       fullscreenPolicy.backend());
+      controller.setShowTaskbarInFullscreen(true);
+      controller.showFullscreen();
+      hwnd = static_cast<quintptr>(window.winId());
+      QVERIFY(fullscreenPolicy.hasNonRude(hwnd));
+      fullscreenPolicy.calls.clear();
+    }
+    QVERIFY(!fullscreenPolicy.hasNonRude(hwnd));
+    QCOMPARE(fullscreenPolicy.calls.count(), 1);
+    QCOMPARE(fullscreenPolicy.calls.last().kind, TaskbarPolicyCall::Kind::Clear);
+    QCOMPARE(fullscreenPolicy.calls.last().hwnd, hwnd);
+  }
+
+  void destroyingParentedControllerWithWindowClearsSavedHandle() {
+    FakeTaskbarPolicyState hiddenPolicy;
+    {
+      QWindow hiddenWindow;
+      new WindowStateController(hiddenWindow, savedPlacement(), &hiddenWindow,
+                                hiddenPolicy.backend());
+    }
+    QVERIFY(hiddenPolicy.calls.isEmpty());
+
+    FakeTaskbarPolicyState fullscreenPolicy;
+    quintptr hwnd = 0;
+    {
+      QWindow window;
+      auto *controller = new WindowStateController(window, savedPlacement(), &window,
+                                                   fullscreenPolicy.backend());
+      controller->setShowTaskbarInFullscreen(true);
+      controller->showFullscreen();
+      hwnd = static_cast<quintptr>(window.winId());
+      QVERIFY(fullscreenPolicy.hasNonRude(hwnd));
+      fullscreenPolicy.calls.clear();
+    }
+    QVERIFY(!fullscreenPolicy.hasNonRude(hwnd));
+    QCOMPARE(fullscreenPolicy.calls.count(), 1);
+    QCOMPARE(fullscreenPolicy.calls.last().kind, TaskbarPolicyCall::Kind::Clear);
+    QCOMPARE(fullscreenPolicy.calls.last().hwnd, hwnd);
+  }
+
+  void reapplyFullscreenTaskbarPolicyTogglesMarkOnlyWhenSuppressed() {
+    FakeTaskbarPolicyState policyState;
+    QWindow window;
+    WindowStateController controller(window, savedPlacement(), nullptr, policyState.backend());
+    controller.showWindowed();
+
+    // No-op in windowed mode.
+    policyState.calls.clear();
+    controller.reapplyFullscreenTaskbarPolicy();
+    QVERIFY(policyState.calls.isEmpty());
+
+    // No-op when the taskbar is allowed in fullscreen.
+    controller.setShowTaskbarInFullscreen(true);
+    controller.showFullscreen();
+    const quintptr hwnd = static_cast<quintptr>(window.winId());
+    QVERIFY(policyState.hasNonRude(hwnd));
+    policyState.calls.clear();
+    controller.reapplyFullscreenTaskbarPolicy();
+    QVERIFY(policyState.calls.isEmpty());
+    QVERIFY(policyState.hasNonRude(hwnd));
+
+    // In fullscreen with taskbar suppressed, toggles MarkFullscreenWindow FALSE -> TRUE.
+    controller.setShowTaskbarInFullscreen(false);
+    QVERIFY(!policyState.hasNonRude(hwnd));
+    policyState.calls.clear();
+    controller.reapplyFullscreenTaskbarPolicy();
+    QCOMPARE(policyState.calls.count(), 2);
+    QCOMPARE(policyState.calls.at(0).kind, TaskbarPolicyCall::Kind::Apply);
+    QCOMPARE(policyState.calls.at(0).hwnd, hwnd);
+    QVERIFY(!policyState.calls.at(0).policy.nonRudeProperty);
+    QVERIFY(!policyState.calls.at(0).policy.markFullscreen);
+    QCOMPARE(policyState.calls.at(1).kind, TaskbarPolicyCall::Kind::Apply);
+    QCOMPARE(policyState.calls.at(1).hwnd, hwnd);
+    QVERIFY(!policyState.calls.at(1).policy.nonRudeProperty);
+    QVERIFY(policyState.calls.at(1).policy.markFullscreen);
+    QVERIFY(!policyState.hasNonRude(hwnd));
+
+    // No-op while minimized in fullscreen.
+    window.setWindowStates(Qt::WindowMinimized);
+    QTRY_VERIFY(window.windowStates().testFlag(Qt::WindowMinimized));
+    policyState.calls.clear();
+    controller.reapplyFullscreenTaskbarPolicy();
+    QVERIFY(policyState.calls.isEmpty());
+  }
+
+  void nativeWin32NonRudePropertyLifecycle() {
+    QWindow window;
+    WindowStateController controller(window, savedPlacement());
+    controller.showWindowed();
+    const auto hwnd = reinterpret_cast<HWND>(window.winId());
+    if (!hwnd || !IsWindow(hwnd))
+      QSKIP("The active QPA platform does not create native Win32 HWNDs.");
+
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) == nullptr);
+
+    controller.showFullscreen();
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) == nullptr);
+
+    controller.setShowTaskbarInFullscreen(true);
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) != nullptr);
+
+    controller.setShowTaskbarInFullscreen(false);
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) == nullptr);
+
+    controller.setShowTaskbarInFullscreen(true);
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) != nullptr);
+
+    controller.showWindowed();
+    QVERIFY(GetPropW(hwnd, kNonRudeHwndProperty) == nullptr);
   }
 };
 

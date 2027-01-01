@@ -247,6 +247,8 @@ void QuickMainWindowController::setWindowConcealed(bool concealed) {
         return;
     }
     windowCloaked = concealed;
+    if (!concealed)
+        windowState.reapplyFullscreenTaskbarPolicy();
 }
 
 void QuickMainWindowController::revealWindowAfterComposition() {

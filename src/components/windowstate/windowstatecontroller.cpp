@@ -8,12 +8,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #include <dwmapi.h>
+#include <shobjidl.h>
+#include <wrl/client.h>
 
 namespace {
 constexpr qreal kPercent = 100.0;
@@ -23,6 +26,79 @@ constexpr int kDefaultTopFrameHeight = 32;
 constexpr double kDefaultTearOffSizeRatio = 0.75;
 constexpr UINT kDefaultWindowsDpi = 96;
 constexpr SHORT kAsyncKeyDownMask = static_cast<SHORT>(0x8000);
+constexpr wchar_t kNonRudeHwndProperty[] = L"NonRudeHWND";
+
+HANDLE nonRudeHwndValue() {
+    return reinterpret_cast<HANDLE>(static_cast<UINT_PTR>(TRUE));
+}
+
+bool isValidNativeWindow(quintptr handle) {
+    const auto hwnd = reinterpret_cast<HWND>(handle);
+    return hwnd != nullptr && IsWindow(hwnd) != FALSE;
+}
+
+bool hasNativeNonRudeProperty(quintptr handle) {
+    const auto hwnd = reinterpret_cast<HWND>(handle);
+    return hwnd != nullptr && GetPropW(hwnd, kNonRudeHwndProperty) != nullptr;
+}
+
+void markTaskbarFullscreenWindow(HWND hwnd, bool fullscreen) {
+    Microsoft::WRL::ComPtr<ITaskbarList2> taskbarList;
+    HRESULT result = CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER,
+                                      IID_PPV_ARGS(&taskbarList));
+    if (FAILED(result) || !taskbarList) {
+        qWarning() << "WindowStateController: could not create ITaskbarList2, HRESULT"
+                   << Qt::hex << static_cast<quint32>(result);
+        return;
+    }
+    result = taskbarList->HrInit();
+    if (FAILED(result)) {
+        qWarning() << "WindowStateController: ITaskbarList2::HrInit failed, HRESULT"
+                   << Qt::hex << static_cast<quint32>(result);
+        return;
+    }
+    result = taskbarList->MarkFullscreenWindow(hwnd, fullscreen ? TRUE : FALSE);
+    if (FAILED(result)) {
+        qWarning() << "WindowStateController: MarkFullscreenWindow failed, HRESULT"
+                   << Qt::hex << static_cast<quint32>(result);
+    }
+}
+
+void applyWin32FullscreenTaskbarPolicy(quintptr handle, const FullscreenTaskbarPolicy &policy) {
+    const auto hwnd = reinterpret_cast<HWND>(handle);
+    if (!hwnd || !IsWindow(hwnd))
+        return;
+    if (policy.nonRudeProperty) {
+        if (!SetPropW(hwnd, kNonRudeHwndProperty, nonRudeHwndValue())) {
+            qWarning() << "WindowStateController: could not set NonRudeHWND property, error"
+                       << GetLastError();
+        }
+    } else {
+        RemovePropW(hwnd, kNonRudeHwndProperty);
+    }
+    markTaskbarFullscreenWindow(hwnd, policy.markFullscreen);
+}
+
+void clearWin32FullscreenTaskbarPolicy(quintptr handle) {
+    const auto hwnd = reinterpret_cast<HWND>(handle);
+    if (!hwnd || !IsWindow(hwnd))
+        return;
+    RemovePropW(hwnd, kNonRudeHwndProperty);
+    markTaskbarFullscreenWindow(hwnd, false);
+}
+
+TaskbarPolicyBackend resolveTaskbarPolicyBackend(TaskbarPolicyBackend backend) {
+    if (!backend.apply && !backend.clear && !backend.isValidWindow &&
+        !backend.hasNonRudeProperty) {
+        return {
+            .apply = applyWin32FullscreenTaskbarPolicy,
+            .clear = clearWin32FullscreenTaskbarPolicy,
+            .isValidWindow = isValidNativeWindow,
+            .hasNonRudeProperty = hasNativeNonRudeProperty,
+        };
+    }
+    return backend;
+}
 
 bool isPrimaryMouseButtonDown() {
     const int button = GetSystemMetrics(SM_SWAPBUTTON) ? VK_RBUTTON : VK_LBUTTON;
@@ -111,12 +187,24 @@ QRect windowGeometryForTearOff(const WindowTearOffRequest &request) {
     return QRect(QPoint(targetLeft, targetTop), targetSize);
 }
 
+FullscreenTaskbarPolicy fullscreenTaskbarPolicyFor(bool fullscreen,
+                                                   bool showTaskbarInFullscreen) {
+    if (!fullscreen)
+        return {};
+    return {
+        .nonRudeProperty = showTaskbarInFullscreen,
+        .markFullscreen = !showTaskbarInFullscreen,
+    };
+}
+
 WindowStateController::WindowStateController(QWindow &window,
                                              const WindowPlacement &saved,
-                                             QObject *parent)
+                                             QObject *parent,
+                                             TaskbarPolicyBackend taskbarPolicyBackend)
     : QObject(parent),
       window(window),
-      current(saved) {
+      current(saved),
+      taskbarBackend(resolveTaskbarPolicyBackend(std::move(taskbarPolicyBackend))) {
     placementSettleTimer.setSingleShot(true);
     placementSettleTimer.setInterval(kPlacementSettleDelayMs);
     connect(&placementSettleTimer, &QTimer::timeout, this,
@@ -132,6 +220,18 @@ WindowStateController::WindowStateController(QWindow &window,
 
     restorePlacement();
     observeScreen(window.screen() ? window.screen() : targetScreen());
+}
+
+WindowStateController::~WindowStateController() {
+    // Do not touch window here: when parented to the QWindow, the QWindow
+    // subobject is already destroyed by the time child QObjects run.
+    if (taskbarPolicyHwnd != 0 && taskbarBackend.clear && taskbarBackend.isValidWindow &&
+        taskbarBackend.isValidWindow(taskbarPolicyHwnd)) {
+        taskbarBackend.clear(taskbarPolicyHwnd);
+    }
+    taskbarPolicyHwnd = 0;
+    appliedTaskbarPolicy = {};
+    hasAppliedTaskbarPolicy = false;
 }
 
 bool WindowStateController::isFullscreen() const {
@@ -150,8 +250,38 @@ void WindowStateController::setShowTaskbarInFullscreen(bool show) {
     if (showTaskbarInFullscreen == show)
         return;
     showTaskbarInFullscreen = show;
-    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized))
+    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized)) {
         applyFullscreenGeometry();
+        syncFullscreenTaskbarPolicy();
+    }
+}
+
+void WindowStateController::reapplyFullscreenTaskbarPolicy() {
+    if (!fullscreen || showTaskbarInFullscreen ||
+        window.windowStates().testFlag(Qt::WindowMinimized)) {
+        return;
+    }
+    if (!window.handle() || !taskbarBackend.apply || !taskbarBackend.isValidWindow)
+        return;
+    const quintptr handle = static_cast<quintptr>(window.winId());
+    if (handle == 0 || !taskbarBackend.isValidWindow(handle))
+        return;
+
+    if (taskbarPolicyHwnd != 0 && taskbarPolicyHwnd != handle &&
+        taskbarBackend.clear && taskbarBackend.isValidWindow(taskbarPolicyHwnd)) {
+        taskbarBackend.clear(taskbarPolicyHwnd);
+    }
+
+    // Explorer caches MarkFullscreenWindow(TRUE) while the window is cloaked
+    // and ignores a repeated TRUE after uncloak; FALSE -> TRUE forces a real
+    // state transition so the taskbar is demoted immediately.
+    const FullscreenTaskbarPolicy clearMark{.nonRudeProperty = false, .markFullscreen = false};
+    const FullscreenTaskbarPolicy setMark{.nonRudeProperty = false, .markFullscreen = true};
+    taskbarBackend.apply(handle, clearMark);
+    taskbarBackend.apply(handle, setMark);
+    taskbarPolicyHwnd = handle;
+    appliedTaskbarPolicy = setMark;
+    hasAppliedTaskbarPolicy = true;
 }
 
 void WindowStateController::showFullscreen() {
@@ -183,6 +313,7 @@ void WindowStateController::showFullscreen() {
     window.setGeometry(targetFullscreenGeometry(*screen));
     window.setVisible(true);
     ensureFramelessMinimizeStyle();
+    syncFullscreenTaskbarPolicy(true);
     observeScreen(window.screen() ? window.screen() : screen);
     if (entering)
         emit fullscreenChanged(true);
@@ -193,8 +324,10 @@ void WindowStateController::showWindowed() {
     fullscreen = false;
     minimizedInFullscreen = false;
     setFrameless(false);
-    if (leaving)
+    if (leaving) {
+        clearFullscreenTaskbarPolicy();
         restorePlacement();
+    }
     window.setVisible(true);
     if (leaving) {
         syncWindowIcon();
@@ -273,8 +406,10 @@ void WindowStateController::applyTearOffTransition(const QPointF &cursorGlobalPo
     }
     placementSettleTimer.stop();
     setTransitionsSuppressed(true);
-    if (exitingFullscreen)
+    if (exitingFullscreen) {
         setFrameless(false);
+        clearFullscreenTaskbarPolicy();
+    }
     window.setWindowStates(Qt::WindowNoState);
     window.setGeometry(target);
     if (exitingFullscreen) {
@@ -370,6 +505,56 @@ void WindowStateController::ensureFramelessMinimizeStyle() {
                  SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+void WindowStateController::syncFullscreenTaskbarPolicy(bool force) {
+    if (!window.handle() || !taskbarBackend.apply || !taskbarBackend.isValidWindow)
+        return;
+    const quintptr handle = static_cast<quintptr>(window.winId());
+    if (handle == 0 || !taskbarBackend.isValidWindow(handle))
+        return;
+
+    if (taskbarPolicyHwnd != 0 && taskbarPolicyHwnd != handle) {
+        if (taskbarBackend.clear && taskbarBackend.isValidWindow(taskbarPolicyHwnd))
+            taskbarBackend.clear(taskbarPolicyHwnd);
+        taskbarPolicyHwnd = 0;
+        appliedTaskbarPolicy = {};
+        hasAppliedTaskbarPolicy = false;
+    }
+
+    const FullscreenTaskbarPolicy desired =
+        fullscreenTaskbarPolicyFor(fullscreen, showTaskbarInFullscreen);
+    const bool propMatches = !taskbarBackend.hasNonRudeProperty ||
+                             taskbarBackend.hasNonRudeProperty(handle) == desired.nonRudeProperty;
+    if (!force && hasAppliedTaskbarPolicy && taskbarPolicyHwnd == handle &&
+        appliedTaskbarPolicy == desired && propMatches) {
+        return;
+    }
+
+    taskbarBackend.apply(handle, desired);
+    taskbarPolicyHwnd = handle;
+    appliedTaskbarPolicy = desired;
+    hasAppliedTaskbarPolicy = true;
+}
+
+void WindowStateController::clearFullscreenTaskbarPolicy() {
+    const quintptr currentHandle =
+        window.handle() ? static_cast<quintptr>(window.winId()) : 0;
+    const bool hadPreviousHandle = taskbarPolicyHwnd != 0 && taskbarPolicyHwnd != currentHandle;
+    if (hadPreviousHandle && taskbarBackend.clear && taskbarBackend.isValidWindow &&
+        taskbarBackend.isValidWindow(taskbarPolicyHwnd)) {
+        taskbarBackend.clear(taskbarPolicyHwnd);
+    }
+
+    const bool hasValidCurrent =
+        currentHandle != 0 && taskbarBackend.isValidWindow &&
+        taskbarBackend.isValidWindow(currentHandle);
+    if (hasValidCurrent && taskbarBackend.clear)
+        taskbarBackend.clear(currentHandle);
+
+    taskbarPolicyHwnd = 0;
+    appliedTaskbarPolicy = {};
+    hasAppliedTaskbarPolicy = false;
+}
+
 void WindowStateController::syncWindowIcon() {
     if (!window.handle())
         return;
@@ -430,20 +615,24 @@ void WindowStateController::observeScreen(QScreen *screen) {
 void WindowStateController::onScreenChanged() {
     updateDisplay();
     observeScreen(window.screen() ? window.screen() : targetScreen());
-    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized))
+    if (fullscreen && !window.windowStates().testFlag(Qt::WindowMinimized)) {
         applyFullscreenGeometry();
+        syncFullscreenTaskbarPolicy(true);
+    }
 }
 
 void WindowStateController::onScreenGeometryChanged() {
     if (!fullscreen || window.windowStates().testFlag(Qt::WindowMinimized))
         return;
     applyFullscreenGeometry();
+    syncFullscreenTaskbarPolicy();
 }
 
 void WindowStateController::realignFullscreenAfterRestore() {
     if (!fullscreen || !window.isVisible() || window.windowStates().testFlag(Qt::WindowMinimized))
         return;
     applyFullscreenGeometry();
+    syncFullscreenTaskbarPolicy(true);
 }
 
 void WindowStateController::onGeometryChanged() {
@@ -462,6 +651,7 @@ void WindowStateController::onWindowStateChanged(Qt::WindowStates states) {
                 window.setWindowStates(Qt::WindowNoState);
             ensureFramelessMinimizeStyle();
             applyFullscreenGeometry();
+            syncFullscreenTaskbarPolicy(true);
             QMetaObject::invokeMethod(this, &WindowStateController::realignFullscreenAfterRestore,
                                       Qt::QueuedConnection);
         }

@@ -8,6 +8,8 @@
 #include <QSize>
 #include <QTimer>
 
+#include <functional>
+
 class QScreen;
 class QWindow;
 
@@ -58,6 +60,32 @@ struct WindowTearOffRequest {
 // availableGeometry.top() + topFrameHeight so the title bar stays on-screen.
 [[nodiscard]] QRect windowGeometryForTearOff(const WindowTearOffRequest &request);
 
+// Taskbar visibility policy applied to a top-level HWND for pseudo-fullscreen.
+// nonRudeProperty controls the Shell's "NonRudeHWND" window property;
+// markFullscreen is passed to ITaskbarList2::MarkFullscreenWindow().
+struct FullscreenTaskbarPolicy {
+    bool nonRudeProperty = false;
+    bool markFullscreen = false;
+
+    bool operator==(const FullscreenTaskbarPolicy &) const = default;
+};
+
+// Computes the taskbar policy for a window state. NonRudeHWND is set only in
+// fullscreen when showTaskbarInFullscreen is enabled; MarkFullscreenWindow is
+// TRUE only in fullscreen when showTaskbarInFullscreen is disabled.
+[[nodiscard]] FullscreenTaskbarPolicy fullscreenTaskbarPolicyFor(bool fullscreen,
+                                                                 bool showTaskbarInFullscreen);
+
+// Optional Win32 taskbar policy backend (defaults to SetPropW/RemovePropW and
+// ITaskbarList2::MarkFullscreenWindow). Injectable for headless unit tests
+// where QWindow has no native Win32 HWND.
+struct TaskbarPolicyBackend {
+    std::function<void(quintptr hwnd, const FullscreenTaskbarPolicy &policy)> apply;
+    std::function<void(quintptr hwnd)> clear;
+    std::function<bool(quintptr hwnd)> isValidWindow;
+    std::function<bool(quintptr hwnd)> hasNonRudeProperty;
+};
+
 // Window states of a top-level QWindow, independent of the UI toolkit: it
 // restores the saved placement, remembers the maximized state and the
 // display, and switches between the windowed state and pseudo-fullscreen (a
@@ -74,7 +102,9 @@ public:
 
     // Applies saved's geometry and maximized state to the (hidden) window.
     WindowStateController(QWindow &window, const WindowPlacement &saved,
-                          QObject *parent = nullptr);
+                          QObject *parent = nullptr,
+                          TaskbarPolicyBackend taskbarPolicyBackend = {});
+    ~WindowStateController() override;
 
     [[nodiscard]] bool isFullscreen() const;
     [[nodiscard]] bool isTaskbarShownInFullscreen() const;
@@ -84,6 +114,11 @@ public:
     // (availableGeometry) or covers the whole display (geometry). Applies
     // immediately if already in fullscreen.
     void setShowTaskbarInFullscreen(bool show);
+
+    // Re-asserts MarkFullscreenWindow(FALSE -> TRUE) after the native window is
+    // uncloaked so Windows 10's RudeWindowManager evaluates the revealed window.
+    // No-op outside fullscreen, while minimized, or when the taskbar is shown.
+    void reapplyFullscreenTaskbarPolicy();
 
     // Shows the window in the given state.
     void showFullscreen();
@@ -123,6 +158,13 @@ private:
     // Keeps WS_MINIMIZEBOX and WS_SYSMENU on a frameless HWND without
     // WS_CAPTION so taskbar clicks minimize and restore the window on Windows.
     void ensureFramelessMinimizeStyle();
+    // Applies the NonRudeHWND window property and
+    // ITaskbarList2::MarkFullscreenWindow for the current fullscreen state.
+    // Must be called after setFlags() and ensureFramelessMinimizeStyle().
+    void syncFullscreenTaskbarPolicy(bool force = false);
+    // Removes NonRudeHWND and clears MarkFullscreenWindow without creating a
+    // native handle if one does not already exist.
+    void clearFullscreenTaskbarPolicy();
     // Re-applies the window class icons via WM_SETICON after leaving frameless
     // mode so Windows 11 DWM refreshes the title bar icon slot.
     void syncWindowIcon();
@@ -157,4 +199,8 @@ private:
     QMetaObject::Connection availableGeometryConnection;
     QMetaObject::Connection screenGeometryConnection;
     QTimer placementSettleTimer;
+    TaskbarPolicyBackend taskbarBackend;
+    quintptr taskbarPolicyHwnd = 0;
+    FullscreenTaskbarPolicy appliedTaskbarPolicy;
+    bool hasAppliedTaskbarPolicy = false;
 };
