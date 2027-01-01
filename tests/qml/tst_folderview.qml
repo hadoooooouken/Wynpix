@@ -831,6 +831,26 @@ Item {
                 tryVerify(() => tree.isExpanded(tree.rowAtIndex(firstIndex)));
                 tryVerify(() => tree.height > 0);
                 tryVerify(() => tree.contentHeight > tree.height);
+                // Wait for the first drive's asynchronous QFileSystemModel
+                // listing to settle so rows inserted above secondIndex cannot
+                // shift it after the drive button aligns it to the top.
+                const driveTreeSettleMs = 250;
+                const contentHeightEpsilon = 0.5;
+                let lastSecondRow = -1;
+                let lastContentHeight = -1;
+                let treeLayoutStableSince = Date.now();
+                tryVerify(() => {
+                    const row = tree.rowAtIndex(secondIndex);
+                    const contentHeight = tree.contentHeight;
+                    if (row !== lastSecondRow
+                            || Math.abs(contentHeight - lastContentHeight) > contentHeightEpsilon) {
+                        lastSecondRow = row;
+                        lastContentHeight = contentHeight;
+                        treeLayoutStableSince = Date.now();
+                    }
+                    return row > 0 && contentHeight > tree.height
+                           && Date.now() - treeLayoutStableSince >= driveTreeSettleMs;
+                }, createTimeout, "expanded drive tree did not settle");
                 const secondRowBeforeClick = tree.rowAtIndex(secondIndex);
                 verify(secondRowBeforeClick > 0);
                 const maxContentY = Math.max(0, tree.contentHeight - tree.height);
@@ -860,22 +880,39 @@ Item {
                           + tree.contentY + ", targetRow=" + tree.rowAtIndex(secondIndex)
                           + ", target="
                           + targetContentY + ", max=" + maxContentY);
-                tryVerify(() => {
+                const pollIntervalMs = 50;
+                let aligned = false;
+                let scrollDiag = "";
+                const deadline = Date.now() + createTimeout;
+                while (Date.now() < deadline) {
                     const row = tree.rowAtIndex(secondIndex);
                     const targetY = row * places.rowHeight;
                     const expectedTop = targetY - Math.min(targetY,
                                                            Math.max(0, tree.contentHeight
                                                                     - tree.height));
+                    let matchedTop = null;
                     for (let i = 0; i < tree.contentItem.children.length; ++i) {
                         const item = tree.contentItem.children[i];
                         if (item.toString().startsWith("TreeRow") && item.row === row
                                 && item.visible) {
                             const top = item.mapToItem(tree, 0, 0).y;
-                            return Math.abs(top - expectedTop) <= 1;
+                            matchedTop = top;
+                            if (Math.abs(top - expectedTop) <= 1) {
+                                aligned = true;
+                                break;
+                            }
                         }
                     }
-                    return false;
-                });
+                    if (aligned)
+                        break;
+                    scrollDiag = "row=" + row + ", top=" + matchedTop
+                                 + ", expectedTop=" + expectedTop
+                                 + ", contentY=" + tree.contentY
+                                 + ", contentHeight=" + tree.contentHeight
+                                 + ", height=" + tree.height;
+                    wait(pollIntervalMs);
+                }
+                verify(aligned, "drive row did not align: " + scrollDiag);
 
                 placesDirectorySpy.clear();
                 mouseClick(secondButton);
