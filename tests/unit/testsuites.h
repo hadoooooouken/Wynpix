@@ -46,3 +46,4 @@ int runTrashUndoTests(int argc, char **argv);
 int runClipboardTests(int argc, char **argv);
 int runFolderTabsTests(int argc, char **argv);
 int runPageOverviewTests(int argc, char **argv);
+int runAppTranslatorTests(int argc, char **argv);

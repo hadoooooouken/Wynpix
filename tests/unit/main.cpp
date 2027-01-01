@@ -92,5 +92,6 @@ int main(int argc, char **argv) {
   status |= runClipboardTests(argc, argv);
   status |= runFolderTabsTests(argc, argv);
   status |= runPageOverviewTests(argc, argv);
+  status |= runAppTranslatorTests(argc, argv);
   return status;
 }

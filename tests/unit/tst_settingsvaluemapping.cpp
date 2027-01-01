@@ -1,4 +1,5 @@
 #include <QCoreApplication>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QTest>
 #include <QVariant>
@@ -604,6 +605,26 @@ private slots:
     mSettings->setFolderViewSnapWheelToRows(false);
     mSettings->sync();
     QVERIFY(!mSettings->folderViewSnapWheelToRows());
+  }
+
+  void languageDefaultsToSystemOnCleanConfig() {
+    QSettings ini(confPath(QCoreApplication::applicationName() + u".ini"_s),
+                  QSettings::IniFormat);
+    const bool hadKey = ini.contains(u"language"_s);
+    const QVariant previousValue = ini.value(u"language"_s);
+    const auto restore = qScopeGuard([&] {
+      if (hadKey)
+        ini.setValue(u"language"_s, previousValue);
+      else
+        ini.remove(u"language"_s);
+      ini.sync();
+      mSettings->sync();
+    });
+
+    ini.remove(u"language"_s);
+    ini.sync();
+    mSettings->sync();
+    QCOMPARE(mSettings->language(), u"system"_s);
   }
 
 private:

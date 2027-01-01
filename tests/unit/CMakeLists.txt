@@ -49,6 +49,7 @@ qt_add_executable(wynpix_tests
     tst_clipboard.cpp
     tst_foldertabs.cpp
     tst_pageoverview.cpp
+    tst_apptranslator.cpp
     ../fakes/fakebatchconversionservice.h
     ../fakes/fakesettingsstores.h
     "${WYNPIX_APP_SOURCE_DIR}/components/viewmode/viewmodecontroller.cpp"
@@ -84,6 +85,7 @@ qt_add_executable(wynpix_tests
     # The application's Settings under SettingsValueMapping (golden-ini test).
     "${WYNPIX_APP_SOURCE_DIR}/gui/settingseditor/settingsvaluemapping.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/settings.cpp"
+    "${WYNPIX_APP_SOURCE_DIR}/apptranslator.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/formatregistry.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/stuff.cpp"
     "${WYNPIX_APP_SOURCE_DIR}/utils/videolauncher.cpp"

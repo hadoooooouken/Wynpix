@@ -1,6 +1,7 @@
 #include "settings.h"
 #include "components/batchconverter/batchsavedsettings.h"
 #include "components/scalingfilter/scalingfilterselection.h"
+#include "components/settingseditor/settingsoptions.h"
 #include "components/settingseditor/settingsscales.h"
 #include "utils/decodebudget.h"
 #include "utils/formatregistry.h"
@@ -1456,7 +1457,7 @@ void Settings::setPanelCenterSelection(bool mode) {
 }
 //------------------------------------------------------------------------------
 QString Settings::language() {
-  return settingsConf->value("language", "en_US").toString();
+  return settingsConf->value("language", SettingsOptions::kSystemLanguage.toString()).toString();
 }
 
 void Settings::setLanguage(QString lang) {
