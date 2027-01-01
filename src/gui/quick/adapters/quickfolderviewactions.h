@@ -9,7 +9,6 @@ class ActionManager;
 class DirectoryViewAdapter;
 class FileSystemModelCustom;
 class FolderGridController;
-class FolderPeekController;
 class FolderViewController;
 class Settings;
 class TabManager;
@@ -25,7 +24,6 @@ struct QuickFolderViewContext {
     UiEvents &events;
     Settings &settings;
     ActionManager &actions;
-    FolderPeekController *peek = nullptr;
     TabManager *tabManager = nullptr;
 };
 

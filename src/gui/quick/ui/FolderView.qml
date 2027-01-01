@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import wynpix.bridges
-import wynpix.render
 import wynpix.style
 
 // The folder view (FolderView in the widget UI): the top bar with the path,
@@ -20,11 +19,8 @@ FocusScope {
     required property FolderViewController controller
 
     readonly property FolderGridController gridController: controller.grid
-    readonly property FolderPeekController peekController: controller.peek
     readonly property TabManager tabManager: controller.tabManager
     readonly property bool hasTabError: tabManager !== null && tabManager.activeTabHasError
-    readonly property int peekOverlayMargin: 28
-    readonly property int peekCardBorderWidth: 1
     readonly property int errorOverlayIconSize: 32
     readonly property int errorOverlaySpacing: 12
     readonly property int errorOverlayPadding: 24
@@ -828,110 +824,6 @@ FocusScope {
             onDeletePermanentlyTriggered: path => root.controller.requestRemovePath(path, false)
         }
         onLoaded: (item as FolderContextMenu).popup(root, root.placesContextMenuPosition)
-    }
-
-    Connections {
-        target: root.peekController
-
-        function onActiveChanged() {
-            if (root.peekController && !root.peekController.active
-                    && root.controller.active && root.visible) {
-                folderGrid.forceActiveFocus(Qt.OtherFocusReason);
-            }
-        }
-    }
-
-    Loader {
-        id: peekOverlayLoader
-
-        anchors.fill: parent
-        z: 2
-        active: root.peekController !== null && root.peekController.active
-        asynchronous: false
-        sourceComponent: PeekOverlay {}
-        onLoaded: (item as PeekOverlay).forceActiveFocus(Qt.OtherFocusReason)
-    }
-
-    component PeekOverlay: FocusScope {
-        id: peekOverlay
-
-        readonly property FolderPeekController peek: root.peekController
-        readonly property rect cardRect: peek.hasFullImage
-                                         ? peek.imageRect
-                                         : previewThumbnail.paintedRect
-
-        focus: true
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Escape) {
-                peek.close();
-                event.accepted = true;
-                return;
-            }
-            if (!event.isAutoRepeat && Actions.matchesShortcut("folderQuickPreview", event)) {
-                peek.close();
-                event.accepted = true;
-                return;
-            }
-            event.accepted = true;
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            color: StyleConstants.modalDimColor
-
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.AllButtons
-                hoverEnabled: true
-                onPressed: mouse => {
-                    mouse.accepted = true;
-                    if (mouse.button === Qt.LeftButton)
-                        peekOverlay.peek.close();
-                }
-                onReleased: mouse => mouse.accepted = true
-                onDoubleClicked: mouse => mouse.accepted = true
-                onWheel: wheel => wheel.accepted = true
-            }
-        }
-
-        Item {
-            anchors.fill: parent
-            anchors.margins: root.peekOverlayMargin
-
-            Rectangle {
-                x: peekOverlay.cardRect.x - root.peekCardBorderWidth
-                y: peekOverlay.cardRect.y - root.peekCardBorderWidth
-                width: peekOverlay.cardRect.width + 2 * root.peekCardBorderWidth
-                height: peekOverlay.cardRect.height + 2 * root.peekCardBorderWidth
-                visible: peekOverlay.cardRect.width > 0 && peekOverlay.cardRect.height > 0
-                color: Theme.tokens.surfaceCanvas
-                border.width: root.peekCardBorderWidth
-                border.color: Theme.tokens.strokeSubtle
-            }
-
-            ThumbnailItem {
-                id: previewThumbnail
-
-                anchors.fill: parent
-                thumbnail: peekOverlay.peek.preview
-                maximumSize: Qt.size(width, height)
-                visible: !peekOverlay.peek.hasFullImage && peekOverlay.peek.preview.valid
-            }
-
-            ImageRenderItem {
-                id: previewImage
-
-                anchors.fill: parent
-                backgroundColor: "transparent"
-                visible: peekOverlay.peek.hasFullImage
-            }
-
-            Binding {
-                target: peekOverlay.peek
-                property: "view"
-                value: previewImage
-            }
-        }
     }
 
     component DropActionMenu: Menu {

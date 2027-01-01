@@ -24,7 +24,6 @@ target_sources(wynpix PRIVATE
     quick/quickuihost.cpp
     quick/adapters/actionmanagerdispatcher.cpp
     quick/adapters/appbatchconversionservice.cpp
-    quick/adapters/appfolderpeekloader.cpp
     quick/adapters/bridgesnapshots.cpp
     quick/adapters/directoryviewadapter.cpp
     quick/adapters/filesystemmodelcustom.cpp

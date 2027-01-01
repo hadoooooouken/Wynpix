@@ -132,10 +132,6 @@ ApplicationWindow {
         visible: root.windowShell.folderViewActive
         focus: visible && !root.overlays.keyboardOverlayOpen
         Keys.onPressed: event => {
-            if (event.isAutoRepeat && Actions.matchesShortcut("folderQuickPreview", event)) {
-                event.accepted = true;
-                return;
-            }
             event.accepted = Actions.handleKeyEvent(event);
         }
 

@@ -8,7 +8,6 @@
 #include "gui/ports/uievents.h"
 #include "gui/quick/adapters/directoryviewadapter.h"
 #include "gui/quick/ui/folderview/foldergridcontroller.h"
-#include "gui/quick/ui/folderview/folderpeekcontroller.h"
 #include "gui/quick/ui/folderview/folderviewcontroller.h"
 #include "settings.h"
 
@@ -30,14 +29,6 @@ QuickFolderViewActions::QuickFolderViewActions(const QuickFolderViewContext &con
             &FolderViewController::toggleMasonry);
     connect(&actions, &ActionManager::togglePlacesPanel, &folderView,
             &FolderViewController::togglePlacesPanel);
-    if (context.peek) {
-        connect(&actions, &ActionManager::folderQuickPreview, context.peek,
-                &FolderPeekController::toggle);
-        connect(context.peek, &FolderPeekController::itemPathRequested, &gridView,
-                &DirectoryViewAdapter::itemPathRequested);
-        connect(&gridView, &DirectoryViewAdapter::itemPathResolved, context.peek,
-                &FolderPeekController::onItemPathResolved);
-    }
     forwardIntents();
     forwardGridRequests();
     connectTabs(context.tabManager);

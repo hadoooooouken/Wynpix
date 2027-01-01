@@ -40,10 +40,6 @@ qt_add_qml_module(wynpix_ui
         folderview/foldergridcontroller.h
         folderview/foldergridlayout.cpp
         folderview/foldergridlayout.h
-        folderview/folderpeekcontroller.cpp
-        folderview/folderpeekcontroller.h
-        folderview/folderpeekloader.cpp
-        folderview/folderpeekloader.h
         folderview/foldertabtypes.h
         folderview/folderviewcontroller.cpp
         folderview/folderviewcontroller.h

@@ -143,8 +143,6 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
           .settings = settings,
       }),
       mFolderGrid(*mFolderGridView, BridgeSnapshots::readUiSettings(settings)),
-      mFolderPeek(*mFolderGridView, mFolderPeekLoader,
-                  BridgeSnapshots::readUiSettings(settings)),
       mTabManager(QDir::homePath(), settings.hideTabBarWhenSingle()),
       mFolderView(mFolderGrid, BridgeSnapshots::readUiSettings(settings), QDir::homePath()),
       mFolderViewActions(QuickFolderViewContext{
@@ -154,7 +152,6 @@ QuickUiHost::QuickUiHost(Settings &settings, ActionManager &actionManager,
           .events = mEvents,
           .settings = settings,
           .actions = actionManager,
-          .peek = &mFolderPeek,
           .tabManager = &mTabManager,
       }),
       mDialogs(mDialogCoordinator, settings),
@@ -293,7 +290,6 @@ void QuickUiHost::connectThumbnailPanel() {
 // batch conversion button stays while the batch converter, hidden by its
 // "Add more" button, keeps a list.
 void QuickUiHost::connectFolderView() {
-  mFolderView.setPeek(&mFolderPeek);
   mFolderView.setTabManager(&mTabManager);
   if (mSettings.rememberLastSession()) {
     if (const std::optional<TabSessionData> session =
@@ -321,10 +317,6 @@ void QuickUiHost::connectFolderView() {
   });
   mFolderGrid.setLabelFont(mThemeBridge.fonts().body);
   mFolderGrid.setDevicePixelRatio(qGuiApp->devicePixelRatio());
-  QObject::connect(&mFolderPeek, &FolderPeekController::notificationRequested,
-                   messages, [messages](const QString &message) {
-                     messages->showError(message);
-                   });
   BatchConverterDialogModel *batchConverter = mDialogCoordinator.batchConverter();
   QObject::connect(batchConverter, &BatchConverterDialogModel::listKeptChanged,
                    &mFolderGrid, [this, batchConverter]() {
@@ -367,7 +359,6 @@ void QuickUiHost::onSettingsChanged() {
   mOverlays.applySettings(snapshot);
   mThumbnailPanel.applySettings(snapshot);
   mCrop.applySettings(snapshot);
-  mFolderPeek.applySettings(snapshot);
   mTabManager.setHideWhenSingleTab(snapshot.folderView.hideTabBarWhenSingle);
   mTabManager.setOpenTabsInBackground(snapshot.folderView.openTabsInBackground);
   mFolderView.applyGlobalSettings(snapshot);

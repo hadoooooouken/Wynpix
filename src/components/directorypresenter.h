@@ -120,7 +120,6 @@ private slots:
     void onFolderCoverResolved(FolderCoverResult result);
     void populateView();
     void onItemActivated(int absoluteIndex);
-    void onItemPathRequested(int absoluteIndex);
     void onOpenSelectedRequested();
     void onDraggedOut();
     void onDraggedOver(int index);

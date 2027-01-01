@@ -29,6 +29,7 @@ private slots:
   void actionManager_actionFor_extendsASelectionMoveWithShift();
   void actionManager_removeRetiredDefaults_dropsEnterFullscreen();
   void actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits();
+  void actionManager_migratesRemoveFolderQuickPreviewForVersion12Shortcuts();
   void actionManager_actionFor_fallsBackFromANumpadKey();
   void actionManager_mergeMissingDefaults_keepsEnterFullscreenInTheViewer();
   void actionManager_mergeMissingDefaults_addsOpenFromClipboardOnCtrlShiftV();
@@ -292,6 +293,37 @@ void WynpixTests::actionManager_removeRetiredDefaults_dropsCtrlZDiscardEdits() {
   ShortcutMap current = {{"Ctrl+Z", "discardEdits"}};
   QVERIFY(!ShortcutRules::removeRetiredDefaults(ActionManager::kCurrentShortcutsVersion, current));
   QVERIFY(current.contains("Ctrl+Z", "discardEdits"));
+}
+
+void WynpixTests::actionManager_migratesRemoveFolderQuickPreviewForVersion12Shortcuts() {
+  constexpr int kStoredVersionBeforeRemoval = 12;
+  const ShortcutMap defaults = {
+      {"Space", "toggleFitMode"}
+  };
+  ShortcutMap storedShortcuts = {
+      {"Space", "toggleFitMode"},
+      {"Space", "folderQuickPreview"},
+      {"Q", "folderQuickPreview"}
+  };
+
+  QVERIFY(ShortcutRules::migrateShortcuts(
+      defaults, kStoredVersionBeforeRemoval,
+      ActionManager::kCurrentShortcutsVersion, storedShortcuts));
+  QVERIFY(!storedShortcuts.contains("Space", "folderQuickPreview"));
+  QVERIFY(!storedShortcuts.contains("Q", "folderQuickPreview"));
+  QVERIFY(storedShortcuts.contains("Space", "toggleFitMode"));
+  QVERIFY(!storedShortcuts.contains("Space", "toggleFolderView"));
+  QVERIFY(storedShortcuts.keys("toggleFolderView").isEmpty());
+
+  // Already migrated configs are not rewritten by migrateShortcuts.
+  ShortcutMap current = {
+      {"Space", "toggleFitMode"},
+      {"Space", "folderQuickPreview"}
+  };
+  QVERIFY(!ShortcutRules::migrateShortcuts(
+      defaults, ActionManager::kCurrentShortcutsVersion,
+      ActionManager::kCurrentShortcutsVersion, current));
+  QVERIFY(current.contains("Space", "folderQuickPreview"));
 }
 
 void WynpixTests::actionManager_actionFor_fallsBackFromANumpadKey() {

@@ -118,7 +118,6 @@ void ActionManager::initDefaults() {
   // The folder view; Shift with a selection move extends the selection.
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+X", "folderCut");
   actionManager->defaults.insert("Enter", "folderOpenSelected");
-  actionManager->defaults.insert("Space", "folderQuickPreview");
   actionManager->defaults.insert("XButton1", "folderBack");
   actionManager->defaults.insert("XButton2", "folderForward");
   actionManager->defaults.insert(InputMap::keyNameCtrl() + "+T", "folderNewTab");
@@ -243,14 +242,6 @@ bool ActionManager::invokeAction(const QString &actionName) {
   return false;
 }
 //------------------------------------------------------------------------------
-bool ActionManager::invokeActionForShortcut(const QString &shortcut) {
-  if (shortcut.isEmpty())
-    return false;
-  const QString action =
-      ShortcutRules::actionFor(shortcuts, shortcut, mFolderViewActive);
-  return !action.isEmpty() && invokeAction(action);
-}
-//------------------------------------------------------------------------------
 void ActionManager::validateShortcuts() {
   for (auto i = shortcuts.begin(); i != shortcuts.end();) {
     if (validateAction(i.value()) == ActionType::ACTION_INVALID)
@@ -291,6 +282,18 @@ void ActionManager::readShortcuts() {
 }
 //------------------------------------------------------------------------------
 bool ActionManager::processEvent(QInputEvent *event) {
-  return actionManager->invokeActionForShortcut(
-      ShortcutBuilder::fromEvent(event));
+  if (!event)
+    return false;
+  const QString shortcut = ShortcutBuilder::fromEvent(event);
+  if (shortcut.isEmpty())
+    return false;
+  const QString action = ShortcutRules::actionFor(
+      actionManager->shortcuts, shortcut, actionManager->mFolderViewActive);
+  if (action.isEmpty())
+    return false;
+  if (const auto *keyEvent = dynamic_cast<const QKeyEvent *>(event);
+      keyEvent && keyEvent->isAutoRepeat() && action == "toggleFolderView") {
+    return true;
+  }
+  return actionManager->invokeAction(action);
 }

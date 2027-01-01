@@ -64,6 +64,19 @@ bool removeRetiredDefaults(int version, ShortcutMap &shortcuts) {
   if (version < kCtrlZUndoTrashVersion)
     removed = (shortcuts.remove("Ctrl+Z", "discardEdits") > 0) || removed;
 
+  // Since then Quick preview was removed.
+  constexpr int kRemoveFolderQuickPreviewVersion = 13;
+  if (version < kRemoveFolderQuickPreviewVersion) {
+    for (auto it = shortcuts.begin(); it != shortcuts.end();) {
+      if (it.value() == "folderQuickPreview") {
+        it = shortcuts.erase(it);
+        removed = true;
+      } else {
+        ++it;
+      }
+    }
+  }
+
   return removed;
 }
 

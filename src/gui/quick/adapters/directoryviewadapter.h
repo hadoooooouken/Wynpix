@@ -45,7 +45,6 @@ public:
     void setImageSizes(const QList<QPair<int, QSize>> &sizes) override;
     [[nodiscard]] bool imageSizesWanted() const override;
     [[nodiscard]] bool hasThumbnail(int pos) const override;
-    void setResolvedItemPath(int absoluteIndex, const QString &filePath) override;
 
 signals:
     // IDirectoryView
@@ -59,6 +58,4 @@ signals:
     void backRequested() override;
     void forwardRequested() override;
     void openSelectedRequested() override;
-    void itemPathRequested(int absoluteIndex) override;
-    void itemPathResolved(int absoluteIndex, const QString &filePath);
 };

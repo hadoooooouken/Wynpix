@@ -131,8 +131,6 @@ void DirectoryPresenter::setView(std::shared_ptr<IDirectoryView> _view) {
   }
   connect(dynamic_cast<QObject *>(view.get()), SIGNAL(itemActivated(int)), this,
           SLOT(onItemActivated(int)));
-  connect(dynamic_cast<QObject *>(view.get()), SIGNAL(itemPathRequested(int)), this,
-          SLOT(onItemPathRequested(int)));
   // A string-based connection fails silently when the signatures differ, and
   // then no thumbnail is ever requested: report it.
   const QMetaObject::Connection requestsConnection =
@@ -857,21 +855,6 @@ void DirectoryPresenter::onItemActivated(int absoluteIndex) {
     emit dirActivated(activatedPath);
   else
     emit fileActivated(activatedPath);
-}
-
-void DirectoryPresenter::onItemPathRequested(int absoluteIndex) {
-  if (!view)
-    return;
-  if (!model || absoluteIndex < 0) {
-    view->setResolvedItemPath(absoluteIndex, {});
-    return;
-  }
-  const int fileIndex = fileIndexForViewIndex(absoluteIndex);
-  if (fileIndex < 0) {
-    view->setResolvedItemPath(absoluteIndex, {});
-    return;
-  }
-  view->setResolvedItemPath(absoluteIndex, model->filePathAt(fileIndex));
 }
 
 void DirectoryPresenter::onOpenSelectedRequested() {

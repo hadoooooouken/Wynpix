@@ -20,7 +20,7 @@ enum ActionType {
 class ActionManager : public QObject {
     Q_OBJECT
 public:
-    static constexpr int kCurrentShortcutsVersion = 12;
+    static constexpr int kCurrentShortcutsVersion = 13;
 
     explicit ActionManager(QObject *parent = nullptr);
     static ActionManager* getInstance();
@@ -59,7 +59,6 @@ private:
     static void initActions();
     static void initShortcuts();
     QString modifierKeys(QEvent *event);
-    bool invokeActionForShortcut(const QString &action);
     void validateShortcuts();
     void readShortcuts();
     ActionType validateAction(const QString &actionName);
@@ -148,7 +147,6 @@ signals:
     void toggleMasonry();
     void togglePlacesPanel();
     void folderOpenSelected();
-    void folderQuickPreview();
     void folderSelectAll();
     void folderBack();
     void folderForward();
