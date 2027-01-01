@@ -1,4 +1,3 @@
-#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -1163,13 +1162,11 @@ private slots:
     QTRY_COMPARE(window.geometry(), availableGeometry);
 
     // Toggling off in fullscreen updates Settings, AppSettingsStore mapping,
-    // window geometry, and OSD without emitting global settingsChanged.
+    // and window geometry without emitting global settingsChanged or showing an OSD.
     QVERIFY(actionManager->invokeAction(actionName));
     QVERIFY(!settings->showTaskbarInFullscreen());
     QVERIFY(!SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
-    QVERIFY(overlays.messages()->isVisible());
-    QCOMPARE(overlays.messages()->text(),
-             QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
+    QVERIFY(!overlays.messages()->isVisible());
     QCOMPARE(settingsChangedSpy.count(), 0);
     QTRY_COMPARE(window.geometry(), fullGeometry);
 
@@ -1177,9 +1174,7 @@ private slots:
     QVERIFY(actionManager->invokeAction(actionName));
     QVERIFY(settings->showTaskbarInFullscreen());
     QVERIFY(SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
-    QVERIFY(overlays.messages()->isVisible());
-    QCOMPARE(overlays.messages()->text(),
-             QCoreApplication::translate("MW", "Taskbar in fullscreen: ON"));
+    QVERIFY(!overlays.messages()->isVisible());
     QCOMPARE(settingsChangedSpy.count(), 0);
     QTRY_COMPARE(window.geometry(), availableGeometry);
 
@@ -1189,9 +1184,7 @@ private slots:
     QVERIFY(actionManager->invokeAction(actionName));
     QVERIFY(!settings->showTaskbarInFullscreen());
     QVERIFY(!SettingsValueMapping(*settings).load().general.showTaskbarInFullscreen);
-    QVERIFY(overlays.messages()->isVisible());
-    QCOMPARE(overlays.messages()->text(),
-             QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
+    QVERIFY(!overlays.messages()->isVisible());
     QCOMPARE(settingsChangedSpy.count(), 0);
 
     emit actionManager->toggleFullscreen();

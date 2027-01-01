@@ -494,8 +494,6 @@ void QuickMainWindowController::toggleTaskbarInFullscreen() {
     const bool show = !windowState.isTaskbarShownInFullscreen();
     settings.setShowTaskbarInFullscreen(show);
     windowState.setShowTaskbarInFullscreen(show);
-    showMessage(show ? QCoreApplication::translate("MW", "Taskbar in fullscreen: ON")
-                     : QCoreApplication::translate("MW", "Taskbar in fullscreen: OFF"));
 }
 
 void QuickMainWindowController::persistPlacement(const WindowPlacement &placement) {
