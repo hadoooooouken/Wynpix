@@ -39,6 +39,9 @@ FocusScope {
     readonly property real minimizeGlyphOffset: 0.5
     readonly property int placesButtonLeftMargin: StyleConstants.topBarLeftMargin
     readonly property int pathTextRightPadding: 9
+    // Extra room so fractional layout/text-engine rounding (e.g. at 150% DPI)
+    // does not trigger premature middle-elision when the top bar has free space.
+    readonly property int pathTextWidthSlack: 2
     readonly property int pathBarMinimumWidth: 80
     readonly property int pathBarSpacing: 12
     readonly property int selectionCountMargin: 8
@@ -228,7 +231,8 @@ FocusScope {
                     Layout.leftMargin: root.controlMarginH
                     Layout.rightMargin: root.controlMarginH
                     Layout.minimumWidth: root.pathBarMinimumWidth
-                    Layout.preferredWidth: root.upButtonWidth + pathText.implicitWidth
+                    Layout.preferredWidth: root.upButtonWidth + Math.ceil(pathText.implicitWidth)
+                                           + root.pathTextWidthSlack
 
                     Rectangle {
                         anchors.fill: parent

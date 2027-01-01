@@ -1762,6 +1762,30 @@ Item {
             }
         }
 
+        function test_pathTextElidesOnlyWhenConstrained() {
+            const initialWidth = root.width;
+            const wideWidth = 1280;
+            try {
+                Fixture.populateFolder(1, 0, "E:/DeviantArt");
+                root.width = wideWidth;
+                waitForRendering(view);
+                const pathText = findText(view, Fixture.folderView.directoryPath);
+                verify(pathText !== null);
+                verify(view.topBarSingleRow);
+                verify(pathText.width >= Math.ceil(pathText.implicitWidth) + view.pathTextWidthSlack);
+                verify(!pathText.truncated);
+
+                // Narrowing the bar below the path's natural width still elides it.
+                Fixture.populateFolder(1, 0, "E:/DeviantArt/Very/Long/Nested/Folder/Path/To/Force/Elision");
+                root.width = view.navigationMinimumWidth + view.topBarTrailingReservedWidth;
+                waitForRendering(view);
+                verify(pathText.width < pathText.implicitWidth);
+                verify(pathText.truncated);
+            } finally {
+                root.width = initialWidth;
+            }
+        }
+
         function test_videoBadgePlaceholderAndMasonryRole() {
             Fixture.populateFolder(6, 0, "C:/");
             Fixture.setFolderVideoItems([1, 2]);
