@@ -390,7 +390,9 @@ private slots:
     QVERIFY(chrome.isInfoBarActive());
     QVERIFY(chrome.isInfoBarShown());
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
-    chrome.pointerMoved();
+    chrome.pointerMoved(QPointF(10, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    QVERIFY(!chrome.isInfoBarShown());
+    chrome.pointerMoved(QPointF(10, 0));
     QVERIFY(chrome.isInfoBarShown());
     chrome.setFileInfo(documentInfo());
     QCOMPARE(chrome.nameText(), u"photo.png"_s);
@@ -478,12 +480,144 @@ private slots:
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
 
     // Requesting close alone also clears hover state so controls can fade.
-    chrome.pointerMoved();
+    chrome.pointerMoved(QPointF(10, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    QVERIFY(!chrome.areControlsShown());
+    chrome.pointerMoved(QPointF(10, 0));
     QVERIFY(chrome.areControlsShown());
     chrome.setControlsHovered(true);
     chrome.requestWindowClose();
     QCOMPARE(closeSpy.count(), 2);
     QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+  }
+
+  void chromeRevealsOnlyAtTopEdge() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(settingsWith(true, false, SettingsEnums::PanelPosition::Bottom));
+    chrome.setFullscreen(true);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
+    QVERIFY(!chrome.areControlsShown());
+
+    chrome.pointerMoved(QPointF(100, -1));
+    QVERIFY(!chrome.isInfoBarShown());
+    QVERIFY(!chrome.areControlsShown());
+
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    QVERIFY(!chrome.isInfoBarShown());
+    QVERIFY(!chrome.areControlsShown());
+
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx));
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+  }
+
+  void pointerAtTopEdgeWindowedDoesNotStickOnFullscreen() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(settingsWith(true, false, SettingsEnums::PanelPosition::Bottom));
+    chrome.pointerMoved(QPointF(100, 0));
+    chrome.setFullscreen(true);
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+  }
+
+  void chromeHoldsWhilePointerAtTopEdge() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(settingsWith(true, false, SettingsEnums::PanelPosition::Bottom));
+    chrome.setFullscreen(true);
+
+    // Stationary pointer in 0..kTopEdgeTriggerPx keeps both visible past timeout.
+    chrome.pointerMoved(QPointF(100, 0));
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+    QTest::qWait(FullscreenChromeController::kHideTimeoutMs + kShortMessageMs);
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+
+    // File info updates and settings updates do not restart the hide timer while held.
+    chrome.setFileInfo(documentInfo());
+    chrome.applySettings(settingsWith(true, false, SettingsEnums::PanelPosition::Left));
+    chrome.setControlsHovered(true);
+    chrome.setControlsHovered(false);
+    QTest::qWait(FullscreenChromeController::kHideTimeoutMs + kShortMessageMs);
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+
+    // Moving below the top edge starts the hide timer for both.
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+
+    // Moving from the top edge onto the controls hides only the info bar.
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx));
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+    chrome.setControlsHovered(true);
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
+    QVERIFY(chrome.areControlsShown());
+    chrome.setControlsHovered(false);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+  }
+
+  void chromeReleasesTopEdgeOnPointerLeftAndDeactivation() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(settingsWith(true, false, SettingsEnums::PanelPosition::Bottom));
+    chrome.setFullscreen(true);
+
+    chrome.pointerMoved(QPointF(100, 0));
+    QTest::qWait(FullscreenChromeController::kHideTimeoutMs + kShortMessageMs);
+    QVERIFY(chrome.isInfoBarShown());
+    QVERIFY(chrome.areControlsShown());
+
+    chrome.pointerLeft();
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.isInfoBarShown(), kChromeWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(!chrome.areControlsShown(), kChromeWaitMs);
+
+    OverlayCoordinator overlays(settingsWith(true, false, SettingsEnums::PanelPosition::Bottom));
+    overlays.setFullscreen(true);
+    FullscreenChromeController *coordinatorChrome = overlays.fullscreenChrome();
+
+    overlays.pointerMoved(QPointF(100, 0), true);
+    QVERIFY(coordinatorChrome->isInfoBarShown());
+    QVERIFY(coordinatorChrome->areControlsShown());
+    overlays.pointerLeft();
+    QTRY_VERIFY_WITH_TIMEOUT(!coordinatorChrome->isInfoBarShown(), kChromeWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(!coordinatorChrome->areControlsShown(), kChromeWaitMs);
+
+    overlays.pointerMoved(QPointF(100, 0), true);
+    QVERIFY(coordinatorChrome->isInfoBarShown());
+    QVERIFY(coordinatorChrome->areControlsShown());
+    overlays.pointerMoved(QPointF(100, 0), false);
+    QTRY_VERIFY_WITH_TIMEOUT(!coordinatorChrome->isInfoBarShown(), kChromeWaitMs);
+    QTRY_VERIFY_WITH_TIMEOUT(!coordinatorChrome->areControlsShown(), kChromeWaitMs);
+  }
+
+  void infoBarDoesNotReappearAfterTopPanelHides() {
+    FullscreenChromeController chrome;
+    chrome.applySettings(settingsWith(true, true, SettingsEnums::PanelPosition::Top));
+    chrome.setFullscreen(true);
+    QVERIFY(chrome.isInfoBarActive());
+    QVERIFY(chrome.isInfoBarShown());
+
+    // Opening the top panel clears any pending standalone info bar.
+    chrome.setTopPanelShown(true);
+    QVERIFY(chrome.isInfoBarActive());
+    QVERIFY(!chrome.isInfoBarShown());
+
+    // Top-edge moves and file changes while the top panel is shown do not queue it back.
+    chrome.pointerMoved(QPointF(100, 0));
+    chrome.setFileInfo(documentInfo());
+    QVERIFY(!chrome.isInfoBarShown());
+
+    // Closing the top panel does not make the standalone info bar reappear.
+    chrome.pointerMoved(QPointF(100, FullscreenChromeController::kTopEdgeTriggerPx + 1));
+    chrome.setTopPanelShown(false);
+    QVERIFY(!chrome.isInfoBarShown());
+
+    // Normal display resumes once the top panel is hidden.
+    chrome.setFileInfo(documentInfo());
+    QVERIFY(chrome.isInfoBarShown());
   }
 
   //--- coordinator ------------------------------------------------------------

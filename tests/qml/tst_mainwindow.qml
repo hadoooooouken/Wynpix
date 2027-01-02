@@ -356,7 +356,7 @@ TestCase {
         verify(overlays !== null && mainPanel !== null, "missing OverlayLayer or MainPanel");
         Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
         tryCompare(overlays, "topLeftFloatingPanelVisible", false);
-        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        Fixture.pointerMoved(Qt.point(window.width / 2, 0));
         tryVerify(() => childOfType(window, "FullscreenInfoOverlay") !== null);
         const infoOverlay = childOfType(window, "FullscreenInfoOverlay");
         const infoBar = findObject(infoOverlay, "fullscreenInfoBar");
@@ -370,7 +370,7 @@ TestCase {
         tryCompare(infoBar, "opacity", 0);
 
         Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
-        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        Fixture.pointerMoved(Qt.point(window.width / 2, 0));
         tryCompare(overlays, "topLeftFloatingPanelVisible", false);
         tryCompare(infoBar, "opacity", 1);
 
@@ -381,7 +381,7 @@ TestCase {
         tryCompare(infoBar, "opacity", 0);
 
         Fixture.panelPointerMoved(Qt.point(window.width / 2, window.height / 2), Qt.NoButton);
-        Fixture.pointerMoved(Qt.point(window.width / 2, window.height / 2));
+        Fixture.pointerMoved(Qt.point(window.width / 2, 0));
         tryCompare(overlays, "topLeftFloatingPanelVisible", false);
         tryCompare(infoBar, "opacity", 1);
     }

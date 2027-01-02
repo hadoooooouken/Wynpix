@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointF>
 #include <QString>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
@@ -15,12 +16,14 @@
 // widget UI:
 // - the info bar (position, file name, details) is active in fullscreen
 //   while the infoBarFullscreen setting is on; it shows when it becomes
-//   active, when the file changes and when the pointer moves, and fades out
-//   after kHideTimeoutMs;
+//   active, when the file changes and when the pointer touches the top edge
+//   of the window, stays visible while the pointer remains there, and fades
+//   out after kHideTimeoutMs once the pointer leaves;
 // - the window controls (minimize, restore, close) are active in fullscreen
 //   when the thumbnail panel is off or at the bottom or left; they show when
-//   they become active, when the file changes and on pointer moves, and fade
-//   out after kHideTimeoutMs unless hovered.
+//   they become active, when the file changes and when the pointer touches
+//   the top edge of the window, stay visible while the pointer remains there
+//   or over the controls, and fade out after kHideTimeoutMs once released.
 //
 // Owned by OverlayCoordinator. GUI thread only.
 class FullscreenChromeController final : public QObject {
@@ -34,10 +37,14 @@ class FullscreenChromeController final : public QObject {
     Q_PROPERTY(QString positionText READ positionText NOTIFY infoTextChanged FINAL)
     Q_PROPERTY(QString nameText READ nameText NOTIFY infoTextChanged FINAL)
     Q_PROPERTY(QString detailsText READ detailsText NOTIFY infoTextChanged FINAL)
+    Q_PROPERTY(qreal topEdgeTriggerPx READ topEdgeTriggerPx CONSTANT FINAL)
 
 public:
-    // Time without pointer movement after which the chrome fades out.
+    // Time without top-edge pointer activity after which the chrome fades out.
     static constexpr int kHideTimeoutMs = 2000;
+    // Height of the top edge trigger strip in window logical pixels, matching
+    // Main.qml's topEdgeDragHeight.
+    static constexpr qreal kTopEdgeTriggerPx = 6.0;
 
     explicit FullscreenChromeController(QObject *parent = nullptr);
 
@@ -48,6 +55,7 @@ public:
     [[nodiscard]] QString positionText() const;
     [[nodiscard]] QString nameText() const;
     [[nodiscard]] QString detailsText() const;
+    [[nodiscard]] qreal topEdgeTriggerPx() const;
 
     void setFullscreen(bool fullscreen);
     void applySettings(const UiSettingsSnapshot &settings);
@@ -55,10 +63,16 @@ public:
     // and controls.
     void setFileInfo(const ShellFileInfo &info);
     void setViewMode(ViewMode mode);
+    // Hides the floating info bar while a top thumbnail panel (which hosts
+    // its own header info bar) is visible, so it does not reappear when the
+    // panel slides out.
+    void setTopPanelShown(bool shown);
     // Turns the info bar setting over (fullscreen only) and publishes it.
     void toggleInfoBar();
-    // The pointer moved in the active window.
-    void pointerMoved();
+    // The pointer moved in the active window (window logical coordinates).
+    void pointerMoved(QPointF position);
+    // The pointer left the window or the window lost focus.
+    void pointerLeft();
 
     // The pointer is over the controls.
     Q_INVOKABLE void setControlsHovered(bool hovered);
@@ -83,8 +97,10 @@ private:
     void updateTexts();
     void showInfoBar();
     void showControls();
+    void releaseTopEdge();
     void setInfoBarShown(bool shown);
     void setControlsShown(bool shown);
+    void onInfoBarTimeout();
     void onControlsTimeout();
 
     QTimer mInfoBarTimer;
@@ -97,6 +113,8 @@ private:
     bool mInfoBarShown = false;
     bool mControlsShown = false;
     bool mControlsHovered = false;
+    bool mPointerAtTopEdge = false;
+    bool mTopPanelShown = false;
     ShellFileInfo mInfo;
     ViewMode mViewMode = MODE_DOCUMENT;
     FullscreenInfoText mText;

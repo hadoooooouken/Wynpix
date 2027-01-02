@@ -15,7 +15,7 @@ FullscreenChromeController::FullscreenChromeController(QObject *parent) : QObjec
     mInfoBarTimer.setInterval(kHideTimeoutMs);
     mControlsTimer.setSingleShot(true);
     mControlsTimer.setInterval(kHideTimeoutMs);
-    connect(&mInfoBarTimer, &QTimer::timeout, this, [this]() { setInfoBarShown(false); });
+    connect(&mInfoBarTimer, &QTimer::timeout, this, &FullscreenChromeController::onInfoBarTimeout);
     connect(&mControlsTimer, &QTimer::timeout, this, &FullscreenChromeController::onControlsTimeout);
     updateTexts();
 }
@@ -46,6 +46,10 @@ QString FullscreenChromeController::nameText() const {
 
 QString FullscreenChromeController::detailsText() const {
     return mText.details;
+}
+
+qreal FullscreenChromeController::topEdgeTriggerPx() const {
+    return kTopEdgeTriggerPx;
 }
 
 void FullscreenChromeController::setFullscreen(bool fullscreen) {
@@ -82,6 +86,16 @@ void FullscreenChromeController::setViewMode(ViewMode mode) {
     updateActive();
 }
 
+void FullscreenChromeController::setTopPanelShown(bool shown) {
+    if (mTopPanelShown == shown)
+        return;
+    mTopPanelShown = shown;
+    if (mTopPanelShown) {
+        mInfoBarTimer.stop();
+        setInfoBarShown(false);
+    }
+}
+
 void FullscreenChromeController::toggleInfoBar() {
     if (!mFullscreen)
         return;
@@ -90,16 +104,25 @@ void FullscreenChromeController::toggleInfoBar() {
     updateActive();
 }
 
-void FullscreenChromeController::pointerMoved() {
+void FullscreenChromeController::pointerMoved(QPointF position) {
+    if (!mFullscreen || mViewMode == MODE_FOLDERVIEW) {
+        mPointerAtTopEdge = false;
+        return;
+    }
+    const bool atTopEdge = position.y() >= 0.0 && position.y() <= kTopEdgeTriggerPx;
+    if (!atTopEdge) {
+        releaseTopEdge();
+        return;
+    }
+    mPointerAtTopEdge = true;
     if (mInfoBarActive)
         showInfoBar();
-    if (mControlsActive) {
-        setControlsShown(true);
-        if (mControlsHovered)
-            mControlsTimer.stop();
-        else
-            mControlsTimer.start();
-    }
+    if (mControlsActive)
+        showControls();
+}
+
+void FullscreenChromeController::pointerLeft() {
+    releaseTopEdge();
 }
 
 void FullscreenChromeController::setControlsHovered(bool hovered) {
@@ -109,7 +132,7 @@ void FullscreenChromeController::setControlsHovered(bool hovered) {
     if (hovered) {
         mControlsTimer.stop();
         setControlsShown(true);
-    } else {
+    } else if (!mPointerAtTopEdge) {
         mControlsTimer.start();
     }
 }
@@ -117,6 +140,7 @@ void FullscreenChromeController::setControlsHovered(bool hovered) {
 void FullscreenChromeController::requestMinimize() {
     if (!mFullscreen)
         return;
+    releaseTopEdge();
     setControlsHovered(false);
     emit minimizeRequested();
 }
@@ -124,18 +148,22 @@ void FullscreenChromeController::requestMinimize() {
 void FullscreenChromeController::requestRestoreWindowed() {
     if (!mFullscreen)
         return;
+    releaseTopEdge();
     emit restoreWindowedRequested();
 }
 
 void FullscreenChromeController::requestWindowClose() {
     if (!mFullscreen)
         return;
+    releaseTopEdge();
     setControlsHovered(false);
     emit closeWindowRequested();
 }
 
 void FullscreenChromeController::updateActive() {
     const bool inViewer = mFullscreen && mViewMode != MODE_FOLDERVIEW;
+    if (!inViewer)
+        mPointerAtTopEdge = false;
     const bool infoBarActive = inViewer && mInfoBarEnabled;
     const bool controlsActive = inViewer && mControlsAllowed;
     if (infoBarActive != mInfoBarActive) {
@@ -170,13 +198,31 @@ void FullscreenChromeController::updateTexts() {
 }
 
 void FullscreenChromeController::showInfoBar() {
+    if (mTopPanelShown)
+        return;
     setInfoBarShown(true);
-    mInfoBarTimer.start();
+    if (mPointerAtTopEdge)
+        mInfoBarTimer.stop();
+    else
+        mInfoBarTimer.start();
 }
 
 void FullscreenChromeController::showControls() {
     setControlsShown(true);
-    mControlsTimer.start();
+    if (mControlsHovered || mPointerAtTopEdge)
+        mControlsTimer.stop();
+    else
+        mControlsTimer.start();
+}
+
+void FullscreenChromeController::releaseTopEdge() {
+    if (!mPointerAtTopEdge)
+        return;
+    mPointerAtTopEdge = false;
+    if (mInfoBarActive && mInfoBarShown && !mTopPanelShown)
+        mInfoBarTimer.start();
+    if (mControlsActive && mControlsShown && !mControlsHovered)
+        mControlsTimer.start();
 }
 
 void FullscreenChromeController::setInfoBarShown(bool shown) {
@@ -193,8 +239,14 @@ void FullscreenChromeController::setControlsShown(bool shown) {
     emit controlsShownChanged();
 }
 
+void FullscreenChromeController::onInfoBarTimeout() {
+    if (mPointerAtTopEdge)
+        return;
+    setInfoBarShown(false);
+}
+
 void FullscreenChromeController::onControlsTimeout() {
-    if (mControlsHovered)
+    if (mControlsHovered || mPointerAtTopEdge)
         return;
     setControlsShown(false);
 }

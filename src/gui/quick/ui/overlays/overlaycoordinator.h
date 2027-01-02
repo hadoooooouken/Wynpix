@@ -100,6 +100,8 @@ public:
     // The pointer moved to position (window coordinates); windowActive: the
     // window has the focus (the fullscreen chrome follows only then).
     void pointerMoved(QPointF position, bool windowActive);
+    // The pointer left the window or the window lost focus.
+    void pointerLeft();
 
     // --- actions and shell port requests ---------------------------------
     void toggleImageInfo();

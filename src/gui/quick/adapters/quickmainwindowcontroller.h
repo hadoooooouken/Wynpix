@@ -137,6 +137,7 @@ private:
     // Shows text in the floating message; an empty text shows nothing.
     void showMessage(const QString &text);
     void updateTitle();
+    void syncTopPanelShown();
 
     QQuickWindow &window;
     MainWindowShell &shell;

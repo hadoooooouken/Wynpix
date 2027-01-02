@@ -122,6 +122,7 @@ QuickMainWindowController::QuickMainWindowController(
             [this]() { thumbnailPanel.setWindowSize(window.size()); });
     connect(&window, &QWindow::activeChanged, this, [this]() {
         if (!window.isActive()) {
+            overlays.pointerLeft();
             thumbnailPanel.pointerLeftWindow();
             contextMenu.close();
         }
@@ -154,6 +155,13 @@ QuickMainWindowController::QuickMainWindowController(
     folderView.setActive(viewMode.currentViewMode() == MODE_FOLDERVIEW);
     actions.setFolderViewActive(viewMode.currentViewMode() == MODE_FOLDERVIEW);
     thumbnailPanel.setWindowSize(window.size());
+    connect(&thumbnailPanel, &ThumbnailPanelController::shownChanged, this,
+            &QuickMainWindowController::syncTopPanelShown);
+    connect(&thumbnailPanel, &ThumbnailPanelController::positionChanged, this,
+            &QuickMainWindowController::syncTopPanelShown);
+    connect(&thumbnailPanel, &ThumbnailPanelController::enabledChanged, this,
+            &QuickMainWindowController::syncTopPanelShown);
+    syncTopPanelShown();
 
     // The title shows the zoom, the view locks and (by setting) extended
     // details. The lock actions run on the viewport before these
@@ -459,11 +467,15 @@ bool QuickMainWindowController::eventFilter(QObject *watched, QEvent *event) {
     // the application-wide filter of the widget main window.
     if (watched == &window && event->type() == QEvent::MouseMove) {
         const auto *mouseEvent = static_cast<const QMouseEvent *>(event);
-        overlays.pointerMoved(mouseEvent->position(), window.isActive());
+        // Update the thumbnail panel first so a newly shown top panel
+        // suppresses the standalone fullscreen info bar on the same event.
         thumbnailPanel.pointerMoved(mouseEvent->position(), mouseEvent->buttons());
+        overlays.pointerMoved(mouseEvent->position(), window.isActive());
     }
-    if (watched == &window && event->type() == QEvent::Leave)
+    if (watched == &window && event->type() == QEvent::Leave) {
+        overlays.pointerLeft();
         thumbnailPanel.pointerLeftWindow();
+    }
     if (watched == &window && event->type() == QEvent::Close) {
         // The window stays; standby hides it, exit tears the UI down.
         event->ignore();
@@ -509,6 +521,13 @@ void QuickMainWindowController::showMessage(const QString &text) {
     if (text.isEmpty())
         return;
     overlays.messages()->showMessage(text);
+}
+
+void QuickMainWindowController::syncTopPanelShown() {
+    overlays.fullscreenChrome()->setTopPanelShown(
+        thumbnailPanel.isEnabled() &&
+        thumbnailPanel.position() == SettingsEnums::PanelPosition::Top &&
+        thumbnailPanel.isShown());
 }
 
 void QuickMainWindowController::updateTitle() {

@@ -314,7 +314,9 @@ Item {
             const controls = overlay(controlsLoader);
             verify(Fixture.overlays.fullscreenChrome.controlsShown);
             tryCompare(Fixture.overlays.fullscreenChrome, "controlsShown", false, chromeTimeout);
-            Fixture.pointerMoved(Qt.point(10, 10));
+            Fixture.pointerMoved(Qt.point(10, Fixture.overlays.fullscreenChrome.topEdgeTriggerPx + 1));
+            verify(!Fixture.overlays.fullscreenChrome.controlsShown);
+            Fixture.pointerMoved(Qt.point(10, 0));
             verify(Fixture.overlays.fullscreenChrome.controlsShown);
             Fixture.setFullscreen(false);
             verify(!Fixture.overlays.fullscreenChrome.controlsActive);
