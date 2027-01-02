@@ -66,6 +66,7 @@ const QHash<FluentIcon, char32_t> &codepointTable() {
         { FluentIcon::OpenOnlySelected20, 0xF697 }, // ic_fluent_select_object_20_regular <- Open only selected files
         { FluentIcon::PanelLeft20,        0xE8B0 }, // ic_fluent_panel_left_20_regular <- Toggle places panel
         { FluentIcon::Masonry20,          0xE6A7 }, // ic_fluent_glance_horizontal_20_regular <- Masonry thumbnails view
+        { FluentIcon::Search16,           0xEA7C }, // ic_fluent_search_16_regular <- Name filter field
         { FluentIcon::Video20,            0xF84C }, // ic_fluent_video_20_regular <- Video badge and placeholder in folder view
 
         // Floating notifications

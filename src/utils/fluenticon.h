@@ -98,6 +98,7 @@ enum class FluentIcon {
     Copy20,
     Video20,
     FullScreenMaximize20,
+    Search16,
 };
 Q_ENUM_NS(FluentIcon)
 

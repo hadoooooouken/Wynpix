@@ -479,12 +479,21 @@ FocusScope {
                 SearchField {
                     id: nameFilter
 
+                    readonly property int indicatorSlotWidth: Math.max(
+                        0, height - topInset - bottomInset - 2 * StyleConstants.fieldBorderWidth)
+
                     Layout.preferredWidth: root.nameFilterWidth
                     Layout.fillHeight: true
                     topInset: root.controlMarginV
                     bottomInset: root.controlMarginV
                     Layout.leftMargin: root.placesButtonLeftMargin
                     Layout.rightMargin: root.controlMarginH
+                    leftPadding: leftInset + StyleConstants.fieldBorderWidth
+                                 + (mirrored ? indicatorSlotWidth + spacing
+                                             : StyleConstants.fieldHorizontalPadding)
+                    rightPadding: rightInset + StyleConstants.fieldBorderWidth
+                                  + (!mirrored ? indicatorSlotWidth + spacing
+                                               : StyleConstants.fieldHorizontalPadding)
                     hoverEnabled: true
                     placeholderText: qsTr("Name filter")
                     text: root.controller.nameFilter
@@ -502,6 +511,45 @@ FocusScope {
                                 || event.key === Qt.Key_Enter || event.key === Qt.Key_Down) {
                             folderGrid.forceActiveFocus(Qt.OtherFocusReason);
                             event.accepted = true;
+                        }
+                    }
+
+                    clearIndicator.indicator: SpinStepIndicator {
+                        x: nameFilter.mirrored
+                           ? nameFilter.leftInset + StyleConstants.fieldBorderWidth
+                           : nameFilter.width - width - nameFilter.rightInset - StyleConstants.fieldBorderWidth
+                        y: nameFilter.topInset + StyleConstants.fieldBorderWidth
+                        width: nameFilter.indicatorSlotWidth
+                        height: nameFilter.indicatorSlotWidth
+                        visible: nameFilter.text.length > 0
+                        icon: FluentIcons.Dismiss16
+                        pressed: nameFilter.clearIndicator.pressed
+                        hovered: nameFilter.clearIndicator.hovered
+                    }
+
+                    background: Rectangle {
+                        readonly property bool ringVisible: nameFilter.enabled
+                                                            && (nameFilter.activeFocus
+                                                                || nameFilter.contentItem.activeFocus)
+
+                        implicitWidth: Theme.metrics.contextMenuWidth
+                        radius: StyleConstants.controlRadius
+                        color: nameFilter.enabled && (nameFilter.hovered || ringVisible)
+                               ? Theme.tokens.fillHover
+                               : Theme.tokens.fillRest
+                        border.width: ringVisible ? StyleConstants.fieldBorderWidth : 0
+                        border.color: ringVisible ? Theme.tokens.accent : "transparent"
+
+                        IconGlyph {
+                            x: nameFilter.mirrored
+                               ? StyleConstants.fieldBorderWidth + (nameFilter.indicatorSlotWidth - width) / 2
+                               : parent.width - width - StyleConstants.fieldBorderWidth
+                                 - (nameFilter.indicatorSlotWidth - width) / 2
+                            y: (parent.height - height) / 2
+                            visible: nameFilter.text.length === 0
+                            icon: FluentIcons.Search16
+                            size: Theme.compactIconSize
+                            opacity: nameFilter.enabled ? 1.0 : StyleConstants.disabledOpacity
                         }
                     }
 
