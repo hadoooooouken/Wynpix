@@ -39,6 +39,7 @@ Item {
         // Far into the directory, far from its end at any width.
         readonly property int scrolledPages: 30
         readonly property int scrollSettleMs: 100
+        readonly property int treeSettleMs: 200
         // Its end in the wide grid comes well before its end in the compact one.
         readonly property int smallDirectory: 73
         readonly property int nameFilterTimeout: 1000
@@ -174,6 +175,7 @@ Item {
         }
 
         function cleanup() {
+            Fixture.dragLeaveExternal(root.Window.window);
             Fixture.setFolderScrollOptions(false, false);
             root.width = 1200;
         }
@@ -200,6 +202,30 @@ Item {
                 wait(scrollSettleMs);
                 return grid().contentY === contentY;
             }, createTimeout, "the grid did not settle");
+        }
+
+        function waitForTreeToSettle(tree, model, targetIndex) {
+            let dirty = false;
+            const markDirty = function() { dirty = true; };
+            model.layoutChanged.connect(markDirty);
+            model.rowsInserted.connect(markDirty);
+            model.rowsRemoved.connect(markDirty);
+            try {
+                tryVerify(() => {
+                    dirty = false;
+                    const rowsBefore = tree.rows;
+                    const targetRowBefore = tree.rowAtIndex(targetIndex);
+                    if (targetRowBefore < 0)
+                        return false;
+                    wait(treeSettleMs);
+                    return !dirty && tree.rows === rowsBefore
+                           && tree.rowAtIndex(targetIndex) === targetRowBefore;
+                }, createTimeout, "the folder tree did not settle");
+            } finally {
+                model.layoutChanged.disconnect(markDirty);
+                model.rowsInserted.disconnect(markDirty);
+                model.rowsRemoved.disconnect(markDirty);
+            }
         }
 
         function collectGridCellIssues(itemCount) {
@@ -1034,6 +1060,7 @@ Item {
                 tree.expandToIndex(Fixture.folderView.currentFolder);
                 tryVerify(() => tree.contentHeight > tree.height + 2 * places.rowHeight,
                           createTimeout, "tree did not overflow for auto-scroll test");
+                waitForTreeToSettle(tree, model, Fixture.folderView.currentFolder);
                 tryVerify(() => {
                     const children = tree.contentItem.children;
                     for (let i = 0; i < children.length; ++i) {
@@ -1184,6 +1211,7 @@ Item {
                 compare(tree.dragTargetRow, -1);
                 Fixture.dragLeaveExternal(root.Window.window);
             } finally {
+                Fixture.dragLeaveExternal(root.Window.window);
                 Fixture.folderView.cancelPendingDrop();
                 root.height = previousHeight;
                 if (Fixture.folderView.treeExpanded !== wasTreeExpanded)
@@ -1258,6 +1286,7 @@ Item {
                            && tree.rowAtIndex(model.index(0, 0, rootIndex)) >= 0;
                 }, createTimeout, "TreeAutoExpand children were not fetched: count="
                    + model.rowCount(rootIndex));
+                waitForTreeToSettle(tree, model, rootIndex);
                 let parentADelegate = null;
                 let parentBDelegate = null;
                 tryVerify(() => {
@@ -1275,8 +1304,12 @@ Item {
                     return rowItem.mapToItem(root, rowItem.width * 0.5, rowItem.height * 0.5);
                 }
 
+                const parentAIndex = model.index(0, 0, rootIndex);
+                const parentBIndex = model.index(1, 0, rootIndex);
                 const parentARow = parentADelegate.row;
                 const parentBRow = parentBDelegate.row;
+                compare(tree.rowAtIndex(parentAIndex), parentARow);
+                compare(tree.rowAtIndex(parentBIndex), parentBRow);
                 verify(!tree.isExpanded(parentARow));
                 verify(!tree.isExpanded(parentBRow));
 
@@ -1285,19 +1318,19 @@ Item {
                                                      centreOfRow(parentADelegate), [dragUrl]));
                 verify(!places.treeInAutoScrollZone);
                 wait(Math.floor(places.treeAutoExpandDelayMs / 2));
-                verify(!tree.isExpanded(parentARow));
+                verify(!tree.isExpanded(tree.rowAtIndex(parentAIndex)));
                 verify(Fixture.dragMoveExternalUrls(root.Window.window,
                                                     centreOfRow(parentBDelegate), [dragUrl]));
                 wait(places.treeAutoExpandDelayMs / 2);
-                verify(!tree.isExpanded(parentARow));
+                verify(!tree.isExpanded(tree.rowAtIndex(parentAIndex)));
 
                 // 2. Leaving drag before the delay cancels expansion of parent_b.
-                verify(!tree.isExpanded(parentBRow));
+                verify(!tree.isExpanded(tree.rowAtIndex(parentBIndex)));
                 Fixture.dragLeaveExternal(root.Window.window);
                 compare(places.treeAutoExpandPendingRow, -1);
                 wait(places.treeAutoExpandDelayMs + 100);
-                verify(!tree.isExpanded(parentARow));
-                verify(!tree.isExpanded(parentBRow));
+                verify(!tree.isExpanded(tree.rowAtIndex(parentAIndex)));
+                verify(!tree.isExpanded(tree.rowAtIndex(parentBIndex)));
 
                 // 3. During active auto-scroll, collapsed rows passing under the cursor do not expand.
                 tree.contentY = tree.originY;
@@ -1319,7 +1352,7 @@ Item {
                 //    and reveals child_a so a file can be dropped into it.
                 let parentAForExpand = null;
                 tryVerify(() => {
-                    const currentParentARow = tree.rowAtIndex(model.index(0, 0, rootIndex));
+                    const currentParentARow = tree.rowAtIndex(parentAIndex);
                     if (currentParentARow < 0)
                         return false;
                     tree.positionViewAtRow(currentParentARow, TableView.AlignVCenter);
@@ -1327,21 +1360,23 @@ Item {
                     parentAForExpand = treeRowByName("a_parent");
                     return parentAForExpand !== null;
                 }, createTimeout, "a_parent row was not visible for auto-expand");
-                const parentARowForExpand = parentAForExpand.row;
+                const parentARowForExpand = tree.rowAtIndex(parentAIndex);
+                verify(parentARowForExpand >= 0);
+                compare(parentAForExpand.row, parentARowForExpand);
                 verify(!tree.isExpanded(parentARowForExpand));
                 const rowsBeforeExpand = tree.rows;
                 verify(Fixture.dragEnterExternalUrls(root.Window.window,
                                                      centreOfRow(parentAForExpand), [dragUrl]));
                 verify(!places.treeInAutoScrollZone);
                 wait(Math.floor(places.treeAutoExpandDelayMs / 2));
-                verify(!tree.isExpanded(parentARowForExpand));
-                tryVerify(() => tree.isExpanded(parentARowForExpand)
+                verify(!tree.isExpanded(tree.rowAtIndex(parentAIndex)));
+                tryVerify(() => tree.isExpanded(tree.rowAtIndex(parentAIndex))
                                 && tree.rows > rowsBeforeExpand
                                 && treeRowByName("child_a") !== null,
                           createTimeout, "parent_a did not auto-expand after delay");
                 Fixture.dragLeaveExternal(root.Window.window);
                 // Expanded branch stays expanded after drag cancellation.
-                verify(tree.isExpanded(parentARowForExpand));
+                verify(tree.isExpanded(tree.rowAtIndex(parentAIndex)));
 
                 // Drop onto the newly visible child_a folder.
                 const childADelegate = treeRowByName("child_a");
@@ -1355,8 +1390,9 @@ Item {
                 tryVerify(() => placesCopySpy.count === 1, createTimeout);
                 compare(placesCopySpy.signalArguments[0][1].replace(/\\/g, "/").toLowerCase(),
                         childAPath.replace(/\\/g, "/").toLowerCase());
-                verify(tree.isExpanded(parentARowForExpand));
+                verify(tree.isExpanded(tree.rowAtIndex(parentAIndex)));
             } finally {
+                Fixture.dragLeaveExternal(root.Window.window);
                 Fixture.folderView.cancelPendingDrop();
                 root.height = previousHeight;
                 if (Fixture.folderView.treeExpanded !== wasTreeExpanded)
