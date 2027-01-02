@@ -1403,6 +1403,236 @@ Item {
             }
         }
 
+        function test_placesPanelTreeDragResyncsWhenRowsShift() {
+            const places = findType(view, "PlacesPanel");
+            verify(places !== null);
+            const wasPlacesEnabled = Fixture.folderView.placesPanelEnabled;
+            const wasBookmarksExpanded = Fixture.folderView.bookmarksExpanded;
+            const wasTreeExpanded = Fixture.folderView.treeExpanded;
+            const previousHeight = root.height;
+            const rootFolder = Fixture.createTempFolder("TreeDragShift");
+            Fixture.createTempFolder("TreeDragShift/b_neighbor/child_b");
+            Fixture.createTempFolder("TreeDragShift/m_target/child_m");
+            for (let i = 0; i < 16; ++i)
+                Fixture.createTempFolder("TreeDragShift/pad_" + i);
+            const tempFile = Fixture.createTempFile("TreeDragShiftSrc/dragged.png");
+            const dragUrl = Qt.resolvedUrl("file:///" + tempFile);
+            try {
+                root.height = 360;
+                Fixture.folderView.setPlacesPanelEnabled(true);
+                if (!wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                if (!wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                tryVerify(() => places.visible && places.width > 0 && places.height > 0);
+                const tree = findType(places, "QQuickTreeView");
+                verify(tree !== null);
+                const model = Fixture.folderView.folderTree;
+                tryVerify(() => model && model.rowCount() > 0);
+
+                Fixture.populateFolder(40, dirCount, rootFolder);
+                tryVerify(() => Fixture.folderView.hasCurrentFolder);
+                const rootIndex = Fixture.folderView.currentFolder;
+                const initialRootRow = tree.rowAtIndex(rootIndex);
+                verify(initialRootRow >= 0);
+                if (!tree.isExpanded(initialRootRow))
+                    tree.expand(initialRootRow);
+                Fixture.folderView.listFolder(rootIndex);
+                tryVerify(() => {
+                    const row = tree.rowAtIndex(rootIndex);
+                    if (row < 0)
+                        return false;
+                    if (!tree.isExpanded(row))
+                        tree.expand(row);
+                    return model.rowCount(rootIndex) >= 18;
+                }, createTimeout, "TreeDragShift children were not fetched");
+                waitForTreeToSettle(tree, model, rootIndex);
+
+                function findChildIndexByName(name) {
+                    const count = model.rowCount(rootIndex);
+                    for (let i = 0; i < count; ++i) {
+                        const idx = model.index(i, 0, rootIndex);
+                        if (model.data(idx) === name)
+                            return idx;
+                    }
+                    return null;
+                }
+
+                function treeRowByName(name) {
+                    const children = tree.contentItem.children;
+                    for (let i = 0; i < children.length; ++i) {
+                        const child = children[i];
+                        if (child.toString().startsWith("TreeRow") && child.visible
+                                && child.display === name) {
+                            return child;
+                        }
+                    }
+                    return null;
+                }
+
+                const neighborIndex = findChildIndexByName("b_neighbor");
+                const targetIndex = findChildIndexByName("m_target");
+                verify(neighborIndex !== null);
+                verify(targetIndex !== null);
+                let targetDelegate = null;
+                tryVerify(() => {
+                    const row = tree.rowAtIndex(targetIndex);
+                    if (row < 0)
+                        return false;
+                    tree.positionViewAtRow(row, TableView.AlignVCenter);
+                    tree.forceLayout();
+                    targetDelegate = treeRowByName("m_target");
+                    return targetDelegate !== null;
+                }, createTimeout, "m_target row was not visible");
+
+                const targetRowBefore = tree.rowAtIndex(targetIndex);
+                verify(targetRowBefore >= 0);
+                compare(targetDelegate.row, targetRowBefore);
+                verify(!tree.isExpanded(targetRowBefore));
+                verify(!tree.isExpanded(tree.rowAtIndex(neighborIndex)));
+
+                // 1. Hold a dragged URL over m_target so its auto-expand timer is ticking.
+                const holdPt = targetDelegate.mapToItem(root, targetDelegate.width * 0.5,
+                                                        targetDelegate.height * 0.5);
+                verify(Fixture.dragEnterExternalUrls(root.Window.window, holdPt, [dragUrl]));
+                verify(places.treeUrlDragActive);
+                verify(!places.treeInAutoScrollZone);
+                compare(tree.dragTargetRow, targetRowBefore);
+                compare(places.treeAutoExpandPendingRow, targetRowBefore);
+
+                // Observe rowsInserted after PlacesPanel's Connections handler (connected earlier)
+                // so pending/handled must already be cleared synchronously even if the numeric row
+                // index under the cursor stays unchanged or QFileSystemWatcher delivers late.
+                let sawRowsInserted = false;
+                let pendingAtRowsInserted = -999;
+                let handledAtRowsInserted = -999;
+                let shiftedTargetExpandedAtInsert = false;
+                const onRowsInserted = function() {
+                    if (sawRowsInserted)
+                        return;
+                    sawRowsInserted = true;
+                    pendingAtRowsInserted = places.treeAutoExpandPendingRow;
+                    handledAtRowsInserted = places.treeAutoExpandHandledRow;
+                    const idx = findChildIndexByName("m_target");
+                    if (idx !== null)
+                        shiftedTargetExpandedAtInsert = tree.isExpanded(tree.rowAtIndex(idx));
+                };
+                const rowsBeforeInsert = tree.rows;
+                model.rowsInserted.connect(onRowsInserted);
+                try {
+                    Fixture.createTempFolder("TreeDragShift/000_inserted");
+                    tryVerify(() => {
+                        const currentTargetIndex = findChildIndexByName("m_target");
+                        return sawRowsInserted
+                               && tree.rows > rowsBeforeInsert
+                               && currentTargetIndex !== null
+                               && tree.rowAtIndex(currentTargetIndex) > targetRowBefore;
+                    }, createTimeout, "inserting folder above m_target did not shift rows");
+                } finally {
+                    model.rowsInserted.disconnect(onRowsInserted);
+                }
+
+                // Without Connections.onRowsInserted, pending (before timeout) or handled (if a
+                // loaded disk delayed the watcher past treeAutoExpandDelayMs) stays non-negative.
+                compare(pendingAtRowsInserted, -1);
+                compare(handledAtRowsInserted, -1);
+
+                tryVerify(() => tree.dragTargetRow === places.treeRowAt(places.treeDragY),
+                          createTimeout, "dragTargetRow did not resync after rowsInserted");
+                const shiftedTargetIndex = findChildIndexByName("m_target");
+                verify(shiftedTargetIndex !== null);
+                const shiftedTargetRow = tree.rowAtIndex(shiftedTargetIndex);
+                const rowUnderCursor = places.treeRowAt(places.treeDragY);
+                compare(tree.dragTargetRow, rowUnderCursor);
+                verify(rowUnderCursor >= 0);
+
+                // If another folder moved under the cursor before the old timer fired, m_target
+                // must stay collapsed while the row under the cursor auto-expands on a fresh cycle.
+                if (rowUnderCursor !== shiftedTargetRow && !shiftedTargetExpandedAtInsert)
+                    verify(!tree.isExpanded(shiftedTargetRow));
+                tryVerify(() => tree.isExpanded(rowUnderCursor),
+                          createTimeout, "row under cursor did not auto-expand after resync");
+                if (rowUnderCursor !== shiftedTargetRow && !shiftedTargetExpandedAtInsert)
+                    verify(!tree.isExpanded(shiftedTargetRow));
+
+                // 2. model.layoutChanged during an active drag clears pending/handled auto-expand
+                //    state synchronously and resyncs a guaranteed-stale dragTargetRow.
+                const staleTargetRow = rowUnderCursor > 0 ? rowUnderCursor - 1 : rowUnderCursor + 1;
+                verify(staleTargetRow !== rowUnderCursor);
+                verify(staleTargetRow >= 0 && staleTargetRow < tree.rows);
+                tree.dragTargetRow = staleTargetRow;
+                places.treeAutoExpandHandledRow = staleTargetRow;
+                places.treeAutoExpandPendingRow = staleTargetRow;
+                model.layoutChanged();
+                compare(places.treeAutoExpandPendingRow, -1);
+                compare(places.treeAutoExpandHandledRow, -1);
+                verify(places.treeUrlDragActive);
+                tryVerify(() => tree.dragTargetRow === rowUnderCursor,
+                          createTimeout, "dragTargetRow did not resync after layoutChanged");
+
+                // 3. When resync lands outside valid rows (row < 0) while the drag stays inside
+                //    treeDropArea, dragTargetRow and auto-expand clear without killing the session.
+                const savedDragY = places.treeDragY;
+                places.treeDragY = tree.height + places.rowHeight * 2;
+                places.treeAutoExpandHandledRow = rowUnderCursor;
+                places.treeAutoExpandPendingRow = rowUnderCursor;
+                model.layoutChanged();
+                tryVerify(() => tree.dragTargetRow === -1,
+                          createTimeout, "dragTargetRow did not clear when row < 0");
+                verify(places.treeUrlDragActive);
+                compare(places.treeAutoExpandPendingRow, -1);
+                compare(places.treeAutoExpandHandledRow, -1);
+                places.treeDragY = savedDragY;
+                model.layoutChanged();
+                tryVerify(() => tree.dragTargetRow === rowUnderCursor,
+                          createTimeout, "drag did not recover after rows returned under cursor");
+
+                // 4. modelReset clears target/auto-expand while keeping the active drag session
+                //    alive so subsequent moves continue targeting rows cleanly. Emit the matching
+                //    modelAboutToBeReset/modelReset pair expected by QTreeModelToTableModelAdaptor.
+                places.treeAutoExpandHandledRow = tree.dragTargetRow;
+                places.treeAutoExpandPendingRow = tree.dragTargetRow;
+                model.modelAboutToBeReset();
+                model.modelReset();
+                verify(places.treeUrlDragActive);
+                compare(tree.dragTargetRow, -1);
+                compare(places.treeAutoExpandPendingRow, -1);
+                compare(places.treeAutoExpandHandledRow, -1);
+                // TreeView collapses expanded branches on reset, leaving only drive roots;
+                // aim at the first visible root row (row === 0) so this works with a single drive.
+                let firstRootDelegate = null;
+                tryVerify(() => {
+                    tree.forceLayout();
+                    const children = tree.contentItem.children;
+                    for (let i = 0; i < children.length; ++i) {
+                        const child = children[i];
+                        if (child.toString().startsWith("TreeRow") && child.visible
+                                && child.row === 0) {
+                            firstRootDelegate = child;
+                            return true;
+                        }
+                    }
+                    return false;
+                }, createTimeout, "first root TreeRow not visible after modelReset");
+                const recoveryPt = firstRootDelegate.mapToItem(root,
+                                                               firstRootDelegate.width * 0.5,
+                                                               firstRootDelegate.height * 0.5);
+                verify(Fixture.dragMoveExternalUrls(root.Window.window, recoveryPt, [dragUrl]));
+                verify(places.treeUrlDragActive);
+                compare(tree.dragTargetRow, places.treeRowAt(places.treeDragY));
+                compare(tree.dragTargetRow, 0);
+            } finally {
+                Fixture.dragLeaveExternal(root.Window.window);
+                Fixture.folderView.cancelPendingDrop();
+                root.height = previousHeight;
+                if (Fixture.folderView.treeExpanded !== wasTreeExpanded)
+                    Fixture.folderView.toggleTree();
+                if (Fixture.folderView.bookmarksExpanded !== wasBookmarksExpanded)
+                    Fixture.folderView.toggleBookmarks();
+                Fixture.folderView.setPlacesPanelEnabled(wasPlacesEnabled);
+            }
+        }
+
         function test_rightClickAsksForTheMenu() {
             const point = centreOf(6);
             mouseClick(root, point.x, point.y, Qt.RightButton);

@@ -93,11 +93,51 @@ Rectangle {
         treeAutoExpandHandledRow = -1;
     }
 
+    function clearTreeDragTarget(): void {
+        tree.dragTargetRow = -1;
+        clearTreeAutoExpand();
+    }
+
     function clearTreeDragState(): void {
         treeUrlDragActive = false;
         treeDragY = -1;
-        tree.dragTargetRow = -1;
+        clearTreeDragTarget();
+    }
+
+    function handleTreeModelReset(): void {
+        if (treeDropArea.containsDrag)
+            clearTreeDragTarget();
+        else
+            clearTreeDragState();
+    }
+
+    // Stop auto-expand synchronously so a stale pending/handled row cannot fire
+    // before TreeView updates its row layout, then re-hit-test treeDragY once
+    // layout finishes.
+    function handleTreeModelStructureChanged(): void {
+        if (!treeUrlDragActive || !treeDropArea.containsDrag)
+            return;
         clearTreeAutoExpand();
+        Qt.callLater(root.resyncTreeDragTarget);
+    }
+
+    function resyncTreeDragTarget(): void {
+        if (!root || !tree || !tree.model || !treeUrlDragActive
+                || !treeDropArea.containsDrag || !root.visible || !tree.visible) {
+            return;
+        }
+        tree.forceLayout();
+        if (!root || !tree || !tree.model || !treeUrlDragActive
+                || !treeDropArea.containsDrag || !root.visible || !tree.visible) {
+            return;
+        }
+        const row = treeRowAt(treeDragY);
+        if (row < 0) {
+            clearTreeDragTarget();
+            return;
+        }
+        tree.dragTargetRow = row;
+        syncTreeAutoExpand();
     }
 
     function syncTreeAutoExpand(): void {
@@ -228,7 +268,7 @@ Rectangle {
         interval: root.treeAutoScrollIntervalMs
         repeat: true
         running: root.treeUrlDragActive && treeDropArea.containsDrag && root.visible && tree.visible
-                 && root.treeInAutoScrollZone
+                 && tree.dragTargetRow >= 0 && root.treeInAutoScrollZone
         onRunningChanged: root.syncTreeAutoExpand()
         onTriggered: root.stepTreeAutoScroll()
     }
@@ -484,6 +524,30 @@ Rectangle {
 
                     function onCurrentFolderScrollRequested() {
                         tree.scrollToCurrentFolder();
+                    }
+                }
+
+                Connections {
+                    target: tree.model
+
+                    function onLayoutChanged() {
+                        root.handleTreeModelStructureChanged();
+                    }
+
+                    function onRowsInserted() {
+                        root.handleTreeModelStructureChanged();
+                    }
+
+                    function onRowsRemoved() {
+                        root.handleTreeModelStructureChanged();
+                    }
+
+                    function onRowsMoved() {
+                        root.handleTreeModelStructureChanged();
+                    }
+
+                    function onModelReset() {
+                        root.handleTreeModelReset();
                     }
                 }
 
