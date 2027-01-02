@@ -82,32 +82,28 @@ constexpr int SettledDocumentRevealDelayMs = 0;
   return cleanPath.startsWith(withSlash, Qt::CaseInsensitive);
 }
 
-[[nodiscard]] bool rewritePathPrefixInPlace(QString &path,
-                                            const QString &oldPath,
-                                            const QString &newPath) {
+void rewritePathPrefixInPlace(QString &path, const QString &oldPath,
+                              const QString &newPath) {
   const QString cleanPath = QDir::cleanPath(QDir::fromNativeSeparators(path));
   const QString cleanOld = QDir::cleanPath(QDir::fromNativeSeparators(oldPath));
   const QString cleanNew = QDir::cleanPath(QDir::fromNativeSeparators(newPath));
   if (cleanPath.isEmpty() || cleanOld.isEmpty() || cleanNew.isEmpty())
-    return false;
+    return;
   if (cleanPath.compare(cleanOld, Qt::CaseInsensitive) == 0) {
-    if (path == cleanNew)
-      return false;
-    path = cleanNew;
-    return true;
+    if (path != cleanNew)
+      path = cleanNew;
+    return;
   }
   const QString cleanOldPrefix =
       cleanOld.endsWith(u'/') ? cleanOld : (cleanOld + u'/');
   if (!cleanPath.startsWith(cleanOldPrefix, Qt::CaseInsensitive))
-    return false;
+    return;
   const QString suffix = cleanPath.mid(cleanOldPrefix.size());
   const QString updated = cleanNew.endsWith(u'/')
                               ? (cleanNew + suffix)
                               : (cleanNew + u'/' + suffix);
-  if (path == updated)
-    return false;
-  path = updated;
-  return true;
+  if (path != updated)
+    path = updated;
 }
 
 [[nodiscard]] QString nearestExistingParent(const QString &removedPath) {
