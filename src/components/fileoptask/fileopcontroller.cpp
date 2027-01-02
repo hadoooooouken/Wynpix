@@ -1,15 +1,22 @@
 #include "fileopcontroller.h"
 
+#include <QDir>
+#include <QSet>
 #include <utility>
 
 #include "components/directorymodel.h"
 #include "gui/ports/dialogport.h"
+#include "utils/fileoperations.h"
 
 namespace {
 // Serializes copy/move requests so a second one queues behind the first
 // instead of racing it on overlapping source/destination trees - mirrors
 // the Upscaler's single-worker pool.
 constexpr int kFileOpThreadCount = 1;
+
+QString normalizedDirKey(const QString &dirPath) {
+    return QDir::cleanPath(QDir(dirPath).absolutePath()).toLower();
+}
 } // namespace
 
 FileOpController::FileOpController(QPointer<DirectoryModel> model, IDialogPort &dialogs,
@@ -22,10 +29,22 @@ FileOpController::FileOpController(QPointer<DirectoryModel> model, IDialogPort &
     pool->setMaxThreadCount(kFileOpThreadCount);
     qRegisterMetaType<FileOpProgress>();
     qRegisterMetaType<FileOpSummary>();
+    qRegisterMetaType<MovedEntriesBatch>();
     connect(&notifier, &FileOpTaskNotifier::progressReported, this,
             &FileOpController::progress, Qt::QueuedConnection);
+    connect(&notifier, &FileOpTaskNotifier::movedBatchReported, this,
+            [this](MovedEntriesBatch batch) {
+                if (this->model)
+                    this->model->removeEntriesBatch(batch);
+            },
+            Qt::QueuedConnection);
     connect(&notifier, &FileOpTaskNotifier::operationFinished, this,
-            &FileOpController::finished, Qt::QueuedConnection);
+            [this](FileOpSummary summary) {
+                if (this->model && summary.isMove && summary.requestId != 0)
+                    this->model->endBatchRemoval(summary.requestId);
+                emit finished(std::move(summary));
+            },
+            Qt::QueuedConnection);
     connect(&notifier, &FileOpTaskNotifier::errorReported, this,
             &FileOpController::operationFailed, Qt::QueuedConnection);
 }
@@ -63,28 +82,46 @@ quint64 FileOpController::submit(FileOpRequest request) {
         return 0;
     const quint64 requestId = nextRequestId++;
     request.requestId = requestId;
+    if (model && request.isMove)
+        model->beginBatchRemoval(requestId, request.paths);
+
     FileOperationTaskBackend backend;
     backend.marshalToGuiThread = true;
+    backend.marshalFileIoToGuiThread = false;
     backend.guiContext = this;
     const QPointer<FileOpController> controller(this);
-    const QPointer<DirectoryModel> directoryModel = model;
     backend.resolveFileReplace =
         [controller](const FileReplaceRequest &replaceRequest) {
             return controller ? controller->resolveFileReplace(replaceRequest)
                               : FileReplaceDecision{};
         };
+    // Worker-thread filesystem callbacks: let FileOperations::transferFile()
+    // validate each destination directory on first use so error state
+    // (g_lastErrorMsg) stays consistent and avoid duplicating checks here.
+    auto validatedDestDirs = std::make_shared<QSet<QString>>();
     backend.moveFile =
-        [directoryModel](const QString &path, const QString &destDirectory,
-                         const QString &destFileName, bool force) {
+        [validatedDestDirs](const QString &path, const QString &destDirectory,
+                            const QString &destFileName, bool force) {
+            const QString dirKey = normalizedDirKey(destDirectory);
+            const bool destDirValidated = validatedDestDirs->contains(dirKey);
             FileOpResult result = FileOpResult::OTHER_ERROR;
-            if (directoryModel)
-                directoryModel->moveFileTo(path, destDirectory, destFileName, force, result);
+            FileOperations::transferFile({.srcFilePath = path,
+                                          .destDirPath = destDirectory,
+                                          .destFileName = destFileName,
+                                          .force = force,
+                                          .isMove = true,
+                                          .destDirValidated = destDirValidated},
+                                         result);
+            if (!destDirValidated &&
+                result != FileOpResult::DESTINATION_DOES_NOT_EXIST &&
+                result != FileOpResult::DESTINATION_NOT_WRITABLE) {
+                validatedDestDirs->insert(dirKey);
+            }
             return result;
         };
-    backend.removeDir = [directoryModel](const QString &dirPath) {
+    backend.removeDir = [](const QString &dirPath) {
         FileOpResult result = FileOpResult::OTHER_ERROR;
-        if (directoryModel)
-            directoryModel->removeDir(dirPath, false, false, result);
+        FileOperations::removeDir(dirPath, false, result);
         return result;
     };
     auto *task =

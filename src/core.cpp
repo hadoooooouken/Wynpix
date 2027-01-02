@@ -912,6 +912,8 @@ void Core::connectComponents() {
   connect(model.get(), &DirectoryModel::fileAdded, this, &Core::onFileAdded);
   connect(model.get(), &DirectoryModel::fileRemoved, this,
           &Core::onFileRemoved);
+  connect(model.get(), &DirectoryModel::filesRemoved, this,
+          &Core::onFilesRemoved);
   connect(model.get(), &DirectoryModel::fileRenamed, this,
           &Core::onFileRenamed);
   connect(model.get(), &DirectoryModel::loaded, this, &Core::onModelLoaded);
@@ -2002,6 +2004,43 @@ void Core::onFileRemoved(QString filePath, int index) {
     } else {
       state.hasActiveImage = false;
       state.currentFilePath = "";
+    }
+  }
+  updateInfoString();
+}
+
+void Core::onFilesRemoved(RemovedFilesBatch batch) {
+  syncFolderHasImages();
+  if (model->isEmpty() || !model->hasImages()) {
+    ui.viewer.closeImage();
+    state.hasActiveImage = false;
+    state.currentFilePath = "";
+    state.currentImg.reset();
+    if (ui.viewMode.currentViewMode() == MODE_DOCUMENT && model->hasVideos()) {
+      enableFolderView();
+    }
+    updateInfoString();
+    return;
+  }
+  if (!state.currentFilePath.isEmpty()) {
+    for (qsizetype i = 0; i < batch.paths.size(); ++i) {
+      if (isSameFilePath(batch.paths.at(i), state.currentFilePath)) {
+        if (ui.viewMode.currentViewMode() == MODE_DOCUMENT) {
+          const int removedFileIdx =
+              i < batch.fileIndices.size() ? batch.fileIndices.at(i) : 0;
+          const int adjustedFileIdx = qMax(0, removedFileIdx - static_cast<int>(i));
+          const int nextImageIdx = model->imageCountBefore(adjustedFileIdx);
+          int targetFileIdx = model->fileIndexForImageIndex(nextImageIdx);
+          if (targetFileIdx < 0)
+            targetFileIdx = model->fileIndexForImageIndex(nextImageIdx - 1);
+          if (targetFileIdx >= 0)
+            loadFileIndex(targetFileIdx, true, settings->usePreloader());
+        } else {
+          state.hasActiveImage = false;
+          state.currentFilePath = "";
+        }
+        break;
+      }
     }
   }
   updateInfoString();

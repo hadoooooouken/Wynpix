@@ -102,6 +102,8 @@ void DirectoryPresenter::unsetModel() {
   cancelAllThumbnailRequests();
   disconnect(model.get(), &DirectoryModel::fileRemoved, this,
              &DirectoryPresenter::onFileRemoved);
+  disconnect(model.get(), &DirectoryModel::filesRemoved, this,
+             &DirectoryPresenter::onFilesRemoved);
   disconnect(model.get(), &DirectoryModel::fileAdded, this,
              &DirectoryPresenter::onFileAdded);
   disconnect(model.get(), &DirectoryModel::fileRenamed, this,
@@ -110,6 +112,8 @@ void DirectoryPresenter::unsetModel() {
              &DirectoryPresenter::onFileModified);
   disconnect(model.get(), &DirectoryModel::dirRemoved, this,
              &DirectoryPresenter::onDirRemoved);
+  disconnect(model.get(), &DirectoryModel::dirsRemoved, this,
+             &DirectoryPresenter::onDirsRemoved);
   disconnect(model.get(), &DirectoryModel::dirAdded, this,
              &DirectoryPresenter::onDirAdded);
   disconnect(model.get(), &DirectoryModel::dirRenamed, this,
@@ -181,6 +185,8 @@ void DirectoryPresenter::setModel(std::shared_ptr<DirectoryModel> newModel) {
   // filesystem changes
   connect(model.get(), &DirectoryModel::fileRemoved, this,
           &DirectoryPresenter::onFileRemoved);
+  connect(model.get(), &DirectoryModel::filesRemoved, this,
+          &DirectoryPresenter::onFilesRemoved);
   connect(model.get(), &DirectoryModel::fileAdded, this,
           &DirectoryPresenter::onFileAdded);
   connect(model.get(), &DirectoryModel::fileRenamed, this,
@@ -189,6 +195,8 @@ void DirectoryPresenter::setModel(std::shared_ptr<DirectoryModel> newModel) {
           &DirectoryPresenter::onFileModified);
   connect(model.get(), &DirectoryModel::dirRemoved, this,
           &DirectoryPresenter::onDirRemoved);
+  connect(model.get(), &DirectoryModel::dirsRemoved, this,
+          &DirectoryPresenter::onDirsRemoved);
   connect(model.get(), &DirectoryModel::dirAdded, this,
           &DirectoryPresenter::onDirAdded);
   connect(model.get(), &DirectoryModel::dirRenamed, this,
@@ -311,6 +319,23 @@ void DirectoryPresenter::onFileRemoved(QString filePath, int index) {
   view->removeItem(visibleDirOffset() + index);
 }
 
+void DirectoryPresenter::onFilesRemoved(RemovedFilesBatch batch) {
+  for (const QString &path : std::as_const(batch.paths))
+    imageSizeProvider->invalidate(path);
+  if (!view || !model)
+    return;
+  const int dirOffset = visibleDirOffset();
+  const QList<int> &sourceIndices =
+      mShowVideos ? batch.fileIndices : batch.imageIndices;
+  if (sourceIndices.isEmpty())
+    return;
+  QList<int> viewIndices;
+  viewIndices.reserve(sourceIndices.size());
+  for (const int idx : sourceIndices)
+    viewIndices.append(dirOffset + idx);
+  view->removeItems(viewIndices);
+}
+
 void DirectoryPresenter::onFileRenamed(QString fromPath, int indexFrom,
                                        QString toPath, int indexTo) {
   const QSize size = imageSizeProvider->cachedSize(fromPath);
@@ -385,6 +410,13 @@ void DirectoryPresenter::onDirRemoved(QString dirPath, int index) {
   if (!view || !mShowDirs)
     return;
   view->removeItem(index);
+  view->setDirCount(model->dirCount());
+}
+
+void DirectoryPresenter::onDirsRemoved(RemovedDirsBatch batch) {
+  if (!view || !mShowDirs || batch.dirIndices.isEmpty())
+    return;
+  view->removeItems(batch.dirIndices);
   view->setDirCount(model->dirCount());
 }
 

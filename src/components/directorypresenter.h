@@ -50,11 +50,13 @@ public:
     void setFolderIconSortingMode(SortingMode mode);
 
     void onFileRemoved(QString filePath, int index);
+    void onFilesRemoved(RemovedFilesBatch batch);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onFileAdded(QString filePath);
     void onFileModified(QString filePath);
 
     void onDirRemoved(QString dirPath, int index);
+    void onDirsRemoved(RemovedDirsBatch batch);
     void onDirRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onDirAdded(QString dirPath);
     void refreshFolderThumbnails(const QStringList &folderPaths);

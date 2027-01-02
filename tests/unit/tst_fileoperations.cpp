@@ -1,18 +1,23 @@
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
 #include <QMimeData>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 #include <QUrl>
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <thread>
 #include <utility>
 
 #include "components/clipboard/clipboardcontroller.h"
+#include "components/directorymanager/directorymanager.h"
 #include "components/foldercoverresolver.h"
 #include "components/fileoptask/fileopresolution.h"
 #include "components/fileoptask/fileoptaskrunnable.h"
@@ -831,6 +836,258 @@ private slots:
         QVERIFY(QFile::exists(QDir(dstDir).filePath(u"free.jpg"_s)));
         QVERIFY(QFile::exists(lockedFile));
         QVERIFY(!QFile::exists(QDir(dstDir).filePath(u"locked.jpg"_s)));
+    }
+
+    void optimizedMovePreservesErrorCodesWithValidatedDestDir() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        const QString missingDir = root.filePath(u"does_not_exist"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        // DESTINATION_FILE_EXISTS
+        const QString srcExisting = QDir(srcDir).filePath(u"dup.jpg"_s);
+        const QString dstExisting = QDir(dstDir).filePath(u"dup.jpg"_s);
+        QVERIFY(writeBytes(srcExisting, "new"));
+        QVERIFY(writeBytes(dstExisting, "old"));
+        FileOpResult result = FileOpResult::SUCCESS;
+        FileOperations::transferFile({.srcFilePath = srcExisting,
+                                      .destDirPath = dstDir,
+                                      .force = false,
+                                      .isMove = true,
+                                      .destDirValidated = true},
+                                     result);
+        QCOMPARE(result, FileOpResult::DESTINATION_FILE_EXISTS);
+        QCOMPARE(readBytes(srcExisting), QByteArray("new"));
+        QCOMPARE(readBytes(dstExisting), QByteArray("old"));
+
+        // DESTINATION_DIR_EXISTS
+        const QString srcDirClash = QDir(srcDir).filePath(u"clash"_s);
+        QVERIFY(writeBytes(srcDirClash, "file-vs-dir"));
+        QVERIFY(QDir().mkpath(QDir(dstDir).filePath(u"clash"_s)));
+        FileOperations::transferFile({.srcFilePath = srcDirClash,
+                                      .destDirPath = dstDir,
+                                      .force = false,
+                                      .isMove = true,
+                                      .destDirValidated = true},
+                                     result);
+        QCOMPARE(result, FileOpResult::DESTINATION_DIR_EXISTS);
+        QVERIFY(QFile::exists(srcDirClash));
+
+        // DESTINATION_DOES_NOT_EXIST even when caller passed destDirValidated = true
+        FileOperations::transferFile({.srcFilePath = srcDirClash,
+                                      .destDirPath = missingDir,
+                                      .force = false,
+                                      .isMove = true,
+                                      .destDirValidated = true},
+                                     result);
+        QCOMPARE(result, FileOpResult::DESTINATION_DOES_NOT_EXIST);
+        QVERIFY(QFile::exists(srcDirClash));
+
+        // SOURCE_NOT_WRITABLE for read-only source file
+        const QString readOnlySrc = QDir(srcDir).filePath(u"readonly.jpg"_s);
+        QVERIFY(writeBytes(readOnlySrc, "ro"));
+        const std::wstring nativeRoSrc =
+            QDir::toNativeSeparators(readOnlySrc).toStdWString();
+        const DWORD attrs = GetFileAttributesW(nativeRoSrc.c_str());
+        QVERIFY(attrs != INVALID_FILE_ATTRIBUTES);
+        QVERIFY(SetFileAttributesW(nativeRoSrc.c_str(), attrs | FILE_ATTRIBUTE_READONLY));
+        const auto clearRo = qScopeGuard([&nativeRoSrc, attrs]() {
+            SetFileAttributesW(nativeRoSrc.c_str(), attrs & ~FILE_ATTRIBUTE_READONLY);
+        });
+        FileOperations::transferFile({.srcFilePath = readOnlySrc,
+                                      .destDirPath = dstDir,
+                                      .force = false,
+                                      .isMove = true,
+                                      .destDirValidated = true},
+                                     result);
+        QCOMPARE(result, FileOpResult::SOURCE_NOT_WRITABLE);
+        QVERIFY(QFile::exists(readOnlySrc));
+
+        // Normal unforced move succeeds cleanly with destDirValidated = true
+        const QString okSrc = QDir(srcDir).filePath(u"ok.jpg"_s);
+        QVERIFY(writeBytes(okSrc, "moved"));
+        FileOperations::transferFile({.srcFilePath = okSrc,
+                                      .destDirPath = dstDir,
+                                      .force = false,
+                                      .isMove = true,
+                                      .destDirValidated = true},
+                                     result);
+        QCOMPARE(result, FileOpResult::SUCCESS);
+        QVERIFY(!QFile::exists(okSrc));
+        QCOMPARE(readBytes(QDir(dstDir).filePath(u"ok.jpg"_s)), QByteArray("moved"));
+
+        // DESTINATION_NOT_WRITABLE for read-only destination file on copy and
+        // non-writable destination directory when destDirValidated is false.
+        const QString copySrc = QDir(srcDir).filePath(u"ro_copy_src.jpg"_s);
+        const QString roCopyDst = QDir(dstDir).filePath(u"ro_copy_src.jpg"_s);
+        QVERIFY(writeBytes(copySrc, "new-copy"));
+        QVERIFY(writeBytes(roCopyDst, "existing-ro-copy"));
+        const std::wstring nativeRoDst =
+            QDir::toNativeSeparators(roCopyDst).toStdWString();
+        const DWORD dstAttrs = GetFileAttributesW(nativeRoDst.c_str());
+        QVERIFY(dstAttrs != INVALID_FILE_ATTRIBUTES);
+        QVERIFY(SetFileAttributesW(nativeRoDst.c_str(), dstAttrs | FILE_ATTRIBUTE_READONLY));
+        const auto clearRoDst = qScopeGuard([&nativeRoDst, dstAttrs]() {
+            SetFileAttributesW(nativeRoDst.c_str(), dstAttrs & ~FILE_ATTRIBUTE_READONLY);
+        });
+        FileOperations::transferFile({.srcFilePath = copySrc,
+                                      .destDirPath = dstDir,
+                                      .force = false,
+                                      .isMove = false},
+                                     result);
+        QCOMPARE(result, FileOpResult::DESTINATION_NOT_WRITABLE);
+        QCOMPARE(readBytes(roCopyDst), QByteArray("existing-ro-copy"));
+    }
+
+    void workerFileIoRunsOffGuiThreadWhileConflictPromptMarshals() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        const QString srcDir = root.filePath(u"src"_s);
+        const QString dstDir = root.filePath(u"dst"_s);
+        QVERIFY(QDir().mkpath(srcDir));
+        QVERIFY(QDir().mkpath(dstDir));
+
+        const QString firstFile = QDir(srcDir).filePath(u"01_first.jpg"_s);
+        const QString conflictFile = QDir(srcDir).filePath(u"02_conflict.jpg"_s);
+        const QString lastFile = QDir(srcDir).filePath(u"03_last.jpg"_s);
+        QVERIFY(writeBytes(firstFile, "first"));
+        QVERIFY(writeBytes(conflictFile, "conflict-new"));
+        QVERIFY(writeBytes(QDir(dstDir).filePath(u"02_conflict.jpg"_s), "conflict-old"));
+        QVERIFY(writeBytes(lastFile, "last"));
+
+        QThread *const guiThread = QThread::currentThread();
+        std::atomic<int> moveCallsOnWorker{0};
+        std::atomic<int> moveCallsOnGui{0};
+        int promptCallsOnGui = 0;
+        int batchesBeforePrompt = 0;
+
+        FileOpTaskNotifier notifier;
+        QList<MovedEntriesBatch> batches;
+        bool finished = false;
+        FileOpSummary summary;
+        QObject::connect(&notifier, &FileOpTaskNotifier::movedBatchReported, this,
+                         [&batches](MovedEntriesBatch batch) {
+                             batches.append(std::move(batch));
+                         },
+                         Qt::QueuedConnection);
+        QObject::connect(&notifier, &FileOpTaskNotifier::operationFinished, this,
+                         [&finished, &summary](FileOpSummary result) {
+                             summary = std::move(result);
+                             finished = true;
+                         },
+                         Qt::QueuedConnection);
+
+        FileOperationTaskBackend backend;
+        backend.marshalToGuiThread = true;
+        backend.marshalFileIoToGuiThread = false;
+        backend.guiContext = this;
+        backend.moveFile = [&moveCallsOnWorker, &moveCallsOnGui, guiThread](
+                               const QString &src, const QString &dst,
+                               const QString &name, bool force) {
+            if (QThread::currentThread() == guiThread)
+                ++moveCallsOnGui;
+            else
+                ++moveCallsOnWorker;
+            FileOpResult r = FileOpResult::OTHER_ERROR;
+            FileOperations::moveFileTo(src, dst, name, force, r);
+            return r;
+        };
+        backend.resolveFileReplace = [&promptCallsOnGui, &batchesBeforePrompt, &batches,
+                                      guiThread](const FileReplaceRequest &) {
+            if (QThread::currentThread() == guiThread)
+                ++promptCallsOnGui;
+            QCoreApplication::processEvents();
+            batchesBeforePrompt = static_cast<int>(batches.size());
+            return FileReplaceDecision{.action = FileReplaceAction::Skip};
+        };
+
+        auto cancelled = std::make_shared<std::atomic<bool>>(false);
+        auto *task = new FileOperationTask(
+            {.requestId = 7,
+             .paths = {firstFile, conflictFile, lastFile},
+             .destDirectory = dstDir,
+             .isMove = true},
+            std::move(backend), notifier, cancelled);
+
+        std::thread worker([task]() {
+            task->run();
+            delete task;
+        });
+
+        constexpr int kWaitMs = 5000;
+        QTRY_VERIFY_WITH_TIMEOUT(finished, kWaitMs);
+        worker.join();
+
+        QCOMPARE(moveCallsOnGui.load(), 0);
+        QCOMPARE(moveCallsOnWorker.load(), 3);
+        QCOMPARE(promptCallsOnGui, 1);
+        QVERIFY(batchesBeforePrompt >= 1);
+        QCOMPARE(summary.filesProcessed, 2);
+
+        QStringList allMoved;
+        for (const MovedEntriesBatch &batch : std::as_const(batches))
+            allMoved.append(batch.filePaths);
+        QCOMPARE(allMoved.size(), 2);
+        QVERIFY(allMoved.contains(firstFile));
+        QVERIFY(allMoved.contains(lastFile));
+    }
+
+    void batchRemovalInDirectoryManagerRemovesSortedUniqueAndSuppressesWatcher() {
+        QTemporaryDir root;
+        QVERIFY(root.isValid());
+        QVERIFY(writeBytes(root.filePath(u"a.jpg"_s), "a"));
+        QVERIFY(writeBytes(root.filePath(u"b.mkv"_s), "b"));
+        QVERIFY(writeBytes(root.filePath(u"c.jpg"_s), "c"));
+        QVERIFY(writeBytes(root.filePath(u"d.jpg"_s), "d"));
+        QVERIFY(writeBytes(root.filePath(u"e.png"_s), "e"));
+
+        DirectoryManager dm;
+        dm.setSortingMode(SORT_NAME);
+        dm.setShowVideoFiles(true);
+        QSignalSpy loadedSpy(&dm, &DirectoryManager::loaded);
+        QVERIFY(dm.setDirectory(root.path()));
+        constexpr int kWaitMs = 5000;
+        QTRY_COMPARE_WITH_TIMEOUT(loadedSpy.count(), 1, kWaitMs);
+        QCOMPARE(dm.fileCount(), 5UL);
+
+        const QString pathA = dm.filePathAt(0);
+        const QString pathB = dm.filePathAt(1);
+        const QString pathD = dm.filePathAt(3);
+        const QString unknownPath = root.filePath(u"other_folder/missing.jpg"_s);
+
+        constexpr quint64 kBatchId = 42;
+        dm.beginBatchRemoval(kBatchId, {pathA, pathB, pathD});
+        QVERIFY(dm.isBatchRemovalSuppressed(pathA));
+        QVERIFY(!dm.isBatchRemovalSuppressed(dm.filePathAt(2)));
+
+        qRegisterMetaType<RemovedFilesBatch>("RemovedFilesBatch");
+        QSignalSpy singleRemovedSpy(&dm, &DirectoryManager::fileRemoved);
+        QSignalSpy batchRemovedSpy(&dm, &DirectoryManager::filesRemoved);
+
+        // Unsorted input with duplicates and an unknown path (folder switch case).
+        dm.removeFileEntries({pathD, unknownPath, pathA, pathD, pathB});
+
+        QCOMPARE(singleRemovedSpy.count(), 0);
+        QCOMPARE(batchRemovedSpy.count(), 1);
+        const RemovedFilesBatch batch =
+            batchRemovedSpy.constFirst().constFirst().value<RemovedFilesBatch>();
+        QCOMPARE(batch.fileIndices, (QList<int>{0, 1, 3}));
+        // Video b.mkv (file index 1) has no image index; a.jpg -> 0, d.jpg -> 2.
+        QCOMPARE(batch.imageIndices, (QList<int>{0, 2}));
+        QCOMPARE(dm.fileCount(), 2UL);
+        QCOMPARE(dm.fileNameAt(0), u"c.jpg"_s);
+        QCOMPARE(dm.fileNameAt(1), u"e.png"_s);
+
+        // Calling again with already-removed / unknown paths is a no-op.
+        dm.removeFileEntries({pathA, unknownPath});
+        QCOMPARE(batchRemovedSpy.count(), 1);
+        QCOMPARE(singleRemovedSpy.count(), 0);
+
+        dm.endBatchRemoval(kBatchId, 10, 10);
+        QTRY_VERIFY_WITH_TIMEOUT(!dm.isBatchRemovalSuppressed(pathA), kWaitMs);
     }
 };
 

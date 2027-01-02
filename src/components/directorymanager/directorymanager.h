@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QCollator>
 #include <QElapsedTimer>
+#include <QMetaType>
 #include <QString>
 #include <QSize>
 #include <QDebug>
@@ -46,6 +47,24 @@ enum FileListSource {
 class DirectoryManager;
 
 typedef bool (DirectoryManager::*CompareFunction)(const FSEntry &e1, const FSEntry &e2) const;
+
+struct RemovedFilesBatch {
+    QStringList paths;
+    // Strictly ascending, unique pre-removal indices in fileEntryVec space.
+    QList<int> fileIndices;
+    // Strictly ascending, unique pre-removal indices in image-only space
+    // (entries that are not videos).
+    QList<int> imageIndices;
+};
+
+struct RemovedDirsBatch {
+    QStringList paths;
+    // Strictly ascending, unique pre-removal indices in dirEntryVec space.
+    QList<int> dirIndices;
+};
+
+Q_DECLARE_METATYPE(RemovedFilesBatch)
+Q_DECLARE_METATYPE(RemovedDirsBatch)
 
 class DirectoryManager : public QObject {
     Q_OBJECT
@@ -110,6 +129,7 @@ public:
     bool insertFileEntry(const QString &filePath);
     bool forceInsertFileEntry(const QString &filePath);
     void removeFileEntry(const QString &filePath);
+    void removeFileEntries(const QStringList &filePaths);
     void updateFileEntry(const QString &filePath);
     void renameFileEntry(const QString &oldFilePath, const QString &newName);
 
@@ -151,7 +171,17 @@ public:
 
     bool insertDirEntry(const QString &dirPath);
     void removeDirEntry(const QString &dirPath);
+    void removeDirEntries(const QStringList &dirPaths);
     void renameDirEntry(const QString &oldDirPath, const QString &newName);
+
+    // Suppresses per-file watcher removals while an interactive batch move
+    // is running in the background. Uses a single timer per batch instead of
+    // one timer per file.
+    void beginBatchRemoval(quint64 batchId, const QStringList &paths);
+    void endBatchRemoval(quint64 batchId,
+                         int firstEventTimeoutMs = kBatchRemovalFirstEventTimeoutMs,
+                         int quietPeriodMs = kBatchRemovalQuietPeriodMs);
+    [[nodiscard]] bool isBatchRemovalSuppressed(const QString &filePath) const;
 
     // Stops the watcher and waits for its thread to release the directory
     // handle so Windows can rename or delete the watched directory (or an
@@ -228,6 +258,22 @@ private:
     void clearPendingRemovalStates();
     void onPendingRemovalTimeout(const QString &filePath);
     static constexpr int kPendingRemovalDelayMs = 250;
+    static constexpr int kBatchRemovalFirstEventTimeoutMs = 800;
+    static constexpr int kBatchRemovalQuietPeriodMs = 250;
+
+    struct BatchRemovalSession {
+        QSet<QString> pathKeys;
+        QSet<QString> dirPrefixes;
+        QTimer *timer = nullptr;
+        int quietPeriodMs = kBatchRemovalQuietPeriodMs;
+        bool ending = false;
+        bool sawActivity = false;
+    };
+    QHash<quint64, BatchRemovalSession> batchRemovalSessions;
+    QHash<QString, int> suppressedBatchPathCounts;
+    QHash<QString, int> suppressedBatchDirPrefixCounts;
+    void noteBatchRemovalActivity(const QString &filePath);
+    void finalizeBatchRemoval(quint64 batchId);
 
     DirectoryWatcher* watcher;
     void rebuildRegex();
@@ -267,11 +313,13 @@ signals:
     void loaded(const QString &path);
     void sortingChanged();
     void fileRemoved(QString filePath, int);
+    void filesRemoved(RemovedFilesBatch batch);
     void fileModified(QString filePath);
     void fileAdded(QString filePath);
     void fileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
 
     void dirRemoved(QString dirPath, int);
+    void dirsRemoved(RemovedDirsBatch batch);
     void dirAdded(QString dirPath);
     void dirRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
 };

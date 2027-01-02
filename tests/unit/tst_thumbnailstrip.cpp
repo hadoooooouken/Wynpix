@@ -1905,6 +1905,118 @@ private slots:
     QCOMPARE(scrolls.last().at(0).toReal(), expectedRaw);
     QVERIFY(std::fmod(expectedRaw, static_cast<qreal>(kStripItemExtent)) != 0.0);
   }
+
+  void removeItemsContiguousAndScatteredRangesUpdateCachesAndSelection() {
+    // Part 1: 2 contiguous ranges (<= kMaxBatchRemoveRanges) use rowsRemoved
+    // from highest range to lowest, without resetting the model.
+    {
+      ThumbnailListModel model;
+      prepare(model, 10);
+      model.setVideoItems({0, 4, 8});
+      model.setSourceSize(0, QSize(10, 10));
+      model.setSourceSize(4, QSize(40, 40));
+      model.setSourceSize(5, QSize(50, 50));
+      model.setSourceSize(9, QSize(90, 90));
+      model.setThumbnail(0, sampleEntry());
+      model.setThumbnail(4, sampleEntry());
+      model.setThumbnail(9, sampleEntry());
+      model.select(QList<int>{0, 2, 5, 9});
+
+      QSignalSpy removedSpy(&model, &QAbstractItemModel::rowsRemoved);
+      QSignalSpy resetSpy(&model, &QAbstractItemModel::modelReset);
+      QSignalSpy selectionSpy(&model, &ThumbnailListModel::selectionChanged);
+
+      // Remove {1,2} and {6,7,8} (passed unsorted with duplicates and invalid).
+      model.removeItems({8, 1, 99, 6, 2, 7, 1, -3});
+
+      QCOMPARE(resetSpy.count(), 0);
+      QCOMPARE(removedSpy.count(), 2);
+      QCOMPARE(removedSpy.at(0).at(1).toInt(), 6);
+      QCOMPARE(removedSpy.at(0).at(2).toInt(), 8);
+      QCOMPARE(removedSpy.at(1).at(1).toInt(), 1);
+      QCOMPARE(removedSpy.at(1).at(2).toInt(), 2);
+      QCOMPARE(model.itemCount(), 5);
+      // Old indices surviving: 0->0, 3->1, 4->2, 5->3, 9->4.
+      QCOMPARE(model.selection(), (QList<int>{0, 3, 4}));
+      QCOMPARE(selectionSpy.count(), 1);
+      QVERIFY(model.isVideo(0));
+      QVERIFY(model.isVideo(2));
+      QVERIFY(!model.isVideo(3));
+      QVERIFY(model.hasSourceSize(0));
+      QVERIFY(model.hasSourceSize(2));
+      QVERIFY(model.hasSourceSize(3));
+      QVERIFY(model.hasSourceSize(4));
+      QVERIFY(isLoaded(model, 0));
+      QVERIFY(isLoaded(model, 2));
+      QVERIFY(isLoaded(model, 4));
+    }
+
+    // Part 2: > kMaxBatchRemoveRanges non-contiguous ranges trigger one
+    // modelReset instead of many rowsRemoved signals.
+    {
+      ThumbnailListModel model;
+      prepare(model, 12);
+      model.setVideoItems({1, 5, 11});
+      model.setSourceSize(1, QSize(11, 11));
+      model.setSourceSize(5, QSize(55, 55));
+      model.setSourceSize(11, QSize(111, 111));
+      model.setThumbnail(1, sampleEntry());
+      model.setThumbnail(5, sampleEntry());
+      model.setThumbnail(11, sampleEntry());
+      model.select(QList<int>{0, 1, 5, 11});
+
+      QSignalSpy removedSpy(&model, &QAbstractItemModel::rowsRemoved);
+      QSignalSpy resetSpy(&model, &QAbstractItemModel::modelReset);
+
+      // 5 scattered indices: 0, 2, 4, 6, 8.
+      model.removeItems({8, 4, 0, 6, 2});
+
+      QCOMPARE(removedSpy.count(), 0);
+      QCOMPARE(resetSpy.count(), 1);
+      QCOMPARE(model.itemCount(), 7);
+      // Old indices surviving: 1->0, 3->1, 5->2, 7->3, 9->4, 10->5, 11->6.
+      QCOMPARE(model.selection(), (QList<int>{0, 2, 6}));
+      QVERIFY(model.isVideo(0));
+      QVERIFY(model.isVideo(2));
+      QVERIFY(model.isVideo(6));
+      QVERIFY(model.hasSourceSize(0));
+      QVERIFY(model.hasSourceSize(2));
+      QVERIFY(model.hasSourceSize(6));
+      QVERIFY(isLoaded(model, 0));
+      QVERIFY(isLoaded(model, 2));
+      QVERIFY(isLoaded(model, 6));
+    }
+
+    // Part 3: removing all items clears a non-empty selection and emits
+    // selectionChanged() exactly once.
+    {
+      ThumbnailListModel model;
+      prepare(model, 4);
+      model.select(QList<int>{0, 2});
+      QSignalSpy selectionSpy(&model, &ThumbnailListModel::selectionChanged);
+
+      model.removeItems({0, 1, 2, 3});
+
+      QCOMPARE(model.itemCount(), 0);
+      QVERIFY(model.selection().isEmpty());
+      QCOMPARE(selectionSpy.count(), 1);
+    }
+
+    // Part 4: removing items with an empty selection leaves it empty without
+    // emitting selectionChanged().
+    {
+      ThumbnailListModel model;
+      prepare(model, 5);
+      model.select(QList<int>{});
+      QSignalSpy selectionSpy(&model, &ThumbnailListModel::selectionChanged);
+
+      model.removeItems({1, 2});
+
+      QCOMPARE(model.itemCount(), 3);
+      QVERIFY(model.selection().isEmpty());
+      QCOMPARE(selectionSpy.count(), 0);
+    }
+  }
 };
 
 int runThumbnailStripTests(int argc, char **argv) {

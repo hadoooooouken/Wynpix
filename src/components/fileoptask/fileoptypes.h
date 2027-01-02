@@ -45,5 +45,19 @@ struct FileOpSummary {
     }
 };
 
+struct MovedEntriesBatch {
+    QStringList filePaths;
+    QStringList dirPaths;
+
+    [[nodiscard]] bool isEmpty() const noexcept {
+        return filePaths.isEmpty() && dirPaths.isEmpty();
+    }
+
+    [[nodiscard]] qsizetype totalCount() const noexcept {
+        return filePaths.size() + dirPaths.size();
+    }
+};
+
 Q_DECLARE_METATYPE(FileOpProgress)
 Q_DECLARE_METATYPE(FileOpSummary)
+Q_DECLARE_METATYPE(MovedEntriesBatch)

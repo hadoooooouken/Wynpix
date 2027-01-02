@@ -36,6 +36,7 @@ public:
     void setDirectoryPath(QString path) override;
     void insertItem(int index) override;
     void removeItem(int index) override;
+    void removeItems(const QList<int> &indices) override;
     void reloadItem(int index) override;
     void setDragHover(int index) override;
     void setDirCount(int count) override;

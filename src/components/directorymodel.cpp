@@ -26,10 +26,12 @@ DirectoryModel::DirectoryModel(QObject *parent) :
     fileListSource(SOURCE_DIRECTORY)
 {
     connect(&dirManager, &DirectoryManager::fileRemoved,  this, &DirectoryModel::onFileRemoved);
+    connect(&dirManager, &DirectoryManager::filesRemoved, this, &DirectoryModel::onFilesRemoved);
     connect(&dirManager, &DirectoryManager::fileAdded,    this, &DirectoryModel::onFileAdded);
     connect(&dirManager, &DirectoryManager::fileRenamed,  this, &DirectoryModel::onFileRenamed);
     connect(&dirManager, &DirectoryManager::fileModified, this, &DirectoryModel::onFileModified);
     connect(&dirManager, &DirectoryManager::dirRemoved,  this, &DirectoryModel::dirRemoved);
+    connect(&dirManager, &DirectoryManager::dirsRemoved, this, &DirectoryModel::dirsRemoved);
     connect(&dirManager, &DirectoryManager::dirAdded,    this, &DirectoryModel::dirAdded);
     connect(&dirManager, &DirectoryManager::dirRenamed,  this, &DirectoryModel::dirRenamed);
 
@@ -302,6 +304,21 @@ void DirectoryModel::removeDir(const QString &dirPath, bool trash, bool recursiv
     return;
 }
 
+void DirectoryModel::beginBatchRemoval(quint64 batchId, const QStringList &paths) {
+    dirManager.beginBatchRemoval(batchId, paths);
+}
+
+void DirectoryModel::endBatchRemoval(quint64 batchId) {
+    dirManager.endBatchRemoval(batchId);
+}
+
+void DirectoryModel::removeEntriesBatch(const MovedEntriesBatch &batch) {
+    if (!batch.dirPaths.isEmpty())
+        dirManager.removeDirEntries(batch.dirPaths);
+    if (!batch.filePaths.isEmpty())
+        dirManager.removeFileEntries(batch.filePaths);
+}
+
 void DirectoryModel::copyFileTo(const QString &srcFile, const QString &destDirPath, bool force, FileOpResult &result) {
     FileOperations::copyFileTo(srcFile, destDirPath, force, result);
 }
@@ -479,6 +496,12 @@ void DirectoryModel::onFileModified(QString filePath) {
 void DirectoryModel::onFileRemoved(QString filePath, int index) {
     unload(filePath);
     emit fileRemoved(filePath, index);
+}
+
+void DirectoryModel::onFilesRemoved(RemovedFilesBatch batch) {
+    for (const QString &path : std::as_const(batch.paths))
+        unload(path);
+    emit filesRemoved(std::move(batch));
 }
 
 void DirectoryModel::onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo) {

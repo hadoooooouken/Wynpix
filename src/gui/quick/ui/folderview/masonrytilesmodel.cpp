@@ -5,7 +5,12 @@
 
 #include <utility>
 
-MasonryTilesModel::MasonryTilesModel(QObject *parent) : QAbstractListModel(parent) {}
+MasonryTilesModel::MasonryTilesModel(QObject *parent) : QAbstractListModel(parent) {
+    mStructureResetTimer.setSingleShot(true);
+    mStructureResetTimer.setInterval(0);
+    connect(&mStructureResetTimer, &QTimer::timeout, this,
+            &MasonryTilesModel::resetWindowFromSource);
+}
 
 void MasonryTilesModel::setSource(ThumbnailListModel *source) {
     if (mSource) {
@@ -28,8 +33,15 @@ void MasonryTilesModel::setSource(ThumbnailListModel *source) {
 
 void MasonryTilesModel::setLayout(std::shared_ptr<const TileRows> layout,
                                   const ThumbnailStripLayout &folderCell) {
+    const bool pendingReset = mStructureResetTimer.isActive();
+    if (pendingReset)
+        mStructureResetTimer.stop();
     mLayout = std::move(layout);
     mFolderCell = folderCell;
+    if (pendingReset) {
+        resetWindowFromSource();
+        return;
+    }
     updateWindow();
     if (mCount > 0)
         emit dataChanged(index(0), index(mCount - 1), {TileXRole, TileYRole, CellLayoutRole});
@@ -38,6 +50,13 @@ void MasonryTilesModel::setLayout(std::shared_ptr<const TileRows> layout,
 void MasonryTilesModel::setViewport(qreal offset, qreal extent) {
     if (offset == mOffset && extent == mExtent)
         return;
+    if (mStructureResetTimer.isActive()) {
+        mStructureResetTimer.stop();
+        mOffset = offset;
+        mExtent = extent;
+        resetWindowFromSource();
+        return;
+    }
     mOffset = offset;
     mExtent = extent;
     updateWindow();
@@ -158,7 +177,7 @@ void MasonryTilesModel::applyWindow(const Window &window) {
 void MasonryTilesModel::onSourceDataChanged(const QModelIndex &topLeft,
                                             const QModelIndex &bottomRight,
                                             const QList<int> &roles) {
-    if (mCount == 0)
+    if (mStructureResetTimer.isActive() || mCount == 0)
         return;
     const int top = qMax(topLeft.row(), mFirst);
     const int bottom = qMin(bottomRight.row(), mFirst + mCount - 1);
@@ -171,9 +190,14 @@ void MasonryTilesModel::onSourceDataChanged(const QModelIndex &topLeft,
     emit dataChanged(index(top - mFirst), index(bottom - mFirst), changed);
 }
 
-// The rows of the source moved or went: the window starts over, with the rows
-// the layout (that may be older than the source) still gives.
+// Coalesce multiple structural changes arriving in the same event-loop turn
+// (e.g. a few contiguous rowsRemoved ranges) into a single reset.
 void MasonryTilesModel::onSourceStructureChanged() {
+    if (!mStructureResetTimer.isActive())
+        mStructureResetTimer.start();
+}
+
+void MasonryTilesModel::resetWindowFromSource() {
     const Window window = windowForViewport();
     const int previousFirst = mFirst;
     beginResetModel();

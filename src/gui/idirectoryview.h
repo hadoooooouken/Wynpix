@@ -4,6 +4,7 @@
 #include <QList>
 #include <QSize>
 #include <QUrl>
+#include <algorithm>
 #include <memory>
 
 #include <QDropEvent>
@@ -38,6 +39,13 @@ public:
     virtual void setDirectoryPath(QString path) = 0;
     virtual void insertItem(int index) = 0;
     virtual void removeItem(int index) = 0;
+    virtual void removeItems(const QList<int> &indices) {
+        QList<int> sorted = indices;
+        std::sort(sorted.begin(), sorted.end(), std::greater<int>());
+        sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+        for (const int index : std::as_const(sorted))
+            removeItem(index);
+    }
     virtual void reloadItem(int index) = 0;
     virtual void setDragHover(int index) = 0;
     virtual void setDirCount(int count) { Q_UNUSED(count) }

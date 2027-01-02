@@ -85,6 +85,10 @@ void DirectoryViewAdapter::removeItem(int index) {
     ThumbnailListModel::removeItem(index);
 }
 
+void DirectoryViewAdapter::removeItems(const QList<int> &indices) {
+    ThumbnailListModel::removeItems(indices);
+}
+
 void DirectoryViewAdapter::reloadItem(int index) {
     ThumbnailListModel::reloadItem(index);
 }

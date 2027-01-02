@@ -16,6 +16,12 @@ namespace {
 // Bounds how long ~FileOpController() waits for an in-flight task once the
 // GUI event loop has ended.
 constexpr int kGuiCallCancelPollMs = 50;
+// Progress overlay updates are throttled to ~50-100 ms (plus first/last file).
+constexpr qint64 kProgressEmitIntervalMs = 75;
+// Model removal batches flush less frequently to avoid UI churn during slow
+// cross-volume copies, and are also capped in size.
+constexpr qint64 kBatchFlushIntervalMs = 250;
+constexpr qsizetype kBatchFlushMaxItems = 256;
 
 template <typename Result>
 struct GuiCallState {
@@ -147,6 +153,10 @@ void FileOpTaskNotifier::reportProgress(FileOpProgress progress) {
     emit progressReported(std::move(progress));
 }
 
+void FileOpTaskNotifier::reportMovedBatch(MovedEntriesBatch batch) {
+    emit movedBatchReported(std::move(batch));
+}
+
 void FileOpTaskNotifier::reportFinished(FileOpSummary summary) {
     emit operationFinished(std::move(summary));
 }
@@ -172,6 +182,10 @@ bool FileOperationTask::isCancelled() const {
 
 FileReplaceDecision FileOperationTask::requestReplaceDecision(
     const FileReplaceRequest &replaceRequest) {
+    // Ensure the UI reflects everything already moved before blocking on a
+    // modal conflict prompt.
+    flushMovedBatch();
+    flushPendingProgress();
     if (!backend.resolveFileReplace) {
         qWarning() << "File operation backend cannot resolve a file conflict:"
                    << replaceRequest.targetPath;
@@ -195,7 +209,8 @@ FileOpResult FileOperationTask::moveFile(const QString &path,
         qWarning() << "File operation backend cannot move a file:" << path;
         return FileOpResult::OTHER_ERROR;
     }
-    return invokeOnGuiThread(backend.marshalToGuiThread, backend.guiContext, cancelled,
+    const bool marshal = backend.marshalToGuiThread && backend.marshalFileIoToGuiThread;
+    return invokeOnGuiThread(marshal, backend.guiContext, cancelled,
                              [moveFile = backend.moveFile, path, destDirectory,
                               destFileName, force]() {
                                  return moveFile(path, destDirectory, destFileName, force);
@@ -208,11 +223,61 @@ FileOpResult FileOperationTask::removeDir(const QString &dirPath) {
         qWarning() << "File operation backend cannot remove a directory:" << dirPath;
         return FileOpResult::OTHER_ERROR;
     }
-    return invokeOnGuiThread(backend.marshalToGuiThread, backend.guiContext, cancelled,
+    const bool marshal = backend.marshalToGuiThread && backend.marshalFileIoToGuiThread;
+    return invokeOnGuiThread(marshal, backend.guiContext, cancelled,
                              [removeDir = backend.removeDir, dirPath]() {
                                  return removeDir(dirPath);
                              })
         .value_or(FileOpResult::OTHER_ERROR);
+}
+
+void FileOperationTask::reportProgressThrottled(const QString &currentPath,
+                                                int filesDone,
+                                                bool isMove) {
+    FileOpProgress progress{currentPath, filesDone, isMove};
+    if (filesDone == 1 || !progressTimer.isValid() ||
+        progressTimer.elapsed() >= kProgressEmitIntervalMs) {
+        hasPendingProgress = false;
+        progressTimer.restart();
+        notifier.reportProgress(std::move(progress));
+        return;
+    }
+    lastProgress = std::move(progress);
+    hasPendingProgress = true;
+}
+
+void FileOperationTask::flushPendingProgress() {
+    if (!hasPendingProgress)
+        return;
+    hasPendingProgress = false;
+    progressTimer.restart();
+    notifier.reportProgress(std::move(lastProgress));
+    lastProgress = {};
+}
+
+void FileOperationTask::queueMovedFile(const QString &path) {
+    pendingMovedBatch.filePaths.append(path);
+    if (pendingMovedBatch.totalCount() >= kBatchFlushMaxItems ||
+        (batchFlushTimer.isValid() && batchFlushTimer.elapsed() >= kBatchFlushIntervalMs)) {
+        flushMovedBatch();
+    }
+}
+
+void FileOperationTask::queueMovedDir(const QString &path) {
+    pendingMovedBatch.dirPaths.append(path);
+    if (pendingMovedBatch.totalCount() >= kBatchFlushMaxItems ||
+        (batchFlushTimer.isValid() && batchFlushTimer.elapsed() >= kBatchFlushIntervalMs)) {
+        flushMovedBatch();
+    }
+}
+
+void FileOperationTask::flushMovedBatch() {
+    if (pendingMovedBatch.isEmpty())
+        return;
+    MovedEntriesBatch batch = std::move(pendingMovedBatch);
+    pendingMovedBatch = {};
+    batchFlushTimer.restart();
+    notifier.reportMovedBatch(std::move(batch));
 }
 
 void FileOperationTask::recordError(const QString &path,
@@ -230,6 +295,8 @@ void FileOperationTask::recordError(const QString &path,
 }
 
 void FileOperationTask::run() {
+    progressTimer.start();
+    batchFlushTimer.start();
     FileReplaceDecision overwriteFiles;
     for (const auto &path : std::as_const(request.paths)) {
         if (isCancelled())
@@ -241,6 +308,9 @@ void FileOperationTask::run() {
         if (overwriteFiles.cancels() || isCancelled())
             break;
     }
+
+    flushMovedBatch();
+    flushPendingProgress();
 
     FileOpSummary summary;
     summary.requestId = request.requestId;
@@ -322,7 +392,7 @@ void FileOperationTask::processCopy(const QString &path, const QString &destDire
                     affectedDirectories.append(destinationPath);
                 }
             }
-            notifier.reportProgress({path, filesProcessed, /*isMove=*/false});
+            reportProgressThrottled(path, filesProcessed, /*isMove=*/false);
         }
         return;
     }
@@ -445,7 +515,8 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
                     affectedDirectories.append(destinationPath);
                 }
             }
-            notifier.reportProgress({path, filesProcessed, /*isMove=*/true});
+            queueMovedFile(path);
+            reportProgressThrottled(path, filesProcessed, /*isMove=*/true);
         }
         return;
     }
@@ -516,5 +587,6 @@ void FileOperationTask::processMove(const QString &path, const QString &destDire
                     FileOperations::decodeResult(dirRmRes));
     } else {
         ++dirsProcessed;
+        queueMovedDir(srcDir.absolutePath());
     }
 }

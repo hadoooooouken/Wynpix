@@ -246,8 +246,13 @@ public:
     void select(int index);
     void focusOn(int index);
     void focusOnSelection();
+    // Above this many non-contiguous ranges, removeItems() resets the model
+    // once instead of emitting many separate rowsRemoved signals.
+    static constexpr int kMaxBatchRemoveRanges = 4;
+
     void insertItem(int index);
     void removeItem(int index);
+    void removeItems(const QList<int> &indices);
     void reloadItem(int index);
     void setDragHover(int index);
     // The first count items are directories.
@@ -390,6 +395,8 @@ private:
     [[nodiscard]] bool visibleThumbnailsLoaded() const;
     void notifyIfVisibleThumbnailsReady();
     void shiftCachedItems(int firstIndex, int offset);
+    void removeRangeInPlace(int first, int last);
+    void rebuildCachesAfterRemoval(const QList<int> &sortedRemoved);
     void clearSelection();
     void deselect(int index);
     void emitRowChanged(int index, const QList<int> &roles);

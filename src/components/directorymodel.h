@@ -6,6 +6,7 @@
 #include <QObject>
 #include "cache/cache.h"
 #include "directorymanager/directorymanager.h"
+#include "fileoptask/fileoptypes.h"
 #include "loader/loader.h"
 #include "utils/fileoperations.h"
 
@@ -61,6 +62,9 @@ public:
                     QString *pathInTrash = nullptr);
     void removeDir(const QString &dirPath, bool trash, bool recursive, FileOpResult &result,
                    QString *pathInTrash = nullptr);
+    void beginBatchRemoval(quint64 batchId, const QStringList &paths);
+    void endBatchRemoval(quint64 batchId);
+    void removeEntriesBatch(const MovedEntriesBatch &batch);
 
     bool setDirectory(QString);
     bool setDirectoryWithNameFilter(QString dirPath, QString nameFilter);
@@ -106,10 +110,12 @@ public:
     FileListSource source();
 signals:
     void fileRemoved(QString filePath, int index);
+    void filesRemoved(RemovedFilesBatch batch);
     void fileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void fileAdded(QString filePath);
     void fileModified(QString filePath);
     void dirRemoved(QString dirPath, int index);
+    void dirsRemoved(RemovedDirsBatch batch);
     void dirRenamed(QString dirPath, int indexFrom, QString toPath, int indexTo);
     void dirAdded(QString dirPath);
     void loaded(QString filePath);
@@ -137,6 +143,7 @@ private slots:
     void onSortingChanged();
     void onFileAdded(QString filePath);
     void onFileRemoved(QString filePath, int index);
+    void onFilesRemoved(RemovedFilesBatch batch);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onFileModified(QString filePath);
 };

@@ -99,6 +99,10 @@ struct FileTransferRequest {
     QString destFileName;
     bool force = false;
     bool isMove = false;
+    // Callers moving many files into the same directory can validate the
+    // destination once and set this to avoid repeating QFileInfo checks per
+    // file. Error and cross-volume fallback paths always re-validate.
+    bool destDirValidated = false;
 };
 
 class FileOperations {

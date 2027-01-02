@@ -993,6 +993,92 @@ void DirectoryManager::removeFileEntry(const QString &filePath) {
     emit fileRemoved(filePath, index);
 }
 
+void DirectoryManager::removeFileEntries(const QStringList &filePaths) {
+    if (filePaths.isEmpty())
+        return;
+
+    struct Hit {
+        int fileIndex = -1;
+        QString path;
+    };
+    std::vector<Hit> hits;
+    hits.reserve(static_cast<size_t>(filePaths.size()));
+    QSet<QString> seenKeys;
+    seenKeys.reserve(filePaths.size());
+
+    for (const QString &path : filePaths) {
+        const QString key = lookupKey(path);
+        if (seenKeys.contains(key))
+            continue;
+        seenKeys.insert(key);
+        cancelPendingRemoval(path);
+        cancelTransientSettle(path);
+        const auto it = fileLookupMap.constFind(key);
+        if (it == fileLookupMap.cend())
+            continue;
+        const int idx = it.value();
+        if (checkFileRange(idx))
+            hits.push_back({idx, fileEntryVec[static_cast<size_t>(idx)].path});
+    }
+
+    if (hits.empty())
+        return;
+
+    if (hits.size() == 1) {
+        const int idx = hits.front().fileIndex;
+        const QString removedPath = hits.front().path;
+        fileEntryVec.erase(fileEntryVec.begin() + idx);
+        rebuildFileLookupMap();
+        emit fileRemoved(removedPath, idx);
+        return;
+    }
+
+    std::ranges::sort(hits, [](const Hit &a, const Hit &b) {
+        return a.fileIndex < b.fileIndex;
+    });
+
+    RemovedFilesBatch batch;
+    batch.paths.reserve(static_cast<qsizetype>(hits.size()));
+    batch.fileIndices.reserve(static_cast<qsizetype>(hits.size()));
+    batch.imageIndices.reserve(static_cast<qsizetype>(hits.size()));
+
+    size_t imgCursor = 0;
+    for (const Hit &hit : hits) {
+        batch.paths.append(hit.path);
+        batch.fileIndices.append(hit.fileIndex);
+        if (!hasVideoEntries) {
+            batch.imageIndices.append(hit.fileIndex);
+        } else if (!fileEntryVec[static_cast<size_t>(hit.fileIndex)].isVideo) {
+            while (imgCursor < imageIndices.size() &&
+                   imageIndices[imgCursor] < hit.fileIndex) {
+                ++imgCursor;
+            }
+            if (imgCursor < imageIndices.size() &&
+                imageIndices[imgCursor] == hit.fileIndex) {
+                batch.imageIndices.append(static_cast<int>(imgCursor));
+                ++imgCursor;
+            }
+        }
+    }
+
+    // Single linear in-place compaction followed by one lookup rebuild.
+    size_t writePos = 0;
+    size_t hitCursor = 0;
+    for (size_t readPos = 0; readPos < fileEntryVec.size(); ++readPos) {
+        if (hitCursor < hits.size() &&
+            static_cast<size_t>(hits[hitCursor].fileIndex) == readPos) {
+            ++hitCursor;
+            continue;
+        }
+        if (writePos != readPos)
+            fileEntryVec[writePos] = std::move(fileEntryVec[readPos]);
+        ++writePos;
+    }
+    fileEntryVec.resize(writePos);
+    rebuildFileLookupMap();
+    emit filesRemoved(std::move(batch));
+}
+
 void DirectoryManager::updateFileEntry(const QString &filePath) {
     cancelPendingRemoval(filePath);
     if(!containsFile(filePath)) {
@@ -1107,6 +1193,73 @@ void DirectoryManager::removeDirEntry(const QString &dirPath) {
     emit dirRemoved(dirPath, index);
 }
 
+void DirectoryManager::removeDirEntries(const QStringList &dirPaths) {
+    if (dirPaths.isEmpty())
+        return;
+
+    struct Hit {
+        int dirIndex = -1;
+        QString path;
+    };
+    std::vector<Hit> hits;
+    hits.reserve(static_cast<size_t>(dirPaths.size()));
+    QSet<QString> seenKeys;
+    seenKeys.reserve(dirPaths.size());
+
+    for (const QString &path : dirPaths) {
+        const QString key = lookupKey(path);
+        if (seenKeys.contains(key))
+            continue;
+        seenKeys.insert(key);
+        const auto it = dirLookupMap.constFind(key);
+        if (it == dirLookupMap.cend())
+            continue;
+        const int idx = it.value();
+        if (checkDirRange(idx))
+            hits.push_back({idx, dirEntryVec[static_cast<size_t>(idx)].path});
+    }
+
+    if (hits.empty())
+        return;
+
+    if (hits.size() == 1) {
+        const int idx = hits.front().dirIndex;
+        const QString removedPath = hits.front().path;
+        dirEntryVec.erase(dirEntryVec.begin() + idx);
+        rebuildDirLookupMap();
+        emit dirRemoved(removedPath, idx);
+        return;
+    }
+
+    std::ranges::sort(hits, [](const Hit &a, const Hit &b) {
+        return a.dirIndex < b.dirIndex;
+    });
+
+    RemovedDirsBatch batch;
+    batch.paths.reserve(static_cast<qsizetype>(hits.size()));
+    batch.dirIndices.reserve(static_cast<qsizetype>(hits.size()));
+    for (const Hit &hit : hits) {
+        batch.paths.append(hit.path);
+        batch.dirIndices.append(hit.dirIndex);
+    }
+
+    size_t writePos = 0;
+    size_t hitCursor = 0;
+    for (size_t readPos = 0; readPos < dirEntryVec.size(); ++readPos) {
+        if (hitCursor < hits.size() &&
+            static_cast<size_t>(hits[hitCursor].dirIndex) == readPos) {
+            ++hitCursor;
+            continue;
+        }
+        if (writePos != readPos)
+            dirEntryVec[writePos] = std::move(dirEntryVec[readPos]);
+        ++writePos;
+    }
+    dirEntryVec.resize(writePos);
+    rebuildDirLookupMap();
+    emit dirsRemoved(std::move(batch));
+}
+
 // A folder renamed out of the name filter leaves the list, one renamed into
 // it joins.
 void DirectoryManager::renameDirEntry(const QString &oldDirPath, const QString &newDirName) {
@@ -1206,6 +1359,109 @@ void DirectoryManager::finalizeSelfWrite(const QString &key) {
 
 bool DirectoryManager::isSelfWrite(const QString &filePath) const {
     return selfWriteStates.contains(lookupKey(filePath));
+}
+
+void DirectoryManager::beginBatchRemoval(quint64 batchId, const QStringList &paths) {
+    if (paths.isEmpty())
+        return;
+    BatchRemovalSession &session = batchRemovalSessions[batchId];
+    const QString currentDirKey = mDirectoryPath.isEmpty() ? QString() : lookupKey(mDirectoryPath);
+    for (const QString &path : paths) {
+        const QString key = lookupKey(path);
+        if (key.isEmpty() || session.pathKeys.contains(key))
+            continue;
+        session.pathKeys.insert(key);
+        ++suppressedBatchPathCounts[key];
+        cancelTransientSettle(path);
+        cancelPendingRemoval(path);
+        const QString prefix = key.endsWith(u'/') ? key : (key + QLatin1Char('/'));
+        const bool trackDirPrefix =
+            containsDir(path) ||
+            (!currentDirKey.isEmpty() && currentDirKey.startsWith(prefix));
+        if (trackDirPrefix && !session.dirPrefixes.contains(prefix)) {
+            session.dirPrefixes.insert(prefix);
+            ++suppressedBatchDirPrefixCounts[prefix];
+        }
+    }
+}
+
+void DirectoryManager::endBatchRemoval(quint64 batchId,
+                                       int firstEventTimeoutMs,
+                                       int quietPeriodMs) {
+    auto it = batchRemovalSessions.find(batchId);
+    if (it == batchRemovalSessions.end())
+        return;
+    BatchRemovalSession &session = it.value();
+    session.ending = true;
+    session.quietPeriodMs = quietPeriodMs;
+    if (!session.timer) {
+        session.timer = new QTimer(this);
+        session.timer->setSingleShot(true);
+        connect(session.timer, &QTimer::timeout, this, [this, batchId]() {
+            finalizeBatchRemoval(batchId);
+        });
+    }
+    session.timer->start(session.sawActivity ? quietPeriodMs : firstEventTimeoutMs);
+}
+
+bool DirectoryManager::isBatchRemovalSuppressed(const QString &filePath) const {
+    if (suppressedBatchPathCounts.isEmpty() && suppressedBatchDirPrefixCounts.isEmpty())
+        return false;
+    const QString key = lookupKey(filePath);
+    if (suppressedBatchPathCounts.contains(key))
+        return true;
+    for (auto it = suppressedBatchDirPrefixCounts.cbegin();
+         it != suppressedBatchDirPrefixCounts.cend(); ++it) {
+        if (key.startsWith(it.key()))
+            return true;
+    }
+    return false;
+}
+
+void DirectoryManager::noteBatchRemovalActivity(const QString &filePath) {
+    const QString key = lookupKey(filePath);
+    for (auto it = batchRemovalSessions.begin(); it != batchRemovalSessions.end(); ++it) {
+        BatchRemovalSession &session = it.value();
+        if (!session.ending || !session.timer)
+            continue;
+        bool matches = session.pathKeys.contains(key);
+        if (!matches) {
+            for (const QString &prefix : std::as_const(session.dirPrefixes)) {
+                if (key.startsWith(prefix)) {
+                    matches = true;
+                    break;
+                }
+            }
+        }
+        if (matches) {
+            session.sawActivity = true;
+            session.timer->start(session.quietPeriodMs);
+        }
+    }
+}
+
+void DirectoryManager::finalizeBatchRemoval(quint64 batchId) {
+    auto it = batchRemovalSessions.find(batchId);
+    if (it == batchRemovalSessions.end())
+        return;
+    BatchRemovalSession &session = it.value();
+    for (const QString &key : std::as_const(session.pathKeys)) {
+        auto countIt = suppressedBatchPathCounts.find(key);
+        if (countIt != suppressedBatchPathCounts.end()) {
+            if (--countIt.value() <= 0)
+                suppressedBatchPathCounts.erase(countIt);
+        }
+    }
+    for (const QString &prefix : std::as_const(session.dirPrefixes)) {
+        auto countIt = suppressedBatchDirPrefixCounts.find(prefix);
+        if (countIt != suppressedBatchDirPrefixCounts.end()) {
+            if (--countIt.value() <= 0)
+                suppressedBatchDirPrefixCounts.erase(countIt);
+        }
+    }
+    if (session.timer)
+        session.timer->deleteLater();
+    batchRemovalSessions.erase(it);
 }
 
 void DirectoryManager::scheduleTransientSettle(const QString &filePath) {
@@ -1397,6 +1653,12 @@ void DirectoryManager::onFileRemovedExternal(QString fileName) {
         noteSelfWriteActivity(fullPath);
         return;
     }
+    if (isBatchRemovalSuppressed(fullPath)) {
+        cancelTransientSettle(fullPath);
+        cancelPendingRemoval(fullPath);
+        noteBatchRemovalActivity(fullPath);
+        return;
+    }
     removeDirEntry(fullPath);
     if (!containsFile(fullPath)) {
         removeFileEntry(fullPath);
@@ -1452,6 +1714,12 @@ void DirectoryManager::onFileRenamedExternal(QString oldName, QString newName) {
     if (isSelfWrite(oldPath) || isSelfWrite(newPath)) {
         noteSelfWriteActivity(oldPath);
         noteSelfWriteActivity(newPath);
+        return;
+    }
+    if (isBatchRemovalSuppressed(oldPath)) {
+        cancelTransientSettle(oldPath);
+        cancelPendingRemoval(oldPath);
+        noteBatchRemovalActivity(oldPath);
         return;
     }
     cancelTransientSettle(oldPath);

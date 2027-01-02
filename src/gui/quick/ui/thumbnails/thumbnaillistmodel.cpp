@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <type_traits>
 
 namespace {
 const QList<int> kThumbnailRoles = {
@@ -407,6 +408,91 @@ void ThumbnailListModel::removeItem(int index) {
     if (newSelection.isEmpty() && mCount > 0)
         newSelection.append(index >= mCount ? mCount - 1 : index);
     select(newSelection);
+    loadVisibleThumbnailsDelayed();
+}
+
+void ThumbnailListModel::removeItems(const QList<int> &indices) {
+    if (indices.isEmpty())
+        return;
+
+    QList<int> sorted;
+    sorted.reserve(indices.size());
+    for (const int idx : indices) {
+        if (checkRange(idx))
+            sorted.append(idx);
+    }
+    if (sorted.isEmpty())
+        return;
+
+    std::ranges::sort(sorted);
+    sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+
+    if (sorted.size() == 1) {
+        removeItem(sorted.constFirst());
+        return;
+    }
+
+    QList<ItemRange> ranges;
+    for (const int idx : std::as_const(sorted)) {
+        if (!ranges.isEmpty() && idx == ranges.constLast().last + 1)
+            ranges.last().last = idx;
+        else
+            ranges.append({idx, idx});
+    }
+
+    const int remainingCount = mCount - static_cast<int>(sorted.size());
+    const QList<int> oldSelection = mSelection;
+    QList<int> newSelection;
+    newSelection.reserve(oldSelection.size());
+    for (const int selected : oldSelection) {
+        const auto it = std::lower_bound(sorted.cbegin(), sorted.cend(), selected);
+        if (it != sorted.cend() && *it == selected)
+            continue;
+        const int removedBefore = static_cast<int>(it - sorted.cbegin());
+        newSelection.append(selected - removedBefore);
+    }
+    if (!oldSelection.isEmpty() && newSelection.isEmpty() && remainingCount > 0)
+        newSelection.append(qMin(sorted.constFirst(), remainingCount - 1));
+    const bool selectionDidChange = (newSelection != oldSelection);
+
+    if (ranges.size() > kMaxBatchRemoveRanges) {
+        beginResetModel();
+        rebuildCachesAfterRemoval(sorted);
+        if (mDragHover >= 0) {
+            const auto it = std::lower_bound(sorted.cbegin(), sorted.cend(), mDragHover);
+            if (it != sorted.cend() && *it == mDragHover)
+                mDragHover = -1;
+            else
+                mDragHover -= static_cast<int>(it - sorted.cbegin());
+        }
+        mSelection = std::move(newSelection);
+        mCount = remainingCount;
+        refreshUniformRows();
+        endResetModel();
+        emit countChanged();
+        if (selectionDidChange)
+            emit selectionChanged();
+        updateScrollEdges();
+        loadVisibleThumbnailsDelayed();
+        return;
+    }
+
+    // Clear selection while emitting rowsRemoved so no view sees out-of-range
+    // selected indices mid-batch; apply the final selection once at the end.
+    mSelection.clear();
+    for (qsizetype i = ranges.size() - 1; i >= 0; --i) {
+        const ItemRange range = ranges.at(i);
+        beginRemoveRows({}, range.first, range.last);
+        removeRangeInPlace(range.first, range.last);
+        endRemoveRows();
+    }
+    mSelection = std::move(newSelection);
+    emit countChanged();
+    updateScrollEdges();
+    for (const int selected : std::as_const(mSelection))
+        emitRowChanged(selected, {SelectedRole});
+    if (selectionDidChange)
+        emit selectionChanged();
     loadVisibleThumbnailsDelayed();
 }
 
@@ -1168,6 +1254,85 @@ void ThumbnailListModel::shiftCachedItems(int firstIndex, int offset) {
     mPendingFinal = shiftedSet(mPendingFinal, firstIndex, offset);
     mUnavailable = shiftedSet(mUnavailable, firstIndex, offset);
     mCacheMissed = shiftedSet(mCacheMissed, firstIndex, offset);
+}
+
+void ThumbnailListModel::removeRangeInPlace(int first, int last) {
+    const int removeCount = last - first + 1;
+    auto shiftHash = [first, last, removeCount](auto &hash) {
+        std::remove_reference_t<decltype(hash)> next;
+        next.reserve(hash.size());
+        for (auto it = hash.cbegin(); it != hash.cend(); ++it) {
+            const int key = it.key();
+            if (key >= first && key <= last)
+                continue;
+            next.insert(key > last ? key - removeCount : key, it.value());
+        }
+        hash.swap(next);
+    };
+    auto shiftSet = [first, last, removeCount](QSet<int> &set) {
+        QSet<int> next;
+        next.reserve(set.size());
+        for (const int value : std::as_const(set)) {
+            if (value >= first && value <= last)
+                continue;
+            next.insert(value > last ? value - removeCount : value);
+        }
+        set.swap(next);
+    };
+
+    shiftHash(mLoaded);
+    shiftHash(mSourceSizes);
+    shiftSet(mVideoItems);
+    shiftSet(mRequested);
+    shiftSet(mPendingFinal);
+    shiftSet(mUnavailable);
+    shiftSet(mCacheMissed);
+
+    if (mDragHover >= first && mDragHover <= last)
+        mDragHover = -1;
+    else if (mDragHover > last)
+        mDragHover -= removeCount;
+
+    mCount -= removeCount;
+    refreshUniformRows();
+}
+
+void ThumbnailListModel::rebuildCachesAfterRemoval(const QList<int> &sortedRemoved) {
+    auto remapHash = [&sortedRemoved](auto &hash) {
+        std::remove_reference_t<decltype(hash)> next;
+        next.reserve(hash.size());
+        for (auto it = hash.cbegin(); it != hash.cend(); ++it) {
+            const int key = it.key();
+            const auto pos =
+                std::lower_bound(sortedRemoved.cbegin(), sortedRemoved.cend(), key);
+            if (pos != sortedRemoved.cend() && *pos == key)
+                continue;
+            const int removedBefore = static_cast<int>(pos - sortedRemoved.cbegin());
+            next.insert(key - removedBefore, it.value());
+        }
+        hash.swap(next);
+    };
+    auto remapSet = [&sortedRemoved](QSet<int> &set) {
+        QSet<int> next;
+        next.reserve(set.size());
+        for (const int value : std::as_const(set)) {
+            const auto pos =
+                std::lower_bound(sortedRemoved.cbegin(), sortedRemoved.cend(), value);
+            if (pos != sortedRemoved.cend() && *pos == value)
+                continue;
+            const int removedBefore = static_cast<int>(pos - sortedRemoved.cbegin());
+            next.insert(value - removedBefore);
+        }
+        set.swap(next);
+    };
+
+    remapHash(mLoaded);
+    remapHash(mSourceSizes);
+    remapSet(mVideoItems);
+    remapSet(mRequested);
+    remapSet(mPendingFinal);
+    remapSet(mUnavailable);
+    remapSet(mCacheMissed);
 }
 
 void ThumbnailListModel::emitRowChanged(int row, const QList<int> &roles) {

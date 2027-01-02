@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QList>
 #include <QPointer>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
 #include <memory>
@@ -78,10 +79,12 @@ private:
     void onSourceDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight,
                              const QList<int> &roles);
     void onSourceStructureChanged();
+    void resetWindowFromSource();
 
     QPointer<ThumbnailListModel> mSource;
     std::shared_ptr<const TileRows> mLayout;
     ThumbnailStripLayout mFolderCell;
+    QTimer mStructureResetTimer;
     qreal mOffset = 0.0;
     qreal mExtent = 0.0;
     int mFirst = 0;

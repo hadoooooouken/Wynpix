@@ -225,6 +225,7 @@ private slots:
     FileOpResult removeFile(QString fileName, bool trash,
                             QString *pathInTrash = nullptr);
     void onFileRemoved(QString filePath, int index);
+    void onFilesRemoved(RemovedFilesBatch batch);
     void onFileRenamed(QString fromPath, int indexFrom, QString toPath, int indexTo);
     void onFileAdded(QString filePath);
     void showResizeDialog();
